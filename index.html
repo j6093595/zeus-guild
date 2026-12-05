@@ -1,0 +1,3340 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>제우스 길드 대시보드 | 테온 & 엘피스</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            zeus: {
+              bg: '#0f131a',
+              card: '#171c26',
+              elevated: '#1e2533',
+              border: '#283142',
+              gold: '#d4af37',
+              goldLight: '#f3d576',
+              goldDark: '#9e7f1f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0f131a;
+      color: #e2e8f0;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f131a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #283142;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+    .gold-glow {
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.16);
+    }
+    .tab-active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.05) 100%);
+      border-color: #d4af37 !important;
+      color: #f3d576 !important;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-zeus-bg text-slate-200 antialiased selection:bg-zeus-gold/30 selection:text-zeus-goldLight">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Modal Container -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="handleBackdropClick(event)">
+    <div id="modal-content" class="bg-zeus-card border border-zeus-border rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
+      <!-- Dynamic Modal Body -->
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-zeus-bg/90 backdrop-blur-md border-b border-zeus-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-zeus-gold to-zeus-goldDark flex items-center justify-center shadow-lg gold-glow shrink-0">
+            <i data-lucide="crown" class="w-6 h-6 text-zeus-bg"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">제우스 길드 대시보드</h1>
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40">테온 & 엘피스</span>
+            </div>
+            <p class="text-xs text-slate-400">제우스: 오만의 신 · 길드 콘텐츠 참여율 점수 · 스킬 분배 · 인원 교체 센터</p>
+          </div>
+        </div>
+
+        <!-- Sync Status & Auth Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="sync-status" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-slate-300">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="sync-text">로컬 저장됨</span>
+          </div>
+          <div id="header-auth-controls" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- 4 Main Navigation Tabs -->
+      <nav class="flex gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" id="main-tabs">
+        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>종합 현황 & 참여율</span>
+        </button>
+        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span>스크린샷 분석 & 출석</span>
+        </button>
+        <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="swords" class="w-4 h-4"></i>
+          <span>길드레이드 스킬 분배</span>
+        </button>
+        <button data-tab="swap" onclick="switchTab('swap')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+          <span>테온 ↔ 엘피스 교체 센터</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <section id="tab-overview" class="tab-panel space-y-6"></section>
+    <section id="tab-scan" class="tab-panel hidden space-y-6"></section>
+    <section id="tab-skills" class="tab-panel hidden space-y-6"></section>
+    <section id="tab-swap" class="tab-panel hidden space-y-6"></section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, PURE-JS SHA-256 & UTILITY HELPERS
+    // =========================================================================
+    const STORAGE_KEYS = {
+      STATE: 'zeus_guild_dashboard_state_v2',
+      AUTH: 'zeus_guild_dashboard_auth_v3',
+      GEMINI_KEY: 'zeus_guild_dashboard_gemini_key',
+      SESSION_ADMIN: 'zeus_admin_session'
+    };
+
+    function getGeminiApiKey() {
+      const stored = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
+      if (stored && stored.trim()) return stored.trim();
+      return '';
+    }
+
+    const CONTENTS = ['길드레이드', '성물방어전', '아카디아 제전', '점령전', '공성전'];
+    const GUILDS = { THEON: '테온', ELPIS: '엘피스' };
+    const ROLES = ['길드장', '부길드장', '길드원'];
+
+    const CLASSES = [
+      '나이트',
+      '버서커',
+      '어쌔신',
+      '레인저',
+      '엘리멘탈리스트',
+      '오라클',
+      '블레스드',
+      '아티산',
+      '미지정'
+    ];
+
+    const CLASS_META = {
+      '나이트': { short: '나이트', group: '워리어', weapon: '한손검·대형방패', cls: 'bg-blue-500/15 text-blue-300 border-blue-500/40' },
+      '버서커': { short: '버서커', group: '워리어', weapon: '대검·완갑', cls: 'bg-red-500/15 text-red-300 border-red-500/40' },
+      '어쌔신': { short: '어쌔신', group: '로그', weapon: '단검·사슬검', cls: 'bg-purple-500/15 text-purple-300 border-purple-500/40' },
+      '레인저': { short: '레인저', group: '로그', weapon: '활·조준경', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' },
+      '엘리멘탈리스트': { short: '엘리멘탈', group: '메이지', weapon: '지팡이·마법서', cls: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40' },
+      '오라클': { short: '오라클', group: '메이지', weapon: '보주·팔찌', cls: 'bg-pink-500/15 text-pink-300 border-pink-500/40' },
+      '블레스드': { short: '블레스드', group: '파라곤', weapon: '철퇴·소형방패', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40' },
+      '아티산': { short: '아티산', group: '파라곤', weapon: '망치·천칭', cls: 'bg-orange-500/15 text-orange-300 border-orange-500/40' },
+      '미지정': { short: '미지정', group: '기타', weapon: '미지정', cls: 'bg-slate-700/40 text-slate-300 border-slate-600/60' }
+    };
+
+    const KNOWN_CLASS_CORRECTIONS = {
+      '디오칸': '블레스드',
+      '타행': '블레스드',
+      '하늘신': '레인저',
+      '정보왕': '블레스드',
+      '히라모리': '블레스드',
+      '초연닝': '아티산',
+      '퍼키': '아티산',
+      '기부': '아티산',
+      '엽기적이얌': '아티산',
+      '지덕': '나이트'
+    };
+
+    const INITIAL_CLASS_MAP = {
+      '란연': '나이트',
+      '초연': '어쌔신',
+      '화연': '나이트',
+      '헤르미온르': '엘리멘탈리스트',
+      '가연': '레인저',
+      '미소천사잉': '엘리멘탈리스트',
+      'tiffany': '레인저',
+      '천연': '오라클',
+      '샘달': '레인저',
+      '대갈통박살': '레인저',
+      '별빛무희': '오라클',
+      '디오츠': '버서커',
+      '디오칸': '블레스드',
+      '타행': '블레스드',
+      '하늘신': '레인저',
+      '정보왕': '블레스드',
+      '히라모리': '블레스드',
+      '초연닝': '아티산',
+      '퍼키': '아티산',
+      '기부': '아티산',
+      '엽기적이얌': '아티산',
+      '지덕': '나이트',
+      '새벽이밝았습니다': '레인저',
+      '제우쇼': '어쌔신',
+      '스너비': '아티산',
+      '한라산반달곰': '아티산'
+    };
+
+    function normalizeClass(val) {
+      const s = String(val || '').trim();
+      if (CLASSES.includes(s)) return s;
+      if (s.includes('나이트') || s.toLowerCase().includes('knight')) return '나이트';
+      if (s.includes('버서커') || s.toLowerCase().includes('berserker')) return '버서커';
+      if (s.includes('어쌔신') || s.includes('어새신') || s.toLowerCase().includes('assassin')) return '어쌔신';
+      if (s.includes('레인저') || s.includes('궁수') || s.toLowerCase().includes('ranger')) return '레인저';
+      if (s.includes('엘리멘탈') || s.includes('법사') || s.toLowerCase().includes('elemental')) return '엘리멘탈리스트';
+      if (s.includes('오라클') || s.toLowerCase().includes('oracle')) return '오라클';
+      if (s.includes('블레스드') || s.toLowerCase().includes('blessed')) return '블레스드';
+      if (s.includes('아티산') || s.toLowerCase().includes('artisan')) return '아티산';
+      return '미지정';
+    }
+
+    function renderClassBadge(jobClass, compact = false) {
+      const clsName = normalizeClass(jobClass);
+      const meta = CLASS_META[clsName] || CLASS_META['미지정'];
+      const label = compact ? meta.short : clsName;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border whitespace-nowrap ${meta.cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function sha256(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      const words = [];
+      for (let i = 0; i < utf8.length; i++) {
+        words[i >> 2] |= (utf8.charCodeAt(i) & 0xff) << (24 - (i % 4) * 8);
+      }
+      const bitLen = utf8.length * 8;
+      words[bitLen >> 5] |= 0x80 << (24 - (bitLen % 32));
+      words[(((bitLen + 64) >> 9) << 4) + 15] = bitLen;
+
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const W = new Array(64);
+      const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+
+      for (let i = 0; i < words.length; i += 16) {
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let t = 0; t < 64; t++) {
+          if (t < 16) {
+            W[t] = words[i + t] | 0;
+          } else {
+            const s0 = rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3);
+            const s1 = rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10);
+            W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+          }
+          const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
+          const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + temp1) | 0;
+          d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+        }
+        H = [
+          (H[0] + a) | 0, (H[1] + b) | 0, (H[2] + c) | 0, (H[3] + d) | 0,
+          (H[4] + e) | 0, (H[5] + f) | 0, (H[6] + g) | 0, (H[7] + h) | 0
+        ];
+      }
+      return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatNumber(n) {
+      return Number(n || 0).toLocaleString('ko-KR');
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const parts = String(dateStr || getTodayStr()).split('-').map(Number);
+      const dt = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+      dt.setDate(dt.getDate() + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function genId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    // =========================================================================
+    // 2. INITIAL STATE, POWER HISTORY & STATS ENGINE
+    // =========================================================================
+    function ensureMemberPowerHistory(member, fallbackDate) {
+      if (!Array.isArray(member.powerHistory)) {
+        member.powerHistory = [];
+      }
+      const cleaned = [];
+      const seen = new Map();
+      member.powerHistory.forEach(pt => {
+        if (!pt || !pt.date) return;
+        const p = Number(pt.power);
+        if (!Number.isFinite(p) || p <= 0) return;
+        seen.set(String(pt.date).slice(0, 10), Math.round(p));
+      });
+      const today = getTodayStr();
+      const curPower = Math.round(Number(member.power || 0));
+      if (seen.size === 0 && curPower > 0) {
+        seen.set(fallbackDate || today, curPower);
+      }
+      seen.forEach((power, date) => cleaned.push({ date, power }));
+      cleaned.sort((a, b) => a.date.localeCompare(b.date));
+      member.powerHistory = cleaned;
+      return member;
+    }
+
+    function recordMemberPowerSnapshot(member, powerVal, dateStr) {
+      const p = Math.round(Number(powerVal || 0));
+      if (p <= 0) return;
+      const d = String(dateStr || getTodayStr()).slice(0, 10);
+      ensureMemberPowerHistory(member, d);
+      const existing = member.powerHistory.find(h => h.date === d);
+      if (existing) {
+        existing.power = p;
+      } else {
+        member.powerHistory.push({ date: d, power: p });
+        member.powerHistory.sort((a, b) => a.date.localeCompare(b.date));
+      }
+    }
+
+    function calcPowerGrowth(member, period = 'weekly') {
+      ensureMemberPowerHistory(member);
+      const hist = member.powerHistory || [];
+      const currentPower = Number(member.power || 0);
+      if (hist.length < 2 || currentPower <= 0) {
+        return { hasData: false, diff: 0, rate: 0, basePower: currentPower, baseDate: hist[0]?.date || getTodayStr(), latestDate: hist[hist.length - 1]?.date || getTodayStr() };
+      }
+      const latest = hist[hist.length - 1];
+      const days = period === 'monthly' ? 30 : 7;
+      const targetDate = shiftDateStr(latest.date, -days);
+
+      let base = null;
+      for (let i = hist.length - 2; i >= 0; i--) {
+        if (hist[i].date <= targetDate) {
+          base = hist[i];
+          break;
+        }
+      }
+      if (!base) base = hist[0];
+      if (!base || base.date === latest.date || base.power <= 0) {
+        return { hasData: false, diff: 0, rate: 0, basePower: currentPower, baseDate: latest.date, latestDate: latest.date };
+      }
+      const diff = latest.power - base.power;
+      const rate = Number(((diff / base.power) * 100).toFixed(2));
+      return {
+        hasData: true,
+        diff,
+        rate,
+        basePower: base.power,
+        baseDate: base.date,
+        latestPower: latest.power,
+        latestDate: latest.date
+      };
+    }
+
+    function createInitialState() {
+      const today = getTodayStr();
+      const initialTheon = [
+        { nickname: '란연', level: 70, role: '길드원', power: 93253, contribCur: 40, contribTotal: 40, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '초연', level: 68, role: '길드원', power: 76109, contribCur: 40, contribTotal: 40, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '화연', level: 67, role: '길드원', power: 72695, contribCur: 40, contribTotal: 40, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '헤르미온르', level: 57, role: '부길드장', power: 65253, contribCur: 80, contribTotal: 280, initialStatus: 'offline', rawText: '1시간 전' },
+        { nickname: '가연', level: 65, role: '길드원', power: 63681, contribCur: 40, contribTotal: 40, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '미소천사잉', level: 63, role: '길드원', power: 61480, contribCur: 40, contribTotal: 40, initialStatus: 'offline', rawText: '7분 전' },
+        { nickname: 'tiffany', level: 63, role: '길드원', power: 59254, contribCur: 40, contribTotal: 40, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '천연', level: 64, role: '길드원', power: 58396, contribCur: 40, contribTotal: 40, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '샘달', level: 61, role: '길드원', power: 56844, contribCur: 40, contribTotal: 40, initialStatus: 'present', rawText: '접속 중' },
+        { nickname: '대갈통박살', level: 62, role: '길드원', power: 56133, contribCur: 40, contribTotal: 40, initialStatus: 'offline', rawText: '1시간 전' },
+        { nickname: '별빛무희', level: 60, role: '길드원', power: 54070, contribCur: 40, contribTotal: 40, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '디오츠', level: 61, role: '길드장', power: 50963, contribCur: 120, contribTotal: 2090, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '새벽이밝았습니다', level: 60, role: '길드원', power: 50919, contribCur: 80, contribTotal: 360, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '제우쇼', level: 60, role: '길드원', power: 50693, contribCur: 80, contribTotal: 920, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '스너비', level: 59, role: '길드원', power: 50602, contribCur: 120, contribTotal: 1080, initialStatus: 'ai', rawText: 'AI Mode' },
+        { nickname: '한라산반달곰', level: 45, role: '길드원', power: 46604, contribCur: 120, contribTotal: 350, initialStatus: 'offline', rawText: '1시간 전' }
+      ];
+
+      const initialElpis = [
+        { nickname: '엘피스기사', level: 62, role: '길드장', power: 62100, contribCur: 120, contribTotal: 850, jobClass: '나이트' },
+        { nickname: '별빛궁수', level: 60, role: '부길드장', power: 57800, contribCur: 80, contribTotal: 620, jobClass: '레인저' },
+        { nickname: '푸른성녀', level: 59, role: '길드원', power: 54300, contribCur: 80, contribTotal: 490, jobClass: '블레스드' }
+      ];
+
+      const members = [];
+      const initialRecords = {};
+
+      initialTheon.forEach((m, idx) => {
+        const id = `m_theon_${idx + 1}`;
+        const jobClass = INITIAL_CLASS_MAP[m.nickname] || '미지정';
+        members.push({
+          id,
+          nickname: m.nickname,
+          guild: GUILDS.THEON,
+          level: m.level,
+          role: m.role,
+          power: m.power,
+          jobClass,
+          classVerified: jobClass !== '미지정',
+          contribCur: m.contribCur,
+          contribTotal: m.contribTotal,
+          powerHistory: [{ date: today, power: m.power }]
+        });
+        initialRecords[id] = { status: m.initialStatus, rawText: m.rawText };
+      });
+
+      initialElpis.forEach((m, idx) => {
+        members.push({
+          id: `m_elpis_${idx + 1}`,
+          nickname: m.nickname,
+          guild: GUILDS.ELPIS,
+          level: m.level,
+          role: m.role,
+          power: m.power,
+          jobClass: m.jobClass,
+          classVerified: true,
+          contribCur: m.contribCur,
+          contribTotal: m.contribTotal,
+          powerHistory: [{ date: today, power: m.power }]
+        });
+      });
+
+      const initialSession = {
+        id: 'sess_initial_1',
+        date: today,
+        content: '길드레이드',
+        guild: GUILDS.THEON,
+        memo: '초기 스크린샷 3장 스캔 등록',
+        records: initialRecords
+      };
+
+      const initialRound = {
+        id: 'round_1',
+        name: '1회차 길드레이드 스킬 분배',
+        createdAt: today,
+        distributions: {}
+      };
+
+      return {
+        members,
+        sessions: [initialSession],
+        skillRounds: [initialRound],
+        activeSkillRoundId: initialRound.id,
+        swapHistory: [],
+        settings: {
+          threshold: 50,
+          includeSiege: false,
+          classFixVersion: 2
+        }
+      };
+    }
+
+    function normalizeState(s) {
+      const base = createInitialState();
+      if (!s || !Array.isArray(s.members)) return base;
+
+      const sessions = Array.isArray(s.sessions) ? s.sessions : [];
+      const earliestSessionDate = sessions.length > 0
+        ? sessions.map(x => x.date).filter(Boolean).sort()[0]
+        : getTodayStr();
+      const prevClassFixVersion = Number(s.settings?.classFixVersion || 0);
+
+      const members = s.members.map(m => {
+        const clone = { ...m };
+        clone.guild = clone.guild === GUILDS.ELPIS ? GUILDS.ELPIS : GUILDS.THEON;
+        clone.role = ROLES.includes(clone.role) ? clone.role : '길드원';
+        clone.level = Number(clone.level || 1);
+        clone.power = Number(clone.power || 0);
+        clone.jobClass = normalizeClass(clone.jobClass || INITIAL_CLASS_MAP[clone.nickname] || '미지정');
+
+        if (prevClassFixVersion < 2) {
+          const nickKey = String(clone.nickname || '').trim();
+          if (KNOWN_CLASS_CORRECTIONS[nickKey]) {
+            clone.jobClass = KNOWN_CLASS_CORRECTIONS[nickKey];
+            clone.classVerified = true;
+          }
+        }
+        if (clone.jobClass !== '미지정' && clone.classVerified === undefined) {
+          clone.classVerified = true;
+        }
+
+        ensureMemberPowerHistory(clone, earliestSessionDate);
+        return clone;
+      });
+
+      const skillRounds = Array.isArray(s.skillRounds) && s.skillRounds.length > 0
+        ? s.skillRounds
+        : base.skillRounds;
+
+      return {
+        members,
+        sessions,
+        skillRounds,
+        activeSkillRoundId: s.activeSkillRoundId || skillRounds[0].id,
+        swapHistory: Array.isArray(s.swapHistory) ? s.swapHistory : [],
+        settings: {
+          threshold: typeof s.settings?.threshold === 'number' ? s.settings.threshold : 50,
+          includeSiege: Boolean(s.settings?.includeSiege),
+          classFixVersion: Math.max(2, prevClassFixVersion)
+        }
+      };
+    }
+
+    // =========================================================================
+    // 3. GLOBAL APP & UI STATE + PERSISTENCE
+    // =========================================================================
+    let appState = createInitialState();
+    let authConfig = null;
+    let currentAdmin = null;
+
+    const uiState = {
+      activeTab: 'overview',
+      overview: {
+        guildFilter: GUILDS.THEON,
+        gradeFilter: 'ALL',
+        search: '',
+        sortBy: 'power_desc',
+        powerPeriod: 'weekly'
+      },
+      scan: {
+        mode: 'ai',
+        guild: GUILDS.THEON,
+        date: getTodayStr(),
+        content: '길드레이드',
+        memo: '',
+        autoDeleteMissing: true,
+        excludedDeleteIds: [],
+        files: [],
+        analyzing: false,
+        parsedRows: [],
+        manualRows: []
+      },
+      skills: {
+        classFilter: 'ALL',
+        viewMode: 'grouped',
+        search: ''
+      },
+      swap: {
+        selectedTheonId: null,
+        selectedElpisId: null
+      },
+      bulkClassDraft: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+        if (raw) {
+          appState = normalizeState(JSON.parse(raw));
+        } else {
+          appState = createInitialState();
+        }
+      } catch (e) {
+        console.error('State load error:', e);
+        appState = createInitialState();
+      }
+      saveState(false);
+    }
+
+    // =========================================================================
+    // 3-B. FIREBASE FIRESTORE REALTIME CLOUD SYNC
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyByMjs8beWUiHiXDD1uY5nCvGhcOO7lwcc",
+      authDomain: "zeus-guild-cdd85.firebaseapp.com",
+      projectId: "zeus-guild-cdd85",
+      storageBucket: "zeus-guild-cdd85.firebasestorage.app",
+      messagingSenderId: "750597435516",
+      appId: "1:750597435516:web:ff1569131a4e45e89a99f9",
+      measurementId: "G-857CR03CLK"
+    };
+
+    const cloudSync = {
+      ready: false,
+      db: null,
+      firestore: null,
+      clientId: genId('client'),
+      lastPushedAt: 0
+    };
+
+    async function initCloudSync() {
+      updateSyncBadge('클라우드 연결 중...', 'amber');
+      try {
+        const [appMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+
+        const fbApp = appMod.getApps().length > 0
+          ? appMod.getApp()
+          : appMod.initializeApp(FIREBASE_CONFIG);
+        const db = fsMod.getFirestore(fbApp);
+
+        cloudSync.db = db;
+        cloudSync.firestore = fsMod;
+        cloudSync.ready = true;
+
+        const stateDocRef = fsMod.doc(db, 'zeus_guild', 'main_state');
+        const authDocRef = fsMod.doc(db, 'zeus_guild', 'auth_config');
+
+        // 1) 길드 메인 데이터 실시간 구독
+        fsMod.onSnapshot(stateDocRef, async (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.payload) {
+              if (data.clientId === cloudSync.clientId && data.updatedAt === cloudSync.lastPushedAt) {
+                updateSyncBadge('실시간 동기화됨', 'emerald');
+                return;
+              }
+              try {
+                const parsed = JSON.parse(data.payload);
+                appState = normalizeState(parsed);
+                localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+                updateSyncBadge('실시간 동기화됨', 'emerald');
+                renderAll();
+              } catch (parseErr) {
+                console.error('Cloud state parse error:', parseErr);
+              }
+            }
+          } else {
+            // 최초 DB 생성 시 현재 데이터를 클라우드에 자동 시딩
+            await pushStateToCloud(true);
+          }
+        }, (err) => {
+          console.error('Firestore state snapshot error:', err);
+          updateSyncBadge('로컬 모드 (DB 권한 확인)', 'rose');
+        });
+
+        // 2) 관리자 계정 설정 실시간 구독
+        fsMod.onSnapshot(authDocRef, async (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.payload) {
+              try {
+                const parsed = JSON.parse(data.payload);
+                if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
+                  authConfig = parsed;
+                  localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(authConfig));
+                }
+              } catch (e) {
+                console.error('Cloud auth parse error:', e);
+              }
+            }
+          } else {
+            await pushAuthToCloud(true);
+          }
+        }, (err) => {
+          console.error('Firestore auth snapshot error:', err);
+        });
+      } catch (err) {
+        console.error('Cloud init failed:', err);
+        updateSyncBadge('로컬 저장됨 (오프라인)', 'amber');
+      }
+    }
+
+    async function pushStateToCloud(forceSeed = false) {
+      if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) return;
+      if (!forceSeed && !isAdmin()) return;
+      try {
+        updateSyncBadge('클라우드 저장 중...', 'amber');
+        const now = Date.now();
+        cloudSync.lastPushedAt = now;
+        const stateDocRef = cloudSync.firestore.doc(cloudSync.db, 'zeus_guild', 'main_state');
+        await cloudSync.firestore.setDoc(stateDocRef, {
+          payload: JSON.stringify(appState),
+          updatedAt: now,
+          updatedBy: currentAdmin ? currentAdmin.id : 'initial_seed',
+          clientId: cloudSync.clientId
+        });
+        updateSyncBadge('실시간 동기화됨', 'emerald');
+      } catch (err) {
+        console.error('Cloud state save error:', err);
+        updateSyncBadge('클라우드 저장 실패', 'rose');
+        showToast('클라우드 저장에 실패했습니다. Firestore 보안 규칙을 확인해 주세요.', 'error');
+      }
+    }
+
+    async function pushAuthToCloud(forceSeed = false) {
+      if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) return;
+      if (!forceSeed && !isAdmin()) return;
+      try {
+        const authDocRef = cloudSync.firestore.doc(cloudSync.db, 'zeus_guild', 'auth_config');
+        await cloudSync.firestore.setDoc(authDocRef, {
+          payload: JSON.stringify(authConfig),
+          updatedAt: Date.now(),
+          clientId: cloudSync.clientId
+        });
+      } catch (err) {
+        console.error('Cloud auth save error:', err);
+      }
+    }
+
+    function saveState(showPulse = true) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+        if (showPulse) {
+          if (cloudSync.ready && isAdmin()) {
+            pushStateToCloud(false);
+          } else if (!cloudSync.ready) {
+            updateSyncBadge('로컬 저장됨', 'emerald');
+          }
+        }
+      } catch (e) {
+        console.error('State save error:', e);
+        updateSyncBadge('저장 오류', 'rose');
+      }
+    }
+
+    function updateSyncBadge(text, color = 'emerald') {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-text');
+      if (!dot || !txt) return;
+      const colorMap = {
+        emerald: 'bg-emerald-400',
+        amber: 'bg-amber-400 animate-pulse',
+        rose: 'bg-rose-400'
+      };
+      dot.className = `w-2 h-2 rounded-full ${colorMap[color] || 'bg-emerald-400'}`;
+      txt.textContent = text;
+    }
+
+    // =========================================================================
+    // 4. TOAST & MODAL UTILITIES
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        warning: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        info: 'bg-zeus-elevated/95 border-zeus-gold/50 text-slate-100'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        warning: 'alert-triangle',
+        info: 'sparkles'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+      el.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(html, maxWidthClass = 'max-w-2xl') {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      if (!backdrop || !content) return;
+      content.className = `bg-zeus-card border border-zeus-border rounded-2xl ${maxWidthClass} w-full max-h-[90vh] overflow-y-auto shadow-2xl`;
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'modal-backdrop') closeModal();
+    }
+
+    function openConfirmModal({ title, message, confirmText = '확인', confirmStyle = 'danger', onConfirm }) {
+      const btnCls = confirmStyle === 'danger'
+        ? 'bg-rose-600 hover:bg-rose-500 text-white'
+        : 'bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg';
+      window.__pendingConfirmAction = onConfirm;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-lg font-bold text-white">${escapeHtml(title)}</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(message)}</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 text-slate-200 text-sm font-semibold">취소</button>
+            <button onclick="executePendingConfirm()" class="px-4 py-2 rounded-xl text-sm font-bold ${btnCls}">${escapeHtml(confirmText)}</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function executePendingConfirm() {
+      const fn = window.__pendingConfirmAction;
+      window.__pendingConfirmAction = null;
+      closeModal();
+      if (typeof fn === 'function') fn();
+    }
+
+    // =========================================================================
+    // 5. ADMIN AUTHENTICATION & SECURITY (RBAC)
+    // =========================================================================
+    function createDefaultAuthConfig() {
+      return {
+        pwVersion: 2,
+        accounts: [
+          {
+            id: 'admin',
+            name: '마스터 관리자',
+            passwordHash: sha256('1234'),
+            isMaster: true
+          }
+        ]
+      };
+    }
+
+    function loadAuthConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.AUTH);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.accounts) && parsed.accounts.length > 0) {
+            if ((parsed.pwVersion || 0) < 2) {
+              const master = parsed.accounts.find(a => a.id === 'admin');
+              if (master) master.passwordHash = sha256('1234');
+              parsed.pwVersion = 2;
+              localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(parsed));
+            }
+            authConfig = parsed;
+          } else {
+            authConfig = createDefaultAuthConfig();
+          }
+        } else {
+          authConfig = createDefaultAuthConfig();
+        }
+      } catch (e) {
+        authConfig = createDefaultAuthConfig();
+      }
+      localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(authConfig));
+
+      try {
+        const sessRaw = sessionStorage.getItem(STORAGE_KEYS.SESSION_ADMIN);
+        if (sessRaw) {
+          const sess = JSON.parse(sessRaw);
+          const found = authConfig.accounts.find(a => a.id === sess.id);
+          if (found) currentAdmin = { id: found.id, name: found.name, isMaster: !!found.isMaster };
+        }
+      } catch (e) {
+        currentAdmin = null;
+      }
+    }
+
+    function saveAuthConfig() {
+      localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(authConfig));
+      if (cloudSync.ready && isAdmin()) {
+        pushAuthToCloud(false);
+      }
+    }
+
+    function isAdmin() {
+      return Boolean(currentAdmin && currentAdmin.id);
+    }
+
+    function requireAdmin() {
+      if (isAdmin()) return true;
+      showToast('관리자 로그인 후 이용할 수 있습니다.', 'warning');
+      openAdminLoginModal();
+      return false;
+    }
+
+    function renderHeaderAuthControls() {
+      const el = document.getElementById('header-auth-controls');
+      if (!el) return;
+      if (isAdmin()) {
+        el.innerHTML = `
+          <span class="px-2.5 py-1.5 rounded-lg bg-zeus-gold/15 border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${escapeHtml(currentAdmin.name)}
+          </span>
+          <button onclick="openSecurityModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-semibold text-slate-200 transition">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i> 계정/보안 관리
+          </button>
+          <button onclick="logoutAdmin()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-200 transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> 로그아웃
+          </button>
+        `;
+      } else {
+        el.innerHTML = `
+          <span class="px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-slate-400">열람 전용</span>
+          <button onclick="openAdminLoginModal()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold transition">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> 관리자
+          </button>
+        `;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAdminLoginModal() {
+      openModal(`
+        <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="shield" class="w-5 h-5 text-zeus-gold"></i> 관리자 로그인
+            </h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">관리자 아이디</label>
+              <input id="login-id" type="text" required autocomplete="username" placeholder="아이디 입력" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">비밀번호</label>
+              <input id="login-pw" type="password" required autocomplete="current-password" placeholder="비밀번호 입력" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-slate-200 text-sm font-semibold">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-sm font-extrabold">로그인</button>
+          </div>
+        </form>
+      `, 'max-w-sm');
+      setTimeout(() => document.getElementById('login-id')?.focus(), 50);
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const id = (document.getElementById('login-id')?.value || '').trim();
+      const pw = document.getElementById('login-pw')?.value || '';
+      const hash = sha256(pw);
+      const acc = (authConfig?.accounts || []).find(a => a.id === id && a.passwordHash === hash);
+      if (!acc) {
+        showToast('아이디 또는 비밀번호가 올바르지 않습니다.', 'error');
+        return;
+      }
+      currentAdmin = { id: acc.id, name: acc.name, isMaster: !!acc.isMaster };
+      sessionStorage.setItem(STORAGE_KEYS.SESSION_ADMIN, JSON.stringify(currentAdmin));
+      closeModal();
+      showToast(`${acc.name}님으로 로그인했습니다.`, 'success');
+      renderAll();
+    }
+
+    function logoutAdmin() {
+      currentAdmin = null;
+      sessionStorage.removeItem(STORAGE_KEYS.SESSION_ADMIN);
+      showToast('관리자 로그아웃 되었습니다. (열람 전용 모드)', 'info');
+      renderAll();
+    }
+
+    function saveGeminiApiKey(inputId = 'sec-gemini-key') {
+      if (!requireAdmin()) return;
+      const val = (document.getElementById(inputId)?.value || '').trim();
+      if (!val) {
+        showToast('API 키를 입력해 주세요.', 'warning');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
+      showToast('Gemini API 키가 내 브라우저에 저장되었습니다.', 'success');
+      renderScanTab();
+    }
+
+    function clearGeminiApiKey() {
+      if (!requireAdmin()) return;
+      localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+      const inp = document.getElementById('sec-gemini-key');
+      if (inp) inp.value = '';
+      showToast('저장된 Gemini API 키가 삭제되었습니다.', 'info');
+      renderScanTab();
+    }
+
+    function openSecurityModal() {
+      if (!requireAdmin()) return;
+      const savedKey = getGeminiApiKey();
+      const subAdmins = (authConfig?.accounts || []).filter(a => !a.isMaster);
+      openModal(`
+        <div class="p-6 space-y-5">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="settings" class="w-5 h-5 text-zeus-gold"></i> 계정 / 보안 및 데이터 관리
+            </h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <!-- Gemini API Key -->
+          <div class="p-4 rounded-xl bg-zeus-bg border border-zeus-border space-y-2.5">
+            <h4 class="text-xs font-bold text-zeus-goldLight">Gemini API 키 설정 (내 브라우저 전용 · 외부 공유 안 됨)</h4>
+            <div class="flex gap-2">
+              <input id="sec-gemini-key" type="password" value="${escapeHtml(savedKey)}" placeholder="Google AI Studio API 키 입력 (AIzaSy...)" class="flex-1 px-3 py-2 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+              <button type="button" onclick="saveGeminiApiKey('sec-gemini-key')" class="px-3.5 py-2 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">저장</button>
+              ${savedKey ? `<button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-bold">삭제</button>` : ''}
+            </div>
+            <p class="text-[11px] text-slate-500">※ API 키는 HTML 파일이나 클라우드 DB에 저장되지 않고, 현재 사용 중인 본인 브라우저에만 안전하게 보관됩니다.</p>
+          </div>
+
+          <!-- Password Change -->
+          <form onsubmit="changeMyPassword(event)" class="p-4 rounded-xl bg-zeus-bg border border-zeus-border space-y-2.5">
+            <h4 class="text-xs font-bold text-white">내 비밀번호 변경 (${escapeHtml(currentAdmin.id)})</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="sec-cur-pw" type="password" required placeholder="현재 비밀번호" class="px-3 py-2 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white" />
+              <input id="sec-new-pw" type="password" required placeholder="새 비밀번호" class="px-3 py-2 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white" />
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white">비밀번호 변경</button>
+            </div>
+          </form>
+
+          ${currentAdmin.isMaster ? `
+            <div class="p-4 rounded-xl bg-zeus-bg border border-zeus-border space-y-3">
+              <h4 class="text-xs font-bold text-white">서브 관리자(운영진) 계정 관리</h4>
+              <form onsubmit="addSubAdmin(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input id="sub-id" type="text" required placeholder="아이디" class="px-3 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white" />
+                <input id="sub-name" type="text" required placeholder="표시 이름" class="px-3 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white" />
+                <input id="sub-pw" type="password" required placeholder="비밀번호" class="px-3 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">추가</button>
+              </form>
+              <div class="space-y-1.5">
+                ${subAdmins.length === 0 ? '<p class="text-[11px] text-slate-500">등록된 서브 관리자가 없습니다.</p>' : subAdmins.map(a => `
+                  <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-zeus-card border border-zeus-border text-xs">
+                    <span><strong class="text-white">${escapeHtml(a.name)}</strong> <span class="text-slate-400">(${escapeHtml(a.id)})</span></span>
+                    <button onclick="deleteSubAdmin('${escapeHtml(a.id)}')" class="text-rose-400 hover:text-rose-300 font-semibold">삭제</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Data Backup / Restore / Reset -->
+          <div class="p-4 rounded-xl bg-zeus-bg border border-zeus-border flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportJsonBackup()" class="px-3 py-2 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">JSON 백업 다운로드</button>
+              <label class="cursor-pointer px-3 py-2 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">
+                JSON 백업 복원
+                <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+              </label>
+            </div>
+            <button onclick="confirmResetAllData()" class="px-3 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-xs font-bold text-rose-300">초기 데이터로 리셋</button>
+          </div>
+        </div>
+      `, 'max-w-xl');
+    }
+
+    function changeMyPassword(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const cur = document.getElementById('sec-cur-pw')?.value || '';
+      const next = document.getElementById('sec-new-pw')?.value || '';
+      const acc = authConfig.accounts.find(a => a.id === currentAdmin.id);
+      if (!acc || acc.passwordHash !== sha256(cur)) {
+        showToast('현재 비밀번호가 올바르지 않습니다.', 'error');
+        return;
+      }
+      acc.passwordHash = sha256(next);
+      saveAuthConfig();
+      showToast('비밀번호가 변경되었습니다.', 'success');
+      openSecurityModal();
+    }
+
+    function addSubAdmin(e) {
+      e.preventDefault();
+      if (!requireAdmin() || !currentAdmin.isMaster) return;
+      const id = (document.getElementById('sub-id')?.value || '').trim();
+      const name = (document.getElementById('sub-name')?.value || '').trim();
+      const pw = document.getElementById('sub-pw')?.value || '';
+      if (authConfig.accounts.some(a => a.id === id)) {
+        showToast('이미 존재하는 아이디입니다.', 'error');
+        return;
+      }
+      authConfig.accounts.push({ id, name, passwordHash: sha256(pw), isMaster: false });
+      saveAuthConfig();
+      showToast(`운영진 계정(${id})이 추가되었습니다.`, 'success');
+      openSecurityModal();
+    }
+
+    function deleteSubAdmin(id) {
+      if (!requireAdmin() || !currentAdmin.isMaster) return;
+      authConfig.accounts = authConfig.accounts.filter(a => a.id !== id || a.isMaster);
+      saveAuthConfig();
+      showToast('계정이 삭제되었습니다.', 'info');
+      openSecurityModal();
+    }
+
+    function exportJsonBackup() {
+      if (!requireAdmin()) return;
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zeus_guild_backup_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('백업 파일이 다운로드되었습니다.', 'success');
+    }
+
+    function importJsonBackup(event) {
+      if (!requireAdmin()) return;
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          appState = normalizeState(parsed);
+          saveState();
+          closeModal();
+          showToast('백업 데이터가 성공적으로 복원되었습니다.', 'success');
+          renderAll();
+        } catch (err) {
+          showToast('유효한 JSON 백업 파일이 아닙니다.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAllData() {
+      if (!requireAdmin()) return;
+      openConfirmModal({
+        title: '초기 데이터로 리셋',
+        message: '현재 저장된 모든 출석 기록, 스킬 분배 내역, 교체 이력이 초기화되고 기본 16명 데이터로 되돌아갑니다. 계속하시겠습니까?',
+        confirmText: '전체 초기화',
+        confirmStyle: 'danger',
+        onConfirm: () => {
+          appState = createInitialState();
+          saveState();
+          showToast('초기 데이터로 리셋되었습니다.', 'info');
+          renderAll();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. ATTENDANCE SCORE & GRADE ENGINE
+    // =========================================================================
+    function getRelevantSessions() {
+      return (appState.sessions || []).filter(s => {
+        if (!appState.settings.includeSiege && s.content === '공성전') return false;
+        return true;
+      });
+    }
+
+    function calcMemberStats(memberId) {
+      const sessions = getRelevantSessions();
+      let total = 0;
+      let present = 0;
+      let ai = 0;
+      let offline = 0;
+      const byContent = {};
+      CONTENTS.forEach(c => { byContent[c] = { total: 0, present: 0, ai: 0, offline: 0 }; });
+
+      sessions.forEach(sess => {
+        const rec = sess.records?.[memberId];
+        if (!rec) return;
+        total++;
+        const cBucket = byContent[sess.content] || (byContent[sess.content] = { total: 0, present: 0, ai: 0, offline: 0 });
+        cBucket.total++;
+        if (rec.status === 'present') {
+          present++;
+          cBucket.present++;
+        } else if (rec.status === 'ai') {
+          ai++;
+          cBucket.ai++;
+        } else {
+          offline++;
+          cBucket.offline++;
+        }
+      });
+
+      const score = total > 0 ? Math.round((present / total) * 100) : null;
+      const threshold = Number(appState.settings.threshold ?? 50);
+      let grade = 'NONE';
+      let gradeLabel = '미집계';
+      if (score !== null) {
+        if (score >= 80) {
+          grade = 'HIGH';
+          gradeLabel = '상';
+        } else if (score >= threshold) {
+          grade = 'MID';
+          gradeLabel = '중';
+        } else {
+          grade = 'LOW';
+          gradeLabel = '하';
+        }
+      }
+
+      return { total, present, ai, offline, absent: ai + offline, score, grade, gradeLabel, byContent };
+    }
+
+    function renderGradeBadge(stats) {
+      if (stats.score === null) {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">미집계</span>`;
+      }
+      const styles = {
+        HIGH: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        MID: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+        LOW: 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+      };
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border ${styles[stats.grade]}">${stats.gradeLabel} · ${stats.score}점</span>`;
+    }
+
+    // =========================================================================
+    // 7. TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabId) {
+      uiState.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabId}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-400');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('text-slate-400');
+        }
+      });
+
+      if (tabId === 'overview') renderOverviewTab();
+      if (tabId === 'scan') renderScanTab();
+      if (tabId === 'skills') renderSkillsTab();
+      if (tabId === 'swap') renderSwapTab();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderHeaderAuthControls();
+      switchTab(uiState.activeTab);
+    }
+
+    // =========================================================================
+    // 8. TAB 1: OVERVIEW & ATTENDANCE SCORE / POWER GROWTH
+    // =========================================================================
+    function renderOverviewTab() {
+      const container = document.getElementById('tab-overview');
+      if (!container) return;
+
+      const theonMembers = appState.members.filter(m => m.guild === GUILDS.THEON);
+      const elpisMembers = appState.members.filter(m => m.guild === GUILDS.ELPIS);
+      const theonStats = theonMembers.map(m => ({ m, st: calcMemberStats(m.id), gw: calcPowerGrowth(m, uiState.overview.powerPeriod) }));
+
+      const scoredTheon = theonStats.filter(x => x.st.score !== null);
+      const avgScore = scoredTheon.length > 0
+        ? Math.round(scoredTheon.reduce((acc, x) => acc + x.st.score, 0) / scoredTheon.length)
+        : 0;
+      const highCnt = theonStats.filter(x => x.st.grade === 'HIGH').length;
+      const midCnt = theonStats.filter(x => x.st.grade === 'MID').length;
+      const lowCnt = theonStats.filter(x => x.st.grade === 'LOW').length;
+
+      const growthValid = theonStats.filter(x => x.gw.hasData);
+      const avgGrowthRate = growthValid.length > 0
+        ? (growthValid.reduce((a, x) => a + x.gw.rate, 0) / growthValid.length).toFixed(2)
+        : null;
+      const avgGrowthDiff = growthValid.length > 0
+        ? Math.round(growthValid.reduce((a, x) => a + x.gw.diff, 0) / growthValid.length)
+        : 0;
+
+      const period = uiState.overview.powerPeriod;
+      const periodLabel = period === 'monthly' ? '월간(30일)' : '주간(7일)';
+      let rows = appState.members
+        .filter(m => uiState.overview.guildFilter === 'ALL' || m.guild === uiState.overview.guildFilter)
+        .map(m => ({ m, st: calcMemberStats(m.id), gw: calcPowerGrowth(m, period) }));
+
+      if (uiState.overview.gradeFilter !== 'ALL') {
+        rows = rows.filter(x => x.st.grade === uiState.overview.gradeFilter);
+      }
+      if (uiState.overview.search.trim()) {
+        const q = uiState.overview.search.trim().toLowerCase();
+        rows = rows.filter(x =>
+          x.m.nickname.toLowerCase().includes(q) ||
+          normalizeClass(x.m.jobClass).toLowerCase().includes(q) ||
+          x.m.role.toLowerCase().includes(q)
+        );
+      }
+
+      const sortBy = uiState.overview.sortBy;
+      rows.sort((a, b) => {
+        if (sortBy === 'power_desc') return b.m.power - a.m.power;
+        if (sortBy === 'score_desc') return (b.st.score ?? -1) - (a.st.score ?? -1);
+        if (sortBy === 'score_asc') return (a.st.score ?? 999) - (b.st.score ?? 999);
+        if (sortBy === 'growth_rate_desc') return (b.gw.hasData ? b.gw.rate : -9999) - (a.gw.hasData ? a.gw.rate : -9999);
+        if (sortBy === 'growth_diff_desc') return (b.gw.hasData ? b.gw.diff : -9999999) - (a.gw.hasData ? a.gw.diff : -9999999);
+        if (sortBy === 'level_desc') return b.m.level - a.m.level;
+        return 0;
+      });
+
+      const tableRowsHtml = rows.length === 0 ? `
+        <tr>
+          <td colspan="9" class="py-12 text-center text-slate-400 text-sm">조건에 해당하는 길드원이 없습니다.</td>
+        </tr>
+      ` : rows.map(({ m, st, gw }, idx) => {
+        const growthHtml = gw.hasData
+          ? `<div class="text-[11px] font-bold ${gw.diff > 0 ? 'text-emerald-400' : gw.diff < 0 ? 'text-rose-400' : 'text-slate-400'}">
+               ${gw.diff > 0 ? '+' : ''}${formatNumber(gw.diff)} (${gw.rate > 0 ? '+' : ''}${gw.rate}%)
+             </div>`
+          : `<div class="text-[11px] text-slate-500">기록 1건</div>`;
+
+        return `
+          <tr class="border-t border-zeus-border/70 hover:bg-zeus-elevated/50 transition">
+            <td class="px-4 py-3 text-xs text-slate-500 font-mono">${idx + 1}</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <button onclick="openMemberDetailModal('${m.id}')" class="font-bold text-white hover:text-zeus-goldLight transition text-left">${escapeHtml(m.nickname)}</button>
+                <span class="text-[11px] text-slate-400">Lv.${m.level}</span>
+                ${m.role === '길드장' ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-zeus-gold/20 text-zeus-goldLight">길드장</span>' : ''}
+                ${m.role === '부길드장' ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-500/20 text-indigo-300">부길마</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(m.guild)}</div>
+            </td>
+            <td class="px-4 py-3">${renderClassBadge(m.jobClass)}</td>
+            <td class="px-4 py-3">
+              <button onclick="openPowerTrendModal('${m.id}')" title="클릭하여 투력 추이 그래프 보기" class="group text-left">
+                <div class="font-mono font-bold text-zeus-goldLight group-hover:underline flex items-center gap-1">
+                  <span>${formatNumber(m.power)}</span>
+                  <i data-lucide="trending-up" class="w-3.5 h-3.5 text-slate-500 group-hover:text-zeus-gold"></i>
+                </div>
+                ${growthHtml}
+              </button>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-emerald-400 font-bold">${st.present}</span>
+              <span class="text-slate-500 text-xs"> / ${st.total}</span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-amber-400 font-semibold">${st.ai}</span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-rose-400 font-semibold">${st.offline}</span>
+            </td>
+            <td class="px-4 py-3 text-center">
+              <button onclick="openMemberDetailModal('${m.id}')" title="상세 참여 이력 보기">
+                ${renderGradeBadge(st)}
+              </button>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openMemberDetailModal('${m.id}')" class="p-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 text-slate-300" title="상세 보기">
+                  <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+                </button>
+                ${isAdmin() ? `
+                  <button onclick="openEditMemberModal('${m.id}')" class="p-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 text-slate-300" title="정보 수정">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button onclick="confirmDeleteMember('${m.id}')" class="p-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300" title="삭제">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>길드 인원 현황</span>
+              <i data-lucide="users" class="w-4 h-4 text-zeus-gold"></i>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-white">${theonMembers.length}명</span>
+              <span class="text-xs text-slate-400">테온 (메인)</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">엘피스(서브): <strong class="text-indigo-300">${elpisMembers.length}명</strong></div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>테온 평균 참여율 점수</span>
+              <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold text-emerald-400">${avgScore}점</span>
+              <span class="text-xs text-slate-400">/ 100점</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">집계 회차: <strong class="text-white">${getRelevantSessions().length}회</strong> (${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'})</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>테온 참여 등급 (상 / 중 / 하)</span>
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="flex items-center gap-2 mt-1">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-sm font-extrabold">상 ${highCnt}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-sm font-extrabold">중 ${midCnt}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-sm font-extrabold">하 ${lowCnt}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1.5">상: 80점↑ · 중: ${appState.settings.threshold}점↑ · 하: ${appState.settings.threshold}점 미만</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>테온 평균 투력 상승률</span>
+              <div class="inline-flex rounded-lg bg-zeus-bg p-0.5 border border-zeus-border">
+                <button onclick="setPowerPeriod('weekly')" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${period === 'weekly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">주간</button>
+                <button onclick="setPowerPeriod('monthly')" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${period === 'monthly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">월간</button>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-extrabold ${avgGrowthRate === null ? 'text-slate-400' : Number(avgGrowthRate) >= 0 ? 'text-zeus-goldLight' : 'text-rose-400'}">
+                ${avgGrowthRate === null ? '집계 대기' : `${Number(avgGrowthRate) > 0 ? '+' : ''}${avgGrowthRate}%`}
+              </span>
+            </div>
+            <div class="text-xs text-slate-400 mt-1">
+              ${avgGrowthRate === null ? '투력 클릭 시 과거 기록 입력 가능' : `${periodLabel} 평균 ${avgGrowthDiff >= 0 ? '+' : ''}${formatNumber(avgGrowthDiff)}`}
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings & Controls Bar -->
+        <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
+                ${[
+                  { id: GUILDS.THEON, label: '테온' },
+                  { id: GUILDS.ELPIS, label: '엘피스' },
+                  { id: 'ALL', label: '전체' }
+                ].map(g => `
+                  <button onclick="setOverviewFilter('guildFilter', '${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${uiState.overview.guildFilter === g.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${g.label}</button>
+                `).join('')}
+              </div>
+
+              <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
+                ${[
+                  { id: 'ALL', label: '전체 등급' },
+                  { id: 'HIGH', label: '상' },
+                  { id: 'MID', label: '중' },
+                  { id: 'LOW', label: '하' }
+                ].map(gr => `
+                  <button onclick="setOverviewFilter('gradeFilter', '${gr.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${uiState.overview.gradeFilter === gr.id ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">${gr.label}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="flex items-center gap-2 text-xs text-slate-300">
+                <span class="whitespace-nowrap">'중/하' 기준점수: <strong class="text-zeus-goldLight">${appState.settings.threshold}점</strong></span>
+                <input type="range" min="10" max="75" step="5" value="${appState.settings.threshold}" onchange="updateThreshold(this.value)" class="w-24 accent-amber-400 cursor-pointer" />
+              </label>
+
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" ${appState.settings.includeSiege ? 'checked' : ''} onchange="toggleIncludeSiege(this.checked)" class="w-4 h-4 rounded accent-amber-400" />
+                <span>공성전 포함</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-zeus-border/70">
+            <div class="flex flex-wrap items-center gap-2 flex-1">
+              <div class="relative flex-1 min-w-[180px] max-w-xs">
+                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${escapeHtml(uiState.overview.search)}" oninput="setOverviewSearch(this.value)" placeholder="닉네임 / 클래스 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+              </div>
+
+              <select onchange="setOverviewFilter('sortBy', this.value)" class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-slate-200 focus:outline-none focus:border-zeus-gold">
+                <option value="power_desc" ${sortBy === 'power_desc' ? 'selected' : ''}>전투력 높은 순</option>
+                <option value="score_desc" ${sortBy === 'score_desc' ? 'selected' : ''}>참여율 점수 높은 순</option>
+                <option value="score_asc" ${sortBy === 'score_asc' ? 'selected' : ''}>참여율 점수 낮은 순</option>
+                <option value="growth_rate_desc" ${sortBy === 'growth_rate_desc' ? 'selected' : ''}>${periodLabel} 상승률 높은 순</option>
+                <option value="growth_diff_desc" ${sortBy === 'growth_diff_desc' ? 'selected' : ''}>${periodLabel} 상승량 높은 순</option>
+                <option value="level_desc" ${sortBy === 'level_desc' ? 'selected' : ''}>레벨 높은 순</option>
+              </select>
+            </div>
+
+            ${isAdmin() ? `
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openBulkClassEditModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight transition">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> 직업 일괄 수정
+                </button>
+                <button onclick="openAddMemberModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold transition">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> 길드원 추가
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Members Table -->
+        <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-zeus-elevated/80 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="px-4 py-3.5 w-10">#</th>
+                  <th class="px-4 py-3.5">닉네임 / 레벨</th>
+                  <th class="px-4 py-3.5">클래스</th>
+                  <th class="px-4 py-3.5">
+                    <div class="flex items-center gap-2">
+                      <span>전투력 (${periodLabel})</span>
+                      <button onclick="setPowerPeriod('${period === 'weekly' ? 'monthly' : 'weekly'}')" class="px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border text-[10px] text-zeus-goldLight hover:border-zeus-gold">
+                        ${period === 'weekly' ? '월간 보기' : '주간 보기'}
+                      </button>
+                    </div>
+                  </th>
+                  <th class="px-4 py-3.5 text-center">참여</th>
+                  <th class="px-4 py-3.5 text-center">AI 모드</th>
+                  <th class="px-4 py-3.5 text-center">미접속</th>
+                  <th class="px-4 py-3.5 text-center">참여 등급 / 점수</th>
+                  <th class="px-4 py-3.5 text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setOverviewFilter(key, val) {
+      uiState.overview[key] = val;
+      renderOverviewTab();
+    }
+
+    function setOverviewSearch(val) {
+      uiState.overview.search = val;
+      renderOverviewTab();
+    }
+
+    function setPowerPeriod(period) {
+      uiState.overview.powerPeriod = period;
+      renderOverviewTab();
+    }
+
+    function updateThreshold(val) {
+      appState.settings.threshold = Number(val);
+      saveState();
+      renderOverviewTab();
+    }
+
+    function toggleIncludeSiege(checked) {
+      appState.settings.includeSiege = Boolean(checked);
+      saveState();
+      renderOverviewTab();
+    }
+
+    // =========================================================================
+    // 9. MEMBER DETAIL & POWER TREND MODALS
+    // =========================================================================
+    function openMemberDetailModal(memberId) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      const st = calcMemberStats(m.id);
+
+      const contentCards = CONTENTS.map(c => {
+        const b = st.byContent[c] || { total: 0, present: 0, ai: 0, offline: 0 };
+        const pct = b.total > 0 ? Math.round((b.present / b.total) * 100) : null;
+        return `
+          <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-bold text-slate-200">${c}</span>
+              <span class="font-bold ${pct === null ? 'text-slate-500' : pct >= 80 ? 'text-emerald-400' : pct >= appState.settings.threshold ? 'text-amber-400' : 'text-rose-400'}">
+                ${pct === null ? '미집계' : `${pct}점`}
+              </span>
+            </div>
+            <div class="text-[11px] text-slate-400 flex gap-2">
+              <span>참여 <strong class="text-emerald-400">${b.present}</strong></span>
+              <span>AI <strong class="text-amber-400">${b.ai}</strong></span>
+              <span>미접속 <strong class="text-rose-400">${b.offline}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const historyRows = (appState.sessions || [])
+        .filter(s => s.records && s.records[m.id])
+        .slice(0, 15)
+        .map(s => {
+          const rec = s.records[m.id];
+          const badge = rec.status === 'present'
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">참여</span>'
+            : rec.status === 'ai'
+              ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
+              : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
+          return `
+            <tr class="border-t border-zeus-border/60 text-xs">
+              <td class="py-2 px-3 text-slate-400">${escapeHtml(s.date)}</td>
+              <td class="py-2 px-3 text-white font-medium">${escapeHtml(s.content)}</td>
+              <td class="py-2 px-3">${badge}</td>
+              <td class="py-2 px-3 text-slate-400">${escapeHtml(rec.rawText || '-')}</td>
+            </tr>
+          `;
+        }).join('');
+
+      openModal(`
+        <div class="p-6 space-y-5">
+          <div class="flex items-start justify-between border-b border-zeus-border pb-4">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-xl font-extrabold text-white">${escapeHtml(m.nickname)}</h3>
+                <span class="text-xs text-slate-400">Lv.${m.level}</span>
+                ${renderClassBadge(m.jobClass)}
+                ${renderGradeBadge(st)}
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${escapeHtml(m.guild)} · ${escapeHtml(m.role)} · 전투력 <strong class="text-zeus-goldLight">${formatNumber(m.power)}</strong></p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-bold text-slate-400 uppercase mb-2.5">5대 길드 콘텐츠별 참여 현황</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${contentCards}</div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="text-xs font-bold text-slate-400 uppercase">최근 출석 기록</h4>
+              <button onclick="openPowerTrendModal('${m.id}')" class="text-xs font-bold text-zeus-goldLight hover:underline flex items-center gap-1">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> 전투력 성장 추이 보기
+              </button>
+            </div>
+            <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-hidden">
+              <table class="w-full text-left">
+                <thead class="bg-zeus-elevated/60 text-[11px] text-slate-400">
+                  <tr>
+                    <th class="py-2 px-3">날짜</th>
+                    <th class="py-2 px-3">콘텐츠</th>
+                    <th class="py-2 px-3">판정</th>
+                    <th class="py-2 px-3">원본 표기</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${historyRows || '<tr><td colspan="4" class="py-6 text-center text-xs text-slate-500">출석 기록이 없습니다.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    function openPowerTrendModal(memberId, viewPeriod = 'all') {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      ensureMemberPowerHistory(m);
+
+      const weekly = calcPowerGrowth(m, 'weekly');
+      const monthly = calcPowerGrowth(m, 'monthly');
+      let pts = [...m.powerHistory];
+      if (viewPeriod !== 'all' && pts.length > 0) {
+        const cutoff = shiftDateStr(pts[pts.length - 1].date, viewPeriod === 'weekly' ? -7 : -30);
+        const filtered = pts.filter(p => p.date >= cutoff);
+        if (filtered.length >= 2) pts = filtered;
+      }
+
+      const svgW = 540, svgH = 180, padL = 56, padR = 20, padT = 20, padB = 30;
+      let chartSvg = '';
+      if (pts.length >= 2) {
+        const powers = pts.map(p => p.power);
+        const minP = Math.min(...powers);
+        const maxP = Math.max(...powers);
+        const range = Math.max(100, maxP - minP);
+        const plotW = svgW - padL - padR;
+        const plotH = svgH - padT - padB;
+
+        const coords = pts.map((p, i) => {
+          const x = padL + (i / (pts.length - 1)) * plotW;
+          const y = padT + plotH - ((p.power - minP) / range) * plotH;
+          return { x, y, ...p };
+        });
+        const polyline = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+        const areaPath = `M ${coords[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} ` +
+          coords.map(c => `L ${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ') +
+          ` L ${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+
+        chartSvg = `
+          <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-44">
+            <defs>
+              <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d4af37" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#d4af37" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="${padL}" y1="${padT}" x2="${svgW - padR}" y2="${padT}" stroke="#283142" stroke-dasharray="3,3" />
+            <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#283142" />
+            <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${formatNumber(maxP)}</text>
+            <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${formatNumber(minP)}</text>
+            <path d="${areaPath}" fill="url(#goldArea)" />
+            <polyline points="${polyline}" fill="none" stroke="#f3d576" stroke-width="2.5" stroke-linejoin="round" />
+            ${coords.map(c => `
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#0f131a" stroke="#f3d576" stroke-width="2">
+                <title>${c.date}: ${formatNumber(c.power)}</title>
+              </circle>
+            `).join('')}
+            <text x="${coords[0].x}" y="${svgH - 8}" text-anchor="start" fill="#94a3b8" font-size="10">${coords[0].date}</text>
+            <text x="${coords[coords.length - 1].x}" y="${svgH - 8}" text-anchor="end" fill="#94a3b8" font-size="10">${coords[coords.length - 1].date}</text>
+          </svg>
+        `;
+      } else {
+        chartSvg = `<div class="h-36 flex items-center justify-center text-xs text-slate-500">날짜별 투력 기록이 2건 이상 쌓이면 추이 그래프가 표시됩니다.</div>`;
+      }
+
+      const histList = [...m.powerHistory].reverse().map((h, idx, arr) => {
+        const prev = arr[idx + 1];
+        const diff = prev ? h.power - prev.power : 0;
+        return `
+          <tr class="border-t border-zeus-border/60 text-xs">
+            <td class="py-2 px-3 text-slate-300 font-mono">${escapeHtml(h.date)}</td>
+            <td class="py-2 px-3 font-mono font-bold text-zeus-goldLight">${formatNumber(h.power)}</td>
+            <td class="py-2 px-3 font-mono ${diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-500'}">
+              ${prev ? `${diff > 0 ? '+' : ''}${formatNumber(diff)}` : '-'}
+            </td>
+            ${isAdmin() ? `
+              <td class="py-2 px-3 text-right">
+                ${m.powerHistory.length > 1 ? `
+                  <button onclick="deletePowerSnapshot('${m.id}', '${escapeHtml(h.date)}')" class="text-rose-400 hover:text-rose-300 text-xs">삭제</button>
+                ` : ''}
+              </td>
+            ` : ''}
+          </tr>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="p-6 space-y-5">
+          <div class="flex items-start justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-5 h-5 text-zeus-gold"></i>
+                <span>${escapeHtml(m.nickname)} 전투력 성장 추이</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">현재 전투력: <strong class="text-zeus-goldLight">${formatNumber(m.power)}</strong></p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border">
+              <div class="text-xs text-slate-400">주간 (7일) 상승</div>
+              <div class="text-lg font-extrabold mt-1 ${weekly.hasData && weekly.diff >= 0 ? 'text-emerald-400' : 'text-slate-300'}">
+                ${weekly.hasData ? `${weekly.diff > 0 ? '+' : ''}${formatNumber(weekly.diff)} (${weekly.rate > 0 ? '+' : ''}${weekly.rate}%)` : '기록 부족'}
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border">
+              <div class="text-xs text-slate-400">월간 (30일) 상승</div>
+              <div class="text-lg font-extrabold mt-1 ${monthly.hasData && monthly.diff >= 0 ? 'text-zeus-goldLight' : 'text-slate-300'}">
+                ${monthly.hasData ? `${monthly.diff > 0 ? '+' : ''}${formatNumber(monthly.diff)} (${monthly.rate > 0 ? '+' : ''}${monthly.rate}%)` : '기록 부족'}
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-zeus-bg border border-zeus-border">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-300">기간별 변화 그래프</span>
+              <div class="inline-flex gap-1">
+                ${[
+                  { id: 'weekly', label: '주간' },
+                  { id: 'monthly', label: '월간' },
+                  { id: 'all', label: '전체' }
+                ].map(p => `
+                  <button onclick="openPowerTrendModal('${m.id}', '${p.id}')" class="px-2 py-0.5 rounded text-[11px] font-bold ${viewPeriod === p.id ? 'bg-zeus-gold text-zeus-bg' : 'bg-zeus-elevated text-slate-400 hover:text-white'}">${p.label}</button>
+                `).join('')}
+              </div>
+            </div>
+            ${chartSvg}
+          </div>
+
+          ${isAdmin() ? `
+            <form onsubmit="addPowerSnapshotFromModal(event, '${m.id}')" class="p-3.5 rounded-xl bg-zeus-elevated/60 border border-zeus-border flex flex-wrap items-end gap-2">
+              <div class="flex-1 min-w-[130px]">
+                <label class="block text-[11px] text-slate-400 mb-1">날짜 (과거 투력 입력 가능)</label>
+                <input id="snap-date" type="date" required value="${shiftDateStr(getTodayStr(), -7)}" class="w-full px-3 py-1.5 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-white" />
+              </div>
+              <div class="flex-1 min-w-[130px]">
+                <label class="block text-[11px] text-slate-400 mb-1">해당 날짜 전투력</label>
+                <input id="snap-power" type="number" required min="1" placeholder="예: 55000" class="w-full px-3 py-1.5 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-white" />
+              </div>
+              <button type="submit" class="px-4 py-1.5 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">스냅샷 추가</button>
+            </form>
+          ` : ''}
+
+          <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-hidden max-h-48 overflow-y-auto">
+            <table class="w-full text-left">
+              <thead class="bg-zeus-elevated/60 text-[11px] text-slate-400">
+                <tr>
+                  <th class="py-2 px-3">날짜</th>
+                  <th class="py-2 px-3">전투력</th>
+                  <th class="py-2 px-3">변동</th>
+                  ${isAdmin() ? '<th class="py-2 px-3 text-right">관리</th>' : ''}
+                </tr>
+              </thead>
+              <tbody>${histList}</tbody>
+            </table>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    function addPowerSnapshotFromModal(e, memberId) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      const date = document.getElementById('snap-date')?.value;
+      const power = Number(document.getElementById('snap-power')?.value || 0);
+      if (!date || power <= 0) return;
+      recordMemberPowerSnapshot(m, power, date);
+      const latest = m.powerHistory[m.powerHistory.length - 1];
+      if (latest && latest.date === date) m.power = power;
+      saveState();
+      showToast('투력 스냅샷이 기록되었습니다.', 'success');
+      openPowerTrendModal(memberId);
+      renderOverviewTab();
+    }
+
+    function deletePowerSnapshot(memberId, date) {
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m || !Array.isArray(m.powerHistory) || m.powerHistory.length <= 1) return;
+      m.powerHistory = m.powerHistory.filter(h => h.date !== date);
+      saveState();
+      openPowerTrendModal(memberId);
+      renderOverviewTab();
+    }
+
+    // =========================================================================
+    // 10. MEMBER ADD / EDIT / DELETE & BULK CLASS EDIT MODALS
+    // =========================================================================
+    function openAddMemberModal() {
+      if (!requireAdmin()) return;
+      openModal(`
+        <form onsubmit="submitAddMember(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-lg font-bold text-white">길드원 추가</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">닉네임 *</label>
+              <input id="add-nick" type="text" required class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">소속 길드</label>
+              <select id="add-guild" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white">
+                <option value="${GUILDS.THEON}">테온 (메인)</option>
+                <option value="${GUILDS.ELPIS}">엘피스 (서브)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">클래스</label>
+              <select id="add-class" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white">
+                ${CLASSES.map(c => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">직책</label>
+              <select id="add-role" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white">
+                ${ROLES.map(r => `<option value="${r}" ${r === '길드원' ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">레벨</label>
+              <input id="add-level" type="number" min="1" value="60" required class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">전투력</label>
+              <input id="add-power" type="number" min="0" value="50000" required class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-slate-200 text-sm font-semibold">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-sm font-extrabold">추가</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function submitAddMember(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const nickname = (document.getElementById('add-nick')?.value || '').trim();
+      const guild = document.getElementById('add-guild')?.value || GUILDS.THEON;
+      const jobClass = normalizeClass(document.getElementById('add-class')?.value || '미지정');
+      const role = document.getElementById('add-role')?.value || '길드원';
+      const level = Number(document.getElementById('add-level')?.value || 1);
+      const power = Number(document.getElementById('add-power')?.value || 0);
+
+      if (!nickname) return;
+      if (appState.members.some(m => m.nickname.toLowerCase() === nickname.toLowerCase())) {
+        showToast('이미 등록된 닉네임입니다.', 'error');
+        return;
+      }
+
+      const newMember = {
+        id: genId('m'),
+        nickname,
+        guild,
+        jobClass,
+        classVerified: jobClass !== '미지정',
+        role,
+        level,
+        power,
+        contribCur: 0,
+        contribTotal: 0,
+        powerHistory: [{ date: getTodayStr(), power }]
+      };
+      appState.members.push(newMember);
+      saveState();
+      closeModal();
+      showToast(`${nickname}님이 ${guild} 길드에 추가되었습니다.`, 'success');
+      renderAll();
+    }
+
+    function openEditMemberModal(memberId) {
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      openModal(`
+        <form onsubmit="submitEditMember(event, '${m.id}')" class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-lg font-bold text-white">길드원 정보 수정</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">닉네임</label>
+              <input id="edit-nick" type="text" required value="${escapeHtml(m.nickname)}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">소속 길드</label>
+              <select id="edit-guild" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white">
+                <option value="${GUILDS.THEON}" ${m.guild === GUILDS.THEON ? 'selected' : ''}>테온 (메인)</option>
+                <option value="${GUILDS.ELPIS}" ${m.guild === GUILDS.ELPIS ? 'selected' : ''}>엘피스 (서브)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">클래스</label>
+              <select id="edit-class" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white">
+                ${CLASSES.map(c => `<option value="${c}" ${normalizeClass(m.jobClass) === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">직책</label>
+              <select id="edit-role" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white">
+                ${ROLES.map(r => `<option value="${r}" ${m.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">레벨</label>
+              <input id="edit-level" type="number" min="1" required value="${m.level}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">전투력</label>
+              <input id="edit-power" type="number" min="0" required value="${m.power}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-slate-200 text-sm font-semibold">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-sm font-extrabold">저장</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+    }
+
+    function submitEditMember(e, memberId) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.nickname = (document.getElementById('edit-nick')?.value || m.nickname).trim();
+      m.guild = document.getElementById('edit-guild')?.value || m.guild;
+      m.jobClass = normalizeClass(document.getElementById('edit-class')?.value || m.jobClass);
+      m.classVerified = m.jobClass !== '미지정';
+      m.role = document.getElementById('edit-role')?.value || m.role;
+      m.level = Number(document.getElementById('edit-level')?.value || m.level);
+      const newPower = Number(document.getElementById('edit-power')?.value || m.power);
+      if (newPower !== m.power) {
+        m.power = newPower;
+        recordMemberPowerSnapshot(m, newPower, getTodayStr());
+      }
+      saveState();
+      closeModal();
+      showToast(`${m.nickname}님 정보가 수정되었습니다.`, 'success');
+      renderAll();
+    }
+
+    function confirmDeleteMember(memberId) {
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      openConfirmModal({
+        title: '길드원 삭제',
+        message: `${m.nickname} (${m.guild})님을 명단에서 삭제하시겠습니까?`,
+        confirmText: '삭제',
+        confirmStyle: 'danger',
+        onConfirm: () => {
+          appState.members = appState.members.filter(x => x.id !== memberId);
+          saveState();
+          showToast(`${m.nickname}님이 삭제되었습니다.`, 'info');
+          renderAll();
+        }
+      });
+    }
+
+    function openBulkClassEditModal() {
+      if (!requireAdmin()) return;
+      uiState.bulkClassDraft = {};
+      appState.members.forEach(m => {
+        uiState.bulkClassDraft[m.id] = normalizeClass(m.jobClass);
+      });
+      renderBulkClassModal();
+    }
+
+    function renderBulkClassModal() {
+      const members = [...appState.members].sort((a, b) => {
+        if (a.guild !== b.guild) return a.guild === GUILDS.THEON ? -1 : 1;
+        return b.power - a.power;
+      });
+      const rowsHtml = members.map(m => {
+        const cur = uiState.bulkClassDraft[m.id] || normalizeClass(m.jobClass);
+        return `
+          <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-white">${escapeHtml(m.nickname)}</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(m.guild)} · ${formatNumber(m.power)}</span>
+              </div>
+              ${renderClassBadge(cur)}
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${CLASSES.map(c => {
+                const active = cur === c;
+                return `<button type="button" onclick="setBulkClassDraft('${m.id}', '${c}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${active ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-elevated text-slate-300 border-zeus-border hover:border-slate-500'}">${CLASS_META[c].short}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="wand-2" class="w-5 h-5 text-zeus-gold"></i> 직업 일괄 수정
+              </h3>
+              <p class="text-xs text-slate-400">원하는 직업 버튼을 눌러 일괄 교정한 뒤 저장하세요. 저장된 직업은 AI 스캔 시에도 유지됩니다.</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">${rowsHtml}</div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-zeus-border">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-slate-200 text-sm font-semibold">취소</button>
+            <button onclick="saveBulkClassEdits()" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-sm font-extrabold">일괄 저장</button>
+          </div>
+        </div>
+      `, 'max-w-3xl');
+    }
+
+    function setBulkClassDraft(memberId, cls) {
+      uiState.bulkClassDraft[memberId] = cls;
+      renderBulkClassModal();
+    }
+
+    function saveBulkClassEdits() {
+      if (!requireAdmin()) return;
+      let changed = 0;
+      appState.members.forEach(m => {
+        const next = uiState.bulkClassDraft[m.id];
+        if (next && next !== m.jobClass) {
+          m.jobClass = next;
+          m.classVerified = next !== '미지정';
+          changed++;
+        }
+      });
+      saveState();
+      closeModal();
+      showToast(`${changed}명의 직업이 일괄 저장되었습니다.`, 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 11. TAB 2: SCREENSHOT AI VISION ANALYSIS & ATTENDANCE REGISTRATION
+    // =========================================================================
+    function renderScanTab() {
+      const container = document.getElementById('tab-scan');
+      if (!container) return;
+
+      const s = uiState.scan;
+      const sessionsHtml = (appState.sessions || []).length === 0 ? `
+        <div class="text-center py-8 text-xs text-slate-500">아직 등록된 출석 회차가 없습니다.</div>
+      ` : appState.sessions.map(sess => {
+        const recs = Object.values(sess.records || {});
+        const pCnt = recs.filter(r => r.status === 'present').length;
+        const aCnt = recs.filter(r => r.status === 'ai').length;
+        const oCnt = recs.filter(r => r.status === 'offline').length;
+        return `
+          <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-zeus-gold/15 text-zeus-goldLight text-xs font-bold">${escapeHtml(sess.content)}</span>
+                <span class="text-xs font-mono text-slate-300">${escapeHtml(sess.date)}</span>
+                <span class="text-xs text-slate-500">${escapeHtml(sess.guild || GUILDS.THEON)}</span>
+              </div>
+              ${sess.memo ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(sess.memo)}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span>참여 <strong class="text-emerald-400">${pCnt}</strong></span>
+              <span>AI <strong class="text-amber-400">${aCnt}</strong></span>
+              <span>미접속 <strong class="text-rose-400">${oCnt}</strong></span>
+              <button onclick="openSessionDetailModal('${sess.id}')" class="px-2.5 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 text-slate-200 font-semibold">명단</button>
+              ${isAdmin() ? `<button onclick="confirmDeleteSession('${sess.id}')" class="p-1 rounded-lg text-rose-400 hover:bg-rose-950/60"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (!isAdmin()) {
+        container.innerHTML = `
+          <div class="p-8 rounded-2xl bg-zeus-card border border-zeus-border text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-zeus-elevated border border-zeus-border mx-auto flex items-center justify-center">
+              <i data-lucide="lock" class="w-6 h-6 text-zeus-gold"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">관리자 전용 영역</h3>
+            <p class="text-xs text-slate-400">스크린샷 업로드, AI 자동 분석, 출석 회차 등록은 관리자 로그인 후 이용할 수 있습니다.</p>
+            <button onclick="openAdminLoginModal()" class="px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">관리자 로그인</button>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 회차 히스토리 (${appState.sessions.length}회)
+            </h3>
+            <div class="space-y-2">${sessionsHtml}</div>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const targetGuildMembers = appState.members.filter(m => m.guild === s.guild);
+      const scannedNickSet = new Set(s.parsedRows.map(r => r.nickname.trim().toLowerCase()));
+      const missingMembers = s.mode === 'ai' && s.parsedRows.length > 0
+        ? targetGuildMembers.filter(m => !scannedNickSet.has(m.nickname.trim().toLowerCase()))
+        : [];
+
+      const activeRows = s.mode === 'ai' ? s.parsedRows : s.manualRows;
+
+      const reviewTableHtml = activeRows.length === 0 ? '' : `
+        <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">분석 결과 검토 (${activeRows.length}명)</h4>
+              <p class="text-xs text-slate-400">판정 버튼 클릭으로 [참여 / AI / 미접속]을 즉시 수정할 수 있습니다.</p>
+            </div>
+            <button onclick="saveAttendanceSession()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 text-zeus-bg text-xs font-extrabold shadow">
+              ✓ 출석 회차 저장 및 투력/명단 반영
+            </button>
+          </div>
+
+          ${s.mode === 'ai' ? `
+            <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
+                <input type="checkbox" ${s.autoDeleteMissing ? 'checked' : ''} onchange="toggleAutoDeleteMissing(this.checked)" class="w-4 h-4 accent-rose-500" />
+                <span>스크린샷에 없는 기존 ${escapeHtml(s.guild)} 길드원 자동 삭제 (${missingMembers.length}명 감지)</span>
+              </label>
+              ${s.autoDeleteMissing && missingMembers.length > 0 ? `
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${missingMembers.map(mm => {
+                    const kept = s.excludedDeleteIds.includes(mm.id);
+                    return `
+                      <button type="button" onclick="toggleKeepMissingMember('${mm.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${kept ? 'bg-slate-800 text-slate-300 border-slate-600 line-through' : 'bg-rose-950/70 text-rose-300 border-rose-500/50 hover:bg-rose-900/70'}" title="클릭하여 삭제 예외(유지) 전환">
+                        ${escapeHtml(mm.nickname)} ${kept ? '(유지됨)' : '✕ 삭제예정'}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+                <p class="text-[11px] text-slate-500">※ 캡처가 잘려 누락된 인원은 닉네임을 클릭하면 이번 저장에서 삭제되지 않고 유지됩니다.</p>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <div class="overflow-x-auto rounded-xl border border-zeus-border">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-zeus-elevated/80 text-slate-400">
+                <tr>
+                  <th class="px-3 py-2.5">닉네임</th>
+                  <th class="px-3 py-2.5">레벨</th>
+                  <th class="px-3 py-2.5">전투력</th>
+                  <th class="px-3 py-2.5">클래스</th>
+                  <th class="px-3 py-2.5 text-center">출석 판정</th>
+                  <th class="px-3 py-2.5">원본 표기</th>
+                  <th class="px-3 py-2.5 text-right">제외</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${activeRows.map((row, idx) => {
+                  const stBtn = row.status === 'present'
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
+                    : row.status === 'ai'
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                      : 'bg-rose-500/20 text-rose-300 border-rose-500/50';
+                  const stText = row.status === 'present' ? '참여 (접속중)' : row.status === 'ai' ? '미참여 (AI)' : '미참여 (미접속)';
+                  return `
+                    <tr class="border-t border-zeus-border/60">
+                      <td class="px-3 py-2 font-bold text-white">
+                        ${escapeHtml(row.nickname)}
+                        ${!row.matchedMemberId ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px]">신규</span>' : ''}
+                      </td>
+                      <td class="px-3 py-2 text-slate-300">Lv.${row.level}</td>
+                      <td class="px-3 py-2 font-mono text-zeus-goldLight">${formatNumber(row.power)}</td>
+                      <td class="px-3 py-2">
+                        <div class="flex items-center gap-1.5">
+                          <select onchange="updateScanRowClass(${idx}, this.value)" class="px-2 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-[11px] text-slate-200">
+                            ${CLASSES.map(c => `<option value="${c}" ${normalizeClass(row.jobClass) === c ? 'selected' : ''}>${c}</option>`).join('')}
+                          </select>
+                          ${row.classSource === 'kept' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">유지</span>' : '<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 text-[10px]">AI</span>'}
+                        </div>
+                      </td>
+                      <td class="px-3 py-2 text-center">
+                        <button type="button" onclick="cycleScanRowStatus(${idx})" class="px-2.5 py-1 rounded-lg border font-bold transition ${stBtn}">${stText}</button>
+                      </td>
+                      <td class="px-3 py-2 text-slate-400">${escapeHtml(row.rawText || '-')}</td>
+                      <td class="px-3 py-2 text-right">
+                        <button type="button" onclick="removeScanRow(${idx})" class="text-slate-500 hover:text-rose-400">✕</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
+              <button onclick="setScanMode('ai')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition ${s.mode === 'ai' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📸 AI 스크린샷 자동 분석</button>
+              <button onclick="setScanMode('manual')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition ${s.mode === 'manual' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">✍️ 수동 출석 체크</button>
+            </div>
+            ${getGeminiApiKey() ? `
+              <span class="text-xs text-emerald-400 flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> API 키 저장됨 (내 브라우저 전용)
+              </span>
+            ` : `
+              <span class="text-xs text-amber-400 flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> AI 분석을 위해 아래에 API 키를 입력해 주세요
+              </span>
+            `}
+          </div>
+
+          ${s.mode === 'ai' && !getGeminiApiKey() ? `
+            <div class="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <input id="scan-gemini-key" type="password" placeholder="Gemini API 키 입력 (본인 브라우저에만 저장되며 외부에 노출되지 않음)" class="flex-1 px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+              <button type="button" onclick="saveGeminiApiKey('scan-gemini-key')" class="px-4 py-2 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold whitespace-nowrap">API 키 저장</button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">대상 길드</label>
+              <select onchange="updateScanMeta('guild', this.value)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white">
+                <option value="${GUILDS.THEON}" ${s.guild === GUILDS.THEON ? 'selected' : ''}>테온 (메인)</option>
+                <option value="${GUILDS.ELPIS}" ${s.guild === GUILDS.ELPIS ? 'selected' : ''}>엘피스 (서브)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">진행 날짜</label>
+              <input type="date" value="${escapeHtml(s.date)}" onchange="updateScanMeta('date', this.value)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">길드 콘텐츠</label>
+              <select onchange="updateScanMeta('content', this.value)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white">
+                ${CONTENTS.map(c => `<option value="${c}" ${s.content === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">회차 메모 (선택)</label>
+              <input type="text" value="${escapeHtml(s.memo)}" oninput="uiState.scan.memo = this.value" placeholder="예: 일요일 저녁 레이드" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white" />
+            </div>
+          </div>
+
+          ${s.mode === 'ai' ? `
+            <div
+              ondragover="event.preventDefault(); this.classList.add('border-zeus-gold')"
+              ondragleave="this.classList.remove('border-zeus-gold')"
+              ondrop="handleScreenshotDrop(event)"
+              class="p-6 rounded-2xl border-2 border-dashed border-zeus-border bg-zeus-bg/60 text-center space-y-3 transition"
+            >
+              <i data-lucide="image-plus" class="w-9 h-9 text-zeus-gold mx-auto"></i>
+              <div>
+                <p class="text-sm font-bold text-white">길드원 목록 스크린샷을 여러 장 드래그하거나 선택하세요</p>
+                <p class="text-xs text-slate-400 mt-1">접속 중 = 참여 · AI Mode / 시간 표시 = 미참여 자동 분류 · 중복 닉네임 자동 병합</p>
+              </div>
+              <div class="flex justify-center gap-2">
+                <label class="cursor-pointer px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white">
+                  이미지 파일 선택
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleScreenshotFiles(this.files)" />
+                </label>
+                ${s.files.length > 0 ? `
+                  <button type="button" onclick="clearUploadedScreenshots()" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-300">전체 비우기</button>
+                ` : ''}
+              </div>
+
+              ${s.files.length > 0 ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-left">
+                  ${s.files.map(f => `
+                    <div class="relative group rounded-xl overflow-hidden border border-zeus-border bg-zeus-card">
+                      <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" class="w-full h-24 object-cover" />
+                      <button type="button" onclick="removeUploadedFile('${f.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs hover:bg-rose-600">✕</button>
+                      <div class="px-2 py-1 text-[10px] text-slate-400 truncate">${escapeHtml(f.name)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="pt-2">
+                  <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-50 text-zeus-bg text-sm font-extrabold shadow gold-glow">
+                    ${s.analyzing ? '⏳ AI가 스크린샷을 분석하는 중...' : `✨ AI 자동 분석 실행 (${s.files.length}장)`}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="flex items-center justify-between p-4 rounded-xl bg-zeus-bg border border-zeus-border">
+              <span class="text-xs text-slate-300">현재 ${escapeHtml(s.guild)} 길드원 명단을 불러와 수동으로 출석을 체크합니다.</span>
+              <button type="button" onclick="loadManualRows()" class="px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">명단 불러오기</button>
+            </div>
+          `}
+        </div>
+
+        ${reviewTableHtml}
+
+        <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 회차 히스토리 (${appState.sessions.length}회)
+          </h3>
+          <div class="space-y-2">${sessionsHtml}</div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setScanMode(mode) {
+      uiState.scan.mode = mode;
+      if (mode === 'manual' && uiState.scan.manualRows.length === 0) {
+        loadManualRows();
+      } else {
+        renderScanTab();
+      }
+    }
+
+    function updateScanMeta(key, val) {
+      uiState.scan[key] = val;
+      if (key === 'guild' && uiState.scan.mode === 'manual') {
+        loadManualRows();
+      } else {
+        renderScanTab();
+      }
+    }
+
+    function loadManualRows() {
+      const targetMembers = appState.members
+        .filter(m => m.guild === uiState.scan.guild)
+        .sort((a, b) => b.power - a.power);
+      uiState.scan.manualRows = targetMembers.map(m => ({
+        nickname: m.nickname,
+        level: m.level,
+        power: m.power,
+        role: m.role,
+        jobClass: normalizeClass(m.jobClass),
+        classSource: 'kept',
+        status: 'present',
+        rawText: '수동 체크',
+        matchedMemberId: m.id
+      }));
+      renderScanTab();
+    }
+
+    function handleScreenshotDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-zeus-gold');
+      if (e.dataTransfer?.files) handleScreenshotFiles(e.dataTransfer.files);
+    }
+
+    function handleScreenshotFiles(fileList) {
+      if (!requireAdmin()) return;
+      const arr = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (arr.length === 0) return;
+
+      let loaded = 0;
+      arr.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result);
+          const base64 = dataUrl.split(',')[1] || '';
+          uiState.scan.files.push({
+            id: genId('img'),
+            name: file.name,
+            dataUrl,
+            base64,
+            mimeType: file.type || 'image/jpeg'
+          });
+          loaded++;
+          if (loaded === arr.length) renderScanTab();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeUploadedFile(id) {
+      uiState.scan.files = uiState.scan.files.filter(f => f.id !== id);
+      renderScanTab();
+    }
+
+    function clearUploadedScreenshots() {
+      uiState.scan.files = [];
+      uiState.scan.parsedRows = [];
+      uiState.scan.excludedDeleteIds = [];
+      renderScanTab();
+    }
+
+    async function callGeminiVisionWithFallback(apiKey, promptText, files) {
+      const candidateModels = [
+        'gemini-3.5-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-flash-latest',
+        'gemini-3.0-flash',
+        'gemini-2.5-flash'
+      ];
+
+      const parts = [{ text: promptText }];
+      files.forEach(f => {
+        parts.push({
+          inline_data: {
+            mime_type: f.mimeType,
+            data: f.base64
+          }
+        });
+      });
+
+      const body = JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: 'application/json'
+        }
+      });
+
+      const triedModels = new Set();
+      let lastErr = '';
+
+      async function tryInvokeModel(modelName) {
+        const cleanName = String(modelName || '').replace(/^models\//, '').trim();
+        if (!cleanName || triedModels.has(cleanName)) return null;
+        triedModels.add(cleanName);
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body
+        });
+
+        if (res.ok) {
+          const json = await res.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text;
+          lastErr = `${cleanName}: 빈 응답이 반환되었습니다.`;
+          return null;
+        }
+
+        const errBody = await res.text();
+        lastErr = `${cleanName} (${res.status}): ${errBody.slice(0, 180)}`;
+        if (res.status === 401 || res.status === 403) {
+          throw new Error(lastErr);
+        }
+        return null;
+      }
+
+      for (const model of candidateModels) {
+        try {
+          const result = await tryInvokeModel(model);
+          if (result) return result;
+        } catch (err) {
+          throw err;
+        }
+      }
+
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (listRes.ok) {
+          const listJson = await listRes.json();
+          const excludePattern = /(embedding|tts|audio|imagen|veo|aqa|robotics|computer-use)/i;
+          const discovered = (listJson.models || [])
+            .filter(m =>
+              (m.supportedGenerationMethods || []).includes('generateContent') &&
+              /gemini/i.test(m.name || '') &&
+              !excludePattern.test(m.name || '')
+            )
+            .map(m => String(m.name).replace(/^models\//, ''))
+            .sort((a, b) => {
+              const isFlashA = /flash/i.test(a) ? 1 : 0;
+              const isFlashB = /flash/i.test(b) ? 1 : 0;
+              if (isFlashA !== isFlashB) return isFlashB - isFlashA;
+              const verA = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+              const verB = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+              return verB - verA;
+            });
+
+          for (const modelName of discovered.slice(0, 6)) {
+            const result = await tryInvokeModel(modelName);
+            if (result) return result;
+          }
+        }
+      } catch (e) {
+        if (!lastErr) lastErr = e.message || String(e);
+      }
+
+      throw new Error(lastErr || 'Gemini API 호출에 실패했습니다.');
+    }
+
+    async function runAiScreenshotAnalysis() {
+      if (!requireAdmin()) return;
+      if (uiState.scan.files.length === 0) {
+        showToast('먼저 스크린샷 이미지를 업로드해 주세요.', 'warning');
+        return;
+      }
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('Gemini API 키가 설정되지 않았습니다.', 'error');
+        return;
+      }
+
+      uiState.scan.analyzing = true;
+      renderScanTab();
+
+      const prompt = `당신은 모바일 MMORPG '제우스: 오만의 신' 길드원 목록 스크린샷 분석기입니다.
+첨부된 모든 스크린샷에서 길드원 행을 빠짐없이 추출하여 JSON 배열로만 반환하세요.
+
+각 객체 형식:
+{
+  "nickname": "닉네임 (Lv.XX 제외, 순수 닉네임만)",
+  "level": 숫자,
+  "power": 숫자 (콤마 제거한 전투력 정수),
+  "role": "길드장" | "부길드장" | "길드원",
+  "jobClass": "나이트" | "버서커" | "어쌔신" | "레인저" | "엘리멘탈리스트" | "오라클" | "블레스드" | "아티산" | "미지정",
+  "status": "present" | "ai" | "offline",
+  "rawText": "우측 접속 상태 원본 텍스트 (예: 접속 중, AI Mode, 1시간 전, 7분 전)"
+}
+
+규칙:
+- status 판정:
+  - "접속 중" -> "present"
+  - "AI Mode" -> "ai"
+  - 그 외 시간 표시(예: "7분 전", "1시간 전", "1일 전") -> "offline"
+- jobClass 판별 (행 맨 왼쪽 무기 아이콘 기준):
+  1) "나이트": 한손검+대형방패
+  2) "버서커": 대검+완갑
+  3) "어쌔신": 단검+사슬검
+  4) "레인저": 활+조준경
+  5) "엘리멘탈리스트": 지팡이+마법서
+  6) "오라클": 보주+팔찌
+  7) "블레스드": 철퇴+소형방패
+  8) "아티산": 망치+천칭
+  ※ 주의: 왼쪽 무기 아이콘이 보이면 최대한 위 8종 중 가장 일치하는 클래스로 판별하고, 아이콘이 완전히 잘렸거나 아예 보이지 않을 때만 "미지정"으로 반환하세요.
+- 같은 닉네임이 여러 장에 걸쳐 중복 등장하면 하나만 남기세요.
+- JSON 배열 외에 어떠한 설명이나 마크다운도 출력하지 마세요.`;
+
+      try {
+        const rawText = await callGeminiVisionWithFallback(apiKey, prompt, uiState.scan.files);
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+        const parsed = JSON.parse(cleaned);
+        if (!Array.isArray(parsed)) throw new Error('AI 응답이 배열 형식이 아닙니다.');
+
+        const dedup = new Map();
+        parsed.forEach(item => {
+          const nick = String(item.nickname || '').trim();
+          if (!nick) return;
+          const key = nick.toLowerCase();
+          const existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === key);
+
+          let finalClass = normalizeClass(item.jobClass);
+          let classSource = 'ai';
+          if (existingMember && normalizeClass(existingMember.jobClass) !== '미지정') {
+            finalClass = normalizeClass(existingMember.jobClass);
+            classSource = 'kept';
+          } else if (KNOWN_CLASS_CORRECTIONS[nick]) {
+            finalClass = KNOWN_CLASS_CORRECTIONS[nick];
+            classSource = 'kept';
+          }
+
+          let status = item.status;
+          const rawSt = String(item.rawText || '');
+          if (rawSt.includes('접속 중') || rawSt.includes('접속중')) status = 'present';
+          else if (rawSt.toLowerCase().includes('ai')) status = 'ai';
+          else if (!['present', 'ai', 'offline'].includes(status)) status = 'offline';
+
+          dedup.set(key, {
+            nickname: existingMember ? existingMember.nickname : nick,
+            level: Number(item.level) || existingMember?.level || 1,
+            power: Number(String(item.power || 0).replace(/,/g, '')) || existingMember?.power || 0,
+            role: ROLES.includes(item.role) ? item.role : (existingMember?.role || '길드원'),
+            jobClass: finalClass,
+            classSource,
+            status,
+            rawText: rawSt || (status === 'present' ? '접속 중' : status === 'ai' ? 'AI Mode' : '미접속'),
+            matchedMemberId: existingMember ? existingMember.id : null
+          });
+        });
+
+        uiState.scan.parsedRows = Array.from(dedup.values()).sort((a, b) => b.power - a.power);
+        uiState.scan.excludedDeleteIds = [];
+        showToast(`총 ${uiState.scan.parsedRows.length}명의 데이터를 분석했습니다.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(`AI 분석 실패: ${err.message}`, 'error');
+      } finally {
+        uiState.scan.analyzing = false;
+        renderScanTab();
+      }
+    }
+
+    function toggleAutoDeleteMissing(checked) {
+      uiState.scan.autoDeleteMissing = Boolean(checked);
+      renderScanTab();
+    }
+
+    function toggleKeepMissingMember(memberId) {
+      const idx = uiState.scan.excludedDeleteIds.indexOf(memberId);
+      if (idx >= 0) uiState.scan.excludedDeleteIds.splice(idx, 1);
+      else uiState.scan.excludedDeleteIds.push(memberId);
+      renderScanTab();
+    }
+
+    function updateScanRowClass(idx, val) {
+      const rows = uiState.scan.mode === 'ai' ? uiState.scan.parsedRows : uiState.scan.manualRows;
+      if (!rows[idx]) return;
+      rows[idx].jobClass = normalizeClass(val);
+      rows[idx].classSource = 'kept';
+    }
+
+    function cycleScanRowStatus(idx) {
+      const rows = uiState.scan.mode === 'ai' ? uiState.scan.parsedRows : uiState.scan.manualRows;
+      if (!rows[idx]) return;
+      const order = ['present', 'ai', 'offline'];
+      const next = order[(order.indexOf(rows[idx].status) + 1) % order.length];
+      rows[idx].status = next;
+      renderScanTab();
+    }
+
+    function removeScanRow(idx) {
+      const rows = uiState.scan.mode === 'ai' ? uiState.scan.parsedRows : uiState.scan.manualRows;
+      rows.splice(idx, 1);
+      renderScanTab();
+    }
+
+    function saveAttendanceSession() {
+      if (!requireAdmin()) return;
+      const s = uiState.scan;
+      const rows = s.mode === 'ai' ? s.parsedRows : s.manualRows;
+      if (rows.length === 0) {
+        showToast('저장할 출석 데이터가 없습니다.', 'warning');
+        return;
+      }
+
+      const records = {};
+      const scannedNickSet = new Set();
+
+      rows.forEach(row => {
+        const key = row.nickname.trim().toLowerCase();
+        scannedNickSet.add(key);
+        let member = appState.members.find(m => m.nickname.trim().toLowerCase() === key);
+        if (!member) {
+          member = {
+            id: genId('m'),
+            nickname: row.nickname.trim(),
+            guild: s.guild,
+            level: Number(row.level || 1),
+            role: ROLES.includes(row.role) ? row.role : '길드원',
+            power: Number(row.power || 0),
+            jobClass: normalizeClass(row.jobClass),
+            classVerified: normalizeClass(row.jobClass) !== '미지정',
+            contribCur: 0,
+            contribTotal: 0,
+            powerHistory: [{ date: s.date, power: Number(row.power || 0) }]
+          };
+          appState.members.push(member);
+        } else {
+          member.level = Number(row.level || member.level);
+          member.role = ROLES.includes(row.role) ? row.role : member.role;
+          const newPower = Number(row.power || member.power);
+          member.power = newPower;
+          recordMemberPowerSnapshot(member, newPower, s.date);
+          if (row.jobClass && row.jobClass !== '미지정') {
+            member.jobClass = normalizeClass(row.jobClass);
+            member.classVerified = true;
+          }
+        }
+        records[member.id] = { status: row.status, rawText: row.rawText || '' };
+      });
+
+      let deletedNames = [];
+      if (s.mode === 'ai' && s.autoDeleteMissing) {
+        const toDelete = appState.members.filter(m =>
+          m.guild === s.guild &&
+          !scannedNickSet.has(m.nickname.trim().toLowerCase()) &&
+          !s.excludedDeleteIds.includes(m.id)
+        );
+        if (toDelete.length > 0) {
+          deletedNames = toDelete.map(m => m.nickname);
+          const delIds = new Set(toDelete.map(m => m.id));
+          appState.members = appState.members.filter(m => !delIds.has(m.id));
+          appState.swapHistory.unshift({
+            id: genId('log'),
+            date: s.date,
+            type: 'auto_cleanup',
+            summary: `[자동 정리] ${s.guild} 스크린샷 미포함 ${deletedNames.length}명 삭제: ${deletedNames.join(', ')}`
+          });
+        }
+      }
+
+      appState.sessions.unshift({
+        id: genId('sess'),
+        date: s.date,
+        content: s.content,
+        guild: s.guild,
+        memo: s.memo.trim(),
+        records
+      });
+
+      s.parsedRows = [];
+      s.files = [];
+      s.excludedDeleteIds = [];
+      s.memo = '';
+
+      saveState();
+      const extraMsg = deletedNames.length > 0 ? ` (미포함 ${deletedNames.length}명 자동 정리)` : '';
+      showToast(`${s.content} 출석 회차가 저장되었습니다.${extraMsg}`, 'success');
+      renderAll();
+    }
+
+    function openSessionDetailModal(sessionId) {
+      const sess = appState.sessions.find(x => x.id === sessionId);
+      if (!sess) return;
+      const entries = Object.entries(sess.records || {}).map(([mid, rec]) => {
+        const m = appState.members.find(x => x.id === mid);
+        return { name: m ? m.nickname : '(삭제된 인원)', ...rec };
+      });
+
+      const listHtml = entries.map(e => {
+        const badge = e.status === 'present'
+          ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">참여</span>'
+          : e.status === 'ai'
+            ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
+            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
+        return `
+          <tr class="border-t border-zeus-border/60 text-xs">
+            <td class="py-2 px-3 font-bold text-white">${escapeHtml(e.name)}</td>
+            <td class="py-2 px-3">${badge}</td>
+            <td class="py-2 px-3 text-slate-400">${escapeHtml(e.rawText || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-lg font-bold text-white">${escapeHtml(sess.content)} (${escapeHtml(sess.date)})</h3>
+              <p class="text-xs text-slate-400">${escapeHtml(sess.guild || GUILDS.THEON)} · ${escapeHtml(sess.memo || '메모 없음')}</p>
+            </div>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-hidden max-h-[60vh] overflow-y-auto">
+            <table class="w-full text-left">
+              <thead class="bg-zeus-elevated/60 text-[11px] text-slate-400">
+                <tr>
+                  <th class="py-2 px-3">닉네임</th>
+                  <th class="py-2 px-3">판정</th>
+                  <th class="py-2 px-3">원본 표기</th>
+                </tr>
+              </thead>
+              <tbody>${listHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function confirmDeleteSession(sessionId) {
+      if (!requireAdmin()) return;
+      openConfirmModal({
+        title: '출석 회차 삭제',
+        message: '이 출석 기록을 삭제하시겠습니까? 삭제 시 전체 참여율 점수가 재계산됩니다.',
+        confirmText: '삭제',
+        confirmStyle: 'danger',
+        onConfirm: () => {
+          appState.sessions = appState.sessions.filter(s => s.id !== sessionId);
+          saveState();
+          showToast('출석 회차가 삭제되었습니다.', 'info');
+          renderAll();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 12. TAB 3: GUILD RAID SKILL DISTRIBUTION
+    // =========================================================================
+    function getActiveSkillRound() {
+      let round = appState.skillRounds.find(r => r.id === appState.activeSkillRoundId);
+      if (!round) {
+        round = appState.skillRounds[0];
+        appState.activeSkillRoundId = round.id;
+      }
+      if (!round.distributions) round.distributions = {};
+      return round;
+    }
+
+    function renderSkillsTab() {
+      const container = document.getElementById('tab-skills');
+      if (!container) return;
+
+      const round = getActiveSkillRound();
+      const theonMembers = appState.members
+        .filter(m => m.guild === GUILDS.THEON)
+        .sort((a, b) => b.power - a.power);
+
+      const byClass = {};
+      CLASSES.forEach(c => { byClass[c] = []; });
+      theonMembers.forEach(m => {
+        const cls = normalizeClass(m.jobClass);
+        byClass[cls].push(m);
+      });
+
+      const activeClasses = CLASSES.filter(c => byClass[c].length > 0);
+      const classCardsHtml = activeClasses.map(cls => {
+        const list = byClass[cls];
+        const nextIdx = list.findIndex(m => !round.distributions[m.id]?.received);
+        const nextMember = nextIdx >= 0 ? list[nextIdx] : null;
+        const selected = uiState.skills.classFilter === cls;
+        return `
+          <div onclick="setSkillClassFilter('${cls}')" class="cursor-pointer p-3.5 rounded-2xl bg-zeus-card border transition ${selected ? 'border-zeus-gold gold-glow' : 'border-zeus-border hover:border-slate-600'}">
+            <div class="flex items-center justify-between mb-2">
+              ${renderClassBadge(cls)}
+              <span class="text-xs text-slate-400">${list.length}명</span>
+            </div>
+            ${nextMember ? `
+              <div class="text-[11px] text-slate-400">다음 1순위 (클래스 ${nextIdx + 1}위)</div>
+              <div class="flex items-baseline justify-between mt-0.5">
+                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(nextMember.nickname)}</span>
+                <span class="text-xs font-mono font-bold text-zeus-goldLight">${formatNumber(nextMember.power)}</span>
+              </div>
+              ${isAdmin() ? `
+                <button type="button" onclick="event.stopPropagation(); toggleSkillReceived('${nextMember.id}')" class="mt-2.5 w-full py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-zeus-goldLight text-xs font-bold transition">
+                  ✓ 분배 완료 처리
+                </button>
+              ` : ''}
+            ` : `
+              <div class="text-xs font-bold text-emerald-400 py-2">✓ 전원 분배 완료</div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      const q = uiState.skills.search.trim().toLowerCase();
+      const renderMemberRow = (m, rankNum, isNextInClass) => {
+        const dist = round.distributions[m.id] || { received: false, date: '', memo: '' };
+        const st = calcMemberStats(m.id);
+        return `
+          <tr class="border-t border-zeus-border/60 ${dist.received ? 'bg-emerald-950/15' : 'hover:bg-zeus-elevated/40'}">
+            <td class="px-4 py-3 font-mono font-bold text-xs ${rankNum === 1 ? 'text-zeus-goldLight' : 'text-slate-400'}">${rankNum}위</td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-white">${escapeHtml(m.nickname)}</span>
+                <span class="text-[11px] text-slate-500">Lv.${m.level}</span>
+                ${isNextInClass ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/20 text-zeus-goldLight text-[10px] font-extrabold border border-zeus-gold/40">다음 1순위</span>' : ''}
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              ${isAdmin() ? `
+                <select onchange="updateMemberClass('${m.id}', this.value)" class="px-2 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-slate-200">
+                  ${CLASSES.map(c => `<option value="${c}" ${normalizeClass(m.jobClass) === c ? 'selected' : ''}>${c}</option>`).join('')}
+                </select>
+              ` : renderClassBadge(m.jobClass)}
+            </td>
+            <td class="px-4 py-3">
+              <button onclick="openPowerTrendModal('${m.id}')" class="font-mono font-bold text-zeus-goldLight hover:underline">${formatNumber(m.power)}</button>
+            </td>
+            <td class="px-4 py-3 text-center">${renderGradeBadge(st)}</td>
+            <td class="px-4 py-3 text-center">
+              ${isAdmin() ? `
+                <button onclick="toggleSkillReceived('${m.id}')" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${dist.received ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-zeus-gold'}">
+                  ${dist.received ? '✓ 분배 완료' : '미수령 (클릭 완료)'}
+                </button>
+              ` : `
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${dist.received ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">
+                  ${dist.received ? '✓ 분배 완료' : '대기 중'}
+                </span>
+              `}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-400 font-mono">${escapeHtml(dist.date || '-')}</td>
+            <td class="px-4 py-3">
+              ${isAdmin() ? `
+                <input type="text" value="${escapeHtml(dist.memo || '')}" onchange="updateSkillMemo('${m.id}', this.value)" placeholder="스킬명 / 메모 입력" class="w-full min-w-[140px] px-2.5 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-slate-200 focus:outline-none focus:border-zeus-gold" />
+              ` : `<span class="text-xs text-slate-400">${escapeHtml(dist.memo || '-')}</span>`}
+            </td>
+          </tr>
+        `;
+      };
+
+      let tablesSectionHtml = '';
+      if (uiState.skills.classFilter !== 'ALL') {
+        const cls = uiState.skills.classFilter;
+        const list = (byClass[cls] || []).filter(m => !q || m.nickname.toLowerCase().includes(q));
+        const firstUnreceivedId = list.find(m => !round.distributions[m.id]?.received)?.id;
+        tablesSectionHtml = `
+          <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-zeus-elevated/80 text-xs text-slate-400">
+                  <tr>
+                    <th class="px-4 py-3">${escapeHtml(cls)} 순위</th>
+                    <th class="px-4 py-3">닉네임</th>
+                    <th class="px-4 py-3">클래스</th>
+                    <th class="px-4 py-3">전투력</th>
+                    <th class="px-4 py-3 text-center">참여 등급</th>
+                    <th class="px-4 py-3 text-center">분배 상태</th>
+                    <th class="px-4 py-3">분배일</th>
+                    <th class="px-4 py-3">스킬명 / 메모</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map((m, i) => renderMemberRow(m, i + 1, m.id === firstUnreceivedId)).join('') || '<tr><td colspan="8" class="py-10 text-center text-xs text-slate-500">해당 클래스 인원이 없습니다.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (uiState.skills.viewMode === 'grouped') {
+        tablesSectionHtml = activeClasses.map(cls => {
+          const list = byClass[cls].filter(m => !q || m.nickname.toLowerCase().includes(q));
+          if (list.length === 0) return '';
+          const firstUnreceivedId = list.find(m => !round.distributions[m.id]?.received)?.id;
+          return `
+            <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+              <div class="px-4 py-3 bg-zeus-elevated/70 border-b border-zeus-border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  ${renderClassBadge(cls)}
+                  <span class="text-xs text-slate-400">${list.length}명 · 클래스 내 고투력 순</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                  <thead class="bg-zeus-bg/60 text-xs text-slate-400">
+                    <tr>
+                      <th class="px-4 py-2.5 w-16">순위</th>
+                      <th class="px-4 py-2.5">닉네임</th>
+                      <th class="px-4 py-2.5">클래스</th>
+                      <th class="px-4 py-2.5">전투력</th>
+                      <th class="px-4 py-2.5 text-center">참여 등급</th>
+                      <th class="px-4 py-2.5 text-center">분배 상태</th>
+                      <th class="px-4 py-2.5">분배일</th>
+                      <th class="px-4 py-2.5">스킬명 / 메모</th>
+                    </tr>
+                  </thead>
+                  <tbody>${list.map((m, i) => renderMemberRow(m, i + 1, m.id === firstUnreceivedId)).join('')}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const list = theonMembers.filter(m => !q || m.nickname.toLowerCase().includes(q));
+        tablesSectionHtml = `
+          <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-zeus-elevated/80 text-xs text-slate-400">
+                  <tr>
+                    <th class="px-4 py-3">전체 순위</th>
+                    <th class="px-4 py-3">닉네임</th>
+                    <th class="px-4 py-3">클래스</th>
+                    <th class="px-4 py-3">전투력</th>
+                    <th class="px-4 py-3 text-center">참여 등급</th>
+                    <th class="px-4 py-3 text-center">분배 상태</th>
+                    <th class="px-4 py-3">분배일</th>
+                    <th class="px-4 py-3">스킬명 / 메모</th>
+                  </tr>
+                </thead>
+                <tbody>${list.map((m, i) => renderMemberRow(m, i + 1, false)).join('')}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <select onchange="selectSkillRound(this.value)" class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm font-bold text-zeus-goldLight">
+                ${appState.skillRounds.map(r => `<option value="${r.id}" ${r.id === round.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
+              </select>
+              ${isAdmin() ? `
+                <button onclick="openNewSkillRoundModal()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white">+ 새 회차 시작</button>
+                <button onclick="openBulkClassEditModal()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight">직업 일괄 수정</button>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
+                <button onclick="setSkillViewMode('grouped')" class="px-3 py-1 rounded-lg text-xs font-bold ${uiState.skills.viewMode === 'grouped' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">클래스별 묶어보기</button>
+                <button onclick="setSkillViewMode('flat')" class="px-3 py-1 rounded-lg text-xs font-bold ${uiState.skills.viewMode === 'flat' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">전체 투력순</button>
+              </div>
+              <input type="text" value="${escapeHtml(uiState.skills.search)}" oninput="uiState.skills.search = this.value; renderSkillsTab()" placeholder="닉네임 검색" class="w-32 sm:w-40 px-3 py-1.5 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setSkillClassFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${uiState.skills.classFilter === 'ALL' ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-slate-500'}">전체 클래스 (${theonMembers.length})</button>
+            ${activeClasses.map(c => `
+              <button onclick="setSkillClassFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${uiState.skills.classFilter === c ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-slate-500'}">${CLASS_META[c].short} (${byClass[c].length})</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${classCardsHtml}</div>
+
+        <div class="space-y-4">${tablesSectionHtml}</div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setSkillClassFilter(cls) {
+      uiState.skills.classFilter = cls;
+      renderSkillsTab();
+    }
+
+    function setSkillViewMode(mode) {
+      uiState.skills.viewMode = mode;
+      uiState.skills.classFilter = 'ALL';
+      renderSkillsTab();
+    }
+
+    function selectSkillRound(id) {
+      appState.activeSkillRoundId = id;
+      saveState();
+      renderSkillsTab();
+    }
+
+    function toggleSkillReceived(memberId) {
+      if (!requireAdmin()) return;
+      const round = getActiveSkillRound();
+      const cur = round.distributions[memberId] || { received: false, date: '', memo: '' };
+      cur.received = !cur.received;
+      cur.date = cur.received ? getTodayStr() : '';
+      round.distributions[memberId] = cur;
+      saveState();
+      renderSkillsTab();
+    }
+
+    function updateSkillMemo(memberId, memo) {
+      if (!requireAdmin()) return;
+      const round = getActiveSkillRound();
+      const cur = round.distributions[memberId] || { received: false, date: '', memo: '' };
+      cur.memo = memo;
+      round.distributions[memberId] = cur;
+      saveState();
+    }
+
+    function updateMemberClass(memberId, cls) {
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.jobClass = normalizeClass(cls);
+      m.classVerified = m.jobClass !== '미지정';
+      saveState();
+      showToast(`${m.nickname}님의 클래스가 ${m.jobClass}(으)로 변경되었습니다.`, 'success');
+      renderSkillsTab();
+    }
+
+    function openNewSkillRoundModal() {
+      if (!requireAdmin()) return;
+      const nextNum = appState.skillRounds.length + 1;
+      openModal(`
+        <form onsubmit="submitNewSkillRound(event)" class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-lg font-bold text-white">새 길드레이드 스킬 분배 회차</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">회차 이름</label>
+            <input id="new-round-name" type="text" required value="${nextNum}회차 길드레이드 스킬 분배" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-slate-200 text-sm font-semibold">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-sm font-extrabold">생성</button>
+          </div>
+        </form>
+      `, 'max-w-md');
+    }
+
+    function submitNewSkillRound(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const name = (document.getElementById('new-round-name')?.value || '').trim();
+      if (!name) return;
+      const newRound = { id: genId('round'), name, createdAt: getTodayStr(), distributions: {} };
+      appState.skillRounds.unshift(newRound);
+      appState.activeSkillRoundId = newRound.id;
+      saveState();
+      closeModal();
+      showToast(`'${name}'이(가) 생성되었습니다.`, 'success');
+      renderSkillsTab();
+    }
+
+    // =========================================================================
+    // 13. TAB 4: THEON <-> ELPIS SWAP CENTER
+    // =========================================================================
+    function renderSwapTab() {
+      const container = document.getElementById('tab-swap');
+      if (!container) return;
+
+      const theonList = appState.members
+        .filter(m => m.guild === GUILDS.THEON)
+        .map(m => ({ m, st: calcMemberStats(m.id) }))
+        .sort((a, b) => (a.st.score ?? 999) - (b.st.score ?? 999));
+
+      const elpisList = appState.members
+        .filter(m => m.guild === GUILDS.ELPIS)
+        .map(m => ({ m, st: calcMemberStats(m.id) }))
+        .sort((a, b) => b.m.power - a.m.power);
+
+      const selTheon = appState.members.find(m => m.id === uiState.swap.selectedTheonId && m.guild === GUILDS.THEON);
+      const selElpis = appState.members.find(m => m.id === uiState.swap.selectedElpisId && m.guild === GUILDS.ELPIS);
+
+      const renderCard = ({ m, st }, guildType) => {
+        const isSelected = guildType === 'theon'
+          ? uiState.swap.selectedTheonId === m.id
+          : uiState.swap.selectedElpisId === m.id;
+        return `
+          <div onclick="${isAdmin() ? `selectSwapMember('${guildType}', '${m.id}')` : ''}" class="p-3.5 rounded-xl border transition ${isAdmin() ? 'cursor-pointer' : ''} ${isSelected ? 'bg-zeus-gold/15 border-zeus-gold gold-glow' : 'bg-zeus-bg border-zeus-border hover:border-slate-600'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-bold text-sm text-white truncate">${escapeHtml(m.nickname)}</span>
+                ${renderClassBadge(m.jobClass, true)}
+              </div>
+              ${renderGradeBadge(st)}
+            </div>
+            <div class="flex items-center justify-between text-xs text-slate-400 mt-1.5">
+              <span>Lv.${m.level} · ${escapeHtml(m.role)}</span>
+              <span class="font-mono font-bold text-zeus-goldLight">${formatNumber(m.power)}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      const historyHtml = (appState.swapHistory || []).length === 0 ? `
+        <div class="text-center py-6 text-xs text-slate-500">아직 인원 교체 또는 자동 정리 이력이 없습니다.</div>
+      ` : appState.swapHistory.map(h => `
+        <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-200">${escapeHtml(h.summary)}</span>
+          <span class="text-slate-500 font-mono shrink-0">${escapeHtml(h.date)}</span>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 flex-wrap justify-center md:justify-start">
+            <div class="px-4 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm">
+              <span class="text-xs text-slate-400 mr-1.5">테온 선택:</span>
+              <strong class="text-white">${selTheon ? escapeHtml(selTheon.nickname) : '선택 안 됨'}</strong>
+            </div>
+            <i data-lucide="arrow-left-right" class="w-5 h-5 text-zeus-gold"></i>
+            <div class="px-4 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm">
+              <span class="text-xs text-slate-400 mr-1.5">엘피스 선택:</span>
+              <strong class="text-indigo-300">${selElpis ? escapeHtml(selElpis.nickname) : '선택 안 됨'}</strong>
+            </div>
+          </div>
+
+          ${isAdmin() ? `
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="executeSwapMembers()" ${!(selTheon && selElpis) ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-40 text-zeus-bg text-xs font-extrabold shadow">
+                🔄 1:1 맞교체 실행
+              </button>
+              ${selTheon && !selElpis ? `
+                <button onclick="moveSingleMember('${selTheon.id}', '${GUILDS.ELPIS}')" class="px-4 py-2.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">엘피스로 단독 이동</button>
+              ` : ''}
+              ${!selTheon && selElpis ? `
+                <button onclick="moveSingleMember('${selElpis.id}', '${GUILDS.THEON}')" class="px-4 py-2.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">테온으로 단독 이동</button>
+              ` : ''}
+            </div>
+          ` : `
+            <span class="text-xs text-slate-400">🔒 인원 교체는 관리자만 실행할 수 있습니다.</span>
+          `}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-zeus-border">
+              <h3 class="text-sm font-extrabold text-zeus-goldLight">테온 길드 (${theonList.length}명)</h3>
+              <span class="text-[11px] text-slate-400">참여율 점수 낮은 순 정렬</span>
+            </div>
+            <div class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+              ${theonList.map(x => renderCard(x, 'theon')).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-zeus-border">
+              <h3 class="text-sm font-extrabold text-indigo-300">엘피스 길드 (${elpisList.length}명)</h3>
+              <span class="text-[11px] text-slate-400">전투력 높은 순 정렬</span>
+            </div>
+            <div class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+              ${elpisList.map(x => renderCard(x, 'elpis')).join('') || '<div class="py-10 text-center text-xs text-slate-500">엘피스 인원이 없습니다.</div>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="scroll-text" class="w-4 h-4 text-zeus-gold"></i> 교체 및 자동 정리 이력
+          </h3>
+          <div class="space-y-2">${historyHtml}</div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectSwapMember(guildType, memberId) {
+      if (!requireAdmin()) return;
+      if (guildType === 'theon') {
+        uiState.swap.selectedTheonId = uiState.swap.selectedTheonId === memberId ? null : memberId;
+      } else {
+        uiState.swap.selectedElpisId = uiState.swap.selectedElpisId === memberId ? null : memberId;
+      }
+      renderSwapTab();
+    }
+
+    function executeSwapMembers() {
+      if (!requireAdmin()) return;
+      const t = appState.members.find(m => m.id === uiState.swap.selectedTheonId);
+      const e = appState.members.find(m => m.id === uiState.swap.selectedElpisId);
+      if (!t || !e) return;
+
+      t.guild = GUILDS.ELPIS;
+      e.guild = GUILDS.THEON;
+      appState.swapHistory.unshift({
+        id: genId('swap'),
+        date: getTodayStr(),
+        type: 'swap',
+        summary: `[1:1 맞교체] 테온(${t.nickname}) ↔ 엘피스(${e.nickname})`
+      });
+      uiState.swap.selectedTheonId = null;
+      uiState.swap.selectedElpisId = null;
+      saveState();
+      showToast(`${t.nickname} ↔ ${e.nickname} 맞교체가 완료되었습니다.`, 'success');
+      renderAll();
+    }
+
+    function moveSingleMember(memberId, targetGuild) {
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      const prev = m.guild;
+      m.guild = targetGuild;
+      appState.swapHistory.unshift({
+        id: genId('move'),
+        date: getTodayStr(),
+        type: 'move',
+        summary: `[단독 이동] ${m.nickname}: ${prev} → ${targetGuild}`
+      });
+      uiState.swap.selectedTheonId = null;
+      uiState.swap.selectedElpisId = null;
+      saveState();
+      showToast(`${m.nickname}님이 ${targetGuild}(으)로 이동되었습니다.`, 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // 14. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAuthConfig();
+      loadState();
+      renderAll();
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
