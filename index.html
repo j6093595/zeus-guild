@@ -163,15 +163,15 @@
         </div>
       </div>
 
-      <!-- 4 Main Navigation Tabs -->
+      <!-- 5 Main Navigation Tabs -->
       <nav class="flex gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" id="main-tabs">
         <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>종합 현황 & 참여율</span>
         </button>
-        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="camera" class="w-4 h-4"></i>
-          <span>스크린샷 분석 & 출석</span>
+        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>일정 · 회칙 · 불참신청</span>
         </button>
         <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="swords" class="w-4 h-4"></i>
@@ -181,9 +181,9 @@
           <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
           <span>테온 ↔ 엘피스 교체 센터</span>
         </button>
-        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          <span>일정 · 회칙 · 불참신청</span>
+        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span>스크린샷 분석 & 출석</span>
         </button>
       </nav>
     </div>
@@ -192,10 +192,10 @@
   <!-- Main Content Area -->
   <main class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <section id="tab-overview" class="tab-panel space-y-6"></section>
-    <section id="tab-scan" class="tab-panel hidden space-y-6"></section>
+    <section id="tab-guide" class="tab-panel hidden space-y-6"></section>
     <section id="tab-skills" class="tab-panel hidden space-y-6"></section>
     <section id="tab-swap" class="tab-panel hidden space-y-6"></section>
-    <section id="tab-guide" class="tab-panel hidden space-y-6"></section>
+    <section id="tab-scan" class="tab-panel hidden space-y-6"></section>
   </main>
 
   <script>
