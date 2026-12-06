@@ -36,10 +36,56 @@
     };
   </script>
   <style>
+    html {
+      font-size: 17.5px;
+    }
+    html[data-font-scale="normal"] {
+      font-size: 16px;
+    }
+    html[data-font-scale="large"] {
+      font-size: 17.5px;
+    }
+    html[data-font-scale="xlarge"] {
+      font-size: 19px;
+    }
+    @media (max-width: 639px) {
+      html,
+      html[data-font-scale="large"] {
+        font-size: 16.5px;
+      }
+      html[data-font-scale="normal"] {
+        font-size: 15px;
+      }
+      html[data-font-scale="xlarge"] {
+        font-size: 18px;
+      }
+    }
+    /* 아주 작은 px 고정 라벨과 보조 텍스트 가독성 향상 */
+    html .text-\[9px\] {
+      font-size: 0.69rem !important;
+      line-height: 1.05rem !important;
+    }
+    html .text-\[10px\] {
+      font-size: 0.74rem !important;
+      line-height: 1.12rem !important;
+    }
+    html .text-\[11px\] {
+      font-size: 0.79rem !important;
+      line-height: 1.2rem !important;
+    }
+    html .text-xs {
+      font-size: 0.82rem !important;
+      line-height: 1.26rem !important;
+    }
+    html[data-font-scale="normal"] .text-xs {
+      font-size: 0.76rem !important;
+      line-height: 1.14rem !important;
+    }
     body {
       background-color: #0f131a;
       color: #e2e8f0;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      line-height: 1.55;
     }
     ::-webkit-scrollbar {
       width: 8px;
@@ -86,7 +132,7 @@
 
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 bg-zeus-bg/90 backdrop-blur-md border-b border-zeus-border">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-3">
         <!-- Brand -->
         <div class="flex items-center gap-3">
@@ -104,6 +150,11 @@
 
         <!-- Sync Status & Auth Controls -->
         <div class="flex flex-wrap items-center gap-2">
+          <div id="font-scale-controls" class="inline-flex items-center rounded-lg bg-zeus-card border border-zeus-border p-0.5 text-[11px]" title="글자 크기 조절 (내 브라우저 저장)">
+            <button type="button" data-font-btn="normal" onclick="setFontScale('normal')" class="px-2 py-1 rounded-md font-bold text-slate-400 hover:text-white transition">보통</button>
+            <button type="button" data-font-btn="large" onclick="setFontScale('large')" class="px-2 py-1 rounded-md font-bold bg-zeus-gold text-zeus-bg transition">크게</button>
+            <button type="button" data-font-btn="xlarge" onclick="setFontScale('xlarge')" class="px-2 py-1 rounded-md font-bold text-slate-400 hover:text-white transition">특대</button>
+          </div>
           <div id="sync-status" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-slate-300">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="sync-text">로컬 저장됨</span>
@@ -139,7 +190,7 @@
   </header>
 
   <!-- Main Content Area -->
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+  <main class="max-w-[1520px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <section id="tab-overview" class="tab-panel space-y-6"></section>
     <section id="tab-scan" class="tab-panel hidden space-y-6"></section>
     <section id="tab-skills" class="tab-panel hidden space-y-6"></section>
@@ -155,11 +206,13 @@
       STATE: 'zeus_guild_dashboard_state_v2',
       AUTH: 'zeus_guild_dashboard_auth_v3',
       GEMINI_KEY: 'zeus_guild_dashboard_gemini_key',
+      GEMINI_MODEL_CACHE: 'zeus_guild_gemini_best_model_v1',
       SESSION_ADMIN: 'zeus_admin_session',
       MY_MEMBER_ID: 'zeus_guild_my_member_id_v1',
       COMMUNITY: 'zeus_guild_community_state_v1',
       MY_CHEERS: 'zeus_guild_my_cheers_v1',
-      CLIENT_TOKEN: 'zeus_guild_client_token_v1'
+      CLIENT_TOKEN: 'zeus_guild_client_token_v1',
+      FONT_SCALE: 'zeus_guild_font_scale_v1'
     };
 
     function safeLsGet(key, fallback = null) {
@@ -181,6 +234,35 @@
       try {
         localStorage.removeItem(key);
       } catch (e) {}
+    }
+
+    function applyFontScaleUi(scale) {
+      const valid = ['normal', 'large', 'xlarge'].includes(scale) ? scale : 'large';
+      if (document.documentElement) {
+        document.documentElement.setAttribute('data-font-scale', valid);
+      }
+      document.querySelectorAll('[data-font-btn]').forEach(btn => {
+        if (btn.getAttribute('data-font-btn') === valid) {
+          btn.classList.add('bg-zeus-gold', 'text-zeus-bg');
+          btn.classList.remove('text-slate-400', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-zeus-gold', 'text-zeus-bg');
+          btn.classList.add('text-slate-400', 'hover:text-white');
+        }
+      });
+      return valid;
+    }
+
+    function initFontScale() {
+      const saved = safeLsGet(STORAGE_KEYS.FONT_SCALE, 'large');
+      applyFontScaleUi(saved);
+    }
+
+    function setFontScale(scale) {
+      const valid = applyFontScaleUi(scale);
+      safeLsSet(STORAGE_KEYS.FONT_SCALE, valid);
+      const label = valid === 'normal' ? '보통' : valid === 'xlarge' ? '특대' : '크게';
+      showToast(`글자 크기를 '${label}'로 변경했습니다.`, 'info');
     }
 
     function getBrowserClientToken() {
@@ -701,6 +783,8 @@
         jsonInput: '',
         files: [],
         analyzing: false,
+        fastMode: true,
+        analyzeStatus: '',
         parsedRows: [],
         manualRows: []
       },
@@ -1245,6 +1329,7 @@
         return;
       }
       localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
+      safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_CACHE);
       showToast('Gemini API 키가 내 브라우저에 저장되었습니다.', 'success');
       renderScanTab();
     }
@@ -1252,6 +1337,7 @@
     function clearGeminiApiKey() {
       if (!requireAdmin()) return;
       localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+      safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_CACHE);
       const inp = document.getElementById('sec-gemini-key');
       if (inp) inp.value = '';
       showToast('저장된 Gemini API 키가 삭제되었습니다.', 'info');
@@ -1992,9 +2078,10 @@
         let skillSubText = '';
         if (pinnedMember.guild === GUILDS.THEON) {
           const myCls = normalizeClass(pinnedMember.jobClass);
-          const sameCls = appState.members
-            .filter(m => m.guild === GUILDS.THEON && normalizeClass(m.jobClass) === myCls)
-            .sort((a, b) => b.power - a.power);
+          const sameCls = sortMembersForSkillClass(
+            appState.members.filter(m => m.guild === GUILDS.THEON && normalizeClass(m.jobClass) === myCls),
+            activeRound
+          );
           const clsRank = sameCls.findIndex(m => m.id === pinnedMember.id) + 1;
           const dist = activeRound.distributions?.[pinnedMember.id];
           if (dist?.received) {
@@ -2413,7 +2500,7 @@
         ${mvpPodiumHtml}
 
         <!-- Left Growth Sidebar (Top 10 / 정체 10) + Right Main Table -->
-        <div class="grid grid-cols-1 lg:grid-cols-[268px_minmax(0,1fr)] xl:grid-cols-[296px_minmax(0,1fr)] gap-5 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-[292px_minmax(0,1fr)] xl:grid-cols-[324px_minmax(0,1fr)] gap-5 items-start">
           <!-- Left Sidebar: Growth Rate Top 10 & Stagnant 10 -->
           <aside class="space-y-4 min-w-0">
             <!-- Mobile Collapse Header -->
@@ -3541,7 +3628,7 @@
                       <td class="px-3 py-2 font-bold text-white">
                         ${escapeHtml(row.nickname)}
                         ${!row.matchedMemberId ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px]">신규</span>' : ''}
-                        ${(() => { const ab = getAbsenceForMemberOnDate(row.nickname, s.date, s.content); return ab ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px]" title="사전 공유: ${escapeHtml(ab.reason || '사유 미기재')}">📩 사전공유</span>` : ''; })()}
+                        ${(() => { const ab = getAbsenceForMemberOnDate(row.nickname, s.date, s.content); return ab ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px]" title="사전 공유 (${ab.expectedStatus === 'ai' ? 'AI 모드 예정' : ab.expectedStatus === 'late' ? '지각 예정' : '불참'})">📩 사전공유</span>` : ''; })()}
                       </td>
                       <td class="px-3 py-2 text-slate-300">Lv.${row.level}</td>
                       <td class="px-3 py-2 font-mono text-zeus-goldLight">${formatNumber(row.power)}</td>
@@ -3682,9 +3769,16 @@
                     </div>
                   `).join('')}
                 </div>
-                <div class="pt-2">
-                  <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-50 text-zeus-bg text-sm font-extrabold shadow gold-glow">
-                    ${s.analyzing ? '⏳ AI가 스크린샷을 분석하는 중...' : `✨ AI 자동 분석 실행 (${s.files.length}장)`}
+                <div class="pt-2 flex flex-col items-center gap-2">
+                  <div class="inline-flex items-center gap-2 text-[11px]">
+                    <div class="inline-flex rounded-lg bg-zeus-card p-0.5 border border-zeus-border">
+                      <button type="button" onclick="setScanFastMode(true)" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${s.fastMode ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'text-slate-400 hover:text-white'}">⚡ 고속 (병렬·추천)</button>
+                      <button type="button" onclick="setScanFastMode(false)" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${!s.fastMode ? 'bg-zeus-gold/25 text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">🔍 정밀 (심층 추론)</button>
+                    </div>
+                    <span class="text-slate-500 hidden sm:inline">${s.fastMode ? '이미지 자동 경량화 + 장별 병렬 분석' : '신규 아이콘 판별이 까다로울 때 사용'}</span>
+                  </div>
+                  <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-60 text-zeus-bg text-sm font-extrabold shadow gold-glow">
+                    <span id="scan-analyze-btn-label">${s.analyzing ? escapeHtml(s.analyzeStatus || '⏳ AI가 스크린샷을 분석하는 중...') : `${s.fastMode ? '⚡ 고속' : '🔍 정밀'} AI 자동 분석 실행 (${s.files.length}장)`}</span>
                   </button>
                 </div>
               ` : ''}
@@ -3956,71 +4050,144 @@
       renderScanTab();
     }
 
-    async function callGeminiVisionWithFallback(apiKey, promptText, files) {
-      const candidateModels = [
-        'gemini-3.5-flash',
-        'gemini-3.5-flash-lite',
-        'gemini-flash-latest',
-        'gemini-3.0-flash',
-        'gemini-2.5-flash'
-      ];
+    function setScanFastMode(enabled) {
+      uiState.scan.fastMode = Boolean(enabled);
+      renderScanTab();
+    }
 
+    function updateAnalyzeStatusLabel(text) {
+      uiState.scan.analyzeStatus = text;
+      const el = document.getElementById('scan-analyze-btn-label');
+      if (el) el.textContent = text;
+    }
+
+    function optimizeImageForVision(fileObj, maxWidth = 1440, quality = 0.88) {
+      if (!fileObj || !fileObj.dataUrl) return Promise.resolve(fileObj);
+      if (typeof Image === 'undefined' || typeof document === 'undefined') return Promise.resolve(fileObj);
+      // Skip tiny JPEGs already under ~220KB
+      if (fileObj.mimeType === 'image/jpeg' && (fileObj.base64?.length || 0) < 300000) {
+        return Promise.resolve(fileObj);
+      }
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const origW = img.naturalWidth || img.width;
+            const origH = img.naturalHeight || img.height;
+            if (!origW || !origH) return resolve(fileObj);
+            const scale = origW > maxWidth ? (maxWidth / origW) : 1;
+            const targetW = Math.max(1, Math.round(origW * scale));
+            const targetH = Math.max(1, Math.round(origH * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx2d = canvas.getContext('2d');
+            if (!ctx2d) return resolve(fileObj);
+            ctx2d.drawImage(img, 0, 0, targetW, targetH);
+            const jpegUrl = canvas.toDataURL('image/jpeg', quality);
+            const jpegB64 = jpegUrl.split(',')[1] || '';
+            if (jpegB64 && jpegB64.length < (fileObj.base64?.length || Infinity)) {
+              resolve({ ...fileObj, mimeType: 'image/jpeg', base64: jpegB64 });
+            } else {
+              resolve(fileObj);
+            }
+          } catch (e) {
+            resolve(fileObj);
+          }
+        };
+        img.onerror = () => resolve(fileObj);
+        img.src = fileObj.dataUrl;
+      });
+    }
+
+    function buildGeminiVisionBody(promptText, files, disableThinking) {
       const parts = [{ text: promptText }];
       files.forEach(f => {
         parts.push({
           inline_data: {
-            mime_type: f.mimeType,
+            mime_type: f.mimeType || 'image/jpeg',
             data: f.base64
           }
         });
       });
+      const generationConfig = {
+        temperature: 0.1,
+        responseMimeType: 'application/json'
+      };
+      if (disableThinking) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+      return JSON.stringify({ contents: [{ parts }], generationConfig });
+    }
 
-      const body = JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: 'application/json'
-        }
-      });
+    async function callGeminiVisionWithFallback(apiKey, promptText, files, opts = {}) {
+      const { fastMode = true, preferredModel = '' } = opts;
+      const cached = preferredModel || safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
+      const baseCandidates = [
+        'gemini-2.5-flash',
+        'gemini-2.5-flash-lite',
+        'gemini-flash-latest',
+        'gemini-3.5-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.0-flash'
+      ];
+      const candidateModels = cached
+        ? [cached, ...baseCandidates.filter(m => m !== cached)]
+        : baseCandidates;
 
       const triedModels = new Set();
       let lastErr = '';
+      let sawRateLimit = false;
+
+      async function invokeRaw(cleanName, disableThinking) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: buildGeminiVisionBody(promptText, files, disableThinking)
+        });
+        if (res.ok) {
+          const json = await res.json();
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) {
+            safeLsSet(STORAGE_KEYS.GEMINI_MODEL_CACHE, cleanName);
+            return { ok: true, text, model: cleanName };
+          }
+          return { ok: false, status: 200, err: `${cleanName}: 빈 응답이 반환되었습니다.` };
+        }
+        const errBody = await res.text();
+        return { ok: false, status: res.status, err: `${cleanName} (${res.status}): ${errBody.slice(0, 180)}` };
+      }
 
       async function tryInvokeModel(modelName) {
         const cleanName = String(modelName || '').replace(/^models\//, '').trim();
         if (!cleanName || triedModels.has(cleanName)) return null;
         triedModels.add(cleanName);
 
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body
-        });
-
-        if (res.ok) {
-          const json = await res.json();
-          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return text;
-          lastErr = `${cleanName}: 빈 응답이 반환되었습니다.`;
-          return null;
+        const wantsNoThink = Boolean(fastMode) && /2\.5|3\.|flash-latest/i.test(cleanName);
+        let attempt = await invokeRaw(cleanName, wantsNoThink);
+        // If model rejects thinkingConfig with HTTP 400, immediately retry once without it
+        if (!attempt.ok && attempt.status === 400 && wantsNoThink && /thinking/i.test(attempt.err)) {
+          attempt = await invokeRaw(cleanName, false);
         }
+        if (attempt.ok) return { text: attempt.text, model: attempt.model };
 
-        const errBody = await res.text();
-        lastErr = `${cleanName} (${res.status}): ${errBody.slice(0, 180)}`;
-        if (res.status === 401 || res.status === 403) {
+        lastErr = attempt.err;
+        if (attempt.status === 401 || attempt.status === 403) {
           throw new Error(lastErr);
+        }
+        if (attempt.status === 429) {
+          sawRateLimit = true;
+        }
+        if (cleanName === cached && attempt.status === 404) {
+          safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_CACHE);
         }
         return null;
       }
 
       for (const model of candidateModels) {
-        try {
-          const result = await tryInvokeModel(model);
-          if (result) return result;
-        } catch (err) {
-          throw err;
-        }
+        const result = await tryInvokeModel(model);
+        if (result) return result;
       }
 
       try {
@@ -4053,7 +4220,16 @@
         if (!lastErr) lastErr = e.message || String(e);
       }
 
-      throw new Error(lastErr || 'Gemini API 호출에 실패했습니다.');
+      const err = new Error(lastErr || 'Gemini API 호출에 실패했습니다.');
+      err.isRateLimit = sawRateLimit;
+      throw err;
+    }
+
+    function parseVisionJsonArray(rawText) {
+      const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed)) throw new Error('AI 응답이 배열 형식이 아닙니다.');
+      return parsed;
     }
 
     const CLASS_ICON_PROMPT_GUIDE = `- jobClass 정밀 판별 (행 맨 왼쪽 아이콘의 "배경 계열 문양" + "중앙 무기 실루엣"을 함께 확인):
@@ -4111,20 +4287,95 @@ ${CLASS_ICON_PROMPT_GUIDE}
 - 같은 닉네임이 여러 장에 걸쳐 중복 등장하면 하나만 남기세요.
 - JSON 배열 외에 어떠한 설명이나 마크다운도 출력하지 마세요.`;
 
-      try {
-        const rawText = await callGeminiVisionWithFallback(apiKey, prompt, uiState.scan.files);
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-        if (!Array.isArray(parsed)) throw new Error('AI 응답이 배열 형식이 아닙니다.');
+      const fastMode = Boolean(uiState.scan.fastMode);
+      const totalFiles = uiState.scan.files.length;
+      const startedAt = Date.now();
+      let doneCount = 0;
+      let phaseLabel = '이미지 최적화 중...';
+      const elapsedSec = () => ((Date.now() - startedAt) / 1000).toFixed(1);
+      const refreshLabel = () => {
+        if (doneCount > 0 || phaseLabel.includes('병렬')) {
+          updateAnalyzeStatusLabel(`⏳ ${phaseLabel} (${doneCount}/${totalFiles}장 · ${elapsedSec()}초)`);
+        } else {
+          updateAnalyzeStatusLabel(`⏳ ${phaseLabel} (${elapsedSec()}초)`);
+        }
+      };
+      refreshLabel();
+      const progressTimer = setInterval(refreshLabel, 250);
 
-        uiState.scan.parsedRows = normalizeScannedItems(parsed);
+      try {
+        const optimizedFiles = await Promise.all(
+          uiState.scan.files.map(f => optimizeImageForVision(f, 1440, 0.88))
+        );
+
+        let allItems = [];
+        let usedModel = '';
+
+        if (fastMode && optimizedFiles.length >= 2) {
+          phaseLabel = '고속 병렬 분석 중';
+          refreshLabel();
+          try {
+            let activeModel = safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
+            const remaining = [...optimizedFiles];
+            // If no cached model yet, resolve once on first image so parallel calls never repeat 404 probes
+            if (!activeModel) {
+              const firstFile = remaining.shift();
+              const firstRes = await callGeminiVisionWithFallback(apiKey, prompt, [firstFile], { fastMode: true });
+              activeModel = firstRes.model;
+              usedModel = firstRes.model;
+              allItems.push(...parseVisionJsonArray(firstRes.text));
+              doneCount++;
+              refreshLabel();
+            }
+            // Process remaining images concurrently in chunks of up to 4
+            const CONCURRENCY = 4;
+            for (let i = 0; i < remaining.length; i += CONCURRENCY) {
+              const chunk = remaining.slice(i, i + CONCURRENCY);
+              const results = await Promise.all(chunk.map(async f => {
+                const res = await callGeminiVisionWithFallback(apiKey, prompt, [f], { fastMode: true, preferredModel: activeModel });
+                doneCount++;
+                refreshLabel();
+                return res;
+              }));
+              results.forEach(r => {
+                usedModel = r.model || usedModel;
+                allItems.push(...parseVisionJsonArray(r.text));
+              });
+            }
+          } catch (parErr) {
+            if (parErr && parErr.isRateLimit) {
+              // Rate limit fallback: send all optimized images in a single batched call
+              phaseLabel = '요청 한도 감지 · 일괄 분석으로 전환';
+              doneCount = 0;
+              refreshLabel();
+              const batchRes = await callGeminiVisionWithFallback(apiKey, prompt, optimizedFiles, { fastMode: true });
+              usedModel = batchRes.model;
+              allItems = parseVisionJsonArray(batchRes.text);
+              doneCount = totalFiles;
+            } else {
+              throw parErr;
+            }
+          }
+        } else {
+          phaseLabel = fastMode ? '고속 분석 중' : '정밀 분석 중';
+          refreshLabel();
+          const res = await callGeminiVisionWithFallback(apiKey, prompt, optimizedFiles, { fastMode });
+          usedModel = res.model;
+          allItems = parseVisionJsonArray(res.text);
+          doneCount = totalFiles;
+        }
+
+        uiState.scan.parsedRows = normalizeScannedItems(allItems);
         uiState.scan.excludedDeleteIds = [];
-        showToast(`총 ${uiState.scan.parsedRows.length}명의 데이터를 분석했습니다.`, 'success');
+        const modelTag = usedModel ? ` · ${usedModel}` : '';
+        showToast(`총 ${uiState.scan.parsedRows.length}명 분석 완료 (${elapsedSec()}초${modelTag})`, 'success');
       } catch (err) {
         console.error(err);
         showToast(`AI 분석 실패: ${err.message}`, 'error');
       } finally {
+        clearInterval(progressTimer);
         uiState.scan.analyzing = false;
+        uiState.scan.analyzeStatus = '';
         renderScanTab();
       }
     }
@@ -4607,7 +4858,10 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           .sort((a, b) => b.power - a.power);
         const nextByClass = [];
         CLASSES.filter(c => c !== '미지정').forEach(cls => {
-          const list = theonSorted.filter(m => normalizeClass(m.jobClass) === cls);
+          const list = sortMembersForSkillClass(
+            theonSorted.filter(m => normalizeClass(m.jobClass) === cls),
+            round
+          );
           if (list.length === 0) return;
           const next = list.find(m => !round.distributions?.[m.id]?.received);
           if (next) {
@@ -4884,6 +5138,16 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
     // =========================================================================
     // 12. TAB 3: GUILD RAID SKILL DISTRIBUTION
     // =========================================================================
+    function sortMembersForSkillClass(list, round) {
+      const dists = round?.distributions || {};
+      return [...(list || [])].sort((a, b) => {
+        const da = dists[a.id]?.deprioritized ? 1 : 0;
+        const db = dists[b.id]?.deprioritized ? 1 : 0;
+        if (da !== db) return da - db;
+        return Number(b.power || 0) - Number(a.power || 0);
+      });
+    }
+
     function getActiveSkillRound() {
       let round = appState.skillRounds.find(r => r.id === appState.activeSkillRoundId);
       if (!round) {
@@ -4908,6 +5172,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       theonMembers.forEach(m => {
         const cls = normalizeClass(m.jobClass);
         byClass[cls].push(m);
+      });
+      CLASSES.forEach(c => {
+        byClass[c] = sortMembersForSkillClass(byClass[c], round);
       });
 
       const activeClasses = CLASSES.filter(c => byClass[c].length > 0);
@@ -4952,6 +5219,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
                 <span class="font-bold text-white">${escapeHtml(m.nickname)}</span>
                 <span class="text-[11px] text-slate-500">Lv.${m.level}</span>
                 ${isNextInClass ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/20 text-zeus-goldLight text-[10px] font-extrabold border border-zeus-gold/40">다음 1순위</span>' : ''}
+                ${dist.deprioritized ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[10px] font-bold border border-indigo-400/40" title="제5조: 스킬북 수령 후 메인 캐릭터 변경 시 변경 클래스 최후순위">후순위(캐변)</span>' : ''}
               </div>
             </td>
             <td class="px-4 py-3">
@@ -4967,9 +5235,14 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             <td class="px-4 py-3 text-center">${renderGradeBadge(st)}</td>
             <td class="px-4 py-3 text-center">
               ${isAdmin() ? `
-                <button onclick="toggleSkillReceived('${m.id}')" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${dist.received ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-zeus-gold'}">
-                  ${dist.received ? '✓ 분배 완료' : '미수령 (클릭 완료)'}
-                </button>
+                <div class="inline-flex flex-wrap items-center justify-center gap-1">
+                  <button onclick="toggleSkillReceived('${m.id}')" class="px-3 py-1 rounded-lg text-xs font-bold border transition ${dist.received ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-zeus-gold'}">
+                    ${dist.received ? '✓ 분배 완료' : '미수령 (클릭 완료)'}
+                  </button>
+                  <button onclick="toggleSkillDeprioritized('${m.id}')" title="스킬북 수령 후 메인 캐릭터 변경 시 변경 클래스 가장 후순위로 이동" class="px-2 py-1 rounded-lg text-[10px] font-bold border transition ${dist.deprioritized ? 'bg-indigo-500/25 text-indigo-200 border-indigo-400/50 hover:bg-indigo-500/35' : 'bg-zeus-elevated/60 text-slate-400 border-zeus-border hover:text-indigo-200 hover:border-indigo-400/40'}">
+                    ${dist.deprioritized ? '후순위 해제' : '후순위'}
+                  </button>
+                </div>
               ` : `
                 <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${dist.received ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">
                   ${dist.received ? '✓ 분배 완료' : '대기 중'}
@@ -5075,7 +5348,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       container.innerHTML = `
         <div class="px-4 py-2.5 rounded-xl bg-zeus-gold/10 border border-zeus-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <span class="text-slate-200">
-            <strong class="text-zeus-goldLight">📜 제5조 분배 규정</strong> · 레이드 종료 직후 진행 · 아이템 자율 입찰(<strong class="text-white">1,000 다이아~</strong>) · 스킬북 동일 클래스 고투력 순(<strong class="text-white">1,000 다이아 고정</strong>) · <span class="text-amber-300">캐릭터 귀속(재판매 불가)</span>
+            <strong class="text-zeus-goldLight">📜 제5조 분배 규정</strong> · 레이드 종료 직후 진행 · 아이템 자율 입찰(<strong class="text-white">1,000 다이아~</strong>) · 스킬북 고투력 순(<strong class="text-white">1,000 다이아 고정</strong>) · <span class="text-indigo-300">수령 후 메인 캐변 시 변경 클래스 최후순위</span> · <span class="text-amber-300">캐릭터 귀속</span>
           </span>
           <button type="button" onclick="openGuideCharter('charter-art5')" class="text-[11px] font-bold text-zeus-goldLight hover:underline whitespace-nowrap self-start sm:self-auto">회칙 전문 보기 →</button>
         </div>
@@ -5141,6 +5414,22 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       cur.date = cur.received ? getTodayStr() : '';
       round.distributions[memberId] = cur;
       saveState();
+      renderSkillsTab();
+    }
+
+    function toggleSkillDeprioritized(memberId) {
+      if (!requireAdmin()) return;
+      const m = appState.members.find(x => x.id === memberId);
+      const round = getActiveSkillRound();
+      const cur = round.distributions[memberId] || { received: false, date: '', memo: '' };
+      cur.deprioritized = !cur.deprioritized;
+      round.distributions[memberId] = cur;
+      saveState();
+      if (m) {
+        showToast(cur.deprioritized
+          ? `${m.nickname}님을 변경 클래스 최후순위(캐변)로 이동했습니다.`
+          : `${m.nickname}님의 후순위 지정을 해제했습니다.`, 'info');
+      }
       renderSkillsTab();
     }
 
@@ -5497,6 +5786,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
 • 분배 가격:
   # 아이템 : 착용 가능한 클래스 기준 자율 입찰 경쟁 (시작가 1,000 다이아부터)
   # 스킬 : 동일 클래스 고투력 순서 (스킬북 1,000 다이아 고정 입찰)
+• 캐릭터 변경 시: 스킬북 수령한 사람이 메인 캐릭터 변경 시, 변경 클래스 가장 후 순위로 변경
 • 분배 주의사항: 분배받은 모든 아이템은 '캐릭터 귀속' 처리되며, 추후 재판매가 불가합니다. 실제 착용 및 본인 캐릭터의 스펙업을 목적으로 하는 경우에만 입찰에 참여해 주시기 바랍니다.
 
 제6조 (운영진 구성 및 상시 모집)
@@ -5540,7 +5830,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           <div class="flex items-center justify-between border-b border-zeus-border pb-3">
             <div>
               <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                <i data-lucide="calendar-off" class="w-5 h-5 text-zeus-gold"></i> 사전 불참 · 사유 신청
+                <i data-lucide="calendar-off" class="w-5 h-5 text-zeus-gold"></i> 사전 불참 신청
               </h3>
               <p class="text-xs text-slate-400 mt-0.5">제4조에 따라 생업·부득이한 사정 시 미리 운영진에게 공유할 수 있습니다.</p>
             </div>
@@ -5589,10 +5879,6 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
               </label>
             </div>
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">사유 (간단히)</label>
-            <input id="abs-reason" type="text" maxlength="100" required placeholder="예: 야근 / 가족 행사 / 외출 (10분 늦을 수 있음)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold" />
-          </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-slate-200 text-sm font-semibold">취소</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-sm font-extrabold">사전 공유 등록</button>
@@ -5609,7 +5895,6 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const content = (document.getElementById('abs-content')?.value || '길드레이드').trim();
       const statusRadio = document.querySelector('input[name="abs-status"]:checked');
       const expectedStatus = statusRadio ? statusRadio.value : 'offline';
-      const reason = (document.getElementById('abs-reason')?.value || '').trim();
       if (!nickname || !date) return;
 
       const entry = {
@@ -5619,7 +5904,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         date,
         content,
         expectedStatus,
-        reason,
+        reason: '',
         acknowledged: false,
         createdAt: getTodayStr(),
         authorToken: getBrowserClientToken()
@@ -5875,7 +6160,6 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
                 ${stBadge}
                 ${a.acknowledged ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">✓ 운영진 확인</span>' : ''}
               </div>
-              <p class="text-xs text-slate-300 break-words">사유: ${escapeHtml(a.reason || '-')}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${adminMode ? `
@@ -5977,12 +6261,12 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i data-lucide="calendar-off" class="w-5 h-5 text-zeus-gold"></i> 사전 불참 · 사유 신청
+                <i data-lucide="calendar-off" class="w-5 h-5 text-zeus-gold"></i> 사전 불참 신청
               </h2>
               <p class="text-xs text-slate-400 mt-0.5">생업·부득이한 사정이 있을 때 누구나 로그인 없이 사전 공유할 수 있습니다. (출석 검토 시 <strong class="text-sky-300">📩 사전공유</strong> 표시)</p>
             </div>
             <button type="button" onclick="openAbsenceRequestModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold self-start sm:self-auto transition">
-              <i data-lucide="plus" class="w-4 h-4"></i> 불참 · 사유 신청하기
+              <i data-lucide="plus" class="w-4 h-4"></i> 사전 불참 신청하기
             </button>
           </div>
 
@@ -6088,7 +6372,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </div>
 
             <!-- 제2조 -->
-            <div id="charter-art2" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-xs">
+            <div id="charter-art2" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-sm">
               <h3 class="text-sm font-extrabold text-zeus-goldLight">제2조 (길드 조직 구성)</h3>
               <p class="font-bold text-white">길드 본대 및 서브 길드</p>
               <ol class="list-decimal list-inside space-y-1 text-slate-300">
@@ -6098,7 +6382,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </div>
 
             <!-- 제3조 -->
-            <div id="charter-art3" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-xs">
+            <div id="charter-art3" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-sm">
               <h3 class="text-sm font-extrabold text-zeus-goldLight">제3조 (길드원 행동 강령 및 매너 수칙)</h3>
               <ul class="space-y-1.5 text-slate-300">
                 <li><strong class="text-white">• 상호 존중과 배려:</strong> 길드 내 모든 대화와 커뮤니케이션은 상대방을 존중하고 배려하는 태도를 기본으로 하며, 비방·욕설·분란 조장 등 불미스러운 언행을 엄격히 금합니다.</li>
@@ -6155,13 +6439,16 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
                   <div class="text-[11px] text-slate-400 mt-0.5 font-mono">가격: 1,000 다이아 고정 입찰</div>
                 </div>
               </div>
+              <p class="p-2.5 rounded-lg bg-indigo-950/40 border border-indigo-400/35 text-indigo-200 text-[11px]">
+                <strong>메인 캐릭터 변경 규정:</strong> 스킬북 수령한 사람이 메인 캐릭터 변경 시, <strong>변경 클래스 가장 후 순위</strong>로 변경됩니다.
+              </p>
               <p class="p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/30 text-amber-200 text-[11px]">
                 <strong>분배 주의사항:</strong> 분배받은 모든 아이템은 <strong>'캐릭터 귀속'</strong> 처리되며, 추후 재판매가 불가합니다. 실제 착용 및 본인 캐릭터의 스펙업을 목적으로 하는 경우에만 입찰에 참여해 주시기 바랍니다.
               </p>
             </div>
 
             <!-- 제6조 -->
-            <div id="charter-art6" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-xs">
+            <div id="charter-art6" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-sm">
               <h3 class="text-sm font-extrabold text-zeus-goldLight">제6조 (운영진 구성 및 상시 모집)</h3>
               <ul class="space-y-1.5 text-slate-300">
                 <li><strong class="text-white">• 열린 운영:</strong> 테온 길드는 소수에게 편중되지 않고, 뜻을 함께하는 길드원 여러분과 함께 만들어가는 열린 운영을 지향합니다.</li>
@@ -6193,6 +6480,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
     // 14. BOOTSTRAP
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      initFontScale();
       loadAuthConfig();
       loadState();
       loadCommunityAndPersonal();
