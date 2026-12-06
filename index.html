@@ -789,6 +789,7 @@
         manualRows: []
       },
       skills: {
+        guildFilter: 'AUTO',
         classFilter: 'ALL',
         viewMode: 'grouped',
         search: ''
@@ -2076,33 +2077,28 @@
         const activeRound = getActiveSkillRound();
         let skillRankText = '';
         let skillSubText = '';
-        if (pinnedMember.guild === GUILDS.THEON) {
-          const myCls = normalizeClass(pinnedMember.jobClass);
-          const sameCls = sortMembersForSkillClass(
-            appState.members.filter(m => m.guild === GUILDS.THEON && normalizeClass(m.jobClass) === myCls),
-            activeRound
-          );
-          const clsRank = sameCls.findIndex(m => m.id === pinnedMember.id) + 1;
-          const dist = activeRound.distributions?.[pinnedMember.id];
-          if (dist?.received) {
-            skillRankText = '✓ 수령 완료';
-            skillSubText = dist.memo ? `${dist.memo} (${dist.date || ''})` : `${activeRound.name}`;
-          } else {
-            const aheadUnreceived = sameCls.slice(0, Math.max(0, clsRank - 1)).filter(m => !activeRound.distributions?.[m.id]?.received).length;
-            if (myCls === '미지정') {
-              skillRankText = '클래스 미지정';
-              skillSubText = '운영진에게 직업 등록 요청';
-            } else if (aheadUnreceived === 0) {
-              skillRankText = `🏆 다음 1순위!`;
-              skillSubText = `${CLASS_META[myCls].short} 내 ${clsRank}위`;
-            } else {
-              skillRankText = `${aheadUnreceived}명 뒤 예정`;
-              skillSubText = `${CLASS_META[myCls].short} 내 ${clsRank}위`;
-            }
-          }
+        const myCls = normalizeClass(pinnedMember.jobClass);
+        const sameCls = sortMembersForSkillClass(
+          appState.members.filter(m => m.guild === pinnedMember.guild && normalizeClass(m.jobClass) === myCls),
+          activeRound
+        );
+        const clsRank = sameCls.findIndex(m => m.id === pinnedMember.id) + 1;
+        const dist = activeRound.distributions?.[pinnedMember.id];
+        if (dist?.received) {
+          skillRankText = '✓ 수령 완료';
+          skillSubText = dist.memo ? `${dist.memo} (${dist.date || ''})` : `${activeRound.name}`;
         } else {
-          skillRankText = '서브 길드 (엘피스)';
-          skillSubText = '자유 육성 · 파밍 진행 중';
+          const aheadUnreceived = sameCls.slice(0, Math.max(0, clsRank - 1)).filter(m => !activeRound.distributions?.[m.id]?.received).length;
+          if (myCls === '미지정') {
+            skillRankText = '클래스 미지정';
+            skillSubText = '운영진에게 직업 등록 요청';
+          } else if (aheadUnreceived === 0) {
+            skillRankText = `🏆 다음 1순위!`;
+            skillSubText = `${pinnedMember.guild} ${CLASS_META[myCls].short} ${clsRank}위`;
+          } else {
+            skillRankText = `${aheadUnreceived}명 뒤 예정`;
+            skillSubText = `${pinnedMember.guild} ${CLASS_META[myCls].short} ${clsRank}위`;
+          }
         }
         myCardHtml = `
           <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-950/50 via-zeus-card to-zeus-card border border-indigo-400/35 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -5003,13 +4999,14 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
 
       if (sh.includeSkills) {
         const round = getActiveSkillRound();
-        const theonSorted = appState.members
-          .filter(m => m.guild === GUILDS.THEON)
-          .sort((a, b) => b.power - a.power);
+        const skillScopePool = scopeGuild === 'ALL'
+          ? appState.members
+          : appState.members.filter(m => m.guild === scopeGuild);
+        const skillScopeSorted = [...skillScopePool].sort((a, b) => b.power - a.power);
         const nextByClass = [];
         CLASSES.filter(c => c !== '미지정').forEach(cls => {
           const list = sortMembersForSkillClass(
-            theonSorted.filter(m => normalizeClass(m.jobClass) === cls),
+            skillScopeSorted.filter(m => normalizeClass(m.jobClass) === cls),
             round
           );
           if (list.length === 0) return;
@@ -5020,7 +5017,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         });
         if (nextByClass.length > 0) {
           lines.push('');
-          lines.push(`⚔️ ${B('다음 스킬 분배 1순위')} (${round.name})`);
+          lines.push(`⚔️ ${B(`${scopeLabel} 다음 스킬 분배 1순위`)} (${round.name})`);
           lines.push(...nextByClass);
         }
       }
@@ -5313,8 +5310,14 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       if (!container) return;
 
       const round = getActiveSkillRound();
+      const theonCnt = appState.members.filter(m => m.guild === GUILDS.THEON).length;
+      const elpisCnt = appState.members.filter(m => m.guild === GUILDS.ELPIS).length;
+      let activeGuildFilter = uiState.skills.guildFilter || 'AUTO';
+      if (activeGuildFilter === 'AUTO') {
+        activeGuildFilter = theonCnt > 0 ? GUILDS.THEON : (elpisCnt > 0 ? GUILDS.ELPIS : GUILDS.THEON);
+      }
       const theonMembers = appState.members
-        .filter(m => m.guild === GUILDS.THEON)
+        .filter(m => activeGuildFilter === 'ALL' || m.guild === activeGuildFilter)
         .sort((a, b) => b.power - a.power);
 
       const byClass = {};
@@ -5368,6 +5371,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-white">${escapeHtml(m.nickname)}</span>
                 <span class="text-[11px] text-slate-500">Lv.${m.level}</span>
+                ${activeGuildFilter === 'ALL' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${m.guild === GUILDS.THEON ? 'bg-zeus-gold/15 text-zeus-goldLight' : 'bg-indigo-500/15 text-indigo-300'}">${escapeHtml(m.guild)}</span>` : ''}
                 ${isNextInClass ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/20 text-zeus-goldLight text-[10px] font-extrabold border border-zeus-gold/40">다음 1순위</span>' : ''}
                 ${dist.deprioritized ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[10px] font-bold border border-indigo-400/40" title="제5조: 스킬북 수령 후 메인 캐릭터 변경 시 변경 클래스 최후순위">후순위(캐변)</span>' : ''}
               </div>
@@ -5488,7 +5492,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
                     <th class="px-4 py-3">스킬명 / 메모</th>
                   </tr>
                 </thead>
-                <tbody>${list.map((m, i) => renderMemberRow(m, i + 1, false)).join('')}</tbody>
+                <tbody>${list.length > 0 ? list.map((m, i) => renderMemberRow(m, i + 1, false)).join('') : `<tr><td colspan="8" class="py-12 text-center text-xs text-slate-400 space-y-2"><div>현재 <strong>${escapeHtml(activeGuildFilter === 'ALL' ? '전체' : activeGuildFilter)}</strong> 길드에 표시할 인원이 없습니다.</div>${activeGuildFilter === GUILDS.THEON && elpisCnt > 0 ? `<button type="button" onclick="setSkillGuildFilter('${GUILDS.ELPIS}')" class="mt-2 px-3.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-bold">엘피스 (${elpisCnt}명) 보기 →</button>` : activeGuildFilter === GUILDS.ELPIS && theonCnt > 0 ? `<button type="button" onclick="setSkillGuildFilter('${GUILDS.THEON}')" class="mt-2 px-3.5 py-1.5 rounded-lg bg-zeus-gold/20 hover:bg-zeus-gold/30 border border-zeus-gold/40 text-zeus-goldLight font-bold">테온 (${theonCnt}명) 보기 →</button>` : ''}</td></tr>`}</tbody>
               </table>
             </div>
           </div>
@@ -5506,6 +5510,11 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2 flex-wrap">
+              <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
+                <button type="button" onclick="setSkillGuildFilter('${GUILDS.THEON}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeGuildFilter === GUILDS.THEON ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">테온 (${theonCnt})</button>
+                <button type="button" onclick="setSkillGuildFilter('${GUILDS.ELPIS}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeGuildFilter === GUILDS.ELPIS ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'}">엘피스 (${elpisCnt})</button>
+                <button type="button" onclick="setSkillGuildFilter('ALL')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${activeGuildFilter === 'ALL' ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">전체 (${theonCnt + elpisCnt})</button>
+              </div>
               <select onchange="selectSkillRound(this.value)" class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm font-bold text-zeus-goldLight">
                 ${appState.skillRounds.map(r => `<option value="${r.id}" ${r.id === round.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
               </select>
@@ -5534,9 +5543,21 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${classCardsHtml}</div>
 
-        <div class="space-y-4">${tablesSectionHtml}</div>
+        <div class="space-y-4">${tablesSectionHtml || `
+          <div class="p-10 rounded-2xl bg-zeus-card border border-zeus-border text-center text-xs text-slate-400 space-y-2.5">
+            <div>현재 <strong class="text-white">${escapeHtml(activeGuildFilter === 'ALL' ? '전체' : activeGuildFilter)}</strong> 길드에 등록된 인원이 없습니다.</div>
+            ${activeGuildFilter === GUILDS.THEON && elpisCnt > 0 ? `<button type="button" onclick="setSkillGuildFilter('${GUILDS.ELPIS}')" class="px-4 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-bold">엘피스 (${elpisCnt}명) 스킬 분배 보기 →</button>` : ''}
+            ${activeGuildFilter === GUILDS.ELPIS && theonCnt > 0 ? `<button type="button" onclick="setSkillGuildFilter('${GUILDS.THEON}')" class="px-4 py-2 rounded-xl bg-zeus-gold/20 hover:bg-zeus-gold/30 border border-zeus-gold/40 text-zeus-goldLight font-bold">테온 (${theonCnt}명) 스킬 분배 보기 →</button>` : ''}
+          </div>
+        `}</div>
       `;
       if (window.lucide) lucide.createIcons();
+    }
+
+    function setSkillGuildFilter(guild) {
+      uiState.skills.guildFilter = guild;
+      uiState.skills.classFilter = 'ALL';
+      renderSkillsTab();
     }
 
     function setSkillClassFilter(cls) {
