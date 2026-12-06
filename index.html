@@ -759,7 +759,7 @@
     const uiState = {
       activeTab: 'overview',
       overview: {
-        guildFilter: GUILDS.THEON,
+        guildFilter: 'AUTO',
         gradeFilter: 'ALL',
         search: '',
         sortBy: 'power_desc',
@@ -796,7 +796,21 @@
       },
       swap: {
         selectedTheonId: null,
-        selectedElpisId: null
+        selectedElpisId: null,
+        lastSwapHistoryId: null,
+        notice: {
+          sourceType: 'selection',
+          historyId: '',
+          reasonMode: 'attendance',
+          tone: 'polite',
+          scheduleText: '오늘 20:00까지',
+          customNote: '',
+          includeStats: true,
+          includePower: true,
+          includeGuide: true,
+          includeLink: true,
+          bundleSameDate: false
+        }
       },
       share: {
         format: 'kakao',
@@ -1752,36 +1766,50 @@
     // =========================================================================
     // 8. TAB 1: OVERVIEW & ATTENDANCE SCORE / POWER GROWTH
     // =========================================================================
+    function getEffectiveOverviewGuildFilter() {
+      const gf = uiState.overview.guildFilter || 'AUTO';
+      if (gf !== 'AUTO') return gf;
+      const hasTheon = (appState.members || []).some(m => m.guild === GUILDS.THEON);
+      const hasElpis = (appState.members || []).some(m => m.guild === GUILDS.ELPIS);
+      return hasTheon ? GUILDS.THEON : (hasElpis ? GUILDS.ELPIS : GUILDS.THEON);
+    }
+
     function renderOverviewTab() {
       const container = document.getElementById('tab-overview');
       if (!container) return;
 
       const theonMembers = appState.members.filter(m => m.guild === GUILDS.THEON);
       const elpisMembers = appState.members.filter(m => m.guild === GUILDS.ELPIS);
-      const theonStats = theonMembers.map(m => ({ m, st: calcMemberStats(m.id), gw: calcPowerGrowth(m, uiState.overview.powerPeriod) }));
+      const totalMembersCount = theonMembers.length + elpisMembers.length;
+      const activeGuildFilter = getEffectiveOverviewGuildFilter();
+      const guildFilterOptions = [
+        { id: GUILDS.THEON, label: '테온', count: theonMembers.length },
+        { id: GUILDS.ELPIS, label: '엘피스', count: elpisMembers.length },
+        { id: 'ALL', label: '전체', count: totalMembersCount }
+      ];
 
-      const scoredTheon = theonStats.filter(x => x.st.score !== null);
-      const avgScore = scoredTheon.length > 0
-        ? Math.round(scoredTheon.reduce((acc, x) => acc + x.st.score, 0) / scoredTheon.length)
+      const period = uiState.overview.powerPeriod;
+      const periodLabel = period === 'monthly' ? '월간(30일)' : '주간(7일)';
+      const guildScopeLabel = activeGuildFilter === 'ALL' ? '전체' : activeGuildFilter;
+      const guildScopedRows = appState.members
+        .filter(m => activeGuildFilter === 'ALL' || m.guild === activeGuildFilter)
+        .map(m => ({ m, st: calcMemberStats(m.id), gw: calcPowerGrowth(m, period) }));
+
+      const scoredScoped = guildScopedRows.filter(x => x.st.score !== null);
+      const avgScore = scoredScoped.length > 0
+        ? Math.round(scoredScoped.reduce((acc, x) => acc + x.st.score, 0) / scoredScoped.length)
         : 0;
-      const highCnt = theonStats.filter(x => x.st.grade === 'HIGH').length;
-      const midCnt = theonStats.filter(x => x.st.grade === 'MID').length;
-      const lowCnt = theonStats.filter(x => x.st.grade === 'LOW').length;
+      const highCnt = guildScopedRows.filter(x => x.st.grade === 'HIGH').length;
+      const midCnt = guildScopedRows.filter(x => x.st.grade === 'MID').length;
+      const lowCnt = guildScopedRows.filter(x => x.st.grade === 'LOW').length;
 
-      const growthValid = theonStats.filter(x => x.gw.hasData);
+      const growthValid = guildScopedRows.filter(x => x.gw.hasData);
       const avgGrowthRate = growthValid.length > 0
         ? (growthValid.reduce((a, x) => a + x.gw.rate, 0) / growthValid.length).toFixed(2)
         : null;
       const avgGrowthDiff = growthValid.length > 0
         ? Math.round(growthValid.reduce((a, x) => a + x.gw.diff, 0) / growthValid.length)
         : 0;
-
-      const period = uiState.overview.powerPeriod;
-      const periodLabel = period === 'monthly' ? '월간(30일)' : '주간(7일)';
-      const guildScopeLabel = uiState.overview.guildFilter === 'ALL' ? '전체' : uiState.overview.guildFilter;
-      const guildScopedRows = appState.members
-        .filter(m => uiState.overview.guildFilter === 'ALL' || m.guild === uiState.overview.guildFilter)
-        .map(m => ({ m, st: calcMemberStats(m.id), gw: calcPowerGrowth(m, period) }));
 
       const topContentFilter = uiState.overview.topContentFilter || 'ALL';
       const contentFilterOptions = appState.settings.includeSiege
@@ -1843,7 +1871,7 @@
               : score >= appState.settings.threshold
                 ? 'text-amber-300'
                 : 'text-rose-300';
-            const guildTag = uiState.overview.guildFilter === 'ALL'
+            const guildTag = activeGuildFilter === 'ALL'
               ? `<span class="text-[9px] px-1 rounded bg-zeus-elevated text-slate-400 shrink-0">${escapeHtml(m.guild)}</span>`
               : '';
             return `
@@ -1875,7 +1903,7 @@
           ? `<div class="py-6 px-3 text-center text-[11px] text-slate-500">기간 내 상승(+) 기록이 있는 인원이 없습니다.</div>`
           : topGrowth10.map(({ m, gw }, idx) => {
               const barPct = Math.max(8, Math.min(100, Math.round((gw.rate / maxTopRate) * 100)));
-              const guildTag = uiState.overview.guildFilter === 'ALL'
+              const guildTag = activeGuildFilter === 'ALL'
                 ? `<span class="text-[9px] px-1 rounded bg-zeus-elevated text-slate-400 shrink-0">${escapeHtml(m.guild)}</span>`
                 : '';
               return `
@@ -1908,7 +1936,7 @@
               const rateCls = gw.diff < 0 ? 'text-rose-400' : gw.diff === 0 ? 'text-slate-300' : 'text-amber-300';
               const rateText = gw.diff === 0 ? '0.00%' : `${gw.rate > 0 ? '+' : ''}${gw.rate.toFixed(2)}%`;
               const diffText = gw.diff === 0 ? '변동 없음' : `${gw.diff > 0 ? '+' : ''}${formatNumber(gw.diff)}`;
-              const guildTag = uiState.overview.guildFilter === 'ALL'
+              const guildTag = activeGuildFilter === 'ALL'
                 ? `<span class="text-[9px] px-1 rounded bg-zeus-elevated text-slate-400 shrink-0">${escapeHtml(m.guild)}</span>`
                 : '';
               return `
@@ -2216,10 +2244,17 @@
       const mvpPodiumHtml = `
         <div class="rounded-2xl bg-gradient-to-b from-zeus-card to-zeus-bg/90 border border-zeus-gold/30 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xs sm:text-sm font-extrabold text-zeus-goldLight flex items-center gap-1.5">
-              <i data-lucide="trophy" class="w-4 h-4 text-zeus-gold"></i>
-              <span>${escapeHtml(guildScopeLabel)} MVP 명예의 전당</span>
-            </h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 class="text-xs sm:text-sm font-extrabold text-zeus-goldLight flex items-center gap-1.5">
+                <i data-lucide="trophy" class="w-4 h-4 text-zeus-gold"></i>
+                <span>${escapeHtml(guildScopeLabel)} MVP 명예의 전당</span>
+              </h2>
+              <div class="inline-flex rounded-lg bg-zeus-bg p-0.5 border border-zeus-border">
+                ${guildFilterOptions.map(g => `
+                  <button type="button" onclick="setOverviewFilter('guildFilter', '${g.id}')" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold transition ${activeGuildFilter === g.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${g.label}</button>
+                `).join('')}
+              </div>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] text-slate-400">${periodLabel} · ${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'}</span>
               <button type="button" onclick="openShareSummaryModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/45 text-[11px] font-extrabold text-zeus-goldLight transition" title="카카오톡·디스코드용 요약 텍스트 생성 및 복사">
@@ -2294,8 +2329,8 @@
 
       // (C) 콘텐츠별 참여율 현황 & 최근 회차 추이 SVG
       const scopedSessions = getRelevantSessions().filter(sess => {
-        if (uiState.overview.guildFilter === 'ALL') return true;
-        return (sess.guild || GUILDS.THEON) === uiState.overview.guildFilter;
+        if (activeGuildFilter === 'ALL') return true;
+        return (sess.guild || GUILDS.THEON) === activeGuildFilter;
       });
 
       const memberNickById = new Map(appState.members.map(m => [m.id, m.nickname]));
@@ -2388,6 +2423,8 @@
         Object.entries(r.distributions || {}).forEach(([mid, d]) => {
           if (!d || !d.received) return;
           const mem = memberById.get(mid);
+          const memGuild = mem ? mem.guild : '';
+          if (activeGuildFilter !== 'ALL' && memGuild && memGuild !== activeGuildFilter) return;
           allSkillLogs.push({
             memberId: mid,
             nickname: mem ? mem.nickname : '(이전 길드원)',
@@ -2459,9 +2496,39 @@
         </div>
       `;
 
+      const kpiGuildCount = activeGuildFilter === 'ALL'
+        ? totalMembersCount
+        : activeGuildFilter === GUILDS.ELPIS
+          ? elpisMembers.length
+          : theonMembers.length;
+      const kpiGuildTag = activeGuildFilter === 'ALL'
+        ? '전체 (테온+엘피스)'
+        : activeGuildFilter === GUILDS.ELPIS
+          ? '엘피스 (서브)'
+          : '테온 (메인)';
+      const kpiGuildSubHtml = activeGuildFilter === 'ALL'
+        ? `테온 <strong class="text-zeus-goldLight">${theonMembers.length}명</strong> · 엘피스 <strong class="text-indigo-300">${elpisMembers.length}명</strong>`
+        : activeGuildFilter === GUILDS.ELPIS
+          ? `테온(메인): <strong class="text-zeus-goldLight">${theonMembers.length}명</strong>`
+          : `엘피스(서브): <strong class="text-indigo-300">${elpisMembers.length}명</strong>`;
+
       container.innerHTML = `
         ${announcementBannerHtml}
         ${myCardHtml}
+
+        <!-- Top Guild Scope Selector -->
+        <div class="px-4 py-2.5 rounded-2xl bg-zeus-card border border-zeus-border flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 text-xs text-slate-300 font-semibold">
+            <i data-lucide="shield" class="w-4 h-4 text-zeus-gold shrink-0"></i>
+            <span>조회 길드 선택</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">· 상단 지표 · MVP · 참여도/성장 랭킹 · 명단에 일괄 적용</span>
+          </div>
+          <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
+            ${guildFilterOptions.map(g => `
+              <button type="button" onclick="setOverviewFilter('guildFilter', '${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${activeGuildFilter === g.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${g.label} <span class="text-[10px] font-mono ${activeGuildFilter === g.id ? 'text-zeus-bg/80' : 'text-slate-500'}">(${g.count})</span></button>
+            `).join('')}
+          </div>
+        </div>
 
         <!-- KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -2471,27 +2538,27 @@
               <i data-lucide="users" class="w-4 h-4 text-zeus-gold"></i>
             </div>
             <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-extrabold text-white">${theonMembers.length}명</span>
-              <span class="text-xs text-slate-400">테온 (메인)</span>
+              <span class="text-2xl font-extrabold text-white">${kpiGuildCount}명</span>
+              <span class="text-xs text-slate-400">${kpiGuildTag}</span>
             </div>
-            <div class="text-xs text-slate-400 mt-1">엘피스(서브): <strong class="text-indigo-300">${elpisMembers.length}명</strong></div>
+            <div class="text-xs text-slate-400 mt-1">${kpiGuildSubHtml}</div>
           </div>
 
           <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border">
             <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-              <span>테온 평균 참여율 점수</span>
+              <span>${escapeHtml(guildScopeLabel)} 평균 참여율 점수</span>
               <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
             </div>
             <div class="flex items-baseline gap-2">
               <span class="text-2xl font-extrabold text-emerald-400">${avgScore}점</span>
               <span class="text-xs text-slate-400">/ 100점</span>
             </div>
-            <div class="text-xs text-slate-400 mt-1">집계 회차: <strong class="text-white">${getRelevantSessions().length}회</strong> (${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'})</div>
+            <div class="text-xs text-slate-400 mt-1">집계 회차: <strong class="text-white">${scopedSessions.length}회</strong> (${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'})</div>
           </div>
 
           <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border">
             <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-              <span>테온 참여 등급 (상 / 중 / 하)</span>
+              <span>${escapeHtml(guildScopeLabel)} 참여 등급 (상 / 중 / 하)</span>
               <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
             </div>
             <div class="flex items-center gap-2 mt-1">
@@ -2504,7 +2571,7 @@
 
           <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border">
             <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-              <span>테온 평균 투력 상승률</span>
+              <span>${escapeHtml(guildScopeLabel)} 평균 투력 상승률</span>
               <div class="inline-flex rounded-lg bg-zeus-bg p-0.5 border border-zeus-border">
                 <button onclick="setPowerPeriod('weekly')" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${period === 'weekly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">주간</button>
                 <button onclick="setPowerPeriod('monthly')" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition ${period === 'monthly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">월간</button>
@@ -2538,6 +2605,13 @@
             </div>
 
             <div class="${uiState.overview.growthPanelOpen ? 'grid' : 'hidden lg:grid'} grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+              <!-- Compact Sidebar Guild Toggle -->
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-zeus-card border border-zeus-border md:col-span-2 lg:col-span-1">
+                ${guildFilterOptions.map(g => `
+                  <button type="button" onclick="setOverviewFilter('guildFilter', '${g.id}')" class="py-1.5 rounded-lg text-[11px] font-extrabold transition ${activeGuildFilter === g.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white hover:bg-zeus-elevated/60'}">${g.label} (${g.count})</button>
+                `).join('')}
+              </div>
+
               <!-- Card 0: 콘텐츠 참여도 Top 10 -->
               <div class="p-3.5 rounded-2xl bg-zeus-card border border-zeus-gold/30 space-y-2.5 md:col-span-2 lg:col-span-1">
                 <div class="flex items-start justify-between gap-2 pb-2 border-b border-zeus-border/70">
@@ -2629,7 +2703,7 @@
                   <div class="flex items-center justify-between gap-2">
                     <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
                       <i data-lucide="sparkles" class="w-4 h-4 text-zeus-gold"></i>
-                      <span>최근 스킬 분배 명예 로그</span>
+                      <span>${escapeHtml(guildScopeLabel)} 최근 스킬 분배 명예 로그</span>
                     </h3>
                     <button type="button" onclick="switchTab('skills')" class="text-[11px] font-bold text-zeus-goldLight hover:underline">분배 탭 →</button>
                   </div>
@@ -2646,12 +2720,8 @@
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
-                ${[
-                  { id: GUILDS.THEON, label: '테온' },
-                  { id: GUILDS.ELPIS, label: '엘피스' },
-                  { id: 'ALL', label: '전체' }
-                ].map(g => `
-                  <button onclick="setOverviewFilter('guildFilter', '${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${uiState.overview.guildFilter === g.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${g.label}</button>
+                ${guildFilterOptions.map(g => `
+                  <button onclick="setOverviewFilter('guildFilter', '${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeGuildFilter === g.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${g.label} (${g.count})</button>
                 `).join('')}
               </div>
 
@@ -4987,9 +5057,10 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const B = txt => isDiscord ? `**${txt}**` : txt;
       const sessions = appState.sessions || [];
       const targetSess = sh.sessionId ? sessions.find(x => x.id === sh.sessionId) : null;
+      const effOverviewGuild = getEffectiveOverviewGuildFilter();
       const scopeGuild = targetSess
         ? (targetSess.guild || GUILDS.THEON)
-        : (uiState.overview.guildFilter === 'ALL' ? 'ALL' : uiState.overview.guildFilter);
+        : (effOverviewGuild === 'ALL' ? 'ALL' : effOverviewGuild);
       const scopeLabel = scopeGuild === 'ALL' ? '테온 & 엘피스' : scopeGuild;
       const period = uiState.overview.powerPeriod || 'weekly';
       const periodLabel = period === 'monthly' ? '월간' : '주간';
@@ -5144,7 +5215,8 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       if (sessionId !== null && sessionId !== undefined) {
         uiState.share.sessionId = sessionId;
       } else if (!uiState.share.sessionId || !sessions.some(s => s.id === uiState.share.sessionId)) {
-        const scoped = sessions.find(s => uiState.overview.guildFilter === 'ALL' || (s.guild || GUILDS.THEON) === uiState.overview.guildFilter);
+        const effOverviewGuild = getEffectiveOverviewGuildFilter();
+        const scoped = sessions.find(s => effOverviewGuild === 'ALL' || (s.guild || GUILDS.THEON) === effOverviewGuild);
         uiState.share.sessionId = (scoped || sessions[0])?.id || '';
       }
       renderShareSummaryModal();
@@ -5787,14 +5859,44 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         `;
       };
 
+      const adminMode = isAdmin();
       const historyHtml = (appState.swapHistory || []).length === 0 ? `
         <div class="text-center py-6 text-xs text-slate-500">아직 인원 교체 또는 자동 정리 이력이 없습니다.</div>
-      ` : appState.swapHistory.map(h => `
-        <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border flex items-center justify-between gap-2 text-xs">
-          <span class="text-slate-200">${escapeHtml(h.summary)}</span>
-          <span class="text-slate-500 font-mono shrink-0">${escapeHtml(h.date)}</span>
+      ` : appState.swapHistory.map(h => {
+        const isNoticeable = h.type === 'swap' || h.type === 'move';
+        return `
+          <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-200 min-w-0">${escapeHtml(h.summary)}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              ${adminMode && isNoticeable ? `
+                <button type="button" onclick="openSwapNoticeModal('${escapeHtml(h.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold transition" title="이 이동 내역으로 카톡 공지 작성">
+                  💬 공지
+                </button>
+              ` : ''}
+              <span class="text-slate-500 font-mono">${escapeHtml(h.date)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const lastSwapEntry = uiState.swap.lastSwapHistoryId
+        ? (appState.swapHistory || []).find(h => h.id === uiState.swap.lastSwapHistoryId && (h.type === 'swap' || h.type === 'move'))
+        : null;
+      const lastSwapBannerHtml = (adminMode && lastSwapEntry) ? `
+        <div class="px-4 py-3 rounded-2xl bg-emerald-950/35 border border-emerald-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 text-xs text-emerald-200 min-w-0">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            <span class="truncate"><strong class="text-white">${escapeHtml(lastSwapEntry.summary)}</strong> 완료! 카톡 공지방에 바로 안내해 보세요.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="quickCopySwapNotice('${escapeHtml(lastSwapEntry.id)}')" class="px-3 py-1.5 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] font-extrabold transition">💬 카톡 공지 바로 복사</button>
+            <button type="button" onclick="openSwapNoticeModal('${escapeHtml(lastSwapEntry.id)}')" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 text-[11px] font-bold transition">✏️ 사유·문구 편집</button>
+            <button type="button" onclick="dismissLastSwapBanner()" class="p-1 rounded-lg text-slate-400 hover:text-white" title="배너 닫기">✕</button>
+          </div>
         </div>
-      `).join('');
+      ` : '';
+
+      const hasSelection = Boolean(selTheon || selElpis);
 
       container.innerHTML = `
         <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border flex flex-col md:flex-row items-center justify-between gap-4">
@@ -5810,8 +5912,8 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </div>
           </div>
 
-          ${isAdmin() ? `
-            <div class="flex flex-wrap items-center gap-2">
+          ${adminMode ? `
+            <div class="flex flex-wrap items-center justify-center md:justify-end gap-2">
               <button onclick="executeSwapMembers()" ${!(selTheon && selElpis) ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-40 text-zeus-bg text-xs font-extrabold shadow">
                 🔄 1:1 맞교체 실행
               </button>
@@ -5821,11 +5923,16 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
               ${!selTheon && selElpis ? `
                 <button onclick="moveSingleMember('${selElpis.id}', '${GUILDS.THEON}')" class="px-4 py-2.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">테온으로 단독 이동</button>
               ` : ''}
+              <button type="button" onclick="openSwapNoticeModal()" ${!hasSelection ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 disabled:opacity-40 border border-amber-400/45 text-amber-200 text-xs font-extrabold transition" title="선택한 인원의 참여율 데이터를 바탕으로 정중한 카톡 공지문 생성">
+                💬 카톡 공지 작성
+              </button>
             </div>
           ` : `
             <span class="text-xs text-slate-400">🔒 인원 교체는 관리자만 실행할 수 있습니다.</span>
           `}
         </div>
+
+        ${lastSwapBannerHtml}
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
@@ -5869,24 +5976,48 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       renderSwapTab();
     }
 
+    function makeSwapMemberSnapshot(member) {
+      const st = calcMemberStats(member.id);
+      return {
+        memberId: member.id,
+        nickname: member.nickname,
+        jobClass: normalizeClass(member.jobClass),
+        power: Number(member.power || 0),
+        score: st.score,
+        present: st.present,
+        total: st.total,
+        ai: st.ai,
+        offline: st.offline,
+        excused: st.excused || 0
+      };
+    }
+
     function executeSwapMembers() {
       if (!requireAdmin()) return;
       const t = appState.members.find(m => m.id === uiState.swap.selectedTheonId);
       const e = appState.members.find(m => m.id === uiState.swap.selectedElpisId);
       if (!t || !e) return;
 
+      const tSnap = makeSwapMemberSnapshot(t);
+      const eSnap = makeSwapMemberSnapshot(e);
       t.guild = GUILDS.ELPIS;
       e.guild = GUILDS.THEON;
+      const newId = genId('swap');
       appState.swapHistory.unshift({
-        id: genId('swap'),
+        id: newId,
         date: getTodayStr(),
         type: 'swap',
+        threshold: Number(appState.settings.threshold ?? 50),
+        includeSiege: Boolean(appState.settings.includeSiege),
+        toElpis: [tSnap],
+        toTheon: [eSnap],
         summary: `[1:1 맞교체] 테온(${t.nickname}) ↔ 엘피스(${e.nickname})`
       });
+      uiState.swap.lastSwapHistoryId = newId;
       uiState.swap.selectedTheonId = null;
       uiState.swap.selectedElpisId = null;
       saveState();
-      showToast(`${t.nickname} ↔ ${e.nickname} 맞교체가 완료되었습니다.`, 'success');
+      showToast(`${t.nickname} ↔ ${e.nickname} 맞교체가 완료되었습니다. 상단 버튼으로 카톡 공지를 복사할 수 있습니다.`, 'success');
       renderAll();
     }
 
@@ -5895,18 +6026,431 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
       const prev = m.guild;
+      const snap = makeSwapMemberSnapshot(m);
       m.guild = targetGuild;
+      const newId = genId('move');
       appState.swapHistory.unshift({
-        id: genId('move'),
+        id: newId,
         date: getTodayStr(),
         type: 'move',
+        threshold: Number(appState.settings.threshold ?? 50),
+        includeSiege: Boolean(appState.settings.includeSiege),
+        toTheon: targetGuild === GUILDS.THEON ? [snap] : [],
+        toElpis: targetGuild === GUILDS.ELPIS ? [snap] : [],
         summary: `[단독 이동] ${m.nickname}: ${prev} → ${targetGuild}`
       });
+      uiState.swap.lastSwapHistoryId = newId;
       uiState.swap.selectedTheonId = null;
       uiState.swap.selectedElpisId = null;
       saveState();
       showToast(`${m.nickname}님이 ${targetGuild}(으)로 이동되었습니다.`, 'success');
       renderAll();
+    }
+
+    function dismissLastSwapBanner() {
+      uiState.swap.lastSwapHistoryId = null;
+      renderSwapTab();
+    }
+
+    function extractSwapEntryPayload(entry) {
+      if (!entry) return { toTheon: [], toElpis: [], threshold: Number(appState.settings.threshold ?? 50), includeSiege: Boolean(appState.settings.includeSiege), date: getTodayStr() };
+      const threshold = typeof entry.threshold === 'number' ? entry.threshold : Number(appState.settings.threshold ?? 50);
+      const includeSiege = typeof entry.includeSiege === 'boolean' ? entry.includeSiege : Boolean(appState.settings.includeSiege);
+      if (Array.isArray(entry.toTheon) || Array.isArray(entry.toElpis)) {
+        return {
+          toTheon: entry.toTheon || [],
+          toElpis: entry.toElpis || [],
+          threshold,
+          includeSiege,
+          date: entry.date || getTodayStr()
+        };
+      }
+      // Backward compatibility for legacy text-only swapHistory entries
+      const lookupSnap = nick => {
+        const clean = String(nick || '').trim();
+        const mem = appState.members.find(m => m.nickname.trim().toLowerCase() === clean.toLowerCase());
+        return mem ? makeSwapMemberSnapshot(mem) : { nickname: clean, power: 0, score: null, present: 0, total: 0, ai: 0, offline: 0, excused: 0 };
+      };
+      const summary = String(entry.summary || '');
+      const swapMatch = summary.match(/테온\(([^)]+)\)\s*↔\s*엘피스\(([^)]+)\)/);
+      if (swapMatch) {
+        return { toElpis: [lookupSnap(swapMatch[1])], toTheon: [lookupSnap(swapMatch[2])], threshold, includeSiege, date: entry.date || getTodayStr() };
+      }
+      const moveMatch = summary.match(/\]\s*([^:]+):\s*(테온|엘피스)\s*→\s*(테온|엘피스)/);
+      if (moveMatch) {
+        const s = lookupSnap(moveMatch[1]);
+        return {
+          toTheon: moveMatch[3] === GUILDS.THEON ? [s] : [],
+          toElpis: moveMatch[3] === GUILDS.ELPIS ? [s] : [],
+          threshold,
+          includeSiege,
+          date: entry.date || getTodayStr()
+        };
+      }
+      return { toTheon: [], toElpis: [], threshold, includeSiege, date: entry.date || getTodayStr() };
+    }
+
+    function getSwapNoticePayload(opts = {}) {
+      const cfg = { ...uiState.swap.notice, ...opts };
+      if (cfg.sourceType === 'history' && cfg.historyId) {
+        const entry = (appState.swapHistory || []).find(h => h.id === cfg.historyId);
+        if (!entry) return { toTheon: [], toElpis: [], threshold: Number(appState.settings.threshold ?? 50), includeSiege: Boolean(appState.settings.includeSiege), date: getTodayStr(), sameDateCount: 0 };
+        const sameDateEntries = (appState.swapHistory || []).filter(h => (h.type === 'swap' || h.type === 'move') && h.date === entry.date);
+        if (cfg.bundleSameDate && sameDateEntries.length > 1) {
+          const toTheon = [];
+          const toElpis = [];
+          const seenT = new Set();
+          const seenE = new Set();
+          [...sameDateEntries].reverse().forEach(h => {
+            const p = extractSwapEntryPayload(h);
+            p.toTheon.forEach(x => { if (!seenT.has(x.nickname)) { seenT.add(x.nickname); toTheon.push(x); } });
+            p.toElpis.forEach(x => { if (!seenE.has(x.nickname)) { seenE.add(x.nickname); toElpis.push(x); } });
+          });
+          return {
+            toTheon,
+            toElpis,
+            threshold: typeof entry.threshold === 'number' ? entry.threshold : Number(appState.settings.threshold ?? 50),
+            includeSiege: typeof entry.includeSiege === 'boolean' ? entry.includeSiege : Boolean(appState.settings.includeSiege),
+            date: entry.date || getTodayStr(),
+            sameDateCount: sameDateEntries.length
+          };
+        }
+        const single = extractSwapEntryPayload(entry);
+        return { ...single, sameDateCount: sameDateEntries.length };
+      }
+
+      const selTheon = appState.members.find(m => m.id === uiState.swap.selectedTheonId && m.guild === GUILDS.THEON);
+      const selElpis = appState.members.find(m => m.id === uiState.swap.selectedElpisId && m.guild === GUILDS.ELPIS);
+      return {
+        toElpis: selTheon ? [makeSwapMemberSnapshot(selTheon)] : [],
+        toTheon: selElpis ? [makeSwapMemberSnapshot(selElpis)] : [],
+        threshold: Number(appState.settings.threshold ?? 50),
+        includeSiege: Boolean(appState.settings.includeSiege),
+        date: getTodayStr(),
+        sameDateCount: 0
+      };
+    }
+
+    function formatSwapMetricLabel(snap, includeStats, includePower) {
+      const parts = [];
+      if (includeStats && snap.score !== null && snap.score !== undefined && snap.total > 0) {
+        parts.push(`참여율 ${snap.score}% (${snap.present}/${snap.total}회)`);
+      }
+      if (includePower && snap.power > 0) {
+        parts.push(`전투력 ${formatNumber(snap.power)}`);
+      }
+      return parts.length > 0 ? ` (${parts.join(' · ')})` : '';
+    }
+
+    function buildSwapNoticeText(opts = {}) {
+      const cfg = { ...uiState.swap.notice, ...opts };
+      const payload = getSwapNoticePayload(cfg);
+      const { toTheon, toElpis, threshold, includeSiege } = payload;
+      const isBoth = toTheon.length > 0 && toElpis.length > 0;
+      const isShort = cfg.tone === 'short';
+      const siegeNote = includeSiege ? '공성전 포함' : '공성전 제외';
+      const namesOf = list => list.map(x => `${x.nickname}님`).join(', ');
+      const scheduleStr = String(cfg.scheduleText || '').trim();
+      const customNote = String(cfg.customNote || '').trim();
+
+      const moveTypeTitle = isBoth ? '길드 소속 이동(스왑) 안내' : '길드 소속 이동 안내';
+      const lines = [];
+
+      lines.push(`📢 [테온 · 엘피스 ${moveTypeTitle}]`);
+      lines.push('');
+
+      if (!isShort) {
+        lines.push('안녕하세요, 테온·엘피스 길드원 여러분!');
+        lines.push('항상 길드 활동과 소통에 함께해 주셔서 진심으로 감사드립니다.');
+        lines.push('');
+      } else {
+        lines.push('안녕하세요, 테온·엘피스 길드원 여러분. 운영진입니다.');
+        lines.push('');
+      }
+
+      if (cfg.reasonMode === 'attendance') {
+        lines.push(`공정하고 원활한 길드 운영을 위해 정기 콘텐츠 참여율(기준 ${threshold}% · ${siegeNote})을 바탕으로 아래와 같이 소속 조정이 결정되어 정중히 안내드립니다.`);
+      } else if (cfg.reasonMode === 'power') {
+        lines.push(`정기 콘텐츠 참여율(기준 ${threshold}% · ${siegeNote})과 전투력·전력 밸런스를 종합적으로 고려하여 아래와 같이 소속 조정이 결정되어 정중히 안내드립니다.`);
+      } else {
+        lines.push('구성원분들의 개인 일정과 편안한 플레이 환경을 함께 고려한 상호 협의를 거쳐, 아래와 같이 소속 이동이 결정되어 안내드립니다.');
+      }
+
+      lines.push('');
+      lines.push('🔄 [소속 이동 대상]');
+      toTheon.forEach(s => {
+        lines.push(`• 엘피스 → 테온 (본대 합류): ${s.nickname}님${formatSwapMetricLabel(s, cfg.includeStats, cfg.includePower)}`);
+      });
+      toElpis.forEach(s => {
+        lines.push(`• 테온 → 엘피스 (서브 이동): ${s.nickname}님${formatSwapMetricLabel(s, cfg.includeStats, cfg.includePower)}`);
+      });
+
+      if (scheduleStr) {
+        lines.push('');
+        lines.push(`📅 이동 예정 일시: ${scheduleStr}`);
+      }
+
+      // Objective + polite reason section
+      lines.push('');
+      lines.push('📝 [변경 사유 안내]');
+      if (toTheon.length > 0) {
+        toTheon.forEach(s => {
+          const hasScore = s.score !== null && s.score !== undefined && s.total > 0;
+          if (cfg.reasonMode === 'mutual') {
+            const statBit = cfg.includeStats && hasScore ? ` (최근 참여율 ${s.score}% · ${s.present}/${s.total}회)` : '';
+            lines.push(`• ${s.nickname}님${statBit}: 본대 정기 콘텐츠 참여 의사와 일정을 함께 조율하여 [테온]으로 합류하게 되었습니다.`);
+          } else if (cfg.reasonMode === 'power') {
+            const bits = [];
+            if (cfg.includeStats && hasScore) bits.push(`최근 참여율 ${s.score}%(${s.present}/${s.total}회)`);
+            if (cfg.includePower && s.power > 0) bits.push(`전투력 ${formatNumber(s.power)}`);
+            const detail = bits.length > 0 ? `${bits.join(', ')}로 ` : '';
+            lines.push(`• ${s.nickname}님: ${detail}꾸준한 성장세와 활발한 참여를 보여 주셔서 [테온] 핵심 전력으로 합류하게 되었습니다.`);
+          } else {
+            if (cfg.includeStats && hasScore) {
+              lines.push(`• ${s.nickname}님: 최근 길드 콘텐츠 참여율 ${s.score}%(${s.present}/${s.total}회)로 꾸준히 적극적으로 참여해 주셔서 [테온] 본대로 합류하게 되었습니다.`);
+            } else {
+              lines.push(`• ${s.nickname}님: 꾸준한 육성과 길드 활동 기여를 바탕으로 [테온] 본대로 합류하게 되었습니다.`);
+            }
+          }
+        });
+      }
+
+      if (toElpis.length > 0) {
+        toElpis.forEach(s => {
+          const hasScore = s.score !== null && s.score !== undefined && s.total > 0;
+          const isBelow = hasScore && s.score < threshold;
+          if (cfg.reasonMode === 'mutual') {
+            const statBit = cfg.includeStats && hasScore ? ` (최근 참여율 ${s.score}% · ${s.present}/${s.total}회)` : '';
+            lines.push(`• ${s.nickname}님${statBit}: 개인 일정상 부담을 덜고 편안하게 육성하실 수 있도록 협의하에 [엘피스]로 이동하게 되었습니다.`);
+          } else if (cfg.reasonMode === 'power') {
+            const bits = [];
+            if (cfg.includeStats && hasScore) bits.push(`최근 참여율 ${s.score}%(${s.present}/${s.total}회${isBelow ? `, 기준 ${threshold}% 미만` : ''})`);
+            if (cfg.includePower && s.power > 0) bits.push(`전투력 ${formatNumber(s.power)}`);
+            const detail = bits.length > 0 ? `${bits.join(', ')} 및 ` : '';
+            lines.push(`• ${s.nickname}님: ${detail}길드 전력·일정 밸런스를 고려하여, 쟁 부담 없이 파밍과 스펙업에 집중하실 수 있는 [엘피스]에서 재정비하실 수 있도록 조정하게 되었습니다.`);
+          } else {
+            if (cfg.includeStats && hasScore && isBelow) {
+              lines.push(`• ${s.nickname}님: 최근 길드 콘텐츠 참여율이 ${s.score}%(${s.present}/${s.total}회)로 운영 기준(${threshold}%)보다 낮아, 일정상 정규 콘텐츠 참여에 부담이 있으신 것으로 판단되어 편안하게 육성·파밍하실 수 있는 [엘피스]로 이동하게 되었습니다.`);
+            } else if (cfg.includeStats && hasScore) {
+              lines.push(`• ${s.nickname}님: 최근 참여율 ${s.score}%(${s.present}/${s.total}회) 및 전체 길드 인원·일정 밸런스를 종합적으로 고려하여, 잠시 여유롭게 육성을 이어가실 수 있도록 [엘피스]로 조정하게 되었습니다.`);
+            } else {
+              lines.push(`• ${s.nickname}님: 길드 정기 콘텐츠 일정과 인원 밸런스를 고려하여, 부담 없이 육성과 파밍을 이어가실 수 있는 [엘피스]로 이동하게 되었습니다.`);
+            }
+          }
+        });
+      }
+
+      if (customNote) {
+        lines.push(`• 추가 안내: ${customNote}`);
+      }
+
+      if (!isShort) {
+        lines.push('');
+        if (toElpis.length > 0) {
+          lines.push(`그동안 [테온]에서 함께 힘써 주신 ${namesOf(toElpis)}께 진심으로 감사드립니다. [엘피스]에서 편하게 육성·재충전하시고 일정이 여유로워지시면 언제든 다시 본대에서 함께하실 수 있습니다.`);
+        }
+        if (toTheon.length > 0) {
+          lines.push(`새롭게 [테온]에 합류하시는 ${namesOf(toTheon)}께도 길드원 여러분의 따뜻한 환영과 응원 부탁드립니다!`);
+        }
+      }
+
+      if (cfg.includeGuide) {
+        lines.push('');
+        lines.push('📌 [이동 절차 및 문의]');
+        lines.push('• 기존 길드 탈퇴 후 이동하실 길드로 가입 신청 부탁드립니다. (재가입 대기 시간 참고)');
+        lines.push('• 불가피한 사정·사전 불참 누락 등 확인이 필요하시거나 일정 조율이 필요하시면 언제든 길드장·운영진에게 개인 톡으로 편하게 말씀해 주세요.');
+      }
+
+      if (cfg.includeLink) {
+        lines.push('');
+        lines.push(`🔗 길드 현황 대시보드: ${getDashboardPublicUrl()}`);
+      }
+
+      lines.push('');
+      lines.push(isShort
+        ? '원활한 협조에 감사드립니다. 🙇‍♂️'
+        : '앞으로도 서로 존중하고 함께 성장하는 테온·엘피스가 되겠습니다.\n따뜻한 배려와 협조에 감사드립니다! 🙇‍♂️');
+
+      return lines.join('\n');
+    }
+
+    function openSwapNoticeModal(historyId = '') {
+      if (!requireAdmin()) return;
+      if (historyId) {
+        uiState.swap.notice.sourceType = 'history';
+        uiState.swap.notice.historyId = historyId;
+      } else {
+        const selT = appState.members.find(m => m.id === uiState.swap.selectedTheonId && m.guild === GUILDS.THEON);
+        const selE = appState.members.find(m => m.id === uiState.swap.selectedElpisId && m.guild === GUILDS.ELPIS);
+        if (!selT && !selE) {
+          showToast('먼저 공지할 길드원을 선택해 주세요.', 'warning');
+          return;
+        }
+        uiState.swap.notice.sourceType = 'selection';
+        uiState.swap.notice.historyId = '';
+        uiState.swap.notice.bundleSameDate = false;
+      }
+      renderSwapNoticeModal();
+    }
+
+    function updateSwapNoticeOpt(key, val) {
+      uiState.swap.notice[key] = val;
+      if (key === 'scheduleText' || key === 'customNote') {
+        const ta = document.getElementById('swap-notice-textarea');
+        if (ta) ta.value = buildSwapNoticeText();
+      } else {
+        renderSwapNoticeModal();
+      }
+    }
+
+    function setSwapNoticeSchedulePreset(txt) {
+      uiState.swap.notice.scheduleText = txt;
+      const inp = document.getElementById('swap-notice-schedule');
+      if (inp) inp.value = txt;
+      const ta = document.getElementById('swap-notice-textarea');
+      if (ta) ta.value = buildSwapNoticeText();
+    }
+
+    function renderSwapNoticeModal() {
+      const cfg = uiState.swap.notice;
+      const payload = getSwapNoticePayload(cfg);
+      const preview = buildSwapNoticeText(cfg);
+      const isBoth = payload.toTheon.length > 0 && payload.toElpis.length > 0;
+      const targetSummary = [
+        payload.toTheon.length > 0 ? `엘피스 → 테온: ${payload.toTheon.map(x => x.nickname).join(', ')}` : '',
+        payload.toElpis.length > 0 ? `테온 → 엘피스: ${payload.toElpis.map(x => x.nickname).join(', ')}` : ''
+      ].filter(Boolean).join('  /  ');
+
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-start justify-between border-b border-zeus-border pb-3 gap-3">
+            <div class="min-w-0">
+              <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="message-square-text" class="w-5 h-5 text-amber-300 shrink-0"></i>
+                <span>카톡 공지방용 ${isBoth ? '스왑' : '이동'} 안내문 작성</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(targetSummary || '선택된 대상 없음')}</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <!-- 사유 유형 & 톤 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1.5">변경 사유 템플릿</label>
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-zeus-bg border border-zeus-border text-[11px]">
+                ${[
+                  { id: 'attendance', label: '참여율 기준' },
+                  { id: 'power', label: '참여+투력' },
+                  { id: 'mutual', label: '상호 협의' }
+                ].map(r => `
+                  <button type="button" onclick="updateSwapNoticeOpt('reasonMode', '${r.id}')" class="py-1.5 rounded-lg font-bold transition ${cfg.reasonMode === r.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${r.label}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1.5">문체 길이</label>
+              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-zeus-bg border border-zeus-border text-[11px]">
+                ${[
+                  { id: 'polite', label: '정중 · 상세 (추천)' },
+                  { id: 'short', label: '간결 · 핵심' }
+                ].map(t => `
+                  <button type="button" onclick="updateSwapNoticeOpt('tone', '${t.id}')" class="py-1.5 rounded-lg font-bold transition ${cfg.tone === t.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${t.label}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 이동 예정 일시 & 추가 코멘트 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="swap-notice-schedule" class="text-[11px] font-bold text-slate-400">이동 예정 일시</label>
+                <div class="flex items-center gap-1">
+                  ${['오늘 중', '오늘 20:00까지', '정기 콘텐츠 전까지'].map(p => `
+                    <button type="button" onclick="setSwapNoticeSchedulePreset('${p}')" class="px-1.5 py-0.5 rounded bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-[10px] text-slate-300">${p === '정기 콘텐츠 전까지' ? '콘텐츠 전' : p}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <input id="swap-notice-schedule" type="text" value="${escapeHtml(cfg.scheduleText || '')}" oninput="updateSwapNoticeOpt('scheduleText', this.value)" placeholder="예: 12/7(월) 20:00까지 (비우면 생략)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+            <div>
+              <label for="swap-notice-note" class="block text-[11px] font-bold text-slate-400 mb-1">추가 안내 메모 (선택)</label>
+              <input id="swap-notice-note" type="text" value="${escapeHtml(cfg.customNote || '')}" oninput="updateSwapNoticeOpt('customNote', this.value)" placeholder="예: 이번 주 레이드 종료 후 이동 진행" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+          </div>
+
+          <!-- 포함 항목 옵션 -->
+          <div class="flex flex-wrap gap-x-4 gap-y-2 p-3 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-slate-200">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" ${cfg.includeStats ? 'checked' : ''} onchange="updateSwapNoticeOpt('includeStats', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
+              <span>참여율 수치 자동 기재</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" ${cfg.includePower ? 'checked' : ''} onchange="updateSwapNoticeOpt('includePower', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
+              <span>전투력 수치 기재</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" ${cfg.includeGuide ? 'checked' : ''} onchange="updateSwapNoticeOpt('includeGuide', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
+              <span>이동 절차·문의 안내</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" ${cfg.includeLink ? 'checked' : ''} onchange="updateSwapNoticeOpt('includeLink', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
+              <span>대시보드 링크</span>
+            </label>
+            ${cfg.sourceType === 'history' && payload.sameDateCount > 1 ? `
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-zeus-goldLight font-bold">
+                <input type="checkbox" ${cfg.bundleSameDate ? 'checked' : ''} onchange="updateSwapNoticeOpt('bundleSameDate', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
+                <span>같은 날(${escapeHtml(payload.date)}) 이동 ${payload.sameDateCount}건 함께 묶기</span>
+              </label>
+            ` : ''}
+          </div>
+
+          <!-- 직접 편집 가능한 미리보기 -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>미리보기 (복사 전 직접 문구 수정 가능)</span>
+              <button type="button" onclick="resetSwapNoticePreview()" class="text-zeus-goldLight hover:underline font-semibold">↺ 기본 문구로 재생성</button>
+            </div>
+            <textarea id="swap-notice-textarea" rows="13" class="w-full p-3.5 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-zeus-gold resize-y font-sans"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 text-slate-200 text-xs font-semibold">닫기</button>
+            <button type="button" onclick="copySwapNoticeFromModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 text-zeus-bg text-xs font-extrabold shadow">
+              📋 카톡 공지 복사하기
+            </button>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+
+      const ta = document.getElementById('swap-notice-textarea');
+      if (ta) ta.value = preview;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resetSwapNoticePreview() {
+      const ta = document.getElementById('swap-notice-textarea');
+      if (ta) {
+        ta.value = buildSwapNoticeText();
+        showToast('선택한 옵션으로 공지문을 다시 작성했습니다.', 'info');
+      }
+    }
+
+    function copySwapNoticeFromModal() {
+      const ta = document.getElementById('swap-notice-textarea');
+      const txt = ta ? ta.value : buildSwapNoticeText();
+      copyTextWithFallback(txt)
+        .then(() => showToast('카톡 공지문이 복사되었습니다! 공지방에 바로 붙여넣기 하세요.', 'success'))
+        .catch(() => showToast('복사에 실패했습니다. 미리보기 창에서 직접 복사해 주세요.', 'error'));
+    }
+
+    function quickCopySwapNotice(historyId) {
+      if (!requireAdmin()) return;
+      const txt = buildSwapNoticeText({ sourceType: 'history', historyId, bundleSameDate: false });
+      copyTextWithFallback(txt)
+        .then(() => showToast('카톡 공지문이 바로 복사되었습니다! (수정 원하시면 [사유·문구 편집])', 'success'))
+        .catch(() => openSwapNoticeModal(historyId));
     }
 
     // =========================================================================
