@@ -803,7 +803,6 @@
           historyId: '',
           reasonMode: 'attendance',
           tone: 'polite',
-          scheduleText: '오늘 20:00까지',
           customNote: '',
           includeStats: true,
           includePower: true,
@@ -6150,7 +6149,6 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const isShort = cfg.tone === 'short';
       const siegeNote = includeSiege ? '공성전 포함' : '공성전 제외';
       const namesOf = list => list.map(x => `${x.nickname}님`).join(', ');
-      const scheduleStr = String(cfg.scheduleText || '').trim();
       const customNote = String(cfg.customNote || '').trim();
 
       const moveTypeTitle = isBoth ? '길드 소속 이동(스왑) 안내' : '길드 소속 이동 안내';
@@ -6185,31 +6183,38 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         lines.push(`• 테온 → 엘피스 (서브 이동): ${s.nickname}님${formatSwapMetricLabel(s, cfg.includeStats, cfg.includePower)}`);
       });
 
-      if (scheduleStr) {
-        lines.push('');
-        lines.push(`📅 이동 예정 일시: ${scheduleStr}`);
-      }
-
       // Objective + polite reason section
       lines.push('');
       lines.push('📝 [변경 사유 안내]');
       if (toTheon.length > 0) {
         toTheon.forEach(s => {
           const hasScore = s.score !== null && s.score !== undefined && s.total > 0;
+          const isLow = hasScore && s.score < threshold;
+          const isHigh = hasScore && s.score >= 80;
           if (cfg.reasonMode === 'mutual') {
             const statBit = cfg.includeStats && hasScore ? ` (최근 참여율 ${s.score}% · ${s.present}/${s.total}회)` : '';
             lines.push(`• ${s.nickname}님${statBit}: 본대 정기 콘텐츠 참여 의사와 일정을 함께 조율하여 [테온]으로 합류하게 되었습니다.`);
           } else if (cfg.reasonMode === 'power') {
-            const bits = [];
-            if (cfg.includeStats && hasScore) bits.push(`최근 참여율 ${s.score}%(${s.present}/${s.total}회)`);
-            if (cfg.includePower && s.power > 0) bits.push(`전투력 ${formatNumber(s.power)}`);
-            const detail = bits.length > 0 ? `${bits.join(', ')}로 ` : '';
-            lines.push(`• ${s.nickname}님: ${detail}꾸준한 성장세와 활발한 참여를 보여 주셔서 [테온] 핵심 전력으로 합류하게 되었습니다.`);
-          } else {
-            if (cfg.includeStats && hasScore) {
-              lines.push(`• ${s.nickname}님: 최근 길드 콘텐츠 참여율 ${s.score}%(${s.present}/${s.total}회)로 꾸준히 적극적으로 참여해 주셔서 [테온] 본대로 합류하게 되었습니다.`);
+            if (cfg.includeStats && isLow) {
+              const pwrBit = cfg.includePower && s.power > 0 ? `전투력 ${formatNumber(s.power)}의 핵심 전력으로서 ` : '';
+              lines.push(`• ${s.nickname}님: 최근 집계 참여율은 ${s.score}%(${s.present}/${s.total}회)이나, ${pwrBit}본대 전력 보강과 향후 함께할 활동을 기대하며 [테온]에 합류하게 되었습니다.`);
             } else {
-              lines.push(`• ${s.nickname}님: 꾸준한 육성과 길드 활동 기여를 바탕으로 [테온] 본대로 합류하게 되었습니다.`);
+              const bits = [];
+              if (cfg.includeStats && hasScore) bits.push(`최근 참여율 ${s.score}%(${s.present}/${s.total}회)`);
+              if (cfg.includePower && s.power > 0) bits.push(`전투력 ${formatNumber(s.power)}`);
+              const detail = bits.length > 0 ? `${bits.join(', ')}로 ` : '';
+              lines.push(`• ${s.nickname}님: ${detail}꾸준한 성장세와 참여를 보여 주셔서 [테온] 핵심 전력으로 합류하게 되었습니다.`);
+            }
+          } else {
+            if (cfg.includeStats && isHigh) {
+              lines.push(`• ${s.nickname}님: 최근 길드 콘텐츠 참여율 ${s.score}%(${s.present}/${s.total}회)로 꾸준히 적극적으로 참여해 주셔서 [테온] 본대로 합류하게 되었습니다.`);
+            } else if (cfg.includeStats && hasScore && !isLow) {
+              lines.push(`• ${s.nickname}님: 최근 길드 콘텐츠 참여율 ${s.score}%(${s.present}/${s.total}회)로 안정적인 참여를 이어가 주셔서 [테온] 본대로 합류하게 되었습니다.`);
+            } else if (cfg.includeStats && isLow) {
+              const pwrNote = cfg.includePower && s.power > 0 ? `전투력(${formatNumber(s.power)})과 ` : '';
+              lines.push(`• ${s.nickname}님: 최근 집계 참여율은 ${s.score}%(${s.present}/${s.total}회)이나, ${pwrNote}본대 전력 보강 및 향후 적극적인 참여 협의를 바탕으로 [테온]에 합류하게 되었습니다.`);
+            } else {
+              lines.push(`• ${s.nickname}님: 꾸준한 육성과 길드 전력 보강을 바탕으로 [테온] 본대로 합류하게 되었습니다.`);
             }
           }
         });
@@ -6257,7 +6262,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       if (cfg.includeGuide) {
         lines.push('');
         lines.push('📌 [이동 절차 및 문의]');
-        lines.push('• 기존 길드 탈퇴 후 이동하실 길드로 가입 신청 부탁드립니다. (재가입 대기 시간 참고)');
+        lines.push('• 간편하게 진행하기 위해 운영진에서 현재 길드 강퇴 처리 예정이며, 가입하실 길드에서 초대 진행 예정입니다.');
         lines.push('• 불가피한 사정·사전 불참 누락 등 확인이 필요하시거나 일정 조율이 필요하시면 언제든 길드장·운영진에게 개인 톡으로 편하게 말씀해 주세요.');
       }
 
@@ -6295,20 +6300,12 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
 
     function updateSwapNoticeOpt(key, val) {
       uiState.swap.notice[key] = val;
-      if (key === 'scheduleText' || key === 'customNote') {
+      if (key === 'customNote') {
         const ta = document.getElementById('swap-notice-textarea');
         if (ta) ta.value = buildSwapNoticeText();
       } else {
         renderSwapNoticeModal();
       }
-    }
-
-    function setSwapNoticeSchedulePreset(txt) {
-      uiState.swap.notice.scheduleText = txt;
-      const inp = document.getElementById('swap-notice-schedule');
-      if (inp) inp.value = txt;
-      const ta = document.getElementById('swap-notice-textarea');
-      if (ta) ta.value = buildSwapNoticeText();
     }
 
     function renderSwapNoticeModal() {
@@ -6361,23 +6358,10 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </div>
           </div>
 
-          <!-- 이동 예정 일시 & 추가 코멘트 -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="swap-notice-schedule" class="text-[11px] font-bold text-slate-400">이동 예정 일시</label>
-                <div class="flex items-center gap-1">
-                  ${['오늘 중', '오늘 20:00까지', '정기 콘텐츠 전까지'].map(p => `
-                    <button type="button" onclick="setSwapNoticeSchedulePreset('${p}')" class="px-1.5 py-0.5 rounded bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-[10px] text-slate-300">${p === '정기 콘텐츠 전까지' ? '콘텐츠 전' : p}</button>
-                  `).join('')}
-                </div>
-              </div>
-              <input id="swap-notice-schedule" type="text" value="${escapeHtml(cfg.scheduleText || '')}" oninput="updateSwapNoticeOpt('scheduleText', this.value)" placeholder="예: 12/7(월) 20:00까지 (비우면 생략)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
-            </div>
-            <div>
-              <label for="swap-notice-note" class="block text-[11px] font-bold text-slate-400 mb-1">추가 안내 메모 (선택)</label>
-              <input id="swap-notice-note" type="text" value="${escapeHtml(cfg.customNote || '')}" oninput="updateSwapNoticeOpt('customNote', this.value)" placeholder="예: 이번 주 레이드 종료 후 이동 진행" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
-            </div>
+          <!-- 추가 코멘트 -->
+          <div>
+            <label for="swap-notice-note" class="block text-[11px] font-bold text-slate-400 mb-1">추가 안내 메모 (선택)</label>
+            <input id="swap-notice-note" type="text" value="${escapeHtml(cfg.customNote || '')}" oninput="updateSwapNoticeOpt('customNote', this.value)" placeholder="예: 이번 주 레이드 종료 후 이동 진행" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
           </div>
 
           <!-- 포함 항목 옵션 -->
