@@ -294,7 +294,7 @@
     }
 
     const LINK_CATEGORIES = ['공식', '공략', '커뮤니티', '도구'];
-    const ABSENCE_CONTENTS = ['길드레이드', '성물방어전', '아카디아 제전', '점령전', '공성전', '항아리 보스', '기타'];
+    const ABSENCE_CONTENTS = ['길드레이드', '성물방어전', '아카디아 제전', '점령전', '공성전', '기타'];
     const CHEER_EMOJIS = ['👏', '🔥', '🎉'];
 
     const OFFICIAL_WEEKLY_SCHEDULE = [
@@ -1044,6 +1044,16 @@
       ) || null;
     }
 
+    function getEffectiveRecordStatus(rec, memberNickname, sessDate, sessContent) {
+      if (!rec) return null;
+      if (rec.status === 'present') return 'present';
+      if (rec.status === 'excused') return 'excused';
+      if (memberNickname && getAbsenceForMemberOnDate(memberNickname, sessDate, sessContent)) {
+        return 'excused';
+      }
+      return rec.status === 'ai' ? 'ai' : 'offline';
+    }
+
     async function pushAuthToCloud(forceSeed = false) {
       if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) return;
       if (!forceSeed && !isAdmin()) return;
@@ -1516,23 +1526,32 @@
 
     function calcMemberStats(memberId) {
       const sessions = getRelevantSessions();
+      const memberObj = (appState.members || []).find(x => x.id === memberId);
+      const memberNick = memberObj ? memberObj.nickname : '';
       let total = 0;
       let present = 0;
       let ai = 0;
       let offline = 0;
+      let excused = 0;
       const byContent = {};
-      CONTENTS.forEach(c => { byContent[c] = { total: 0, present: 0, ai: 0, offline: 0 }; });
+      CONTENTS.forEach(c => { byContent[c] = { total: 0, present: 0, ai: 0, offline: 0, excused: 0 }; });
 
       sessions.forEach(sess => {
         const rec = sess.records?.[memberId];
         if (!rec) return;
+        const eff = getEffectiveRecordStatus(rec, memberNick, sess.date, sess.content);
+        const cBucket = byContent[sess.content] || (byContent[sess.content] = { total: 0, present: 0, ai: 0, offline: 0, excused: 0 });
         total++;
-        const cBucket = byContent[sess.content] || (byContent[sess.content] = { total: 0, present: 0, ai: 0, offline: 0 });
         cBucket.total++;
-        if (rec.status === 'present') {
+        if (eff === 'present') {
           present++;
           cBucket.present++;
-        } else if (rec.status === 'ai') {
+        } else if (eff === 'excused') {
+          present++;
+          excused++;
+          cBucket.present++;
+          cBucket.excused++;
+        } else if (eff === 'ai') {
           ai++;
           cBucket.ai++;
         } else {
@@ -1569,7 +1588,9 @@
       const memberStatuses = [];
       orderedSessions.forEach(sess => {
         const rec = sess.records?.[memberId];
-        if (rec && rec.status) memberStatuses.push(rec.status);
+        if (!rec) return;
+        const eff = getEffectiveRecordStatus(rec, memberNick, sess.date, sess.content);
+        if (eff) memberStatuses.push(eff === 'excused' ? 'present' : eff);
       });
 
       const countLeading = target => {
@@ -1597,7 +1618,7 @@
       }
 
       return {
-        total, present, ai, offline, absent: ai + offline,
+        total, present, ai, offline, excused, absent: ai + offline,
         score, grade, gradeLabel, byContent,
         presentStreak, offlineStreak, aiStreak, bestStreak
       };
@@ -1996,6 +2017,7 @@
             <td class="px-4 py-3 text-center">
               <span class="text-emerald-400 font-bold">${st.present}</span>
               <span class="text-slate-500 text-xs"> / ${st.total}</span>
+              ${st.excused > 0 ? `<div class="text-[10px] text-sky-300 font-semibold mt-0.5">사전불참 ${st.excused} 포함</div>` : ''}
             </td>
             <td class="px-4 py-3 text-center">
               <span class="text-amber-400 font-semibold">${st.ai}</span>
@@ -2118,7 +2140,7 @@
                 <div class="grid grid-cols-3 gap-3 sm:gap-5 mt-2 text-xs">
                   <div>
                     <div class="text-[10px] text-slate-400">참여 등급 / 점수</div>
-                    <div class="font-bold text-white mt-0.5">${mySt.score === null ? '미집계' : `${mySt.gradeLabel} · ${mySt.score}점`} <span class="text-[10px] text-slate-400 font-normal">(${mySt.present}/${mySt.total})</span></div>
+                    <div class="font-bold text-white mt-0.5">${mySt.score === null ? '미집계' : `${mySt.gradeLabel} · ${mySt.score}점`} <span class="text-[10px] text-slate-400 font-normal">(${mySt.present}/${mySt.total}${mySt.excused > 0 ? ` · <span class="text-sky-300">사전불참 ${mySt.excused} 포함</span>` : ''})</span></div>
                   </div>
                   <button type="button" onclick="openPowerTrendModal('${pinnedMember.id}')" class="text-left group">
                     <div class="text-[10px] text-slate-400">성장도 (${period === 'monthly' ? '월간' : '주간'})</div>
@@ -2276,13 +2298,16 @@
         return (sess.guild || GUILDS.THEON) === uiState.overview.guildFilter;
       });
 
+      const memberNickById = new Map(appState.members.map(m => [m.id, m.nickname]));
       const contentBarsHtml = contentFilterOptions.map(cName => {
         const list = scopedSessions.filter(s => s.content === cName);
         let pSum = 0, tSum = 0;
         list.forEach(s => {
-          const recs = Object.values(s.records || {});
-          tSum += recs.length;
-          pSum += recs.filter(r => r.status === 'present').length;
+          Object.entries(s.records || {}).forEach(([mid, r]) => {
+            const eff = getEffectiveRecordStatus(r, memberNickById.get(mid), s.date, s.content);
+            tSum++;
+            if (eff === 'present' || eff === 'excused') pSum++;
+          });
         });
         const pct = tSum > 0 ? Math.round((pSum / tSum) * 100) : null;
         const barCls = pct === null ? 'bg-slate-700' : pct >= 80 ? 'bg-emerald-400' : pct >= appState.settings.threshold ? 'bg-zeus-gold' : 'bg-rose-400';
@@ -2308,9 +2333,12 @@
         })
         .slice(-10)
         .map(({ s }) => {
-          const recs = Object.values(s.records || {});
-          const t = recs.length;
-          const p = recs.filter(r => r.status === 'present').length;
+          let t = 0, p = 0;
+          Object.entries(s.records || {}).forEach(([mid, r]) => {
+            const eff = getEffectiveRecordStatus(r, memberNickById.get(mid), s.date, s.content);
+            t++;
+            if (eff === 'present' || eff === 'excused') p++;
+          });
           return { date: s.date, content: s.content, present: p, total: t, pct: t > 0 ? Math.round((p / t) * 100) : 0 };
         });
 
@@ -2911,7 +2939,7 @@
       const st = calcMemberStats(m.id);
 
       const contentCards = CONTENTS.map(c => {
-        const b = st.byContent[c] || { total: 0, present: 0, ai: 0, offline: 0 };
+        const b = st.byContent[c] || { total: 0, present: 0, ai: 0, offline: 0, excused: 0 };
         const pct = b.total > 0 ? Math.round((b.present / b.total) * 100) : null;
         return `
           <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border">
@@ -2921,10 +2949,11 @@
                 ${pct === null ? '미집계' : `${pct}점`}
               </span>
             </div>
-            <div class="text-[11px] text-slate-400 flex gap-2">
+            <div class="text-[11px] text-slate-400 flex flex-wrap gap-2">
               <span>참여 <strong class="text-emerald-400">${b.present}</strong></span>
               <span>AI <strong class="text-amber-400">${b.ai}</strong></span>
               <span>미접속 <strong class="text-rose-400">${b.offline}</strong></span>
+              ${b.excused > 0 ? `<span class="text-sky-300">(사전불참 ${b.excused} 포함)</span>` : ''}
             </div>
           </div>
         `;
@@ -2935,11 +2964,14 @@
         .slice(0, 15)
         .map(s => {
           const rec = s.records[m.id];
-          const badge = rec.status === 'present'
+          const eff = getEffectiveRecordStatus(rec, m.nickname, s.date, s.content);
+          const badge = eff === 'present'
             ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">참여</span>'
-            : rec.status === 'ai'
-              ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
-              : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
+            : eff === 'excused'
+              ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/35 text-[11px] font-bold">참여 (사전불참)</span>'
+              : eff === 'ai'
+                ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
+                : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
           return `
             <tr class="border-t border-zeus-border/60 text-xs">
               <td class="py-2 px-3 text-slate-400">${escapeHtml(s.date)}</td>
@@ -2961,7 +2993,7 @@
                 ${renderGradeBadge(st)}
                 ${renderStreakBadge(st.presentStreak, false)}
               </div>
-              <p class="text-xs text-slate-400 mt-1">${escapeHtml(m.guild)} · ${escapeHtml(m.role)} · 전투력 <strong class="text-zeus-goldLight">${formatNumber(m.power)}</strong>${st.bestStreak >= 2 ? ` · 최고 연속 출석 <strong class="text-orange-300">${st.bestStreak}회</strong>` : ''}</p>
+              <p class="text-xs text-slate-400 mt-1">${escapeHtml(m.guild)} · ${escapeHtml(m.role)} · 전투력 <strong class="text-zeus-goldLight">${formatNumber(m.power)}</strong>${st.bestStreak >= 2 ? ` · 최고 연속 출석 <strong class="text-orange-300">${st.bestStreak}회</strong>` : ''}${st.excused > 0 ? ` · 사전불참 참여인정 <strong class="text-sky-300">${st.excused}회</strong>` : ''}</p>
             </div>
             <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
@@ -3496,11 +3528,17 @@
 
       const sessionsHtml = totalSessCount === 0 ? `
         <div class="text-center py-8 text-xs text-slate-500">아직 등록된 출석 회차가 없습니다.</div>
-      ` : appState.sessions.map(sess => {
-        const recs = Object.values(sess.records || {});
-        const pCnt = recs.filter(r => r.status === 'present').length;
-        const aCnt = recs.filter(r => r.status === 'ai').length;
-        const oCnt = recs.filter(r => r.status === 'offline').length;
+      ` : (() => {
+        const nickMap = new Map(appState.members.map(m => [m.id, m.nickname]));
+        return appState.sessions.map(sess => {
+        let pCnt = 0, aCnt = 0, oCnt = 0, eCnt = 0;
+        Object.entries(sess.records || {}).forEach(([mid, r]) => {
+          const eff = getEffectiveRecordStatus(r, nickMap.get(mid), sess.date, sess.content);
+          if (eff === 'present') pCnt++;
+          else if (eff === 'excused') { pCnt++; eCnt++; }
+          else if (eff === 'ai') aCnt++;
+          else oCnt++;
+        });
         const isSessChecked = adminMode && selectedSessSet.has(sess.id);
         return `
           <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition ${isSessChecked ? 'bg-rose-950/25 border-rose-500/50' : 'bg-zeus-bg border-zeus-border'}">
@@ -3520,7 +3558,7 @@
               </div>
             </div>
             <div class="flex items-center gap-3 text-xs">
-              <span>참여 <strong class="text-emerald-400">${pCnt}</strong></span>
+              <span>참여 <strong class="text-emerald-400">${pCnt}</strong>${eCnt > 0 ? ` <span class="text-[10px] text-sky-300">(사전불참 ${eCnt} 포함)</span>` : ''}</span>
               <span>AI <strong class="text-amber-400">${aCnt}</strong></span>
               <span>미접속 <strong class="text-rose-400">${oCnt}</strong></span>
               <button onclick="openShareSummaryModal('${sess.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/35 text-zeus-goldLight font-bold transition" title="이 회차 요약 텍스트 복사">
@@ -3532,6 +3570,7 @@
           </div>
         `;
       }).join('');
+      })();
 
       if (!isAdmin()) {
         container.innerHTML = `
@@ -3569,7 +3608,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h4 class="text-sm font-bold text-white">분석 결과 검토 (${activeRows.length}명)</h4>
-              <p class="text-xs text-slate-400">판정 버튼 클릭으로 [참여 / AI / 미접속]을 즉시 수정할 수 있습니다.</p>
+              <p class="text-xs text-slate-400">판정 버튼 클릭으로 [참여 / AI / 미접속 / 참여(사전불참)]을 즉시 수정할 수 있습니다. (사전 불참 신청자는 미접속·AI 시 자동 참여 인정)</p>
             </div>
             <button onclick="saveAttendanceSession()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 text-zeus-bg text-xs font-extrabold shadow">
               ✓ 출석 회차 저장 및 투력/명단 반영
@@ -3615,10 +3654,18 @@
                 ${activeRows.map((row, idx) => {
                   const stBtn = row.status === 'present'
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50'
-                    : row.status === 'ai'
-                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
-                      : 'bg-rose-500/20 text-rose-300 border-rose-500/50';
-                  const stText = row.status === 'present' ? '참여 (접속중)' : row.status === 'ai' ? '미참여 (AI)' : '미참여 (미접속)';
+                    : row.status === 'excused'
+                      ? 'bg-sky-500/20 text-sky-300 border-sky-500/50'
+                      : row.status === 'ai'
+                        ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                        : 'bg-rose-500/20 text-rose-300 border-rose-500/50';
+                  const stText = row.status === 'present'
+                    ? '참여 (접속중)'
+                    : row.status === 'excused'
+                      ? '참여 (사전불참)'
+                      : row.status === 'ai'
+                        ? '미참여 (AI)'
+                        : '미참여 (미접속)';
                   return `
                     <tr class="border-t border-zeus-border/60">
                       <td class="px-3 py-2 font-bold text-white">
@@ -3896,8 +3943,24 @@
 
     function updateScanMeta(key, val) {
       uiState.scan[key] = val;
-      if (key === 'guild' && uiState.scan.mode === 'manual') {
-        loadManualRows();
+      if (uiState.scan.mode === 'manual' && (key === 'guild' || key === 'date' || key === 'content')) {
+        if (key === 'guild' || uiState.scan.manualRows.length === 0) {
+          loadManualRows();
+        } else {
+          uiState.scan.manualRows.forEach(row => {
+            if (row.rawText === '수동 체크' || row.rawText === '사전 불참') {
+              const ab = getAbsenceForMemberOnDate(row.nickname, uiState.scan.date, uiState.scan.content);
+              if (ab && row.status !== 'ai' && row.status !== 'offline') {
+                row.status = 'excused';
+                row.rawText = '사전 불참';
+              } else if (!ab && row.status === 'excused') {
+                row.status = 'present';
+                row.rawText = '수동 체크';
+              }
+            }
+          });
+          renderScanTab();
+        }
       } else {
         renderScanTab();
       }
@@ -3907,17 +3970,20 @@
       const targetMembers = appState.members
         .filter(m => m.guild === uiState.scan.guild)
         .sort((a, b) => b.power - a.power);
-      uiState.scan.manualRows = targetMembers.map(m => ({
-        nickname: m.nickname,
-        level: m.level,
-        power: m.power,
-        role: m.role,
-        jobClass: normalizeClass(m.jobClass),
-        classSource: 'kept',
-        status: 'present',
-        rawText: '수동 체크',
-        matchedMemberId: m.id
-      }));
+      uiState.scan.manualRows = targetMembers.map(m => {
+        const ab = getAbsenceForMemberOnDate(m.nickname, uiState.scan.date, uiState.scan.content);
+        return {
+          nickname: m.nickname,
+          level: m.level,
+          power: m.power,
+          role: m.role,
+          jobClass: normalizeClass(m.jobClass),
+          classSource: 'kept',
+          status: ab ? 'excused' : 'present',
+          rawText: ab ? '사전 불참' : '수동 체크',
+          matchedMemberId: m.id
+        };
+      });
       renderScanTab();
     }
 
@@ -4526,7 +4592,9 @@ ${CLASS_ICON_PROMPT_GUIDE}
       }
     }
 
-    function normalizeScannedItems(items) {
+    function normalizeScannedItems(items, ctx = {}) {
+      const scanDate = ctx.date ?? uiState.scan?.date ?? '';
+      const scanContent = ctx.content ?? uiState.scan?.content ?? '';
       const dedup = new Map();
       (items || []).forEach(item => {
         if (!item || typeof item !== 'object') return;
@@ -4551,12 +4619,19 @@ ${CLASS_ICON_PROMPT_GUIDE}
         let status = statusInput;
         if (rawSt.includes('접속 중') || rawSt.includes('접속중') || statusInput === '참여' || statusInput === 'online') {
           status = 'present';
+        } else if (statusInput === 'excused' || statusInput === '예외' || statusInput === '공결' || statusInput === '사전불참') {
+          status = 'excused';
         } else if (rawSt.toLowerCase().includes('ai') || statusInput.includes('ai')) {
           status = 'ai';
         } else if (statusInput === '미접속' || statusInput === '결석' || statusInput === 'absent') {
           status = 'offline';
-        } else if (!['present', 'ai', 'offline'].includes(status)) {
+        } else if (!['present', 'ai', 'offline', 'excused'].includes(status)) {
           status = 'offline';
+        }
+
+        const resolvedNick = existingMember ? existingMember.nickname : nick;
+        if (status !== 'present' && status !== 'excused' && scanDate && getAbsenceForMemberOnDate(resolvedNick, scanDate, scanContent)) {
+          status = 'excused';
         }
 
         const rawPower = String(item.power ?? item['전투력'] ?? 0).replace(/[^0-9.-]/g, '');
@@ -4564,14 +4639,14 @@ ${CLASS_ICON_PROMPT_GUIDE}
         const rawRole = String(item.role ?? item['직책'] ?? '').trim();
 
         dedup.set(key, {
-          nickname: existingMember ? existingMember.nickname : nick,
+          nickname: resolvedNick,
           level: Number(rawLevel) || existingMember?.level || 1,
           power: Math.round(Number(rawPower)) || existingMember?.power || 0,
           role: ROLES.includes(rawRole) ? rawRole : (existingMember?.role || '길드원'),
           jobClass: finalClass,
           classSource,
           status,
-          rawText: rawSt || (status === 'present' ? '접속 중' : status === 'ai' ? 'AI Mode' : '미접속'),
+          rawText: rawSt || (status === 'present' ? '접속 중' : status === 'excused' ? '사전 불참' : status === 'ai' ? 'AI Mode' : '미접속'),
           matchedMemberId: existingMember ? existingMember.id : null
         });
       });
@@ -4790,7 +4865,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
     function cycleScanRowStatus(idx) {
       const rows = (uiState.scan.mode === 'ai' || uiState.scan.mode === 'json') ? uiState.scan.parsedRows : uiState.scan.manualRows;
       if (!rows[idx]) return;
-      const order = ['present', 'ai', 'offline'];
+      const order = ['present', 'ai', 'offline', 'excused'];
       const next = order[(order.indexOf(rows[idx].status) + 1) % order.length];
       rows[idx].status = next;
       renderScanTab();
@@ -4934,19 +5009,28 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
 
       if (sh.includeSession && targetSess) {
         const entries = Object.entries(targetSess.records || {});
-        const total = entries.length;
-        const presentEntries = entries.filter(([, r]) => r.status === 'present');
+        const presentEntries = [];
+        let aCnt = 0, oCnt = 0, eCnt = 0;
+        entries.forEach(([mid, r]) => {
+          const eff = getEffectiveRecordStatus(r, memberById.get(mid)?.nickname, targetSess.date, targetSess.content);
+          if (eff === 'present') presentEntries.push([mid, false]);
+          else if (eff === 'excused') { presentEntries.push([mid, true]); eCnt++; }
+          else if (eff === 'ai') aCnt++;
+          else oCnt++;
+        });
         const pCnt = presentEntries.length;
-        const aCnt = entries.filter(([, r]) => r.status === 'ai').length;
-        const oCnt = entries.filter(([, r]) => r.status === 'offline').length;
+        const total = pCnt + aCnt + oCnt;
         const pct = total > 0 ? Math.round((pCnt / total) * 100) : 0;
         lines.push('');
         lines.push(`📊 ${B('출석 현황')}`);
-        lines.push(`• 참여율: ${B(`${pct}%`)} (${pCnt}/${total}명)`);
-        lines.push(`• 참여 ${pCnt}명 / AI 모드 ${aCnt}명 / 미접속 ${oCnt}명`);
+        lines.push(`• 참여율: ${B(total > 0 ? `${pct}%` : '미집계')} (${pCnt}/${total}명${eCnt > 0 ? `, 사전불참 ${eCnt}명 포함` : ''})`);
+        lines.push(`• 참여 ${pCnt}명${eCnt > 0 ? ` (사전불참 ${eCnt}명 포함)` : ''} / AI 모드 ${aCnt}명 / 미접속 ${oCnt}명`);
         if (sh.includeParticipants && pCnt > 0) {
           const names = presentEntries
-            .map(([mid]) => memberById.get(mid)?.nickname)
+            .map(([mid, isExc]) => {
+              const nm = memberById.get(mid)?.nickname;
+              return nm ? (isExc ? `${nm}(사전불참)` : nm) : null;
+            })
             .filter(Boolean)
             .sort((a, b) => a.localeCompare(b, 'ko'));
           if (names.length > 0) {
@@ -5168,15 +5252,18 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       if (!sess) return;
       const entries = Object.entries(sess.records || {}).map(([mid, rec]) => {
         const m = appState.members.find(x => x.id === mid);
-        return { name: m ? m.nickname : '(삭제된 인원)', ...rec };
+        const eff = getEffectiveRecordStatus(rec, m ? m.nickname : '', sess.date, sess.content);
+        return { name: m ? m.nickname : '(삭제된 인원)', ...rec, effStatus: eff };
       });
 
       const listHtml = entries.map(e => {
-        const badge = e.status === 'present'
+        const badge = e.effStatus === 'present'
           ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">참여</span>'
-          : e.status === 'ai'
-            ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
-            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
+          : e.effStatus === 'excused'
+            ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/35 text-[11px] font-bold">참여 (사전불참)</span>'
+            : e.effStatus === 'ai'
+              ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
+              : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
         return `
           <tr class="border-t border-zeus-border/60 text-xs">
             <td class="py-2 px-3 font-bold text-white">${escapeHtml(e.name)}</td>
@@ -6003,7 +6090,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
               <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
                 <i data-lucide="calendar-off" class="w-5 h-5 text-zeus-gold"></i> 사전 불참 신청
               </h3>
-              <p class="text-xs text-slate-400 mt-0.5">제4조에 따라 생업·부득이한 사정 시 미리 운영진에게 공유할 수 있습니다.</p>
+              <p class="text-xs text-slate-400 mt-0.5">사전 불참 신청 시 해당 회차는 참여(출석 인정)로 집계되며 연속 출석에도 포함됩니다.</p>
             </div>
             <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
@@ -6084,6 +6171,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       communityState.absences.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
       closeModal();
       showToast(`${nickname}님의 ${date} ${content} 사전 공유가 등록되었습니다.`, 'success');
+      if (uiState.activeTab === 'overview') renderOverviewTab();
       if (uiState.activeTab === 'guide') renderGuideTab();
       if (uiState.activeTab === 'scan') renderScanTab();
       await saveCommunityState(false);
@@ -6130,12 +6218,34 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       }
       openConfirmModal({
         title: `지난 불참 신청 정리 (${past.length}건)`,
-        message: `오늘(${today}) 이전 날짜의 사전 불참 신청 ${past.length}건을 모두 정리하시겠습니까?`,
+        message: `오늘(${today}) 이전 날짜의 사전 불참 신청 ${past.length}건을 모두 정리하시겠습니까? (이미 저장된 과거 회차의 참여 인정 판정은 출석 기록에 유지됩니다.)`,
         confirmText: `${past.length}건 정리`,
         confirmStyle: 'danger',
         onConfirm: async () => {
+          const nickById = new Map((appState.members || []).map(m => [m.id, String(m.nickname || '').trim().toLowerCase()]));
+          let bakedCount = 0;
+          (appState.sessions || []).forEach(sess => {
+            const sDate = String(sess.date || '').slice(0, 10);
+            if (!sDate || sDate >= today || !sess.records) return;
+            Object.entries(sess.records).forEach(([mid, rec]) => {
+              if (!rec || rec.status === 'present' || rec.status === 'excused') return;
+              const nKey = nickById.get(mid);
+              if (!nKey) return;
+              const matched = past.some(a =>
+                a.nickname.trim().toLowerCase() === nKey &&
+                a.date === sDate &&
+                (!sess.content || a.content === sess.content || a.content === '기타')
+              );
+              if (matched) {
+                rec.status = 'excused';
+                bakedCount++;
+              }
+            });
+          });
+          if (bakedCount > 0) saveState(false);
           communityState.absences = communityState.absences.filter(a => a.date >= today);
-          showToast(`지난 신청 ${past.length}건이 정리되었습니다.`, 'info');
+          const bakeNote = bakedCount > 0 ? ` (과거 참여 인정 ${bakedCount}건 출석부에 고정)` : '';
+          showToast(`지난 신청 ${past.length}건이 정리되었습니다.${bakeNote}`, 'info');
           renderGuideTab();
           await saveCommunityState(false);
         }
@@ -6285,7 +6395,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
                     </div>
                     <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
                     ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
-                    <button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1 py-0.5 rounded bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/70 text-[10px] text-slate-400 hover:text-zeus-goldLight transition">불참 공유</button>
+                    ${it.content === '항아리 보스'
+                      ? '<div class="w-full mt-1 py-0.5 rounded bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-500 text-center">자율 · 체크 제외</div>'
+                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1 py-0.5 rounded bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/70 text-[10px] text-slate-400 hover:text-zeus-goldLight transition">불참 공유</button>`}
                   </div>
                 `;
               }).join('')}
@@ -6434,7 +6546,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
               <h2 class="text-base font-extrabold text-white flex items-center gap-2">
                 <i data-lucide="calendar-off" class="w-5 h-5 text-zeus-gold"></i> 사전 불참 신청
               </h2>
-              <p class="text-xs text-slate-400 mt-0.5">생업·부득이한 사정이 있을 때 누구나 로그인 없이 사전 공유할 수 있습니다. (출석 검토 시 <strong class="text-sky-300">📩 사전공유</strong> 표시)</p>
+              <p class="text-xs text-slate-400 mt-0.5">사전 불참 신청 시 해당 회차는 <strong class="text-sky-300">참여(출석 인정)</strong>로 집계되며 연속 출석에도 포함됩니다. (누구나 로그인 없이 신청 가능)</p>
             </div>
             <button type="button" onclick="openAbsenceRequestModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold self-start sm:self-auto transition">
               <i data-lucide="plus" class="w-4 h-4"></i> 사전 불참 신청하기
