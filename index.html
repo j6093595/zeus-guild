@@ -3761,13 +3761,28 @@
 
               ${s.files.length > 0 ? `
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-left">
-                  ${s.files.map(f => `
-                    <div class="relative group rounded-xl overflow-hidden border border-zeus-border bg-zeus-card">
+                  ${s.files.map(f => {
+                    const st = f.scanStatus || '';
+                    const badgeHtml = st === 'done'
+                      ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600/90 text-white text-[10px] font-bold">✓ 완료</span>'
+                      : st === 'running'
+                        ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/90 text-zeus-bg text-[10px] font-extrabold animate-pulse">⏳ 분석중</span>'
+                        : st === 'retry'
+                          ? '<span class="px-1.5 py-0.5 rounded bg-orange-500/90 text-white text-[10px] font-bold animate-pulse">↻ 재시도</span>'
+                          : st === 'error'
+                            ? '<span class="px-1.5 py-0.5 rounded bg-rose-600/90 text-white text-[10px] font-bold">⚠ 실패</span>'
+                            : st === 'queued'
+                              ? '<span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300 text-[10px] font-semibold">대기</span>'
+                              : '';
+                    return `
+                    <div class="relative group rounded-xl overflow-hidden border ${st === 'done' ? 'border-emerald-500/60' : st === 'error' ? 'border-rose-500/70' : st === 'running' || st === 'retry' ? 'border-zeus-gold' : 'border-zeus-border'} bg-zeus-card">
                       <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" class="w-full h-24 object-cover" />
-                      <button type="button" onclick="removeUploadedFile('${f.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs hover:bg-rose-600">✕</button>
+                      <div id="scan-thumb-status-${escapeHtml(f.id)}" class="absolute top-1.5 left-1.5">${badgeHtml}</div>
+                      ${!s.analyzing ? `<button type="button" onclick="removeUploadedFile('${f.id}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 text-white text-xs hover:bg-rose-600">✕</button>` : ''}
                       <div class="px-2 py-1 text-[10px] text-slate-400 truncate">${escapeHtml(f.name)}</div>
                     </div>
-                  `).join('')}
+                  `;
+                  }).join('')}
                 </div>
                 <div class="pt-2 flex flex-col items-center gap-2">
                   <div class="inline-flex items-center gap-2 text-[11px]">
@@ -3777,9 +3792,16 @@
                     </div>
                     <span class="text-slate-500 hidden sm:inline">${s.fastMode ? '이미지 자동 경량화 + 장별 병렬 분석' : '신규 아이콘 판별이 까다로울 때 사용'}</span>
                   </div>
-                  <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-60 text-zeus-bg text-sm font-extrabold shadow gold-glow">
-                    <span id="scan-analyze-btn-label">${s.analyzing ? escapeHtml(s.analyzeStatus || '⏳ AI가 스크린샷을 분석하는 중...') : `${s.fastMode ? '⚡ 고속' : '🔍 정밀'} AI 자동 분석 실행 (${s.files.length}장)`}</span>
-                  </button>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-60 text-zeus-bg text-sm font-extrabold shadow gold-glow">
+                      <span id="scan-analyze-btn-label">${s.analyzing ? escapeHtml(s.analyzeStatus || '⏳ AI가 스크린샷을 분석하는 중...') : `${s.fastMode ? '⚡ 고속' : '🔍 정밀'} AI 자동 분석 실행 (${s.files.length}장)`}</span>
+                    </button>
+                    ${s.analyzing ? `
+                      <button type="button" onclick="cancelAiScreenshotAnalysis()" class="px-4 py-2.5 rounded-xl bg-rose-950/80 hover:bg-rose-900 border border-rose-500/50 text-rose-200 text-xs font-extrabold transition">
+                        ⏹ 분석 중단
+                      </button>
+                    ` : ''}
+                  </div>
                 </div>
               ` : ''}
             </div>
@@ -4100,6 +4122,63 @@
       });
     }
 
+    let activeAnalyzeRun = { cancelled: false, controllers: new Set() };
+
+    function setFileScanStatus(fileId, status) {
+      const f = (uiState.scan.files || []).find(x => x.id === fileId);
+      if (f) f.scanStatus = status;
+      const box = document.getElementById(`scan-thumb-status-${fileId}`);
+      if (!box) return;
+      const map = {
+        done: '<span class="px-1.5 py-0.5 rounded bg-emerald-600/90 text-white text-[10px] font-bold">✓ 완료</span>',
+        running: '<span class="px-1.5 py-0.5 rounded bg-amber-500/90 text-zeus-bg text-[10px] font-extrabold animate-pulse">⏳ 분석중</span>',
+        retry: '<span class="px-1.5 py-0.5 rounded bg-orange-500/90 text-white text-[10px] font-bold animate-pulse">↻ 재시도</span>',
+        error: '<span class="px-1.5 py-0.5 rounded bg-rose-600/90 text-white text-[10px] font-bold">⚠ 실패</span>',
+        queued: '<span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-slate-300 text-[10px] font-semibold">대기</span>'
+      };
+      box.innerHTML = map[status] || '';
+    }
+
+    function cancelAiScreenshotAnalysis() {
+      activeAnalyzeRun.cancelled = true;
+      activeAnalyzeRun.controllers.forEach(c => {
+        try { c.abort(); } catch (e) {}
+      });
+      activeAnalyzeRun.controllers.clear();
+      showToast('AI 분석을 중단했습니다.', 'warning');
+    }
+
+    function fetchWithTimeout(url, fetchOpts, timeoutMs) {
+      if (typeof AbortController === 'undefined') {
+        return fetch(url, fetchOpts);
+      }
+      const controller = new AbortController();
+      activeAnalyzeRun.controllers.add(controller);
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        try { controller.abort(); } catch (e) {}
+      }, timeoutMs);
+      return fetch(url, { ...fetchOpts, signal: controller.signal })
+        .catch(err => {
+          if (activeAnalyzeRun.cancelled) {
+            const ce = new Error('사용자가 분석을 중단했습니다.');
+            ce.isCancelled = true;
+            throw ce;
+          }
+          if (timedOut || err?.name === 'AbortError') {
+            const te = new Error(`응답 시간 초과 (${Math.round(timeoutMs / 1000)}초)`);
+            te.isTimeout = true;
+            throw te;
+          }
+          throw err;
+        })
+        .finally(() => {
+          clearTimeout(timer);
+          activeAnalyzeRun.controllers.delete(controller);
+        });
+    }
+
     function buildGeminiVisionBody(promptText, files, disableThinking) {
       const parts = [{ text: promptText }];
       files.forEach(f => {
@@ -4110,8 +4189,10 @@
           }
         });
       });
+      const maxTokens = Math.min(8192, Math.max(2200, (files?.length || 1) * 2000));
       const generationConfig = {
         temperature: 0.1,
+        maxOutputTokens: maxTokens,
         responseMimeType: 'application/json'
       };
       if (disableThinking) {
@@ -4121,42 +4202,55 @@
     }
 
     async function callGeminiVisionWithFallback(apiKey, promptText, files, opts = {}) {
-      const { fastMode = true, preferredModel = '' } = opts;
+      const { fastMode = true, preferredModel = '', strictModel = false, timeoutMs = 0 } = opts;
+      const reqTimeout = timeoutMs || (fastMode && files.length === 1 ? 22000 : Math.min(60000, 22000 + files.length * 8000));
       const cached = preferredModel || safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
       const baseCandidates = [
         'gemini-2.5-flash',
         'gemini-2.5-flash-lite',
-        'gemini-flash-latest',
-        'gemini-3.5-flash',
-        'gemini-3.5-flash-lite',
-        'gemini-3.0-flash'
+        'gemini-flash-latest'
       ];
-      const candidateModels = cached
-        ? [cached, ...baseCandidates.filter(m => m !== cached)]
-        : baseCandidates;
+      const candidateModels = strictModel && cached
+        ? [cached]
+        : (cached ? [cached, ...baseCandidates.filter(m => m !== cached)] : baseCandidates);
 
       const triedModels = new Set();
       let lastErr = '';
       let sawRateLimit = false;
+      let sawTimeout = false;
 
       async function invokeRaw(cleanName, disableThinking) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: buildGeminiVisionBody(promptText, files, disableThinking)
-        });
-        if (res.ok) {
-          const json = await res.json();
-          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) {
-            safeLsSet(STORAGE_KEYS.GEMINI_MODEL_CACHE, cleanName);
-            return { ok: true, text, model: cleanName };
-          }
-          return { ok: false, status: 200, err: `${cleanName}: 빈 응답이 반환되었습니다.` };
+        if (activeAnalyzeRun.cancelled) {
+          const ce = new Error('사용자가 분석을 중단했습니다.');
+          ce.isCancelled = true;
+          throw ce;
         }
-        const errBody = await res.text();
-        return { ok: false, status: res.status, err: `${cleanName} (${res.status}): ${errBody.slice(0, 180)}` };
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        try {
+          const res = await fetchWithTimeout(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: buildGeminiVisionBody(promptText, files, disableThinking)
+          }, reqTimeout);
+          if (res.ok) {
+            const json = await res.json();
+            const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) {
+              safeLsSet(STORAGE_KEYS.GEMINI_MODEL_CACHE, cleanName);
+              return { ok: true, text, model: cleanName };
+            }
+            return { ok: false, status: 200, err: `${cleanName}: 빈 응답이 반환되었습니다.` };
+          }
+          const errBody = await res.text();
+          return { ok: false, status: res.status, err: `${cleanName} (${res.status}): ${errBody.slice(0, 180)}` };
+        } catch (err) {
+          if (err?.isCancelled) throw err;
+          if (err?.isTimeout) {
+            sawTimeout = true;
+            return { ok: false, status: 408, err: `${cleanName}: ${err.message}` };
+          }
+          return { ok: false, status: 0, err: `${cleanName}: ${err.message || String(err)}` };
+        }
       }
 
       async function tryInvokeModel(modelName) {
@@ -4166,7 +4260,6 @@
 
         const wantsNoThink = Boolean(fastMode) && /2\.5|3\.|flash-latest/i.test(cleanName);
         let attempt = await invokeRaw(cleanName, wantsNoThink);
-        // If model rejects thinkingConfig with HTTP 400, immediately retry once without it
         if (!attempt.ok && attempt.status === 400 && wantsNoThink && /thinking/i.test(attempt.err)) {
           attempt = await invokeRaw(cleanName, false);
         }
@@ -4190,38 +4283,44 @@
         if (result) return result;
       }
 
-      try {
-        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-        if (listRes.ok) {
-          const listJson = await listRes.json();
-          const excludePattern = /(embedding|tts|audio|imagen|veo|aqa|robotics|computer-use)/i;
-          const discovered = (listJson.models || [])
-            .filter(m =>
-              (m.supportedGenerationMethods || []).includes('generateContent') &&
-              /gemini/i.test(m.name || '') &&
-              !excludePattern.test(m.name || '')
-            )
-            .map(m => String(m.name).replace(/^models\//, ''))
-            .sort((a, b) => {
-              const isFlashA = /flash/i.test(a) ? 1 : 0;
-              const isFlashB = /flash/i.test(b) ? 1 : 0;
-              if (isFlashA !== isFlashB) return isFlashB - isFlashA;
-              const verA = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
-              const verB = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
-              return verB - verA;
-            });
+      if (!strictModel && !activeAnalyzeRun.cancelled) {
+        try {
+          const listRes = await fetchWithTimeout(
+            `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+            { method: 'GET' },
+            10000
+          );
+          if (listRes.ok) {
+            const listJson = await listRes.json();
+            const excludePattern = /(embedding|tts|audio|imagen|veo|aqa|robotics|computer-use|thinking|deep-research|learnlm|pro)/i;
+            const discovered = (listJson.models || [])
+              .filter(m =>
+                (m.supportedGenerationMethods || []).includes('generateContent') &&
+                /gemini/i.test(m.name || '') &&
+                /flash/i.test(m.name || '') &&
+                !excludePattern.test(m.name || '')
+              )
+              .map(m => String(m.name).replace(/^models\//, ''))
+              .sort((a, b) => {
+                const verA = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+                const verB = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+                return verB - verA;
+              });
 
-          for (const modelName of discovered.slice(0, 6)) {
-            const result = await tryInvokeModel(modelName);
-            if (result) return result;
+            for (const modelName of discovered.slice(0, 3)) {
+              const result = await tryInvokeModel(modelName);
+              if (result) return result;
+            }
           }
+        } catch (e) {
+          if (e?.isCancelled) throw e;
+          if (!lastErr) lastErr = e.message || String(e);
         }
-      } catch (e) {
-        if (!lastErr) lastErr = e.message || String(e);
       }
 
       const err = new Error(lastErr || 'Gemini API 호출에 실패했습니다.');
       err.isRateLimit = sawRateLimit;
+      err.isTimeout = sawTimeout;
       throw err;
     }
 
@@ -4284,11 +4383,15 @@
   - 노란 점 "AI Mode" -> "ai"
   - 회색 점 시간 표시(예: "7분 전", "1시간 전", "23시간 전", "2일 전") -> "offline"
 ${CLASS_ICON_PROMPT_GUIDE}
+- 화면 상단/중앙에 게임 알림 문구(예: '자동 전투할 대상을 찾을 수 없습니다', 강화 알림 등)가 겹쳐 있어도 무시하고 뒤쪽 행 데이터를 정확히 읽으세요.
 - 같은 닉네임이 여러 장에 걸쳐 중복 등장하면 하나만 남기세요.
 - JSON 배열 외에 어떠한 설명이나 마크다운도 출력하지 마세요.`;
 
+      activeAnalyzeRun = { cancelled: false, controllers: new Set() };
       const fastMode = Boolean(uiState.scan.fastMode);
       const totalFiles = uiState.scan.files.length;
+      uiState.scan.files.forEach(f => setFileScanStatus(f.id, 'queued'));
+
       const startedAt = Date.now();
       let doneCount = 0;
       let phaseLabel = '이미지 최적화 중...';
@@ -4310,70 +4413,117 @@ ${CLASS_ICON_PROMPT_GUIDE}
 
         let allItems = [];
         let usedModel = '';
+        const failedNames = [];
 
         if (fastMode && optimizedFiles.length >= 2) {
           phaseLabel = '고속 병렬 분석 중';
           refreshLabel();
-          try {
-            let activeModel = safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
-            const remaining = [...optimizedFiles];
-            // If no cached model yet, resolve once on first image so parallel calls never repeat 404 probes
-            if (!activeModel) {
-              const firstFile = remaining.shift();
-              const firstRes = await callGeminiVisionWithFallback(apiKey, prompt, [firstFile], { fastMode: true });
-              activeModel = firstRes.model;
-              usedModel = firstRes.model;
-              allItems.push(...parseVisionJsonArray(firstRes.text));
-              doneCount++;
-              refreshLabel();
-            }
-            // Process remaining images concurrently in chunks of up to 4
-            const CONCURRENCY = 4;
-            for (let i = 0; i < remaining.length; i += CONCURRENCY) {
-              const chunk = remaining.slice(i, i + CONCURRENCY);
-              const results = await Promise.all(chunk.map(async f => {
-                const res = await callGeminiVisionWithFallback(apiKey, prompt, [f], { fastMode: true, preferredModel: activeModel });
-                doneCount++;
-                refreshLabel();
-                return res;
-              }));
-              results.forEach(r => {
-                usedModel = r.model || usedModel;
-                allItems.push(...parseVisionJsonArray(r.text));
+
+          let activeModel = safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
+          const remaining = [...optimizedFiles];
+
+          // Resolve model once on first image if not cached yet
+          if (!activeModel && remaining.length > 0) {
+            const firstFile = remaining.shift();
+            setFileScanStatus(firstFile.id, 'running');
+            const firstRes = await callGeminiVisionWithFallback(apiKey, prompt, [firstFile], { fastMode: true, timeoutMs: 22000 });
+            activeModel = firstRes.model;
+            usedModel = firstRes.model;
+            allItems.push(...parseVisionJsonArray(firstRes.text));
+            doneCount++;
+            setFileScanStatus(firstFile.id, 'done');
+            refreshLabel();
+          }
+
+          // Concurrency 2 avoids free-tier RPM/burst throttling & 12-model fallback hangs
+          const CONCURRENCY = 2;
+          const analyzeSingle = async f => {
+            if (activeAnalyzeRun.cancelled) return;
+            setFileScanStatus(f.id, 'running');
+            try {
+              const res = await callGeminiVisionWithFallback(apiKey, prompt, [f], {
+                fastMode: true,
+                preferredModel: activeModel,
+                strictModel: Boolean(activeModel),
+                timeoutMs: 22000
               });
-            }
-          } catch (parErr) {
-            if (parErr && parErr.isRateLimit) {
-              // Rate limit fallback: send all optimized images in a single batched call
-              phaseLabel = '요청 한도 감지 · 일괄 분석으로 전환';
-              doneCount = 0;
+              usedModel = res.model || usedModel;
+              allItems.push(...parseVisionJsonArray(res.text));
+              doneCount++;
+              setFileScanStatus(f.id, 'done');
               refreshLabel();
-              const batchRes = await callGeminiVisionWithFallback(apiKey, prompt, optimizedFiles, { fastMode: true });
-              usedModel = batchRes.model;
-              allItems = parseVisionJsonArray(batchRes.text);
-              doneCount = totalFiles;
-            } else {
-              throw parErr;
+            } catch (err1) {
+              if (err1?.isCancelled) throw err1;
+              // Quick single retry (1.2s backoff on 429, immediate on timeout/parse error)
+              setFileScanStatus(f.id, 'retry');
+              if (err1?.isRateLimit) {
+                await new Promise(r => setTimeout(r, 1200));
+              }
+              try {
+                const res2 = await callGeminiVisionWithFallback(apiKey, prompt, [f], {
+                  fastMode: true,
+                  preferredModel: activeModel,
+                  strictModel: Boolean(activeModel),
+                  timeoutMs: 26000
+                });
+                usedModel = res2.model || usedModel;
+                allItems.push(...parseVisionJsonArray(res2.text));
+                doneCount++;
+                setFileScanStatus(f.id, 'done');
+                refreshLabel();
+              } catch (err2) {
+                if (err2?.isCancelled) throw err2;
+                console.error(`Screenshot failed (${f.name}):`, err2);
+                failedNames.push(f.name);
+                setFileScanStatus(f.id, 'error');
+              }
             }
+          };
+
+          for (let i = 0; i < remaining.length; i += CONCURRENCY) {
+            if (activeAnalyzeRun.cancelled) break;
+            await Promise.all(remaining.slice(i, i + CONCURRENCY).map(analyzeSingle));
           }
         } else {
           phaseLabel = fastMode ? '고속 분석 중' : '정밀 분석 중';
+          uiState.scan.files.forEach(f => setFileScanStatus(f.id, 'running'));
           refreshLabel();
           const res = await callGeminiVisionWithFallback(apiKey, prompt, optimizedFiles, { fastMode });
           usedModel = res.model;
           allItems = parseVisionJsonArray(res.text);
           doneCount = totalFiles;
+          uiState.scan.files.forEach(f => setFileScanStatus(f.id, 'done'));
+        }
+
+        if (activeAnalyzeRun.cancelled) {
+          if (allItems.length > 0) {
+            uiState.scan.parsedRows = normalizeScannedItems(allItems);
+            uiState.scan.excludedDeleteIds = [];
+            showToast(`중단 전 완료된 ${doneCount}장(${uiState.scan.parsedRows.length}명) 결과를 유지했습니다.`, 'info');
+          }
+          return;
+        }
+
+        if (allItems.length === 0 && failedNames.length > 0) {
+          throw new Error(`모든 스크린샷 분석에 실패했습니다 (${failedNames.join(', ')}). 잠시 후 다시 시도해 주세요.`);
         }
 
         uiState.scan.parsedRows = normalizeScannedItems(allItems);
         uiState.scan.excludedDeleteIds = [];
         const modelTag = usedModel ? ` · ${usedModel}` : '';
-        showToast(`총 ${uiState.scan.parsedRows.length}명 분석 완료 (${elapsedSec()}초${modelTag})`, 'success');
+        if (failedNames.length > 0) {
+          showToast(`${doneCount}/${totalFiles}장 분석 완료(${uiState.scan.parsedRows.length}명). 실패: ${failedNames.join(', ')} — 자동 삭제에 주의하세요!`, 'warning');
+        } else {
+          showToast(`총 ${uiState.scan.parsedRows.length}명 분석 완료 (${elapsedSec()}초${modelTag})`, 'success');
+        }
       } catch (err) {
-        console.error(err);
-        showToast(`AI 분석 실패: ${err.message}`, 'error');
+        if (!err?.isCancelled) {
+          console.error(err);
+          showToast(`AI 분석 실패: ${err.message}`, 'error');
+        }
       } finally {
         clearInterval(progressTimer);
+        activeAnalyzeRun.controllers.clear();
         uiState.scan.analyzing = false;
         uiState.scan.analyzeStatus = '';
         renderScanTab();
