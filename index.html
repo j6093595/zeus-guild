@@ -569,7 +569,10 @@
         gradeFilter: 'ALL',
         search: '',
         sortBy: 'power_desc',
-        powerPeriod: 'weekly'
+        powerPeriod: 'weekly',
+        selectedIds: [],
+        lastSelectedId: null,
+        lastVisibleIds: []
       },
       scan: {
         mode: 'ai',
@@ -579,6 +582,8 @@
         memo: '',
         autoDeleteMissing: true,
         excludedDeleteIds: [],
+        selectedSessionIds: [],
+        jsonInput: '',
         files: [],
         analyzing: false,
         parsedRows: [],
@@ -998,6 +1003,10 @@
 
     function logoutAdmin() {
       currentAdmin = null;
+      uiState.overview.selectedIds = [];
+      uiState.overview.lastSelectedId = null;
+      uiState.scan.selectedSessionIds = [];
+      uiState.scan.jsonInput = '';
       sessionStorage.removeItem(STORAGE_KEYS.SESSION_ADMIN);
       showToast('관리자 로그아웃 되었습니다. (열람 전용 모드)', 'info');
       renderAll();
@@ -1339,11 +1348,24 @@
         return 0;
       });
 
+      const adminMode = isAdmin();
+      const validMemberIdSet = new Set(appState.members.map(m => m.id));
+      uiState.overview.selectedIds = (uiState.overview.selectedIds || []).filter(id => validMemberIdSet.has(id));
+      const selectedIdSet = new Set(uiState.overview.selectedIds);
+      const visibleIds = rows.map(r => r.m.id);
+      uiState.overview.lastVisibleIds = visibleIds;
+      const visibleSelectedCount = visibleIds.filter(id => selectedIdSet.has(id)).length;
+      const allVisibleSelected = visibleIds.length > 0 && visibleSelectedCount === visibleIds.length;
+      const someVisibleSelected = visibleSelectedCount > 0 && visibleSelectedCount < visibleIds.length;
+      const totalSelectedCount = uiState.overview.selectedIds.length;
+      const hiddenSelectedCount = totalSelectedCount - visibleSelectedCount;
+
       const tableRowsHtml = rows.length === 0 ? `
         <tr>
-          <td colspan="9" class="py-12 text-center text-slate-400 text-sm">조건에 해당하는 길드원이 없습니다.</td>
+          <td colspan="${adminMode ? 10 : 9}" class="py-12 text-center text-slate-400 text-sm">조건에 해당하는 길드원이 없습니다.</td>
         </tr>
       ` : rows.map(({ m, st, gw }, idx) => {
+        const isChecked = adminMode && selectedIdSet.has(m.id);
         const growthHtml = gw.hasData
           ? `<div class="text-[11px] font-bold ${gw.diff > 0 ? 'text-emerald-400' : gw.diff < 0 ? 'text-rose-400' : 'text-slate-400'}">
                ${gw.diff > 0 ? '+' : ''}${formatNumber(gw.diff)} (${gw.rate > 0 ? '+' : ''}${gw.rate}%)
@@ -1351,7 +1373,14 @@
           : `<div class="text-[11px] text-slate-500">기록 1건</div>`;
 
         return `
-          <tr class="border-t border-zeus-border/70 hover:bg-zeus-elevated/50 transition">
+          <tr class="border-t border-zeus-border/70 transition ${isChecked ? 'bg-rose-950/25 hover:bg-rose-950/35' : 'hover:bg-zeus-elevated/50'}">
+            ${adminMode ? `
+              <td class="pl-4 pr-1 py-3 w-10 text-center">
+                <label class="inline-flex items-center justify-center p-1 cursor-pointer select-none" title="선택 (Shift+클릭으로 범위 선택)">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="toggleOverviewMemberSelect('${m.id}', event)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer" aria-label="${escapeHtml(m.nickname)} 선택" />
+                </label>
+              </td>
+            ` : ''}
             <td class="px-4 py-3 text-xs text-slate-500 font-mono">${idx + 1}</td>
             <td class="px-4 py-3">
               <div class="flex items-center gap-2">
@@ -1534,12 +1563,40 @@
           </div>
         </div>
 
+        ${adminMode && totalSelectedCount > 0 ? `
+          <!-- Bulk Action Toolbar -->
+          <div class="p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 font-extrabold">
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i> ${totalSelectedCount}명 선택됨
+              </span>
+              ${hiddenSelectedCount > 0 ? `<span class="text-amber-300">(다른 필터/검색 ${hiddenSelectedCount}명 포함)</span>` : ''}
+              <span class="text-slate-400 hidden sm:inline">· Shift+클릭으로 여러 명을 한 번에 범위 선택할 수 있습니다.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="clearOverviewSelection()" class="px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-semibold text-slate-200 transition">
+                선택 해제
+              </button>
+              <button type="button" onclick="confirmBulkDeleteMembers()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 선택 삭제 (${totalSelectedCount}명)
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
         <!-- Members Table -->
         <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead class="bg-zeus-elevated/80 text-xs uppercase text-slate-400">
                 <tr>
+                  ${adminMode ? `
+                    <th class="pl-4 pr-1 py-3.5 w-10 text-center">
+                      <label class="inline-flex items-center justify-center p-1 cursor-pointer select-none" title="현재 목록 전체 선택/해제">
+                        <input id="overview-select-all" type="checkbox" ${allVisibleSelected ? 'checked' : ''} ${visibleIds.length === 0 ? 'disabled' : ''} onchange="toggleOverviewSelectAll(this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer disabled:opacity-40" aria-label="현재 목록 전체 선택" />
+                      </label>
+                    </th>
+                  ` : ''}
                   <th class="px-4 py-3.5 w-10">#</th>
                   <th class="px-4 py-3.5">닉네임 / 레벨</th>
                   <th class="px-4 py-3.5">클래스</th>
@@ -1563,7 +1620,58 @@
           </div>
         </div>
       `;
+      const selectAllEl = document.getElementById('overview-select-all');
+      if (selectAllEl) selectAllEl.indeterminate = someVisibleSelected;
       if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleOverviewMemberSelect(memberId, event) {
+      if (!requireAdmin()) {
+        renderOverviewTab();
+        return;
+      }
+      const checked = Boolean(event?.target?.checked);
+      const selected = new Set(uiState.overview.selectedIds || []);
+      const visible = uiState.overview.lastVisibleIds || [];
+
+      if (event?.shiftKey && uiState.overview.lastSelectedId && visible.includes(uiState.overview.lastSelectedId) && visible.includes(memberId)) {
+        const start = visible.indexOf(uiState.overview.lastSelectedId);
+        const end = visible.indexOf(memberId);
+        const [lo, hi] = start < end ? [start, end] : [end, start];
+        for (let i = lo; i <= hi; i++) {
+          if (checked) selected.add(visible[i]);
+          else selected.delete(visible[i]);
+        }
+      } else {
+        if (checked) selected.add(memberId);
+        else selected.delete(memberId);
+      }
+
+      uiState.overview.selectedIds = Array.from(selected);
+      uiState.overview.lastSelectedId = memberId;
+      renderOverviewTab();
+    }
+
+    function toggleOverviewSelectAll(checked) {
+      if (!requireAdmin()) {
+        renderOverviewTab();
+        return;
+      }
+      const selected = new Set(uiState.overview.selectedIds || []);
+      const visible = uiState.overview.lastVisibleIds || [];
+      visible.forEach(id => {
+        if (checked) selected.add(id);
+        else selected.delete(id);
+      });
+      uiState.overview.selectedIds = Array.from(selected);
+      if (!checked) uiState.overview.lastSelectedId = null;
+      renderOverviewTab();
+    }
+
+    function clearOverviewSelection() {
+      uiState.overview.selectedIds = [];
+      uiState.overview.lastSelectedId = null;
+      renderOverviewTab();
     }
 
     function setOverviewFilter(key, val) {
@@ -2044,8 +2152,47 @@
         confirmStyle: 'danger',
         onConfirm: () => {
           appState.members = appState.members.filter(x => x.id !== memberId);
+          uiState.overview.selectedIds = (uiState.overview.selectedIds || []).filter(id => id !== memberId);
+          if (uiState.overview.lastSelectedId === memberId) uiState.overview.lastSelectedId = null;
+          if (uiState.swap.selectedTheonId === memberId) uiState.swap.selectedTheonId = null;
+          if (uiState.swap.selectedElpisId === memberId) uiState.swap.selectedElpisId = null;
           saveState();
           showToast(`${m.nickname}님이 삭제되었습니다.`, 'info');
+          renderAll();
+        }
+      });
+    }
+
+    function confirmBulkDeleteMembers() {
+      if (!requireAdmin()) return;
+      const selectedSet = new Set(uiState.overview.selectedIds || []);
+      const targets = appState.members.filter(m => selectedSet.has(m.id));
+      if (targets.length === 0) {
+        showToast('삭제할 길드원을 먼저 선택해 주세요.', 'warning');
+        return;
+      }
+      const previewNames = targets.slice(0, 12).map(m => `${m.nickname}(${m.guild})`).join(', ');
+      const moreText = targets.length > 12 ? ` 외 ${targets.length - 12}명` : '';
+      openConfirmModal({
+        title: `길드원 일괄 삭제 (${targets.length}명)`,
+        message: `선택한 ${targets.length}명을 명단에서 한 번에 삭제하시겠습니까?\n\n대상: ${previewNames}${moreText}\n\n※ 삭제 내역은 교체 센터 이력에 [일괄 삭제]로 기록됩니다.`,
+        confirmText: `${targets.length}명 삭제`,
+        confirmStyle: 'danger',
+        onConfirm: () => {
+          const delIds = new Set(targets.map(m => m.id));
+          appState.members = appState.members.filter(m => !delIds.has(m.id));
+          if (delIds.has(uiState.swap.selectedTheonId)) uiState.swap.selectedTheonId = null;
+          if (delIds.has(uiState.swap.selectedElpisId)) uiState.swap.selectedElpisId = null;
+          appState.swapHistory.unshift({
+            id: genId('log'),
+            date: getTodayStr(),
+            type: 'bulk_delete',
+            summary: `[일괄 삭제] ${targets.length}명 삭제: ${targets.map(m => `${m.nickname}(${m.guild})`).join(', ')}`
+          });
+          uiState.overview.selectedIds = [];
+          uiState.overview.lastSelectedId = null;
+          saveState();
+          showToast(`${targets.length}명의 길드원이 일괄 삭제되었습니다.`, 'info');
           renderAll();
         }
       });
@@ -2136,22 +2283,39 @@
       if (!container) return;
 
       const s = uiState.scan;
-      const sessionsHtml = (appState.sessions || []).length === 0 ? `
+      const adminMode = isAdmin();
+      const validSessionIdSet = new Set((appState.sessions || []).map(x => x.id));
+      s.selectedSessionIds = (s.selectedSessionIds || []).filter(id => validSessionIdSet.has(id));
+      const selectedSessSet = new Set(s.selectedSessionIds);
+      const totalSessCount = (appState.sessions || []).length;
+      const selectedSessCount = s.selectedSessionIds.length;
+      const allSessSelected = totalSessCount > 0 && selectedSessCount === totalSessCount;
+      const someSessSelected = selectedSessCount > 0 && selectedSessCount < totalSessCount;
+
+      const sessionsHtml = totalSessCount === 0 ? `
         <div class="text-center py-8 text-xs text-slate-500">아직 등록된 출석 회차가 없습니다.</div>
       ` : appState.sessions.map(sess => {
         const recs = Object.values(sess.records || {});
         const pCnt = recs.filter(r => r.status === 'present').length;
         const aCnt = recs.filter(r => r.status === 'ai').length;
         const oCnt = recs.filter(r => r.status === 'offline').length;
+        const isSessChecked = adminMode && selectedSessSet.has(sess.id);
         return `
-          <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-zeus-gold/15 text-zeus-goldLight text-xs font-bold">${escapeHtml(sess.content)}</span>
-                <span class="text-xs font-mono text-slate-300">${escapeHtml(sess.date)}</span>
-                <span class="text-xs text-slate-500">${escapeHtml(sess.guild || GUILDS.THEON)}</span>
+          <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition ${isSessChecked ? 'bg-rose-950/25 border-rose-500/50' : 'bg-zeus-bg border-zeus-border'}">
+            <div class="flex items-start gap-2.5">
+              ${adminMode ? `
+                <label class="inline-flex items-center justify-center pt-0.5 cursor-pointer select-none" title="회차 선택">
+                  <input type="checkbox" ${isSessChecked ? 'checked' : ''} onchange="toggleSessionSelect('${sess.id}', this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer" aria-label="${escapeHtml(sess.date)} ${escapeHtml(sess.content)} 선택" />
+                </label>
+              ` : ''}
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md bg-zeus-gold/15 text-zeus-goldLight text-xs font-bold">${escapeHtml(sess.content)}</span>
+                  <span class="text-xs font-mono text-slate-300">${escapeHtml(sess.date)}</span>
+                  <span class="text-xs text-slate-500">${escapeHtml(sess.guild || GUILDS.THEON)}</span>
+                </div>
+                ${sess.memo ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(sess.memo)}</p>` : ''}
               </div>
-              ${sess.memo ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(sess.memo)}</p>` : ''}
             </div>
             <div class="flex items-center gap-3 text-xs">
               <span>참여 <strong class="text-emerald-400">${pCnt}</strong></span>
@@ -2186,13 +2350,14 @@
         return;
       }
 
+      const isParsedMode = s.mode === 'ai' || s.mode === 'json';
       const targetGuildMembers = appState.members.filter(m => m.guild === s.guild);
       const scannedNickSet = new Set(s.parsedRows.map(r => r.nickname.trim().toLowerCase()));
-      const missingMembers = s.mode === 'ai' && s.parsedRows.length > 0
+      const missingMembers = isParsedMode && s.parsedRows.length > 0
         ? targetGuildMembers.filter(m => !scannedNickSet.has(m.nickname.trim().toLowerCase()))
         : [];
 
-      const activeRows = s.mode === 'ai' ? s.parsedRows : s.manualRows;
+      const activeRows = isParsedMode ? s.parsedRows : s.manualRows;
 
       const reviewTableHtml = activeRows.length === 0 ? '' : `
         <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
@@ -2206,11 +2371,11 @@
             </button>
           </div>
 
-          ${s.mode === 'ai' ? `
+          ${isParsedMode ? `
             <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
               <label class="flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer">
                 <input type="checkbox" ${s.autoDeleteMissing ? 'checked' : ''} onchange="toggleAutoDeleteMissing(this.checked)" class="w-4 h-4 accent-rose-500" />
-                <span>스크린샷에 없는 기존 ${escapeHtml(s.guild)} 길드원 자동 삭제 (${missingMembers.length}명 감지)</span>
+                <span>${s.mode === 'json' ? 'JSON' : '스크린샷'}에 없는 기존 ${escapeHtml(s.guild)} 길드원 자동 삭제 (${missingMembers.length}명 감지)</span>
               </label>
               ${s.autoDeleteMissing && missingMembers.length > 0 ? `
                 <div class="flex flex-wrap gap-1.5 pt-1">
@@ -2284,17 +2449,26 @@
       container.innerHTML = `
         <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
-              <button onclick="setScanMode('ai')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition ${s.mode === 'ai' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📸 AI 스크린샷 자동 분석</button>
-              <button onclick="setScanMode('manual')" class="px-4 py-1.5 rounded-lg text-xs font-bold transition ${s.mode === 'manual' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">✍️ 수동 출석 체크</button>
+            <div class="inline-flex flex-wrap rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-0.5">
+              <button onclick="setScanMode('ai')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${s.mode === 'ai' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📸 AI 스크린샷 자동 분석</button>
+              <button onclick="setScanMode('json')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${s.mode === 'json' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📋 JSON 붙여넣기</button>
+              <button onclick="setScanMode('manual')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${s.mode === 'manual' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">✍️ 수동 출석 체크</button>
             </div>
-            ${getGeminiApiKey() ? `
+            ${s.mode === 'json' ? `
+              <span class="text-xs text-emerald-400 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> API 키 불필요 · 채팅 AI 분석 결과 가져오기
+              </span>
+            ` : s.mode === 'manual' ? `
+              <span class="text-xs text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> 명단 직접 출석 체크
+              </span>
+            ` : getGeminiApiKey() ? `
               <span class="text-xs text-emerald-400 flex items-center gap-1.5">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> API 키 저장됨 (내 브라우저 전용)
               </span>
             ` : `
               <span class="text-xs text-amber-400 flex items-center gap-1.5">
-                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> AI 분석을 위해 아래에 API 키를 입력해 주세요
+                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> API 키가 없다면 'JSON 붙여넣기'를 이용해 보세요
               </span>
             `}
           </div>
@@ -2332,6 +2506,7 @@
 
           ${s.mode === 'ai' ? `
             <div
+              id="scan-dropzone"
               ondragover="event.preventDefault(); this.classList.add('border-zeus-gold')"
               ondragleave="this.classList.remove('border-zeus-gold')"
               ondrop="handleScreenshotDrop(event)"
@@ -2339,16 +2514,19 @@
             >
               <i data-lucide="image-plus" class="w-9 h-9 text-zeus-gold mx-auto"></i>
               <div>
-                <p class="text-sm font-bold text-white">길드원 목록 스크린샷을 여러 장 드래그하거나 선택하세요</p>
-                <p class="text-xs text-slate-400 mt-1">접속 중 = 참여 · AI Mode / 시간 표시 = 미참여 자동 분류 · 중복 닉네임 자동 병합</p>
+                <p class="text-sm font-bold text-white">스크린샷을 드래그·선택하거나 <kbd class="px-1.5 py-0.5 mx-0.5 rounded bg-zeus-elevated border border-zeus-gold/40 text-zeus-goldLight text-xs font-mono">Ctrl+V</kbd>로 바로 붙여넣으세요</p>
+                <p class="text-xs text-slate-400 mt-1">캡처 직후 연속 붙여넣기 가능 · 중복 이미지 자동 제외 · 계열 문양+무기 기준 8종 클래스 정밀 판별</p>
               </div>
-              <div class="flex justify-center gap-2">
-                <label class="cursor-pointer px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white">
-                  이미지 파일 선택
-                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleScreenshotFiles(this.files)" />
+              <div class="flex flex-wrap justify-center gap-2">
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white transition">
+                  <i data-lucide="folder-open" class="w-3.5 h-3.5 text-zeus-gold"></i> 이미지 파일 선택
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleScreenshotFiles(this.files); this.value=''" />
                 </label>
+                <button type="button" onclick="pasteScreenshotFromClipboard()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight transition" title="복사한 스크린샷 이미지를 바로 추가 (Ctrl+V / Cmd+V 가능)">
+                  <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> 클립보드 붙여넣기
+                </button>
                 ${s.files.length > 0 ? `
-                  <button type="button" onclick="clearUploadedScreenshots()" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-300">전체 비우기</button>
+                  <button type="button" onclick="clearUploadedScreenshots()" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-300 transition">전체 비우기</button>
                 ` : ''}
               </div>
 
@@ -2369,6 +2547,50 @@
                 </div>
               ` : ''}
             </div>
+          ` : s.mode === 'json' ? `
+            <div class="p-4 sm:p-5 rounded-2xl bg-zeus-bg/80 border border-zeus-border space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm font-bold text-white flex items-center gap-1.5">
+                    <i data-lucide="file-json" class="w-4 h-4 text-zeus-gold"></i>
+                    <span>채팅 AI 분석 결과 JSON 붙여넣기</span>
+                  </p>
+                  <p class="text-xs text-slate-400 mt-0.5">코드블록(\`\`\`json)이 포함된 그대로 붙여넣어도 자동 인식됩니다. 기존 직업 보호·자동 정리·실시간 동기화가 그대로 적용됩니다.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="copyAiPromptTemplate()" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-zeus-goldLight transition" title="새 AI 채팅에서 스크린샷과 함께 보낼 프롬프트 복사">분석 프롬프트 복사</button>
+                  <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
+                    JSON 파일 열기
+                    <input type="file" accept=".json,.txt" class="hidden" onchange="handleScanJsonFile(event)" />
+                  </label>
+                </div>
+              </div>
+
+              <textarea id="scan-json-input" rows="7" oninput="uiState.scan.jsonInput = this.value" placeholder='예시 (배열 또는 메타 포함 객체 모두 지원):
+{
+  "guild": "테온",
+  "date": "${getTodayStr()}",
+  "content": "길드레이드",
+  "memo": "저녁 레이드",
+  "members": [
+    { "nickname": "란연", "level": 70, "power": 93253, "role": "길드원", "jobClass": "나이트", "status": "present", "rawText": "접속 중" }
+  ]
+}' class="w-full px-3.5 py-3 rounded-xl bg-zeus-card border border-zeus-border text-xs font-mono text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-zeus-gold resize-y"></textarea>
+
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="pasteScanJsonFromClipboard()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200 transition">
+                    <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> 클립보드 붙여넣기
+                  </button>
+                  <button type="button" onclick="clearScanJsonInput()" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-xs font-semibold text-rose-300 transition">
+                    비우기
+                  </button>
+                </div>
+                <button type="button" onclick="parseImportedAttendanceJson()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 text-zeus-bg text-xs sm:text-sm font-extrabold shadow gold-glow transition">
+                  ✨ JSON 불러와서 검토하기
+                </button>
+              </div>
+            </div>
           ` : `
             <div class="flex items-center justify-between p-4 rounded-xl bg-zeus-bg border border-zeus-border">
               <span class="text-xs text-slate-300">현재 ${escapeHtml(s.guild)} 길드원 명단을 불러와 수동으로 출석을 체크합니다.</span>
@@ -2380,12 +2602,32 @@
         ${reviewTableHtml}
 
         <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 회차 히스토리 (${appState.sessions.length}회)
-          </h3>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 회차 히스토리 (${appState.sessions.length}회)
+            </h3>
+            ${totalSessCount > 0 ? `
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-slate-300 cursor-pointer select-none hover:border-slate-500">
+                  <input id="scan-session-select-all" type="checkbox" ${allSessSelected ? 'checked' : ''} onchange="toggleAllSessionsSelect(this.checked)" class="w-3.5 h-3.5 rounded accent-rose-500 cursor-pointer" />
+                  <span>전체 선택</span>
+                </label>
+                ${selectedSessCount > 0 ? `
+                  <button type="button" onclick="clearSessionSelection()" class="px-2.5 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 font-semibold">선택 해제</button>
+                  <button type="button" onclick="confirmBulkDeleteSessions()" class="flex items-center gap-1 px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold transition">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 선택 삭제 (${selectedSessCount}회)
+                  </button>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
           <div class="space-y-2">${sessionsHtml}</div>
         </div>
       `;
+      const jsonTextarea = document.getElementById('scan-json-input');
+      if (jsonTextarea) jsonTextarea.value = s.jsonInput || '';
+      const sessAllEl = document.getElementById('scan-session-select-all');
+      if (sessAllEl) sessAllEl.indeterminate = someSessSelected;
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2431,29 +2673,133 @@
       if (e.dataTransfer?.files) handleScreenshotFiles(e.dataTransfer.files);
     }
 
-    function handleScreenshotFiles(fileList) {
+    function formatPasteFileName(mimeType, seq = 1) {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+      const extMap = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+      const ext = extMap[mimeType] || 'png';
+      return `캡처_${stamp}_${seq}.${ext}`;
+    }
+
+    function flashScanDropzone() {
+      const dz = document.getElementById('scan-dropzone');
+      if (!dz) return;
+      dz.classList.add('border-zeus-gold', 'gold-glow');
+      setTimeout(() => dz.classList.remove('border-zeus-gold', 'gold-glow'), 550);
+    }
+
+    function handleScreenshotFiles(fileList, opts = {}) {
       if (!requireAdmin()) return;
-      const arr = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      const { source = 'file' } = opts;
+      const arr = Array.from(fileList || []).filter(f => f && String(f.type || '').startsWith('image/'));
       if (arr.length === 0) return;
 
       let loaded = 0;
-      arr.forEach(file => {
+      let added = 0;
+      let skippedDup = 0;
+      const finishOne = () => {
+        loaded++;
+        if (loaded === arr.length) {
+          renderScanTab();
+          if (added > 0) {
+            flashScanDropzone();
+            const dupNote = skippedDup > 0 ? ` (중복 ${skippedDup}장 제외)` : '';
+            const verb = source === 'paste' ? '붙여넣었습니다' : '추가되었습니다';
+            showToast(`스크린샷 ${added}장을 ${verb}. (총 ${uiState.scan.files.length}장)${dupNote}`, 'success');
+          } else if (skippedDup > 0) {
+            showToast(`이미 추가된 동일한 스크린샷입니다. (${skippedDup}장 건너뜀)`, 'warning');
+          }
+        }
+      };
+
+      arr.forEach((file, idx) => {
         const reader = new FileReader();
         reader.onload = () => {
-          const dataUrl = String(reader.result);
+          const dataUrl = String(reader.result || '');
           const base64 = dataUrl.split(',')[1] || '';
-          uiState.scan.files.push({
-            id: genId('img'),
-            name: file.name,
-            dataUrl,
-            base64,
-            mimeType: file.type || 'image/jpeg'
-          });
-          loaded++;
-          if (loaded === arr.length) renderScanTab();
+          const mimeType = file.type || 'image/png';
+          const isDup = Boolean(base64) && uiState.scan.files.some(
+            existing => existing.base64 && existing.base64.length === base64.length && existing.base64 === base64
+          );
+          if (isDup) {
+            skippedDup++;
+          } else if (base64) {
+            const rawName = (file.name || '').trim();
+            const isGenericPasteName = !rawName || /^image\.(png|jpe?g|webp|gif)$/i.test(rawName);
+            const name = (source === 'paste' && isGenericPasteName)
+              ? formatPasteFileName(mimeType, idx + 1)
+              : (rawName || formatPasteFileName(mimeType, idx + 1));
+            uiState.scan.files.push({
+              id: genId('img'),
+              name,
+              dataUrl,
+              base64,
+              mimeType
+            });
+            added++;
+          }
+          finishOne();
         };
+        reader.onerror = () => finishOne();
         reader.readAsDataURL(file);
       });
+    }
+
+    function handleGlobalScreenshotPaste(e) {
+      if (uiState.activeTab !== 'scan' || uiState.scan.mode !== 'ai' || !isAdmin()) return;
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      if (modalBackdrop && !modalBackdrop.classList.contains('hidden')) return;
+
+      const cd = e.clipboardData;
+      if (!cd) return;
+
+      const imageFiles = [];
+      if (cd.items && cd.items.length > 0) {
+        for (const item of Array.from(cd.items)) {
+          if (item.kind === 'file' && String(item.type || '').startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) imageFiles.push(f);
+          }
+        }
+      } else if (cd.files && cd.files.length > 0) {
+        for (const f of Array.from(cd.files)) {
+          if (String(f.type || '').startsWith('image/')) imageFiles.push(f);
+        }
+      }
+
+      if (imageFiles.length === 0) return;
+
+      e.preventDefault();
+      handleScreenshotFiles(imageFiles, { source: 'paste' });
+    }
+
+    async function pasteScreenshotFromClipboard() {
+      if (!requireAdmin()) return;
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.read) {
+          throw new Error('clipboard_image_unsupported');
+        }
+        const items = await navigator.clipboard.read();
+        const imageBlobs = [];
+        for (const item of items) {
+          const imgType = (item.types || []).find(t => t.startsWith('image/'));
+          if (imgType) {
+            const blob = await item.getType(imgType);
+            if (blob) {
+              blob.name = formatPasteFileName(imgType, imageBlobs.length + 1);
+              imageBlobs.push(blob);
+            }
+          }
+        }
+        if (imageBlobs.length === 0) {
+          showToast('클립보드에 복사된 이미지가 없습니다. 화면 캡처 후 다시 시도하거나 Ctrl+V를 눌러 주세요.', 'warning');
+          return;
+        }
+        handleScreenshotFiles(imageBlobs, { source: 'paste' });
+      } catch (err) {
+        showToast('버튼 붙여넣기 권한이 제한된 브라우저입니다. 화면에서 바로 Ctrl+V(Mac: Cmd+V)를 눌러 붙여넣으세요.', 'info');
+      }
     }
 
     function removeUploadedFile(id) {
@@ -2568,6 +2914,21 @@
       throw new Error(lastErr || 'Gemini API 호출에 실패했습니다.');
     }
 
+    const CLASS_ICON_PROMPT_GUIDE = `- jobClass 정밀 판별 (행 맨 왼쪽 아이콘의 "배경 계열 문양" + "중앙 무기 실루엣"을 함께 확인):
+  [워리어 계열 · 배경: 육각형/벌집 테두리 문양]
+  1) "나이트": 세로로 긴 직사각형 대형방패가 중앙 전체를 채움 (대검과 혼동 금지)
+  2) "버서커": 수직으로 곧게 선 두꺼운 대검 1자루 (방패 없음)
+  [파라곤 계열 · 배경: 아래가 뾰족한 카이트 방패 테두리 문양]
+  3) "블레스드": 사슬 고리에 매달린 가시 별모양 철퇴(플레일) — ※ 어쌔신(X자 쌍단검)과 절대 혼동 금지!
+  4) "아티산": 머리가 좌우 대칭 수평인 T자형 큰 망치
+  [로그 계열 · 배경: 8방향 가시 원형(나침반) 고리 문양]
+  5) "어쌔신": X자로 교차된 휘어진 쌍단검(쌍검) 2자루 — ※ 사슬 철퇴는 블레스드임!
+  6) "레인저": 좌우로 펼쳐진 활과 수직 화살
+  [메이지 계열 · 배경: 둥근 마법진 원형 고리 문양]
+  7) "엘리멘탈리스트": 위쪽 끝에 둥근 고리/보주가 달린 세로 지팡이 1자루
+  8) "오라클": 양옆으로 날개가 펼쳐진 보주/가면(성배) 모양
+  ※ 왼쪽 아이콘이 보이면 반드시 배경 문양으로 계열을 먼저 좁힌 뒤 위 8종 중 하나로 판별하고, 아이콘이 완전히 잘려 보이지 않을 때만 "미지정"으로 반환하세요.`;
+
     async function runAiScreenshotAnalysis() {
       if (!requireAdmin()) return;
       if (uiState.scan.files.length === 0) {
@@ -2583,35 +2944,28 @@
       uiState.scan.analyzing = true;
       renderScanTab();
 
-      const prompt = `당신은 모바일 MMORPG '제우스: 오만의 신' 길드원 목록 스크린샷 분석기입니다.
+      const prompt = `당신은 모바일 MMORPG '제우스: 오만의 신' 길드원 목록 스크린샷 정밀 분석기입니다.
 첨부된 모든 스크린샷에서 길드원 행을 빠짐없이 추출하여 JSON 배열로만 반환하세요.
 
 각 객체 형식:
 {
   "nickname": "닉네임 (Lv.XX 제외, 순수 닉네임만)",
   "level": 숫자,
-  "power": 숫자 (콤마 제거한 전투력 정수),
+  "power": 숫자 (성장도 열의 콤마 제거한 정수),
   "role": "길드장" | "부길드장" | "길드원",
   "jobClass": "나이트" | "버서커" | "어쌔신" | "레인저" | "엘리멘탈리스트" | "오라클" | "블레스드" | "아티산" | "미지정",
   "status": "present" | "ai" | "offline",
-  "rawText": "우측 접속 상태 원본 텍스트 (예: 접속 중, AI Mode, 1시간 전, 7분 전)"
+  "rawText": "우측 상태 열 원본 텍스트 (예: 접속 중, AI Mode, 7분 전, 1시간 전, 2일 전)"
 }
 
 규칙:
-- status 판정:
-  - "접속 중" -> "present"
-  - "AI Mode" -> "ai"
-  - 그 외 시간 표시(예: "7분 전", "1시간 전", "1일 전") -> "offline"
-- jobClass 판별 (행 맨 왼쪽 무기 아이콘 기준):
-  1) "나이트": 한손검+대형방패
-  2) "버서커": 대검+완갑
-  3) "어쌔신": 단검+사슬검
-  4) "레인저": 활+조준경
-  5) "엘리멘탈리스트": 지팡이+마법서
-  6) "오라클": 보주+팔찌
-  7) "블레스드": 철퇴+소형방패
-  8) "아티산": 망치+천칭
-  ※ 주의: 왼쪽 무기 아이콘이 보이면 최대한 위 8종 중 가장 일치하는 클래스로 판별하고, 아이콘이 완전히 잘렸거나 아예 보이지 않을 때만 "미지정"으로 반환하세요.
+- power는 표의 '성장도' 숫자(콤마 제거)이며, '공헌도(괄호 포함)'와 혼동하지 마세요.
+- 닉네임 철자 주의: 영문 대소문자(l/I/i 등)와 한글 모음(힛/헛, 연/언 등)을 글꼴 그대로 정확히 읽으세요.
+- status 판정 (우측 상태 열 기준):
+  - 초록 점 "접속 중" -> "present"
+  - 노란 점 "AI Mode" -> "ai"
+  - 회색 점 시간 표시(예: "7분 전", "1시간 전", "23시간 전", "2일 전") -> "offline"
+${CLASS_ICON_PROMPT_GUIDE}
 - 같은 닉네임이 여러 장에 걸쳐 중복 등장하면 하나만 남기세요.
 - JSON 배열 외에 어떠한 설명이나 마크다운도 출력하지 마세요.`;
 
@@ -2621,43 +2975,7 @@
         const parsed = JSON.parse(cleaned);
         if (!Array.isArray(parsed)) throw new Error('AI 응답이 배열 형식이 아닙니다.');
 
-        const dedup = new Map();
-        parsed.forEach(item => {
-          const nick = String(item.nickname || '').trim();
-          if (!nick) return;
-          const key = nick.toLowerCase();
-          const existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === key);
-
-          let finalClass = normalizeClass(item.jobClass);
-          let classSource = 'ai';
-          if (existingMember && normalizeClass(existingMember.jobClass) !== '미지정') {
-            finalClass = normalizeClass(existingMember.jobClass);
-            classSource = 'kept';
-          } else if (KNOWN_CLASS_CORRECTIONS[nick]) {
-            finalClass = KNOWN_CLASS_CORRECTIONS[nick];
-            classSource = 'kept';
-          }
-
-          let status = item.status;
-          const rawSt = String(item.rawText || '');
-          if (rawSt.includes('접속 중') || rawSt.includes('접속중')) status = 'present';
-          else if (rawSt.toLowerCase().includes('ai')) status = 'ai';
-          else if (!['present', 'ai', 'offline'].includes(status)) status = 'offline';
-
-          dedup.set(key, {
-            nickname: existingMember ? existingMember.nickname : nick,
-            level: Number(item.level) || existingMember?.level || 1,
-            power: Number(String(item.power || 0).replace(/,/g, '')) || existingMember?.power || 0,
-            role: ROLES.includes(item.role) ? item.role : (existingMember?.role || '길드원'),
-            jobClass: finalClass,
-            classSource,
-            status,
-            rawText: rawSt || (status === 'present' ? '접속 중' : status === 'ai' ? 'AI Mode' : '미접속'),
-            matchedMemberId: existingMember ? existingMember.id : null
-          });
-        });
-
-        uiState.scan.parsedRows = Array.from(dedup.values()).sort((a, b) => b.power - a.power);
+        uiState.scan.parsedRows = normalizeScannedItems(parsed);
         uiState.scan.excludedDeleteIds = [];
         showToast(`총 ${uiState.scan.parsedRows.length}명의 데이터를 분석했습니다.`, 'success');
       } catch (err) {
@@ -2667,6 +2985,248 @@
         uiState.scan.analyzing = false;
         renderScanTab();
       }
+    }
+
+    function normalizeScannedItems(items) {
+      const dedup = new Map();
+      (items || []).forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const nick = String(item.nickname ?? item.name ?? item['닉네임'] ?? '').trim();
+        if (!nick) return;
+        const key = nick.toLowerCase();
+        const existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === key);
+
+        const rawClass = item.jobClass ?? item.class ?? item['클래스'] ?? item['직업'] ?? '';
+        let finalClass = normalizeClass(rawClass);
+        let classSource = 'ai';
+        if (existingMember && normalizeClass(existingMember.jobClass) !== '미지정') {
+          finalClass = normalizeClass(existingMember.jobClass);
+          classSource = 'kept';
+        } else if (KNOWN_CLASS_CORRECTIONS[nick]) {
+          finalClass = KNOWN_CLASS_CORRECTIONS[nick];
+          classSource = 'kept';
+        }
+
+        const rawSt = String(item.rawText ?? item.connection ?? item['접속상태'] ?? '').trim();
+        const statusInput = String(item.status ?? item['판정'] ?? '').trim().toLowerCase();
+        let status = statusInput;
+        if (rawSt.includes('접속 중') || rawSt.includes('접속중') || statusInput === '참여' || statusInput === 'online') {
+          status = 'present';
+        } else if (rawSt.toLowerCase().includes('ai') || statusInput.includes('ai')) {
+          status = 'ai';
+        } else if (statusInput === '미접속' || statusInput === '결석' || statusInput === 'absent') {
+          status = 'offline';
+        } else if (!['present', 'ai', 'offline'].includes(status)) {
+          status = 'offline';
+        }
+
+        const rawPower = String(item.power ?? item['전투력'] ?? 0).replace(/[^0-9.-]/g, '');
+        const rawLevel = String(item.level ?? item['레벨'] ?? 0).replace(/[^0-9]/g, '');
+        const rawRole = String(item.role ?? item['직책'] ?? '').trim();
+
+        dedup.set(key, {
+          nickname: existingMember ? existingMember.nickname : nick,
+          level: Number(rawLevel) || existingMember?.level || 1,
+          power: Math.round(Number(rawPower)) || existingMember?.power || 0,
+          role: ROLES.includes(rawRole) ? rawRole : (existingMember?.role || '길드원'),
+          jobClass: finalClass,
+          classSource,
+          status,
+          rawText: rawSt || (status === 'present' ? '접속 중' : status === 'ai' ? 'AI Mode' : '미접속'),
+          matchedMemberId: existingMember ? existingMember.id : null
+        });
+      });
+      return Array.from(dedup.values()).sort((a, b) => b.power - a.power);
+    }
+
+    function extractJsonPayload(raw) {
+      let text = String(raw || '').trim();
+      const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+      if (fenceMatch && fenceMatch[1]) {
+        text = fenceMatch[1].trim();
+      }
+      try {
+        return JSON.parse(text);
+      } catch (firstErr) {
+        const firstArr = text.indexOf('[');
+        const lastArr = text.lastIndexOf(']');
+        const firstObj = text.indexOf('{');
+        const lastObj = text.lastIndexOf('}');
+        const candidates = [];
+        if (firstObj !== -1 && lastObj > firstObj && (firstArr === -1 || firstObj < firstArr)) {
+          candidates.push(text.slice(firstObj, lastObj + 1));
+        }
+        if (firstArr !== -1 && lastArr > firstArr) {
+          candidates.push(text.slice(firstArr, lastArr + 1));
+        }
+        if (firstObj !== -1 && lastObj > firstObj) {
+          candidates.push(text.slice(firstObj, lastObj + 1));
+        }
+        for (const c of candidates) {
+          try {
+            return JSON.parse(c);
+          } catch (e) {}
+        }
+        throw firstErr;
+      }
+    }
+
+    function parseImportedAttendanceJson() {
+      if (!requireAdmin()) return;
+      const el = document.getElementById('scan-json-input');
+      const raw = (el ? el.value : uiState.scan.jsonInput || '').trim();
+      uiState.scan.jsonInput = raw;
+      if (!raw) {
+        showToast('붙여넣을 JSON 데이터를 먼저 입력해 주세요.', 'warning');
+        return;
+      }
+
+      try {
+        const data = extractJsonPayload(raw);
+        let items = null;
+        const metaNotes = [];
+
+        if (Array.isArray(data)) {
+          items = data;
+        } else if (data && typeof data === 'object') {
+          items = data.members || data.rows || data.records || data.data || data.list;
+          if (!Array.isArray(items)) {
+            throw new Error('JSON 객체 안에 members(배열) 항목이 없습니다.');
+          }
+          if (data.guild === GUILDS.THEON || data.guild === GUILDS.ELPIS) {
+            uiState.scan.guild = data.guild;
+            metaNotes.push(data.guild);
+          }
+          if (typeof data.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(data.date.trim())) {
+            uiState.scan.date = data.date.trim().slice(0, 10);
+            metaNotes.push(uiState.scan.date);
+          }
+          if (CONTENTS.includes(data.content)) {
+            uiState.scan.content = data.content;
+            metaNotes.push(data.content);
+          }
+          if (typeof data.memo === 'string') {
+            uiState.scan.memo = data.memo.trim();
+          }
+        } else {
+          throw new Error('JSON 배열 또는 객체 형식이 아닙니다.');
+        }
+
+        const normalized = normalizeScannedItems(items);
+        if (normalized.length === 0) {
+          showToast('유효한 길드원(nickname) 데이터가 없습니다.', 'warning');
+          return;
+        }
+
+        uiState.scan.parsedRows = normalized;
+        uiState.scan.excludedDeleteIds = [];
+        const metaStr = metaNotes.length > 0 ? ` (${metaNotes.join(' · ')} 자동 적용)` : '';
+        showToast(`총 ${normalized.length}명의 출석 데이터를 불러왔습니다.${metaStr}`, 'success');
+        renderScanTab();
+      } catch (err) {
+        console.error('JSON import error:', err);
+        showToast(`JSON 형식 오류: ${err.message}`, 'error');
+      }
+    }
+
+    async function pasteScanJsonFromClipboard() {
+      if (!requireAdmin()) return;
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          throw new Error('clipboard_unavailable');
+        }
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          showToast('클립보드가 비어 있습니다.', 'warning');
+          return;
+        }
+        uiState.scan.jsonInput = text;
+        const el = document.getElementById('scan-json-input');
+        if (el) el.value = text;
+        showToast('클립보드 내용을 붙여넣었습니다. 검토 버튼을 눌러 주세요.', 'info');
+      } catch (err) {
+        const el = document.getElementById('scan-json-input');
+        if (el) el.focus();
+        showToast('브라우저 권한상 자동 붙여넣기가 제한됩니다. 입력 칸에서 Ctrl+V(길게 눌러 붙여넣기) 해 주세요.', 'warning');
+      }
+    }
+
+    function handleScanJsonFile(event) {
+      if (!requireAdmin()) return;
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        uiState.scan.jsonInput = text;
+        const el = document.getElementById('scan-json-input');
+        if (el) el.value = text;
+        parseImportedAttendanceJson();
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearScanJsonInput() {
+      if (!requireAdmin()) return;
+      uiState.scan.jsonInput = '';
+      uiState.scan.parsedRows = [];
+      uiState.scan.excludedDeleteIds = [];
+      renderScanTab();
+    }
+
+    function copyTextWithFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackExecCopy(text));
+      }
+      return fallbackExecCopy(text);
+    }
+
+    function fallbackExecCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } finally {
+        document.body.removeChild(ta);
+      }
+      return Promise.resolve();
+    }
+
+    function copyAiPromptTemplate() {
+      if (!requireAdmin()) return;
+      const s = uiState.scan;
+      const template = `첨부한 '제우스: 오만의 신' 길드원 목록 스크린샷을 모두 분석해서 중복 닉네임을 제거하고 아래 JSON 형식으로만 반환해 줘.
+
+{
+  "guild": "${s.guild}",
+  "date": "${s.date}",
+  "content": "${s.content}",
+  "memo": "${s.memo || ''}",
+  "members": [
+    {
+      "nickname": "순수 닉네임 (Lv 제외)",
+      "level": 65,
+      "power": 63681,
+      "role": "길드장 | 부길드장 | 길드원",
+      "jobClass": "나이트 | 버서커 | 어쌔신 | 레인저 | 엘리멘탈리스트 | 오라클 | 블레스드 | 아티산 | 미지정",
+      "status": "present | ai | offline",
+      "rawText": "접속 중 | AI Mode | 7분 전 | 1시간 전 등 원본 텍스트"
+    }
+  ]
+}
+
+판정 규칙:
+- power는 '성장도' 열 숫자(공헌도 아님), 닉네임 영문 대소문자(l/I)와 한글 모음(힛/헛 등) 정확히 판독
+- status: 접속 중 -> present, AI Mode -> ai, 시간 표시 -> offline
+${CLASS_ICON_PROMPT_GUIDE}`;
+      copyTextWithFallback(template)
+        .then(() => showToast('AI 분석 프롬프트가 복사되었습니다. 채팅에 스크린샷과 함께 붙여넣으세요.', 'success'))
+        .catch(() => showToast('복사에 실패했습니다.', 'error'));
     }
 
     function toggleAutoDeleteMissing(checked) {
@@ -2682,14 +3242,14 @@
     }
 
     function updateScanRowClass(idx, val) {
-      const rows = uiState.scan.mode === 'ai' ? uiState.scan.parsedRows : uiState.scan.manualRows;
+      const rows = (uiState.scan.mode === 'ai' || uiState.scan.mode === 'json') ? uiState.scan.parsedRows : uiState.scan.manualRows;
       if (!rows[idx]) return;
       rows[idx].jobClass = normalizeClass(val);
       rows[idx].classSource = 'kept';
     }
 
     function cycleScanRowStatus(idx) {
-      const rows = uiState.scan.mode === 'ai' ? uiState.scan.parsedRows : uiState.scan.manualRows;
+      const rows = (uiState.scan.mode === 'ai' || uiState.scan.mode === 'json') ? uiState.scan.parsedRows : uiState.scan.manualRows;
       if (!rows[idx]) return;
       const order = ['present', 'ai', 'offline'];
       const next = order[(order.indexOf(rows[idx].status) + 1) % order.length];
@@ -2698,7 +3258,7 @@
     }
 
     function removeScanRow(idx) {
-      const rows = uiState.scan.mode === 'ai' ? uiState.scan.parsedRows : uiState.scan.manualRows;
+      const rows = (uiState.scan.mode === 'ai' || uiState.scan.mode === 'json') ? uiState.scan.parsedRows : uiState.scan.manualRows;
       rows.splice(idx, 1);
       renderScanTab();
     }
@@ -2706,7 +3266,8 @@
     function saveAttendanceSession() {
       if (!requireAdmin()) return;
       const s = uiState.scan;
-      const rows = s.mode === 'ai' ? s.parsedRows : s.manualRows;
+      const isParsedMode = s.mode === 'ai' || s.mode === 'json';
+      const rows = isParsedMode ? s.parsedRows : s.manualRows;
       if (rows.length === 0) {
         showToast('저장할 출석 데이터가 없습니다.', 'warning');
         return;
@@ -2749,7 +3310,7 @@
       });
 
       let deletedNames = [];
-      if (s.mode === 'ai' && s.autoDeleteMissing) {
+      if (isParsedMode && s.autoDeleteMissing) {
         const toDelete = appState.members.filter(m =>
           m.guild === s.guild &&
           !scannedNickSet.has(m.nickname.trim().toLowerCase()) &&
@@ -2763,7 +3324,7 @@
             id: genId('log'),
             date: s.date,
             type: 'auto_cleanup',
-            summary: `[자동 정리] ${s.guild} 스크린샷 미포함 ${deletedNames.length}명 삭제: ${deletedNames.join(', ')}`
+            summary: `[자동 정리] ${s.guild} ${s.mode === 'json' ? 'JSON' : '스크린샷'} 미포함 ${deletedNames.length}명 삭제: ${deletedNames.join(', ')}`
           });
         }
       }
@@ -2779,6 +3340,7 @@
 
       s.parsedRows = [];
       s.files = [];
+      s.jsonInput = '';
       s.excludedDeleteIds = [];
       s.memo = '';
 
@@ -2836,6 +3398,34 @@
       `, 'max-w-lg');
     }
 
+    function toggleSessionSelect(sessionId, checked) {
+      if (!requireAdmin()) {
+        renderScanTab();
+        return;
+      }
+      const set = new Set(uiState.scan.selectedSessionIds || []);
+      if (checked) set.add(sessionId);
+      else set.delete(sessionId);
+      uiState.scan.selectedSessionIds = Array.from(set);
+      renderScanTab();
+    }
+
+    function toggleAllSessionsSelect(checked) {
+      if (!requireAdmin()) {
+        renderScanTab();
+        return;
+      }
+      uiState.scan.selectedSessionIds = checked
+        ? (appState.sessions || []).map(s => s.id)
+        : [];
+      renderScanTab();
+    }
+
+    function clearSessionSelection() {
+      uiState.scan.selectedSessionIds = [];
+      renderScanTab();
+    }
+
     function confirmDeleteSession(sessionId) {
       if (!requireAdmin()) return;
       openConfirmModal({
@@ -2845,8 +3435,35 @@
         confirmStyle: 'danger',
         onConfirm: () => {
           appState.sessions = appState.sessions.filter(s => s.id !== sessionId);
+          uiState.scan.selectedSessionIds = (uiState.scan.selectedSessionIds || []).filter(id => id !== sessionId);
           saveState();
           showToast('출석 회차가 삭제되었습니다.', 'info');
+          renderAll();
+        }
+      });
+    }
+
+    function confirmBulkDeleteSessions() {
+      if (!requireAdmin()) return;
+      const selSet = new Set(uiState.scan.selectedSessionIds || []);
+      const targets = (appState.sessions || []).filter(s => selSet.has(s.id));
+      if (targets.length === 0) {
+        showToast('삭제할 출석 회차를 먼저 선택해 주세요.', 'warning');
+        return;
+      }
+      const preview = targets.slice(0, 8).map(s => `• ${s.date} ${s.content} (${s.guild || GUILDS.THEON})`).join('\n');
+      const more = targets.length > 8 ? `\n외 ${targets.length - 8}회` : '';
+      openConfirmModal({
+        title: `출석 회차 일괄 삭제 (${targets.length}회)`,
+        message: `선택한 ${targets.length}개의 출석 기록을 한 번에 삭제하시겠습니까?\n삭제 시 전체 참여율 점수가 재계산됩니다.\n\n${preview}${more}`,
+        confirmText: `${targets.length}회 삭제`,
+        confirmStyle: 'danger',
+        onConfirm: () => {
+          const delSet = new Set(targets.map(s => s.id));
+          appState.sessions = appState.sessions.filter(s => !delSet.has(s.id));
+          uiState.scan.selectedSessionIds = [];
+          saveState();
+          showToast(`${targets.length}개의 출석 회차가 일괄 삭제되었습니다.`, 'info');
           renderAll();
         }
       });
@@ -3334,6 +3951,7 @@
       loadState();
       renderAll();
       initCloudSync();
+      window.addEventListener('paste', handleGlobalScreenshotPaste);
     });
   </script>
 </body>
