@@ -207,6 +207,9 @@
       AUTH: 'zeus_guild_dashboard_auth_v3',
       GEMINI_KEY: 'zeus_guild_dashboard_gemini_key',
       GEMINI_MODEL_CACHE: 'zeus_guild_gemini_best_model_v1',
+      GEMINI_SELECTED_MODEL: 'zeus_guild_gemini_selected_model_v1',
+      GEMINI_MODEL_LIST: 'zeus_guild_gemini_model_list_v1',
+      SCAN_SPEED_MODE: 'zeus_guild_scan_speed_mode_v1',
       SESSION_ADMIN: 'zeus_admin_session',
       MY_MEMBER_ID: 'zeus_guild_my_member_id_v1',
       COMMUNITY: 'zeus_guild_community_state_v1',
@@ -784,6 +787,10 @@
         files: [],
         analyzing: false,
         fastMode: true,
+        speedMode: 'single_fast',
+        selectedModel: 'auto',
+        availableModels: [],
+        loadingModels: false,
         analyzeStatus: '',
         lastError: null,
         parsedRows: [],
@@ -1355,6 +1362,8 @@
       }
       localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
       safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_CACHE);
+      safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_LIST);
+      uiState.scan.availableModels = [];
       showToast('Gemini API 키가 내 브라우저에 저장되었습니다.', 'success');
       renderScanTab();
     }
@@ -1363,6 +1372,10 @@
       if (!requireAdmin()) return;
       localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
       safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_CACHE);
+      safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_LIST);
+      uiState.scan.availableModels = [];
+      uiState.scan.selectedModel = 'auto';
+      safeLsRemove(STORAGE_KEYS.GEMINI_SELECTED_MODEL);
       const inp = document.getElementById('sec-gemini-key');
       if (inp) inp.value = '';
       showToast('저장된 Gemini API 키가 삭제되었습니다.', 'info');
@@ -3847,6 +3860,52 @@
           </div>
 
           ${s.mode === 'ai' ? `
+            <!-- AI 호출 방식 & 모델 직접 선택 바 -->
+            ${(() => {
+              const curSpeed = ['single_fast', 'parallel_fast', 'precise'].includes(s.speedMode) ? s.speedMode : 'single_fast';
+              const curModel = s.selectedModel || 'auto';
+              const presetModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+              const fetchedModels = (s.availableModels || []).filter(m => !presetModels.includes(m));
+              const hasCustomPinned = curModel !== 'auto' && !presetModels.includes(curModel) && !fetchedModels.includes(curModel);
+              const speedHint = curSpeed === 'single_fast'
+                ? '모든 스샷을 단 1회 호출로 빠르게 분석 (무료 API 한도 절약·추천)'
+                : curSpeed === 'parallel_fast'
+                  ? '2장씩 묶어 병렬 고속 분석 (스샷이 10장 이상일 때 유용)'
+                  : '전체 1회 통합 심층 추론 (신규 클래스 아이콘 판별 강화)';
+              return `
+                <div class="p-3.5 rounded-xl bg-zeus-bg/90 border border-zeus-border flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-bold text-slate-400">호출 방식</span>
+                      <div class="inline-flex flex-wrap rounded-lg bg-zeus-card p-0.5 border border-zeus-border gap-0.5 text-[11px]">
+                        <button type="button" onclick="setScanSpeedMode('single_fast')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'single_fast' ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'text-slate-400 hover:text-white'}">⚡ 고속 · 1회 통합</button>
+                        <button type="button" onclick="setScanSpeedMode('parallel_fast')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'parallel_fast' ? 'bg-sky-500/25 text-sky-300 border border-sky-400/40' : 'text-slate-400 hover:text-white'}">⚡ 고속 · 병렬 분할</button>
+                        <button type="button" onclick="setScanSpeedMode('precise')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'precise' ? 'bg-zeus-gold/25 text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">🔍 정밀 · 1회 통합</button>
+                      </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">${speedHint}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label for="scan-model-select" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">🤖 AI 모델</label>
+                    <select id="scan-model-select" onchange="setScanSelectedModel(this.value)" ${s.analyzing ? 'disabled' : ''} class="min-w-[205px] max-w-[270px] px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-slate-100 font-medium focus:outline-none focus:border-zeus-gold">
+                      <option value="auto" ${curModel === 'auto' ? 'selected' : ''}>자동 선택 (2.5 Flash 우선)</option>
+                      <optgroup label="기본 추천 모델">
+                        ${presetModels.map(m => `<option value="${escapeHtml(m)}" ${curModel === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+                      </optgroup>
+                      ${hasCustomPinned ? `<option value="${escapeHtml(curModel)}" selected>${escapeHtml(curModel)}</option>` : ''}
+                      ${fetchedModels.length > 0 ? `
+                        <optgroup label="내 API 키 사용 가능 모델 (${fetchedModels.length}개)">
+                          ${fetchedModels.map(m => `<option value="${escapeHtml(m)}" ${curModel === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
+                        </optgroup>
+                      ` : ''}
+                    </select>
+                    <button type="button" onclick="refreshAvailableGeminiModels()" ${s.analyzing || s.loadingModels ? 'disabled' : ''} class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 disabled:opacity-50 border border-zeus-border text-[11px] font-bold text-zeus-goldLight whitespace-nowrap transition" title="내 Gemini API 키로 실제 호출 가능한 모델 목록 불러오기">
+                      ${s.loadingModels ? '⏳ 조회 중...' : '↻ 내 키 모델 불러오기'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            })()}
             <div
               id="scan-dropzone"
               ondragover="event.preventDefault(); this.classList.add('border-zeus-gold')"
@@ -3898,16 +3957,14 @@
                   }).join('')}
                 </div>
                 <div class="pt-2 flex flex-col items-center gap-2">
-                  <div class="inline-flex items-center gap-2 text-[11px]">
-                    <div class="inline-flex rounded-lg bg-zeus-card p-0.5 border border-zeus-border">
-                      <button type="button" onclick="setScanFastMode(true)" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${s.fastMode ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'text-slate-400 hover:text-white'}">⚡ 고속 (병렬·추천)</button>
-                      <button type="button" onclick="setScanFastMode(false)" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${!s.fastMode ? 'bg-zeus-gold/25 text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">🔍 정밀 (심층 추론)</button>
-                    </div>
-                    <span class="text-slate-500 hidden sm:inline">${s.fastMode ? '이미지 경량화 + 2장씩 묶어 고속 분석 (API 한도 절약)' : '전체 한 번에 심층 추론 (1회 호출)'}</span>
+                  <div class="text-[11px] text-slate-400 flex flex-wrap items-center justify-center gap-1.5">
+                    <span>${s.speedMode === 'precise' ? '🔍 정밀 · 1회 통합 호출' : s.speedMode === 'parallel_fast' ? `⚡ 고속 · 병렬 분할 (${s.files.length >= 4 ? Math.ceil(s.files.length / 2) : s.files.length}회 호출)` : '⚡ 고속 · 1회 통합 호출 (API 1회)'}</span>
+                    <span>·</span>
+                    <span class="font-mono text-zeus-goldLight">${s.selectedModel && s.selectedModel !== 'auto' ? escapeHtml(s.selectedModel) : '모델 자동 선택'}</span>
                   </div>
                   <div class="flex flex-wrap items-center justify-center gap-2">
                     <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-60 text-zeus-bg text-sm font-extrabold shadow gold-glow">
-                      <span id="scan-analyze-btn-label">${s.analyzing ? escapeHtml(s.analyzeStatus || '⏳ AI가 스크린샷을 분석하는 중...') : `${s.fastMode ? '⚡ 고속' : '🔍 정밀'} AI 자동 분석 실행 (${s.files.length}장)`}</span>
+                      <span id="scan-analyze-btn-label">${s.analyzing ? escapeHtml(s.analyzeStatus || '⏳ AI가 스크린샷을 분석하는 중...') : `${s.speedMode === 'precise' ? '🔍 정밀' : s.speedMode === 'parallel_fast' ? '⚡ 고속 병렬' : '⚡ 고속 1회'} AI 분석 실행 (${s.files.length}장)`}</span>
                     </button>
                     ${(() => {
                       const failedCnt = s.files.filter(f => f.scanStatus === 'error').length;
@@ -3932,6 +3989,7 @@
                       <div class="flex flex-wrap gap-2 pt-1">
                         ${s.lastError.isAuth ? `<button type="button" onclick="openSecurityModal()" class="px-2.5 py-1 rounded-lg bg-zeus-gold text-zeus-bg text-[11px] font-extrabold">🔑 API 키 확인/변경</button>` : ''}
                         ${s.lastError.isRateLimit ? `<button type="button" onclick="setScanMode('json')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold">📋 JSON 붙여넣기로 바로 등록</button>` : ''}
+                        ${s.selectedModel && s.selectedModel !== 'auto' ? `<button type="button" onclick="setScanSelectedModel('auto'); runAiScreenshotAnalysis();" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[11px] font-bold">🤖 자동 모델로 전환 후 재시도</button>` : ''}
                         <button type="button" onclick="clearGeminiModelCacheAndRetry()" class="px-2.5 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 text-[11px] font-semibold">🔄 모델 캐시 초기화 후 재시도</button>
                       </div>
                     </div>
@@ -4233,9 +4291,95 @@
       runAiScreenshotAnalysis({ onlyFailed: uiState.scan.files.some(f => f.scanStatus === 'done') && uiState.scan.files.some(f => f.scanStatus === 'error') });
     }
 
-    function setScanFastMode(enabled) {
-      uiState.scan.fastMode = Boolean(enabled);
+    function loadScanPreferences() {
+      const savedMode = safeLsGet(STORAGE_KEYS.SCAN_SPEED_MODE, 'single_fast');
+      uiState.scan.speedMode = ['single_fast', 'parallel_fast', 'precise'].includes(savedMode) ? savedMode : 'single_fast';
+      uiState.scan.fastMode = uiState.scan.speedMode !== 'precise';
+      const savedModel = safeLsGet(STORAGE_KEYS.GEMINI_SELECTED_MODEL, 'auto');
+      uiState.scan.selectedModel = (savedModel && savedModel.trim()) ? savedModel.trim() : 'auto';
+      try {
+        const rawList = safeLsGet(STORAGE_KEYS.GEMINI_MODEL_LIST, '');
+        if (rawList) {
+          const parsed = JSON.parse(rawList);
+          if (Array.isArray(parsed)) uiState.scan.availableModels = parsed.filter(x => typeof x === 'string' && x.trim());
+        }
+      } catch (e) {
+        uiState.scan.availableModels = [];
+      }
+    }
+
+    function setScanSpeedMode(mode) {
+      const valid = ['single_fast', 'parallel_fast', 'precise'].includes(mode) ? mode : 'single_fast';
+      uiState.scan.speedMode = valid;
+      uiState.scan.fastMode = valid !== 'precise';
+      safeLsSet(STORAGE_KEYS.SCAN_SPEED_MODE, valid);
       renderScanTab();
+    }
+
+    function setScanFastMode(enabled) {
+      setScanSpeedMode(enabled ? 'single_fast' : 'precise');
+    }
+
+    function setScanSelectedModel(modelId) {
+      const clean = String(modelId || 'auto').replace(/^models\//, '').trim() || 'auto';
+      uiState.scan.selectedModel = clean;
+      safeLsSet(STORAGE_KEYS.GEMINI_SELECTED_MODEL, clean);
+      renderScanTab();
+    }
+
+    async function refreshAvailableGeminiModels() {
+      if (!requireAdmin()) return;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('먼저 Gemini API 키를 저장해 주세요.', 'warning');
+        return;
+      }
+      uiState.scan.loadingModels = true;
+      renderScanTab();
+      try {
+        const res = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+          { method: 'GET' },
+          12000
+        );
+        if (!res.ok) {
+          const errBody = await res.text();
+          const err = new Error(`모델 목록 조회 실패 (${res.status}): ${errBody.slice(0, 140)}`);
+          err.httpStatus = res.status;
+          throw err;
+        }
+        const json = await res.json();
+        const excludePattern = /(embedding|tts|audio|imagen|veo|aqa|robotics|computer-use|deep-research|learnlm|nano|gemma)/i;
+        const models = (json.models || [])
+          .filter(m =>
+            (m.supportedGenerationMethods || []).includes('generateContent') &&
+            /gemini/i.test(m.name || '') &&
+            !excludePattern.test(m.name || '')
+          )
+          .map(m => String(m.name).replace(/^models\//, '').trim())
+          .filter(Boolean);
+        const unique = Array.from(new Set(models)).sort((a, b) => {
+          const flashA = /flash/i.test(a) ? 1 : 0;
+          const flashB = /flash/i.test(b) ? 1 : 0;
+          if (flashA !== flashB) return flashB - flashA;
+          const verA = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+          const verB = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+          if (verA !== verB) return verB - verA;
+          return a.localeCompare(b);
+        });
+        uiState.scan.availableModels = unique;
+        safeLsSet(STORAGE_KEYS.GEMINI_MODEL_LIST, JSON.stringify(unique));
+        showToast(`사용 가능한 Gemini 모델 ${unique.length}개를 불러왔습니다.`, 'success');
+      } catch (err) {
+        if (!err?.isCancelled) {
+          console.error('Model list error:', err);
+          const info = classifyGeminiError(err);
+          showToast(`모델 목록 조회 실패: ${info.title}`, 'error');
+        }
+      } finally {
+        uiState.scan.loadingModels = false;
+        renderScanTab();
+      }
     }
 
     function updateAnalyzeStatusLabel(text) {
@@ -4429,7 +4573,7 @@
         });
     }
 
-    function buildGeminiVisionBody(promptText, files, disableThinking) {
+    function buildGeminiVisionBody(promptText, files, disableThinking, tokenCap = 16384) {
       const parts = [{ text: promptText }];
       files.forEach(f => {
         parts.push({
@@ -4439,7 +4583,7 @@
           }
         });
       });
-      const maxTokens = Math.min(8192, Math.max(2200, (files?.length || 1) * 2000));
+      const maxTokens = Math.min(tokenCap, Math.max(2400, (files?.length || 1) * 2200));
       const generationConfig = {
         temperature: 0.1,
         maxOutputTokens: maxTokens,
@@ -4453,7 +4597,7 @@
 
     async function callGeminiVisionWithFallback(apiKey, promptText, files, opts = {}) {
       const { fastMode = true, preferredModel = '', strictModel = false, timeoutMs = 0 } = opts;
-      const reqTimeout = timeoutMs || (fastMode && files.length <= 2 ? 35000 : Math.min(75000, 28000 + files.length * 9000));
+      const reqTimeout = timeoutMs || (fastMode && files.length <= 2 ? 35000 : Math.min(95000, 35000 + files.length * 10000));
       const cached = preferredModel || safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
       const baseCandidates = [
         'gemini-2.5-flash',
@@ -4470,7 +4614,7 @@
       let sawRateLimit = false;
       let sawTimeout = false;
 
-      async function invokeRaw(cleanName, disableThinking) {
+      async function invokeRaw(cleanName, disableThinking, tokenCap = 16384) {
         if (activeAnalyzeRun.cancelled) {
           const ce = new Error('사용자가 분석을 중단했습니다.');
           ce.isCancelled = true;
@@ -4481,7 +4625,7 @@
           const res = await fetchWithTimeout(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: buildGeminiVisionBody(promptText, files, disableThinking)
+            body: buildGeminiVisionBody(promptText, files, disableThinking, tokenCap)
           }, reqTimeout);
           if (res.ok) {
             const json = await res.json();
@@ -4517,9 +4661,12 @@
         triedModels.add(cleanName);
 
         const wantsNoThink = Boolean(fastMode) && /2\.5|3\.|flash-latest/i.test(cleanName);
-        let attempt = await invokeRaw(cleanName, wantsNoThink);
+        let attempt = await invokeRaw(cleanName, wantsNoThink, 16384);
+        if (!attempt.ok && attempt.status === 400 && /maxOutputTokens|max_output_tokens|token/i.test(attempt.err)) {
+          attempt = await invokeRaw(cleanName, wantsNoThink, 8192);
+        }
         if (!attempt.ok && attempt.status === 400 && wantsNoThink && /thinking/i.test(attempt.err)) {
-          attempt = await invokeRaw(cleanName, false);
+          attempt = await invokeRaw(cleanName, false, 8192);
         }
         if (attempt.ok) return { text: attempt.text, model: attempt.model };
 
@@ -4673,7 +4820,14 @@ ${CLASS_ICON_PROMPT_GUIDE}
 - JSON 배열 외에 어떠한 설명이나 마크다운도 출력하지 마세요.`;
 
       activeAnalyzeRun = { cancelled: false, controllers: new Set() };
-      const fastMode = Boolean(uiState.scan.fastMode);
+      const speedMode = ['single_fast', 'parallel_fast', 'precise'].includes(uiState.scan.speedMode)
+        ? uiState.scan.speedMode
+        : (uiState.scan.fastMode ? 'single_fast' : 'precise');
+      const fastMode = speedMode !== 'precise';
+      const isParallel = speedMode === 'parallel_fast';
+      const pinnedModel = (uiState.scan.selectedModel && uiState.scan.selectedModel !== 'auto')
+        ? uiState.scan.selectedModel.trim()
+        : '';
       const totalFiles = targetFiles.length;
       targetFiles.forEach(f => setFileScanStatus(f.id, 'queued'));
 
@@ -4702,7 +4856,7 @@ ${CLASS_ICON_PROMPT_GUIDE}
         const failedNames = [];
         let firstFailInfo = null;
 
-        if (fastMode && optimizedFiles.length >= 2) {
+        if (isParallel && optimizedFiles.length >= 2) {
           phaseLabel = '고속 병렬 분석 중';
           refreshLabel();
 
@@ -4713,7 +4867,8 @@ ${CLASS_ICON_PROMPT_GUIDE}
             chunks.push(optimizedFiles.slice(i, i + chunkSize));
           }
 
-          let activeModel = safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
+          let activeModel = pinnedModel || safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
+          let abortRemainingOnQuota = false;
 
           const runChunk = async chunkFiles => {
             if (activeAnalyzeRun.cancelled) return;
@@ -4723,10 +4878,10 @@ ${CLASS_ICON_PROMPT_GUIDE}
               const res = await callGeminiVisionWithFallback(apiKey, prompt, chunkFiles, {
                 fastMode: true,
                 preferredModel: activeModel,
-                strictModel: Boolean(activeModel),
+                strictModel: Boolean(pinnedModel || activeModel),
                 timeoutMs: baseTimeout
               });
-              activeModel = res.model || activeModel;
+              if (!pinnedModel) activeModel = res.model || activeModel;
               usedModel = res.model || usedModel;
               const rows = parseVisionJsonArray(res.text);
               allItems.push(...rows);
@@ -4736,8 +4891,8 @@ ${CLASS_ICON_PROMPT_GUIDE}
               refreshLabel();
             } catch (err1) {
               if (err1?.isCancelled || err1?.isAuthError) throw err1;
-              // Unlock strictModel & clear stale cache on retry so we automatically fall back to another working model (e.g. flash-lite)!
-              if (activeModel) {
+              // Unlock strictModel & clear stale cache on retry unless user pinned a specific model
+              if (!pinnedModel && activeModel) {
                 safeLsRemove(STORAGE_KEYS.GEMINI_MODEL_CACHE);
                 activeModel = '';
               }
@@ -4748,10 +4903,11 @@ ${CLASS_ICON_PROMPT_GUIDE}
               try {
                 const res2 = await callGeminiVisionWithFallback(apiKey, prompt, chunkFiles, {
                   fastMode: true,
-                  strictModel: false,
+                  preferredModel: pinnedModel || '',
+                  strictModel: Boolean(pinnedModel),
                   timeoutMs: baseTimeout + 12000
                 });
-                activeModel = res2.model || activeModel;
+                if (!pinnedModel) activeModel = res2.model || activeModel;
                 usedModel = res2.model || usedModel;
                 const rows = parseVisionJsonArray(res2.text);
                 allItems.push(...rows);
@@ -4763,6 +4919,7 @@ ${CLASS_ICON_PROMPT_GUIDE}
                 if (err2?.isCancelled || err2?.isAuthError) throw err2;
                 const info = classifyGeminiError(err2);
                 if (!firstFailInfo) firstFailInfo = info;
+                if (info.isRateLimit) abortRemainingOnQuota = true;
                 chunkFiles.forEach(f => {
                   console.error(`Screenshot failed (${f.name}):`, err2);
                   failedNames.push(f.name);
@@ -4775,14 +4932,26 @@ ${CLASS_ICON_PROMPT_GUIDE}
           const CONCURRENCY = 2;
           for (let i = 0; i < chunks.length; i += CONCURRENCY) {
             if (activeAnalyzeRun.cancelled) break;
+            if (abortRemainingOnQuota && doneCount === 0) {
+              // Avoid hammering API quota on remaining waves if first wave already exhausted 429 on all models
+              chunks.slice(i).flat().forEach(f => {
+                failedNames.push(f.name);
+                setFileScanStatus(f.id, 'error', firstFailInfo);
+              });
+              break;
+            }
             if (i > 0) await new Promise(r => setTimeout(r, 400));
             await Promise.all(chunks.slice(i, i + CONCURRENCY).map(runChunk));
           }
         } else {
-          phaseLabel = fastMode ? '고속 분석 중' : '정밀 분석 중';
+          phaseLabel = fastMode ? '고속 1회 통합 분석 중' : '정밀 1회 통합 분석 중';
           targetFiles.forEach(f => setFileScanStatus(f.id, 'running'));
           refreshLabel();
-          const res = await callGeminiVisionWithFallback(apiKey, prompt, optimizedFiles, { fastMode });
+          const res = await callGeminiVisionWithFallback(apiKey, prompt, optimizedFiles, {
+            fastMode,
+            preferredModel: pinnedModel || '',
+            strictModel: Boolean(pinnedModel)
+          });
           usedModel = res.model;
           const rows = parseVisionJsonArray(res.text);
           allItems.push(...rows);
@@ -7471,6 +7640,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       loadAuthConfig();
       loadState();
       loadCommunityAndPersonal();
+      loadScanPreferences();
       renderAll();
       initCloudSync();
       window.addEventListener('paste', handleGlobalScreenshotPaste);
