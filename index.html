@@ -904,7 +904,11 @@
       db: null,
       firestore: null,
       clientId: genId('client'),
-      lastPushedAt: 0
+      lastPushedAt: 0,
+      lastPushOkAt: 0,
+      lastSnapshotAt: 0,
+      lastError: null,
+      lastCheckInfo: ''
     };
 
     async function initCloudSync() {
@@ -941,6 +945,8 @@
                 const parsed = JSON.parse(data.payload);
                 appState = normalizeState(parsed);
                 localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+                cloudSync.lastSnapshotAt = Number(data.updatedAt || Date.now());
+                cloudSync.lastError = null;
                 updateSyncBadge('실시간 동기화됨', 'emerald');
                 renderAll();
               } catch (parseErr) {
@@ -955,7 +961,13 @@
           }
         }, (err) => {
           console.error('Firestore state snapshot error:', err);
-          updateSyncBadge('로컬 모드 (DB 권한 확인)', 'rose');
+          cloudSync.lastError = {
+            op: 'read',
+            code: String(err?.code || 'unknown'),
+            message: String(err?.message || err || '').slice(0, 220),
+            at: new Date().toLocaleTimeString('ko-KR')
+          };
+          updateSyncBadge(`DB 오류 (${cloudSync.lastError.code})`, 'rose');
         });
 
         // 2) 관리자 계정 설정 실시간 구독
@@ -1041,35 +1053,103 @@
       }
     }
 
+    function getUtf8ByteLength(str) {
+      try {
+        if (typeof Blob !== 'undefined') return new Blob([str]).size;
+      } catch (e) {}
+      return unescape(encodeURIComponent(str)).length;
+    }
+
+    function formatCloudTime(ms) {
+      const n = Number(ms || 0);
+      if (!n) return '-';
+      const d = new Date(n);
+      if (Number.isNaN(d.getTime())) return '-';
+      const p = v => String(v).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
     async function refreshCloudStateNow() {
       updateSyncBadge('불러오는 중...', 'amber');
       try {
-        if (cloudSync.ready && cloudSync.db && cloudSync.firestore && typeof cloudSync.firestore.getDoc === 'function') {
+        const fs = cloudSync.firestore;
+        const readFn = fs && (typeof fs.getDocFromServer === 'function' ? fs.getDocFromServer : fs.getDoc);
+        if (cloudSync.ready && cloudSync.db && readFn) {
           const [stSnap, cmSnap] = await Promise.all([
-            cloudSync.firestore.getDoc(cloudSync.firestore.doc(cloudSync.db, 'zeus_guild', 'main_state')),
-            cloudSync.firestore.getDoc(cloudSync.firestore.doc(cloudSync.db, 'zeus_guild', 'community_state')).catch(() => null)
+            readFn(fs.doc(cloudSync.db, 'zeus_guild', 'main_state')),
+            readFn(fs.doc(cloudSync.db, 'zeus_guild', 'community_state')).catch(() => null)
           ]);
           if (stSnap && stSnap.exists() && stSnap.data()?.payload) {
             appState = normalizeState(JSON.parse(stSnap.data().payload));
             localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+            cloudSync.lastSnapshotAt = Number(stSnap.data().updatedAt || Date.now());
+            cloudSync.lastError = null;
             if (cmSnap && cmSnap.exists() && cmSnap.data()?.payload) {
               communityState = normalizeCommunityState(JSON.parse(cmSnap.data().payload));
               safeLsSet(STORAGE_KEYS.COMMUNITY, JSON.stringify(communityState));
             }
+            const tCnt = appState.members.filter(m => m.guild === GUILDS.THEON).length;
+            const eCnt = appState.members.filter(m => m.guild === GUILDS.ELPIS).length;
             updateSyncBadge('실시간 동기화됨', 'emerald');
             renderAll();
-            showToast('클라우드 최신 데이터를 다시 불러왔습니다.', 'success');
+            showToast(`서버 최신 데이터를 불러왔습니다. (테온 ${tCnt} · 엘피스 ${eCnt} · ${appState.sessions.length}회차)`, 'success');
             return;
           }
         }
       } catch (err) {
         console.error('Manual getDoc refresh failed:', err);
+        cloudSync.lastError = {
+          op: 'read',
+          code: String(err?.code || 'unknown'),
+          message: String(err?.message || err || '').slice(0, 220),
+          at: new Date().toLocaleTimeString('ko-KR')
+        };
       }
       const ok = await fetchCloudStateViaRest(false);
       if (!ok) {
         updateSyncBadge('동기화 실패 (재시도)', 'rose');
-        showToast('클라우드 서버에 연결하지 못했습니다. 네트워크나 크롬/사파리 외부 브라우저를 확인해 주세요.', 'warning');
+        const codeMsg = cloudSync.lastError?.code ? ` [${cloudSync.lastError.code}]` : '';
+        showToast(`클라우드 서버에서 불러오지 못했습니다${codeMsg}. 외부 브라우저(크롬/사파리) 또는 DB 권한을 확인해 주세요.`, 'error');
       }
+    }
+
+    async function checkCloudServerState() {
+      if (!requireAdmin()) return;
+      if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) {
+        await initCloudSync();
+      }
+      try {
+        const fs = cloudSync.firestore;
+        const readFn = fs && (typeof fs.getDocFromServer === 'function' ? fs.getDocFromServer : fs.getDoc);
+        if (!cloudSync.ready || !readFn) {
+          throw new Error('Firebase SDK 연결이 준비되지 않았습니다.');
+        }
+        const snap = await readFn(fs.doc(cloudSync.db, 'zeus_guild', 'main_state'));
+        if (!snap.exists()) {
+          cloudSync.lastCheckInfo = '서버에 저장된 main_state 문서가 아직 없습니다.';
+        } else {
+          const d = snap.data() || {};
+          const parsed = d.payload ? JSON.parse(d.payload) : { members: [], sessions: [] };
+          const ms = Array.isArray(parsed.members) ? parsed.members : [];
+          const tCnt = ms.filter(m => m.guild === GUILDS.THEON).length;
+          const eCnt = ms.filter(m => m.guild === GUILDS.ELPIS).length;
+          const kb = (getUtf8ByteLength(String(d.payload || '')) / 1024).toFixed(1);
+          cloudSync.lastCheckInfo = `서버 실제 저장값: 테온 ${tCnt}명 · 엘피스 ${eCnt}명 · 출석 ${Array.isArray(parsed.sessions) ? parsed.sessions.length : 0}회 (${kb} KB) · 수정시각 ${formatCloudTime(d.updatedAt)}`;
+          cloudSync.lastError = null;
+        }
+        showToast('서버 실제 저장 상태를 확인했습니다.', 'info');
+      } catch (err) {
+        console.error('Server state check error:', err);
+        cloudSync.lastError = {
+          op: 'check',
+          code: String(err?.code || 'unknown'),
+          message: String(err?.message || err || '').slice(0, 220),
+          at: new Date().toLocaleTimeString('ko-KR')
+        };
+        cloudSync.lastCheckInfo = '';
+        showToast(`서버 확인 실패 (${cloudSync.lastError.code})`, 'error');
+      }
+      openSecurityModal();
     }
 
     async function forcePushCloudState() {
@@ -1077,33 +1157,105 @@
       if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) {
         await initCloudSync();
       }
-      if (!cloudSync.ready) {
+      if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) {
+        cloudSync.lastError = {
+          op: 'write',
+          code: 'not-connected',
+          message: '클라우드 DB에 연결되지 않아 업로드할 수 없습니다.',
+          at: new Date().toLocaleTimeString('ko-KR')
+        };
         showToast('클라우드 DB에 연결되지 않아 업로드할 수 없습니다.', 'error');
+        openSecurityModal();
         return;
       }
-      await pushStateToCloud(false);
-      showToast('현재 내 화면의 길드 데이터를 클라우드 DB에 강제 업로드했습니다.', 'success');
+
+      const res = await pushStateToCloud(false);
+      if (!res || !res.ok) {
+        openSecurityModal();
+        return;
+      }
+
+      // 실제로 서버에 기록되었는지 재조회(검증)
+      try {
+        const fs = cloudSync.firestore;
+        const readFn = typeof fs.getDocFromServer === 'function' ? fs.getDocFromServer : fs.getDoc;
+        if (readFn) {
+          const verifySnap = await readFn(fs.doc(cloudSync.db, 'zeus_guild', 'main_state'));
+          const serverTs = Number(verifySnap?.data()?.updatedAt || 0);
+          const tCnt = appState.members.filter(m => m.guild === GUILDS.THEON).length;
+          const eCnt = appState.members.filter(m => m.guild === GUILDS.ELPIS).length;
+          if (serverTs === res.updatedAt) {
+            cloudSync.lastCheckInfo = `✓ 서버 반영 검증 완료: 테온 ${tCnt}명 · 엘피스 ${eCnt}명 · 출석 ${appState.sessions.length}회 (${res.sizeKB} KB) · ${formatCloudTime(serverTs)}`;
+            showToast(`클라우드 업로드 및 서버 검증 완료! (테온 ${tCnt} · 엘피스 ${eCnt} · ${res.sizeKB} KB)`, 'success');
+          } else {
+            cloudSync.lastCheckInfo = `⚠ 서버 시각 불일치 (전송: ${formatCloudTime(res.updatedAt)} / 서버: ${formatCloudTime(serverTs)}) — 잠시 후 [DB 실제 값 확인]을 눌러 주세요.`;
+            showToast('업로드는 보냈지만 서버 검증 시각이 다릅니다. 진단 박스를 확인해 주세요.', 'warning');
+          }
+        } else {
+          showToast(`클라우드 업로드 완료 (${res.sizeKB} KB)`, 'success');
+        }
+      } catch (verErr) {
+        cloudSync.lastCheckInfo = `업로드는 응답했으나 재조회 검증 실패: ${String(verErr?.code || verErr?.message || '')}`;
+        showToast('업로드는 완료됐으나 서버 재확인에 실패했습니다.', 'warning');
+      }
+      openSecurityModal();
     }
 
     async function pushStateToCloud(forceSeed = false) {
-      if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) return;
-      if (!forceSeed && !isAdmin()) return;
+      if (!cloudSync.ready || !cloudSync.db || !cloudSync.firestore) {
+        return { ok: false, error: { op: 'write', code: 'not-ready', message: '클라우드 미연결' }, sizeKB: '0' };
+      }
+      if (!forceSeed && !isAdmin()) {
+        return { ok: false, error: { op: 'write', code: 'not-admin', message: '관리자 로그인 필요' }, sizeKB: '0' };
+      }
+      const payloadStr = JSON.stringify(appState);
+      const byteLen = getUtf8ByteLength(payloadStr);
+      const sizeKB = (byteLen / 1024).toFixed(1);
+      if (byteLen > 1000000) {
+        cloudSync.lastError = {
+          op: 'write',
+          code: 'doc-too-large',
+          message: `데이터 크기(${sizeKB} KB)가 Firestore 1MB 제한에 도달했습니다. 오래된 출석 회차를 정리하거나 백업해 주세요.`,
+          at: new Date().toLocaleTimeString('ko-KR')
+        };
+        updateSyncBadge('용량 초과', 'rose');
+        showToast(`클라우드 저장 실패: 데이터 크기(${sizeKB} KB)가 1MB 제한을 초과했습니다.`, 'error');
+        return { ok: false, error: cloudSync.lastError, sizeKB };
+      }
       try {
         updateSyncBadge('클라우드 저장 중...', 'amber');
         const now = Date.now();
         cloudSync.lastPushedAt = now;
         const stateDocRef = cloudSync.firestore.doc(cloudSync.db, 'zeus_guild', 'main_state');
         await cloudSync.firestore.setDoc(stateDocRef, {
-          payload: JSON.stringify(appState),
+          payload: payloadStr,
           updatedAt: now,
           updatedBy: currentAdmin ? currentAdmin.id : 'initial_seed',
           clientId: cloudSync.clientId
         });
+        cloudSync.lastPushOkAt = now;
+        cloudSync.lastError = null;
         updateSyncBadge('실시간 동기화됨', 'emerald');
+        return { ok: true, sizeKB, updatedAt: now };
       } catch (err) {
         console.error('Cloud state save error:', err);
-        updateSyncBadge('클라우드 저장 실패', 'rose');
-        showToast('클라우드 저장에 실패했습니다. Firestore 보안 규칙을 확인해 주세요.', 'error');
+        const code = String(err?.code || 'unknown');
+        const msg = String(err?.message || err || '').slice(0, 220);
+        cloudSync.lastError = {
+          op: 'write',
+          code,
+          message: msg,
+          at: new Date().toLocaleTimeString('ko-KR')
+        };
+        updateSyncBadge(`저장 실패 (${code})`, 'rose');
+        const isPerm = /permission-denied|PERMISSION_DENIED/i.test(code + ' ' + msg);
+        showToast(
+          isPerm
+            ? `클라우드 저장 거부 (${code}): Firebase Firestore 보안 규칙(30일 만료 등)을 확인해 주세요.`
+            : `클라우드 저장 실패 (${code}): ${msg.slice(0, 90)}`,
+          'error'
+        );
+        return { ok: false, error: cloudSync.lastError, sizeKB };
       }
     }
 
@@ -1550,10 +1702,40 @@
             </div>
           ` : ''}
 
+          <!-- Cloud Sync Status & Diagnostics -->
+          ${(() => {
+            const curTheon = (appState.members || []).filter(m => m.guild === GUILDS.THEON).length;
+            const curElpis = (appState.members || []).filter(m => m.guild === GUILDS.ELPIS).length;
+            const curKb = (getUtf8ByteLength(JSON.stringify(appState)) / 1024).toFixed(1);
+            const ce = cloudSync.lastError;
+            return `
+              <div class="p-4 rounded-xl bg-zeus-bg border ${ce ? 'border-rose-500/60' : 'border-zeus-border'} space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="text-xs font-bold ${ce ? 'text-rose-300' : 'text-emerald-300'}">☁️ 클라우드 동기화 진단 (Firestore)</h4>
+                  <span class="text-[10px] font-mono text-slate-400">내 화면: 테온 ${curTheon} · 엘피스 ${curElpis} · ${(appState.sessions || []).length}회 (${curKb} KB)</span>
+                </div>
+                <div class="text-[11px] text-slate-400 space-y-0.5">
+                  <div>마지막 서버 수신: <span class="font-mono text-slate-200">${formatCloudTime(cloudSync.lastSnapshotAt)}</span> · 마지막 업로드 성공: <span class="font-mono text-slate-200">${formatCloudTime(cloudSync.lastPushOkAt)}</span></div>
+                  ${cloudSync.lastCheckInfo ? `<div class="text-emerald-200 bg-emerald-950/35 border border-emerald-500/35 rounded-lg px-2.5 py-1.5 mt-1">${escapeHtml(cloudSync.lastCheckInfo)}</div>` : ''}
+                  ${ce ? `
+                    <div class="text-rose-200 bg-rose-950/45 border border-rose-500/50 rounded-lg px-2.5 py-2 mt-1 space-y-1">
+                      <div class="font-extrabold">⚠ 최근 오류 [${escapeHtml(ce.code)}] (${escapeHtml(ce.at)})</div>
+                      <div class="font-mono text-[10px] break-all text-rose-200/90">${escapeHtml(ce.message)}</div>
+                      ${/permission-denied|PERMISSION_DENIED/i.test(ce.code + ' ' + ce.message) ? `<div class="text-[11px] text-amber-200 pt-0.5">→ Firebase 콘솔 → Firestore Database → <strong>규칙</strong>에서 30일 테스트 기간 만료 여부를 확인하고 <code>zeus_guild</code> 컬렉션 읽기/쓰기를 허용해 주세요.</div>` : ''}
+                    </div>
+                  ` : ''}
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="forcePushCloudState()" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-xs font-bold text-emerald-200">☁️ 클라우드 강제 업로드 (검증 포함)</button>
+                  <button type="button" onclick="checkCloudServerState()" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-bold text-sky-200">🔍 DB 실제 값 확인</button>
+                </div>
+              </div>
+            `;
+          })()}
+
           <!-- Data Backup / Restore / Reset -->
           <div class="p-4 rounded-xl bg-zeus-bg border border-zeus-border flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="forcePushCloudState()" class="px-3 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-xs font-bold text-emerald-200">☁️ 클라우드 강제 업로드</button>
               <button onclick="exportJsonBackup()" class="px-3 py-2 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">JSON 백업 다운로드</button>
               <label class="cursor-pointer px-3 py-2 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">
                 JSON 백업 복원
