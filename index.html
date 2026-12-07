@@ -58,13 +58,16 @@
     @media (max-width: 639px) {
       html,
       html[data-font-scale="large"] {
-        font-size: 15px;
+        font-size: 16px;
       }
       html[data-font-scale="normal"] {
-        font-size: 14px;
+        font-size: 15px;
       }
       html[data-font-scale="xlarge"] {
-        font-size: 16.5px;
+        font-size: 17.5px;
+      }
+      .text-slate-500 {
+        color: #94a3b8;
       }
       button, a, select, input[type="checkbox"], input[type="radio"] {
         touch-action: manipulation;
@@ -2692,9 +2695,9 @@
                       ${myGw.hasData ? `<span class="text-[10px] ${myGw.diff > 0 ? 'text-emerald-400' : myGw.diff < 0 ? 'text-rose-400' : 'text-slate-400'}">(${myGw.diff > 0 ? '+' : ''}${myGw.rate}%)</span>` : ''}
                     </div>
                   </button>
-                  <div>
+                  <div class="col-span-2 sm:col-span-1 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/10">
                     <div class="text-[10px] text-slate-400">스킬 분배 순번</div>
-                    <div class="font-bold text-emerald-300 mt-0.5">${escapeHtml(skillRankText)} <span class="text-[10px] text-slate-400 font-normal hidden sm:inline">${escapeHtml(skillSubText)}</span></div>
+                    <div class="font-bold text-emerald-300 mt-0.5">${escapeHtml(skillRankText)} <span class="text-[11px] text-slate-300 font-normal ml-1">${escapeHtml(skillSubText)}</span></div>
                   </div>
                 </div>
               </div>
@@ -3614,8 +3617,8 @@
                 <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> 전투력 성장 추이 보기
               </button>
             </div>
-            <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-hidden">
-              <table class="w-full text-left">
+            <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-x-auto">
+              <table class="w-full text-left min-w-[420px]">
                 <thead class="bg-zeus-elevated/60 text-[11px] text-slate-400">
                   <tr>
                     <th class="py-2 px-3">날짜</th>
@@ -6224,8 +6227,8 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </div>
             <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
-          <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-hidden max-h-[60vh] overflow-y-auto">
-            <table class="w-full text-left">
+          <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-x-auto max-h-[60vh] overflow-y-auto">
+            <table class="w-full text-left min-w-[340px]">
               <thead class="bg-zeus-elevated/60 text-[11px] text-slate-400">
                 <tr>
                   <th class="py-2 px-3">닉네임</th>
@@ -6366,25 +6369,25 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         const nextMember = nextIdx >= 0 ? list[nextIdx] : null;
         const selected = uiState.skills.classFilter === cls;
         return `
-          <div onclick="setSkillClassFilter('${cls}')" class="cursor-pointer p-3.5 rounded-2xl bg-zeus-card border transition ${selected ? 'border-zeus-gold gold-glow' : 'border-zeus-border hover:border-slate-600'}">
-            <div class="flex items-center justify-between mb-2">
-              ${renderClassBadge(cls)}
-              <span class="text-xs text-slate-400">${list.length}명</span>
-            </div>
-            ${nextMember ? `
-              <div class="text-[11px] text-slate-400">다음 1순위 (클래스 ${nextIdx + 1}위)</div>
-              <div class="flex items-baseline justify-between mt-0.5">
-                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(nextMember.nickname)}</span>
-                <span class="text-xs font-mono font-bold text-zeus-goldLight">${formatNumber(nextMember.power)}</span>
+          <div onclick="setSkillClassFilter('${cls}')" class="cursor-pointer p-3 sm:p-3.5 rounded-2xl bg-zeus-card border transition flex flex-col justify-between min-w-0 ${selected ? 'border-zeus-gold gold-glow' : 'border-zeus-border hover:border-slate-600'}">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1.5 sm:mb-2">
+                ${renderClassBadge(cls, true)}
+                <span class="text-[11px] sm:text-xs text-slate-400 shrink-0">${list.length}명</span>
               </div>
-              ${isAdmin() ? `
-                <button type="button" onclick="event.stopPropagation(); toggleSkillReceived('${nextMember.id}')" class="mt-2.5 w-full py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-zeus-goldLight text-xs font-bold transition">
-                  ✓ 분배 완료 처리
-                </button>
-              ` : ''}
-            ` : `
-              <div class="text-xs font-bold text-emerald-400 py-2">✓ 전원 분배 완료</div>
-            `}
+              ${nextMember ? `
+                <div class="text-[10px] sm:text-[11px] text-slate-400">다음 1순위 (${nextIdx + 1}위)</div>
+                <div class="text-sm font-extrabold text-white truncate mt-0.5">${escapeHtml(nextMember.nickname)}</div>
+                <div class="text-xs font-mono font-bold text-zeus-goldLight mt-0.5">${formatNumber(nextMember.power)}</div>
+              ` : `
+                <div class="text-xs font-bold text-emerald-400 py-2">✓ 전원 완료</div>
+              `}
+            </div>
+            ${nextMember && isAdmin() ? `
+              <button type="button" onclick="event.stopPropagation(); toggleSkillReceived('${nextMember.id}')" class="mt-2.5 w-full py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-zeus-goldLight text-[11px] sm:text-xs font-bold transition">
+                ✓ 분배 완료
+              </button>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -6446,45 +6449,52 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         const dist = round.distributions[m.id] || { received: false, date: '', memo: '' };
         const st = calcMemberStats(m.id);
         return `
-          <div class="p-3.5 space-y-2 ${dist.received ? 'bg-emerald-950/15' : ''}">
+          <div class="p-3.5 space-y-2.5 ${dist.received ? 'bg-emerald-950/20' : isNextInClass ? 'bg-zeus-gold/5' : ''}">
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
+              <div class="min-w-0 space-y-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-mono font-extrabold text-xs ${rankNum === 1 ? 'text-zeus-goldLight' : 'text-slate-400'}">${rankNum}위</span>
-                  <span class="font-extrabold text-sm text-white">${escapeHtml(m.nickname)}</span>
-                  <span class="text-[11px] text-slate-400">Lv.${m.level}</span>
-                  ${activeGuildFilter === 'ALL' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${m.guild === GUILDS.THEON ? 'bg-zeus-gold/15 text-zeus-goldLight' : 'bg-indigo-500/15 text-indigo-300'}">${escapeHtml(m.guild)}</span>` : ''}
-                  ${isNextInClass ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/20 text-zeus-goldLight text-[10px] font-extrabold border border-zeus-gold/40">다음 1순위</span>' : ''}
-                  ${dist.deprioritized ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[10px] font-bold border border-indigo-400/40">후순위(캐변)</span>' : ''}
+                  <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border font-mono font-extrabold text-xs ${rankNum === 1 ? 'text-zeus-goldLight border-zeus-gold/50' : 'text-slate-300'}">${rankNum}위</span>
+                  <span class="font-extrabold text-[15px] text-white">${escapeHtml(m.nickname)}</span>
+                  <span class="text-xs text-slate-400">Lv.${m.level}</span>
+                  ${activeGuildFilter === 'ALL' ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${m.guild === GUILDS.THEON ? 'bg-zeus-gold/15 text-zeus-goldLight' : 'bg-indigo-500/15 text-indigo-300'}">${escapeHtml(m.guild)}</span>` : ''}
                 </div>
-                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
                   ${isAdmin() ? `
-                    <select onchange="updateMemberClass('${m.id}', this.value)" class="px-2 py-0.5 rounded-lg bg-zeus-bg border border-zeus-border text-[11px] text-slate-200">
+                    <select onchange="updateMemberClass('${m.id}', this.value)" class="px-2 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-slate-200">
                       ${CLASSES.map(c => `<option value="${c}" ${normalizeClass(m.jobClass) === c ? 'selected' : ''}>${c}</option>`).join('')}
                     </select>
                   ` : renderClassBadge(m.jobClass, true)}
-                  <button type="button" onclick="openPowerTrendModal('${m.id}')" class="font-mono text-xs font-bold text-zeus-goldLight">${formatNumber(m.power)}</button>
-                  ${dist.date ? `<span class="text-[10px] font-mono text-slate-400">· ${escapeHtml(dist.date)}</span>` : ''}
+                  <button type="button" onclick="openPowerTrendModal('${m.id}')" class="font-mono text-sm font-extrabold text-zeus-goldLight">${formatNumber(m.power)}</button>
+                  ${isNextInClass ? '<span class="px-2 py-0.5 rounded-md bg-zeus-gold/20 text-zeus-goldLight text-[11px] font-extrabold border border-zeus-gold/45">★ 다음 1순위</span>' : ''}
+                  ${dist.deprioritized ? '<span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 text-[11px] font-bold border border-indigo-400/40">후순위(캐변)</span>' : ''}
                 </div>
               </div>
               <div class="shrink-0">${renderGradeBadge(st)}</div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zeus-border/50">
+            <div class="flex flex-col gap-2 pt-2 border-t border-zeus-border/60">
               ${isAdmin() ? `
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="toggleSkillReceived('${m.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${dist.received ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-zeus-bg text-slate-200 border-zeus-border'}">
-                    ${dist.received ? '✓ 분배 완료' : '미수령 (완료 체크)'}
-                  </button>
-                  <button type="button" onclick="toggleSkillDeprioritized('${m.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${dist.deprioritized ? 'bg-indigo-500/25 text-indigo-200 border-indigo-400/50' : 'bg-zeus-elevated/60 text-slate-400 border-zeus-border'}">
-                    ${dist.deprioritized ? '후순위 해제' : '후순위'}
-                  </button>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleSkillReceived('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${dist.received ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' : 'bg-zeus-bg text-slate-200 border-zeus-border'}">
+                      ${dist.received ? '✓ 분배 완료' : '미수령 (완료 체크)'}
+                    </button>
+                    <button type="button" onclick="toggleSkillDeprioritized('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${dist.deprioritized ? 'bg-indigo-500/25 text-indigo-200 border-indigo-400/50' : 'bg-zeus-elevated/60 text-slate-300 border-zeus-border'}">
+                      ${dist.deprioritized ? '후순위 해제' : '후순위'}
+                    </button>
+                  </div>
+                  ${dist.date ? `<span class="text-xs font-mono text-slate-400">${escapeHtml(dist.date)}</span>` : ''}
                 </div>
-                <input type="text" value="${escapeHtml(dist.memo || '')}" onchange="updateSkillMemo('${m.id}', this.value)" placeholder="스킬명 / 메모" class="flex-1 min-w-[140px] px-2.5 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-slate-200 focus:outline-none focus:border-zeus-gold" />
+                <input type="text" value="${escapeHtml(dist.memo || '')}" onchange="updateSkillMemo('${m.id}', this.value)" placeholder="스킬명 / 메모 입력" class="w-full px-3 py-1.5 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-slate-100 focus:outline-none focus:border-zeus-gold" />
               ` : `
-                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${dist.received ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">
-                  ${dist.received ? '✓ 분배 완료' : '대기 중'}
-                </span>
-                ${dist.memo ? `<span class="text-xs text-slate-300 truncate">${escapeHtml(dist.memo)}</span>` : ''}
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${dist.received ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-300 border-slate-700'}">
+                    ${dist.received ? '✓ 분배 완료' : '대기 중'}
+                  </span>
+                  <div class="flex items-center gap-2 text-xs text-slate-300 min-w-0">
+                    ${dist.date ? `<span class="font-mono text-slate-400 shrink-0">${escapeHtml(dist.date)}</span>` : ''}
+                    ${dist.memo ? `<span class="truncate text-slate-200 font-medium">${escapeHtml(dist.memo)}</span>` : ''}
+                  </div>
+                </div>
               `}
             </div>
           </div>
@@ -6601,41 +6611,43 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           <button type="button" onclick="openGuideCharter('charter-art5')" class="text-[11px] font-bold text-zeus-goldLight hover:underline whitespace-nowrap self-start sm:self-auto">회칙 전문 보기 →</button>
         </div>
 
-        <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-2 flex-wrap">
-              <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
-                <button type="button" onclick="setSkillGuildFilter('${GUILDS.THEON}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeGuildFilter === GUILDS.THEON ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">테온 (${theonCnt})</button>
-                <button type="button" onclick="setSkillGuildFilter('${GUILDS.ELPIS}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${activeGuildFilter === GUILDS.ELPIS ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'}">엘피스 (${elpisCnt})</button>
-                <button type="button" onclick="setSkillGuildFilter('ALL')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${activeGuildFilter === 'ALL' ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">전체 (${theonCnt + elpisCnt})</button>
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 flex-wrap">
+              <div class="grid grid-cols-3 sm:inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border w-full sm:w-auto">
+                <button type="button" onclick="setSkillGuildFilter('${GUILDS.THEON}')" class="px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition text-center whitespace-nowrap ${activeGuildFilter === GUILDS.THEON ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">테온 (${theonCnt})</button>
+                <button type="button" onclick="setSkillGuildFilter('${GUILDS.ELPIS}')" class="px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition text-center whitespace-nowrap ${activeGuildFilter === GUILDS.ELPIS ? 'bg-indigo-500 text-white' : 'text-slate-400 hover:text-white'}">엘피스 (${elpisCnt})</button>
+                <button type="button" onclick="setSkillGuildFilter('ALL')" class="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-center whitespace-nowrap ${activeGuildFilter === 'ALL' ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">전체 (${theonCnt + elpisCnt})</button>
               </div>
-              <select onchange="selectSkillRound(this.value)" class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm font-bold text-zeus-goldLight">
-                ${appState.skillRounds.map(r => `<option value="${r.id}" ${r.id === round.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
-              </select>
-              ${isAdmin() ? `
-                <button onclick="openNewSkillRoundModal()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white">+ 새 회차 시작</button>
-                <button onclick="openBulkClassEditModal()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight">직업 일괄 수정</button>
-              ` : ''}
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="selectSkillRound(this.value)" class="flex-1 sm:flex-initial min-w-[180px] px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs sm:text-sm font-bold text-zeus-goldLight">
+                  ${appState.skillRounds.map(r => `<option value="${r.id}" ${r.id === round.id ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('')}
+                </select>
+                ${isAdmin() ? `
+                  <button onclick="openNewSkillRoundModal()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white whitespace-nowrap">+ 새 회차</button>
+                  <button onclick="openBulkClassEditModal()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight whitespace-nowrap">직업 수정</button>
+                ` : ''}
+              </div>
             </div>
 
-            <div class="flex items-center gap-2">
-              <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
-                <button onclick="setSkillViewMode('grouped')" class="px-3 py-1 rounded-lg text-xs font-bold ${uiState.skills.viewMode === 'grouped' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">클래스별 묶어보기</button>
-                <button onclick="setSkillViewMode('flat')" class="px-3 py-1 rounded-lg text-xs font-bold ${uiState.skills.viewMode === 'flat' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">전체 투력순</button>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <div class="grid grid-cols-2 sm:inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border w-full sm:w-auto">
+                <button onclick="setSkillViewMode('grouped')" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold text-center whitespace-nowrap ${uiState.skills.viewMode === 'grouped' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">클래스별 묶어보기</button>
+                <button onclick="setSkillViewMode('flat')" class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold text-center whitespace-nowrap ${uiState.skills.viewMode === 'flat' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">전체 투력순</button>
               </div>
-              <input type="text" value="${escapeHtml(uiState.skills.search)}" oninput="uiState.skills.search = this.value; renderSkillsTab()" placeholder="닉네임 검색" class="w-32 sm:w-40 px-3 py-1.5 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white" />
+              <input id="skills-search-input" type="text" value="${escapeHtml(uiState.skills.search)}" oninput="setSkillSearch(this.value)" placeholder="닉네임 검색..." class="w-full sm:w-44 px-3 py-2 sm:py-1.5 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="setSkillClassFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${uiState.skills.classFilter === 'ALL' ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-slate-500'}">전체 클래스 (${theonMembers.length})</button>
+          <div class="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setSkillClassFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap shrink-0 transition ${uiState.skills.classFilter === 'ALL' ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-slate-500'}">전체 (${theonMembers.length})</button>
             ${activeClasses.map(c => `
-              <button onclick="setSkillClassFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${uiState.skills.classFilter === c ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-slate-500'}">${CLASS_META[c].short} (${byClass[c].length})</button>
+              <button onclick="setSkillClassFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border whitespace-nowrap shrink-0 transition ${uiState.skills.classFilter === c ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-bg text-slate-300 border-zeus-border hover:border-slate-500'}">${CLASS_META[c].short} (${byClass[c].length})</button>
             `).join('')}
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${classCardsHtml}</div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">${classCardsHtml}</div>
 
         <div class="space-y-4">${tablesSectionHtml || `
           <div class="p-10 rounded-2xl bg-zeus-card border border-zeus-border text-center text-xs text-slate-400 space-y-2.5">
@@ -6657,6 +6669,17 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
     function setSkillClassFilter(cls) {
       uiState.skills.classFilter = cls;
       renderSkillsTab();
+    }
+
+    function setSkillSearch(val) {
+      uiState.skills.search = val;
+      renderSkillsTab();
+      const inp = document.getElementById('skills-search-input');
+      if (inp) {
+        inp.focus();
+        const len = inp.value.length;
+        try { inp.setSelectionRange(len, len); } catch (e) {}
+      }
     }
 
     function setSkillViewMode(mode) {
@@ -7988,7 +8011,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2.5">${scheduleCardsHtml}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">${scheduleCardsHtml}</div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
             <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
