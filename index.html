@@ -214,6 +214,10 @@
           <i data-lucide="camera" class="w-4 h-4"></i>
           <span>스크린샷 분석 & 출석</span>
         </button>
+        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>에테리온 추천</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -225,11 +229,12 @@
     <section id="tab-skills" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-swap" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-scan" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
+    <section id="tab-etherion" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
   </main>
 
   <!-- Mobile Bottom Navigation Bar (< md) -->
   <nav id="mobile-bottom-tabs" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden bg-zeus-bg/95 backdrop-blur-md border-t border-zeus-border px-1.5 pt-1.5 shadow-2xl" aria-label="모바일 하단 메뉴">
-    <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+    <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
       <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
         <span class="text-[10px] font-bold leading-none whitespace-nowrap">종합현황</span>
@@ -249,6 +254,10 @@
       <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
         <span class="text-[10px] font-bold leading-none whitespace-nowrap">출석스샷</span>
+      </button>
+      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">에테리온</span>
       </button>
     </div>
   </nav>
@@ -837,6 +846,13 @@
         classFilter: 'ALL',
         viewMode: 'grouped',
         search: ''
+      },
+      etherion: {
+        points: 83,
+        level: 69,
+        jobClass: 'ALL',
+        preset: 'accuracy',
+        activeCircuit: 'ALL'
       },
       swap: {
         selectedTheonIds: [],
@@ -2223,6 +2239,7 @@
       if (tabId === 'skills') renderSkillsTab();
       if (tabId === 'swap') renderSwapTab();
       if (tabId === 'guide') renderGuideTab();
+      if (tabId === 'etherion') renderEtherionTab();
       if (window.lucide) lucide.createIcons();
       if (typeof window !== 'undefined' && window.innerWidth < 768 && typeof window.scrollTo === 'function') {
         try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
@@ -8506,6 +8523,757 @@ ${eList.map(m => m.nickname).join(', ')}`,
     // =========================================================================
     // 14. BOOTSTRAP
     // =========================================================================
+
+    // =========================================================================
+    // 13. ETHERION BUILD OPTIMIZER & RECOMMENDER (인게임 실제 100노드 트리 기반)
+    // =========================================================================
+    const ETHERION_BRANCH_PREREQS = [
+      [],       // 0: 중심 인접 내부 노드
+      [0],      // 1: 중간 가지 A
+      [0],      // 2: 중간 가지 B
+      [1, 2],   // 3: 외곽 중앙 (1 또는 2 개방 시 활성)
+      [2, 3]    // 4: 외곽 끝단 (2 또는 3 개방 시 활성)
+    ];
+
+    const ETHERION_CIRCUITS = [
+      {
+        id: 'wildness',
+        name: '야성',
+        costPerNode: 1,
+        maxPoints: 20,
+        unlockLevel: 1,
+        maxBonus: { stat: '치명', val: 3 },
+        branches: [
+          {
+            dir: 'top', label: '상단 (12시)',
+            nodes: [
+              { id: 'w_t0', stat: '무기 증폭', val: 2, pos: '내부' },
+              { id: 'w_t1', stat: '치명 방어', val: 2, pos: '중간 좌' },
+              { id: 'w_t2', stat: '치명', val: 2, pos: '중간 우' },
+              { id: 'w_t3', stat: '명중', val: 2, pos: '외곽 좌' },
+              { id: 'w_t4', stat: '극대화', val: 2, pos: '외곽 우' }
+            ]
+          },
+          {
+            dir: 'right', label: '우측 (3시)',
+            nodes: [
+              { id: 'w_r0', stat: '회피', val: 2, pos: '내부' },
+              { id: 'w_r1', stat: '방어력', val: 2, pos: '중간 하' },
+              { id: 'w_r2', stat: '치명', val: 2, pos: '중간 상' },
+              { id: 'w_r3', stat: '치명 방어', val: 2, pos: '외곽 하' },
+              { id: 'w_r4', stat: '방어력 관통', val: 2, pos: '외곽 상' }
+            ]
+          },
+          {
+            dir: 'bottom', label: '하단 (6시)',
+            nodes: [
+              { id: 'w_b0', stat: '명중', val: 2, pos: '내부' },
+              { id: 'w_b1', stat: '무기 증폭 방어', val: 2, pos: '중간 우' },
+              { id: 'w_b2', stat: '회피', val: 2, pos: '중간 좌' },
+              { id: 'w_b3', stat: '막기', val: 2, pos: '외곽 우' },
+              { id: 'w_b4', stat: '무기 증폭', val: 2, pos: '외곽 좌' }
+            ]
+          },
+          {
+            dir: 'left', label: '좌측 (9시)',
+            nodes: [
+              { id: 'w_l0', stat: '막기 관통', val: 2, pos: '내부' },
+              { id: 'w_l1', stat: '회피', val: 2, pos: '중간 하' },
+              { id: 'w_l2', stat: '극대화 방어', val: 2, pos: '중간 상' },
+              { id: 'w_l3', stat: '무기 증폭', val: 2, pos: '외곽 하' },
+              { id: 'w_l4', stat: '명중', val: 2, pos: '외곽 상' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'fury',
+        name: '분노',
+        costPerNode: 1,
+        maxPoints: 20,
+        unlockLevel: 28,
+        maxBonus: { stat: '방어력', val: 3 },
+        branches: [
+          {
+            dir: 'top', label: '상단 (12시)',
+            nodes: [
+              { id: 'f_t0', stat: '약화 적중', val: 2, pos: '내부' },
+              { id: 'f_t1', stat: '치명 방어', val: 2, pos: '중간 좌' },
+              { id: 'f_t2', stat: '약화 내성', val: 2, pos: '중간 우' },
+              { id: 'f_t3', stat: '막기 관통', val: 2, pos: '외곽 좌' },
+              { id: 'f_t4', stat: '방어력', val: 2, pos: '외곽 우' }
+            ]
+          },
+          {
+            dir: 'right', label: '우측 (3시)',
+            nodes: [
+              { id: 'f_r0', stat: '마나 재생', val: 2, pos: '내부' },
+              { id: 'f_r1', stat: '무기 증폭 방어', val: 2, pos: '중간 하' },
+              { id: 'f_r2', stat: '피해 증가', val: 2, pos: '중간 상' },
+              { id: 'f_r3', stat: '생명력 재생', val: 2, pos: '외곽 하' },
+              { id: 'f_r4', stat: '물약 회복량', val: 2, pos: '외곽 상' }
+            ]
+          },
+          {
+            dir: 'bottom', label: '하단 (6시)',
+            nodes: [
+              { id: 'f_b0', stat: '지속 피해 적중', val: 2, pos: '내부' },
+              { id: 'f_b1', stat: '막기', val: 2, pos: '중간 우' },
+              { id: 'f_b2', stat: '지속 피해 내성', val: 2, pos: '중간 좌' },
+              { id: 'f_b3', stat: '명중', val: 2, pos: '외곽 우' },
+              { id: 'f_b4', stat: '방어력', val: 2, pos: '외곽 좌' }
+            ]
+          },
+          {
+            dir: 'left', label: '좌측 (9시)',
+            nodes: [
+              { id: 'f_l0', stat: '치명', val: 2, pos: '내부' },
+              { id: 'f_l1', stat: '회피', val: 2, pos: '중간 하' },
+              { id: 'f_l2', stat: '극대화', val: 2, pos: '중간 상' },
+              { id: 'f_l3', stat: '군중제어 내성', val: 2, pos: '외곽 하' },
+              { id: 'f_l4', stat: '군중제어 적중', val: 2, pos: '외곽 상' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'endurance',
+        name: '인내',
+        costPerNode: 2,
+        maxPoints: 40,
+        unlockLevel: 35,
+        maxBonus: { stat: '명중', val: 3 },
+        branches: [
+          {
+            dir: 'top', label: '상단 (12시)',
+            nodes: [
+              { id: 'e_t0', stat: '방어력', val: 2, pos: '내부' },
+              { id: 'e_t1', stat: '공격력', val: 2, pos: '중간 좌' },
+              { id: 'e_t2', stat: '극대화 방어', val: 2, pos: '중간 우' },
+              { id: 'e_t3', stat: '극대화', val: 2, pos: '외곽 좌' },
+              { id: 'e_t4', stat: '군중제어 내성', val: 2, pos: '외곽 우' }
+            ]
+          },
+          {
+            dir: 'right', label: '우측 (3시)',
+            nodes: [
+              { id: 'e_r0', stat: '방어력', val: 2, pos: '내부' },
+              { id: 'e_r1', stat: '공격력', val: 2, pos: '중간 하' },
+              { id: 'e_r2', stat: '막기 관통', val: 2, pos: '중간 상' },
+              { id: 'e_r3', stat: '막기', val: 2, pos: '외곽 하' },
+              { id: 'e_r4', stat: '최대 생명력', val: 100, pos: '외곽 상' }
+            ]
+          },
+          {
+            dir: 'bottom', label: '하단 (6시)',
+            nodes: [
+              { id: 'e_b0', stat: '방어력', val: 2, pos: '내부' },
+              { id: 'e_b1', stat: '공격력', val: 2, pos: '중간 우' },
+              { id: 'e_b2', stat: '무기 증폭 방어', val: 2, pos: '중간 좌' },
+              { id: 'e_b3', stat: '무기 증폭', val: 2, pos: '외곽 우' },
+              { id: 'e_b4', stat: '지속 피해 내성', val: 2, pos: '외곽 좌' }
+            ]
+          },
+          {
+            dir: 'left', label: '좌측 (9시)',
+            nodes: [
+              { id: 'e_l0', stat: '방어력', val: 2, pos: '내부' },
+              { id: 'e_l1', stat: '공격력', val: 2, pos: '중간 하' },
+              { id: 'e_l2', stat: '치명', val: 2, pos: '중간 상' },
+              { id: 'e_l3', stat: '치명 방어', val: 2, pos: '외곽 하' },
+              { id: 'e_l4', stat: '약화 내성', val: 2, pos: '외곽 상' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'challenge',
+        name: '도전',
+        costPerNode: 2,
+        maxPoints: 40,
+        unlockLevel: 42,
+        maxBonus: { stat: '군중제어 적중', val: 3 },
+        branches: [
+          {
+            dir: 'top', label: '상단 (12시)',
+            nodes: [
+              { id: 'c_t0', stat: '공격력', val: 2, pos: '내부' },
+              { id: 'c_t1', stat: '극대화', val: 2, pos: '중간 좌' },
+              { id: 'c_t2', stat: '회피', val: 2, pos: '중간 우' },
+              { id: 'c_t3', stat: '무기 증폭', val: 2, pos: '외곽 좌' },
+              { id: 'c_t4', stat: '방어력 관통', val: 2, pos: '외곽 우' }
+            ]
+          },
+          {
+            dir: 'right', label: '우측 (3시)',
+            nodes: [
+              { id: 'c_r0', stat: '공격력', val: 2, pos: '내부' },
+              { id: 'c_r1', stat: '무기 증폭', val: 2, pos: '중간 하' },
+              { id: 'c_r2', stat: '치명 추가 공격력', val: 2, pos: '중간 상' },
+              { id: 'c_r3', stat: '회피', val: 2, pos: '외곽 하' },
+              { id: 'c_r4', stat: '극대화 추가 공격력', val: 2, pos: '외곽 상' }
+            ]
+          },
+          {
+            dir: 'bottom', label: '하단 (6시)',
+            nodes: [
+              { id: 'c_b0', stat: '공격력', val: 2, pos: '내부' },
+              { id: 'c_b1', stat: '치명', val: 2, pos: '중간 우' },
+              { id: 'c_b2', stat: '회피', val: 2, pos: '중간 좌' },
+              { id: 'c_b3', stat: '명중', val: 2, pos: '외곽 우' },
+              { id: 'c_b4', stat: '극대화', val: 2, pos: '외곽 좌' }
+            ]
+          },
+          {
+            dir: 'left', label: '좌측 (9시)',
+            nodes: [
+              { id: 'c_l0', stat: '공격력', val: 2, pos: '내부' },
+              { id: 'c_l1', stat: '방어력 관통', val: 2, pos: '중간 하' },
+              { id: 'c_l2', stat: '막기 관통', val: 2, pos: '중간 상' },
+              { id: 'c_l3', stat: '회피', val: 2, pos: '외곽 하' },
+              { id: 'c_l4', stat: '공격력', val: 2, pos: '외곽 상' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'showdown',
+        name: '승부',
+        costPerNode: 3,
+        maxPoints: 60,
+        unlockLevel: 50,
+        maxBonus: { stat: '군중제어 내성', val: 3 },
+        branches: [
+          {
+            dir: 'top', label: '상단 (12시)',
+            nodes: [
+              { id: 's_t0', stat: '극대화', val: 2, pos: '내부' },
+              { id: 's_t1', stat: '극대화 추가 공격력', val: 2, pos: '중간 좌' },
+              { id: 's_t2', stat: '명중', val: 2, pos: '중간 우' },
+              { id: 's_t3', stat: '무기 증폭', val: 2, pos: '외곽 좌' },
+              { id: 's_t4', stat: '피해 증가', val: 2, pos: '외곽 우' }
+            ]
+          },
+          {
+            dir: 'right', label: '우측 (3시)',
+            nodes: [
+              { id: 's_r0', stat: '회피', val: 2, pos: '내부' },
+              { id: 's_r1', stat: '치명 추가 방어력', val: 2, pos: '중간 하' },
+              { id: 's_r2', stat: '피해 감소', val: 2, pos: '중간 상' },
+              { id: 's_r3', stat: '명중', val: 2, pos: '외곽 하' },
+              { id: 's_r4', stat: '무기 증폭', val: 2, pos: '외곽 상' }
+            ]
+          },
+          {
+            dir: 'bottom', label: '하단 (6시)',
+            nodes: [
+              { id: 's_b0', stat: '방어력', val: 2, pos: '내부' },
+              { id: 's_b1', stat: '극대화 추가 방어력', val: 2, pos: '중간 우' },
+              { id: 's_b2', stat: '명중', val: 2, pos: '중간 좌' },
+              { id: 's_b3', stat: '공격력', val: 2, pos: '외곽 우' },
+              { id: 's_b4', stat: '방어력 관통', val: 2, pos: '외곽 좌' }
+            ]
+          },
+          {
+            dir: 'left', label: '좌측 (9시)',
+            nodes: [
+              { id: 's_l0', stat: '치명', val: 2, pos: '내부' },
+              { id: 's_l1', stat: '치명 추가 공격력', val: 2, pos: '중간 하' },
+              { id: 's_l2', stat: '방어력 관통', val: 2, pos: '중간 상' },
+              { id: 's_l3', stat: '명중', val: 2, pos: '외곽 하' },
+              { id: 's_l4', stat: '막기 관통', val: 2, pos: '외곽 상' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const ETHERION_PRESETS = {
+      accuracy: {
+        label: '⚔️ 사냥 · 명중 우선',
+        desc: '에픽·보스 빗나감 방지와 사냥 속도 극대화 (명중·공격력·무기 증폭 중심)',
+        weights: {
+          '명중': 15, '공격력': 12, '무기 증폭': 9, '피해 증가': 9, '방어력 관통': 7,
+          '치명': 5, '극대화': 5, '막기 관통': 4, '치명 추가 공격력': 4, '극대화 추가 공격력': 4,
+          '회피': 3, '방어력': 3, '물약 회복량': 2.5, '마나 재생': 2, '최대 생명력': 1.5
+        }
+      },
+      crit_burst: {
+        label: '💥 극딜 · 치명/극대화',
+        desc: '치명·극대화 및 추가 공격력과 방어력 관통으로 순간 딜량 극대화',
+        weights: {
+          '치명': 14, '극대화': 14, '치명 추가 공격력': 12, '극대화 추가 공격력': 12,
+          '공격력': 10, '방어력 관통': 9, '무기 증폭': 8, '피해 증가': 8, '명중': 7,
+          '막기 관통': 5, '회피': 2, '방어력': 1.5
+        }
+      },
+      evasion: {
+        label: '🛡️ 회피 · 생존 유지력',
+        desc: '회피·방어력·피해 감소·막기·물약 회복량 중심의 안정적인 유지력 세팅',
+        weights: {
+          '회피': 15, '방어력': 11, '피해 감소': 11, '막기': 9,
+          '치명 방어': 7, '극대화 방어': 7, '치명 추가 방어력': 7, '극대화 추가 방어력': 7,
+          '무기 증폭 방어': 7, '최대 생명력': 6, '물약 회복량': 6, '군중제어 내성': 5,
+          '생명력 재생': 4, '약화 내성': 4, '지속 피해 내성': 4, '명중': 3, '공격력': 2
+        }
+      },
+      balance_pvp: {
+        label: '⚖️ 회피 + 명중 (PvP/쟁)',
+        desc: '명중과 회피를 동시에 챙기며 군중제어 적중·내성과 피해 증감을 균형 있게 확보',
+        weights: {
+          '명중': 13, '회피': 13, '공격력': 9, '방어력 관통': 8, '피해 증가': 8, '피해 감소': 8,
+          '군중제어 적중': 8, '군중제어 내성': 7, '치명': 7, '극대화': 7, '막기 관통': 6,
+          '방어력': 5, '치명 방어': 4, '극대화 방어': 4
+        }
+      },
+      power_cut: {
+        label: '📈 성장도(투력 컷) 우선',
+        desc: '동일 포인트 대비 가장 많은 노드를 개방해 전투력(성장도) 상승 효율을 극대화',
+        weights: {
+          '공격력': 13, '명중': 13, '방어력': 12, '치명': 12, '극대화': 12, '회피': 12,
+          '무기 증폭': 11, '방어력 관통': 11, '피해 증가': 11, '피해 감소': 11,
+          '막기': 10, '막기 관통': 10, '치명 방어': 10, '극대화 방어': 10,
+          '치명 추가 공격력': 10, '극대화 추가 공격력': 10, '치명 추가 방어력': 10, '극대화 추가 방어력': 10,
+          '무기 증폭 방어': 10, '최대 생명력': 10, '물약 회복량': 10, '마나 재생': 10, '생명력 재생': 10,
+          '약화 적중': 9, '약화 내성': 9, '지속 피해 적중': 9, '지속 피해 내성': 9,
+          '군중제어 적중': 9, '군중제어 내성': 9
+        }
+      }
+    };
+
+    const ETHERION_CLASS_MODS = {
+      'ALL': {},
+      '나이트': { '방어력': 4, '막기': 4, '피해 감소': 4, '최대 생명력': 3, '군중제어 적중': 3 },
+      '버서커': { '공격력': 4, '치명': 3, '극대화': 3, '피해 증가': 3, '방어력 관통': 3 },
+      '어쌔신': { '치명': 4, '극대화': 4, '치명 추가 공격력': 3, '회피': 3, '방어력 관통': 3 },
+      '레인저': { '명중': 4, '치명': 3, '극대화': 3, '무기 증폭': 3, '회피': 2 },
+      '엘리멘탈리스트': { '무기 증폭': 4, '피해 증가': 4, '명중': 3, '치명': 2, '마나 재생': 2 },
+      '오라클': { '무기 증폭': 3, '마나 재생': 4, '회피': 3, '방어력': 3, '최대 생명력': 3 },
+      '블레스드': { '방어력': 4, '물약 회복량': 4, '최대 생명력': 4, '마나 재생': 3, '군중제어 내성': 3 },
+      '아티산': { '명중': 4, '공격력': 3, '무기 증폭': 3, '마나 재생': 3, '물약 회복량': 2 }
+    };
+
+    function getEtherionStatWeight(statName, presetKey, jobClass) {
+      const preset = ETHERION_PRESETS[presetKey] || ETHERION_PRESETS.accuracy;
+      const base = preset.weights[statName] || 1;
+      const clsMod = (ETHERION_CLASS_MODS[jobClass] && ETHERION_CLASS_MODS[jobClass][statName]) || 0;
+      return base + clsMod;
+    }
+
+    function getValidBranchSubsets(costPerNode) {
+      // Returns all valid connected subsets of indices [0..4] (including empty [])
+      const subsets = [];
+      for (let mask = 0; mask < 32; mask++) {
+        let valid = true;
+        for (let i = 0; i < 5; i++) {
+          if (!(mask & (1 << i))) continue;
+          const reqs = ETHERION_BRANCH_PREREQS[i];
+          if (reqs.length > 0 && !reqs.some(r => (mask & (1 << r)) !== 0)) {
+            valid = false;
+            break;
+          }
+        }
+        if (valid) {
+          let count = 0;
+          for (let i = 0; i < 5; i++) if (mask & (1 << i)) count++;
+          subsets.push({ mask, count, cost: count * costPerNode });
+        }
+      }
+      return subsets;
+    }
+
+    function optimizeEtherionBuild(totalPoints, level, presetKey, jobClass) {
+      const budget = Math.max(0, Math.min(180, Math.floor(Number(totalPoints) || 0)));
+      const charLevel = Math.max(1, Math.floor(Number(level) || 1));
+
+      // Per-circuit DP (4 branches -> cost 0..maxPoints), then combine 5 circuits
+      let globalDp = new Map();
+      globalDp.set(0, { score: 0, circuits: {} });
+
+      ETHERION_CIRCUITS.forEach(circuit => {
+        const unlocked = charLevel >= circuit.unlockLevel;
+        if (!unlocked) {
+          const nextGlobal = new Map();
+          for (const [spent, entry] of globalDp.entries()) {
+            nextGlobal.set(spent, {
+              score: entry.score,
+              circuits: { ...entry.circuits, [circuit.id]: { unlocked: false, cost: 0, masks: [0, 0, 0, 0], maxReached: false } }
+            });
+          }
+          globalDp = nextGlobal;
+          return;
+        }
+
+        const validSubsets = getValidBranchSubsets(circuit.costPerNode);
+        let circDp = new Map();
+        circDp.set(0, { score: 0, masks: [] });
+
+        circuit.branches.forEach((branch) => {
+          const branchOptions = validSubsets.map(sub => {
+            let s = 0;
+            for (let i = 0; i < 5; i++) {
+              if (sub.mask & (1 << i)) {
+                s += getEtherionStatWeight(branch.nodes[i].stat, presetKey, jobClass);
+              }
+            }
+            return { mask: sub.mask, cost: sub.cost, score: s };
+          });
+
+          const nextCirc = new Map();
+          for (const [cSpent, cEntry] of circDp.entries()) {
+            for (const opt of branchOptions) {
+              const nc = cSpent + opt.cost;
+              if (nc > budget) continue;
+              const ns = cEntry.score + opt.score;
+              const prev = nextCirc.get(nc);
+              if (!prev || ns > prev.score) {
+                nextCirc.set(nc, { score: ns, masks: [...cEntry.masks, opt.mask] });
+              }
+            }
+          }
+          circDp = nextCirc;
+        });
+
+        // Add MAX completion bonus if all 20 nodes (maxPoints) unlocked
+        const maxBonusScore = getEtherionStatWeight(circuit.maxBonus.stat, presetKey, jobClass) * 1.5;
+        for (const [cSpent, cEntry] of circDp.entries()) {
+          if (cSpent === circuit.maxPoints) {
+            cEntry.score += maxBonusScore;
+            cEntry.maxReached = true;
+          } else {
+            cEntry.maxReached = false;
+          }
+        }
+
+        const nextGlobal = new Map();
+        for (const [gSpent, gEntry] of globalDp.entries()) {
+          for (const [cSpent, cEntry] of circDp.entries()) {
+            const totalSpent = gSpent + cSpent;
+            if (totalSpent > budget) continue;
+            const totalScore = gEntry.score + cEntry.score;
+            const prev = nextGlobal.get(totalSpent);
+            if (!prev || totalScore > prev.score) {
+              nextGlobal.set(totalSpent, {
+                score: totalScore,
+                circuits: {
+                  ...gEntry.circuits,
+                  [circuit.id]: { unlocked: true, cost: cSpent, masks: cEntry.masks, maxReached: cEntry.maxReached }
+                }
+              });
+            }
+          }
+        }
+        globalDp = nextGlobal;
+      });
+
+      let best = { score: -1, spent: 0, circuits: {} };
+      for (const [spent, entry] of globalDp.entries()) {
+        if (entry.score > best.score || (entry.score === best.score && spent > best.spent)) {
+          best = { score: entry.score, spent, circuits: entry.circuits };
+        }
+      }
+
+      // Aggregate gained stats
+      const statTotals = {};
+      let totalNodesUnlocked = 0;
+      ETHERION_CIRCUITS.forEach(circuit => {
+        const res = best.circuits[circuit.id] || { unlocked: false, cost: 0, masks: [0, 0, 0, 0], maxReached: false };
+        circuit.branches.forEach((branch, bIdx) => {
+          const mask = res.masks[bIdx] || 0;
+          for (let i = 0; i < 5; i++) {
+            if (mask & (1 << i)) {
+              totalNodesUnlocked++;
+              const n = branch.nodes[i];
+              statTotals[n.stat] = (statTotals[n.stat] || 0) + n.val;
+            }
+          }
+        });
+        if (res.maxReached) {
+          statTotals[circuit.maxBonus.stat] = (statTotals[circuit.maxBonus.stat] || 0) + circuit.maxBonus.val;
+        }
+      });
+
+      return {
+        budget,
+        spent: best.spent,
+        leftover: budget - best.spent,
+        totalNodesUnlocked,
+        circuits: best.circuits,
+        statTotals
+      };
+    }
+
+    function setEtherionPreset(preset) {
+      uiState.etherion.preset = preset;
+      renderEtherionTab();
+    }
+
+    function setEtherionClass(cls) {
+      uiState.etherion.jobClass = cls;
+      renderEtherionTab();
+    }
+
+    function setEtherionPoints(val) {
+      const n = Math.max(0, Math.min(180, parseInt(val, 10) || 0));
+      uiState.etherion.points = n;
+      renderEtherionTab();
+    }
+
+    function setEtherionLevel(val) {
+      const n = Math.max(1, Math.min(99, parseInt(val, 10) || 1));
+      uiState.etherion.level = n;
+      renderEtherionTab();
+    }
+
+    function selectEtherionCircuitView(cid) {
+      uiState.etherion.activeCircuit = cid;
+      renderEtherionTab();
+    }
+
+    function buildEtherionShareText() {
+      const e = uiState.etherion;
+      const plan = optimizeEtherionBuild(e.points, e.level, e.preset, e.jobClass);
+      const preset = ETHERION_PRESETS[e.preset] || ETHERION_PRESETS.accuracy;
+      const clsLabel = e.jobClass === 'ALL' ? '공통' : e.jobClass;
+      const lines = [
+        `[에테리온 추천 세팅] ${preset.label} (${clsLabel} · Lv.${e.level} · ${plan.spent}/${e.points}P)`,
+        ''
+      ];
+      ETHERION_CIRCUITS.forEach(circuit => {
+        const res = plan.circuits[circuit.id];
+        if (!res || !res.unlocked) {
+          lines.push(`• ${circuit.name}: 잠금 (Lv.${circuit.unlockLevel} 해금)`);
+          return;
+        }
+        const branchSummary = circuit.branches.map((br, bIdx) => {
+          const mask = res.masks[bIdx] || 0;
+          const picked = br.nodes.filter((_, idx) => (mask & (1 << idx)) !== 0).map(n => `${n.stat}+${n.val}`);
+          return picked.length > 0 ? `${br.label.split(' ')[0]}(${picked.join(', ')})` : null;
+        }).filter(Boolean).join(' / ');
+        lines.push(`• ${circuit.name} (${res.cost}/${circuit.maxPoints}P${res.maxReached ? ' · MAX' : ''}): ${branchSummary || '미투자'}`);
+      });
+      const topStats = Object.entries(plan.statTotals)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `${k} +${v}`)
+        .join(', ');
+      lines.push('', `총 획득 스탯: ${topStats || '-'}`);
+      return lines.join('\n');
+    }
+
+    function copyEtherionPlan() {
+      const text = buildEtherionShareText();
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('에테리온 추천 세팅표가 복사되었습니다.', 'success');
+        }).catch(() => showToast('복사에 실패했습니다.', 'warning'));
+      }
+    }
+
+    function renderEtherionTab() {
+      const container = document.getElementById('tab-etherion');
+      if (!container) return;
+
+      const e = uiState.etherion;
+      const plan = optimizeEtherionBuild(e.points, e.level, e.preset, e.jobClass);
+      const activePreset = ETHERION_PRESETS[e.preset] || ETHERION_PRESETS.accuracy;
+
+      const sortedStats = Object.entries(plan.statTotals).sort((a, b) => {
+        const wa = getEtherionStatWeight(a[0], e.preset, e.jobClass);
+        const wb = getEtherionStatWeight(b[0], e.preset, e.jobClass);
+        return wb - wa || b[1] - a[1];
+      });
+
+      const visibleCircuits = e.activeCircuit === 'ALL'
+        ? ETHERION_CIRCUITS
+        : ETHERION_CIRCUITS.filter(c => c.id === e.activeCircuit);
+
+      container.innerHTML = `
+        <!-- 상단 설정 패널 -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-zeus-gold"></i>
+                에테리온 맞춤 추천 세팅기
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">실제 인게임 5대 회로(100노드)와 선행 연결·소모 포인트(1P/2P/3P)를 그대로 계산해 최적 경로를 추천합니다.</p>
+            </div>
+            <button type="button" onclick="copyEtherionPlan()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight transition shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> 추천 세팅 복사
+            </button>
+          </div>
+
+          <!-- 입력: 포인트, 레벨, 클래스 -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-5 p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-300">보유 에테리온 포인트</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="number" min="0" max="180" value="${e.points}" onchange="setEtherionPoints(this.value)" class="w-16 px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-xs font-extrabold text-zeus-goldLight text-right" />
+                  <span class="text-xs text-slate-400">/ 180P</span>
+                </div>
+              </div>
+              <input type="range" min="0" max="180" value="${e.points}" oninput="setEtherionPoints(this.value)" class="w-full accent-zeus-gold cursor-pointer" />
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                ${[40, 60, 83, 100, 120, 180].map(p => `
+                  <button type="button" onclick="setEtherionPoints(${p})" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${e.points === p ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-card text-slate-400 border-zeus-border hover:text-white'}">${p}P</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="md:col-span-3 p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-300">캐릭터 레벨</label>
+                <div class="flex items-center gap-1">
+                  <span class="text-xs text-slate-400">Lv.</span>
+                  <input type="number" min="1" max="99" value="${e.level}" onchange="setEtherionLevel(this.value)" class="w-14 px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-xs font-extrabold text-white text-right" />
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                회로 해금: 야성(1) · 분노(28) · 인내(35) · 도전(42) · 승부(50)
+              </p>
+            </div>
+
+            <div class="md:col-span-4 p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
+              <label class="block text-xs font-bold text-slate-300">클래스 맞춤 가중치</label>
+              <select onchange="setEtherionClass(this.value)" class="w-full px-3 py-2 rounded-xl bg-zeus-card border border-zeus-border text-xs font-semibold text-white">
+                <option value="ALL" ${e.jobClass === 'ALL' ? 'selected' : ''}>전체 공통 (기본 프리셋)</option>
+                ${CLASSES.filter(c => c !== '미지정').map(c => `<option value="${c}" ${e.jobClass === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+              <p class="text-[11px] text-slate-500">클래스 주력 스탯(방어·치명·명중·마나 등)을 자동 우대합니다.</p>
+            </div>
+          </div>
+
+          <!-- 목적별 프리셋 -->
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-slate-300">목적별 세팅 프리셋</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+              ${Object.entries(ETHERION_PRESETS).map(([key, p]) => `
+                <button type="button" onclick="setEtherionPreset('${key}')" class="p-3 rounded-xl border text-left transition ${e.preset === key ? 'bg-zeus-gold/15 border-zeus-gold text-white shadow-sm' : 'bg-zeus-bg border-zeus-border text-slate-300 hover:border-slate-500'}">
+                  <div class="text-xs font-extrabold ${e.preset === key ? 'text-zeus-goldLight' : 'text-white'}">${p.label}</div>
+                  <div class="text-[11px] text-slate-400 mt-1 line-clamp-2">${p.desc}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 5대 회로 요약 + 획득 스탯 합계 -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          ${ETHERION_CIRCUITS.map(c => {
+            const res = plan.circuits[c.id] || { unlocked: false, cost: 0, maxReached: false };
+            const pct = Math.round((res.cost / c.maxPoints) * 100);
+            return `
+              <button type="button" onclick="selectEtherionCircuitView('${e.activeCircuit === c.id ? 'ALL' : c.id}')" class="p-3.5 rounded-2xl border text-left transition ${e.activeCircuit === c.id ? 'bg-zeus-gold/15 border-zeus-gold' : 'bg-zeus-card border-zeus-border hover:border-slate-500'}">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-white">${c.name} <span class="text-[10px] font-normal text-slate-400">(${c.costPerNode}P)</span></span>
+                  ${!res.unlocked
+                    ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px]">Lv.${c.unlockLevel}</span>`
+                    : res.maxReached
+                      ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-extrabold">MAX</span>`
+                      : `<span class="text-[11px] font-mono text-zeus-goldLight">${res.cost}/${c.maxPoints}</span>`}
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-zeus-bg overflow-hidden mt-2">
+                  <div class="h-full ${res.maxReached ? 'bg-amber-400' : 'bg-emerald-400'}" style="width:${pct}%"></div>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-1.5">완성 보너스: ${c.maxBonus.stat} +${c.maxBonus.val}</div>
+              </button>
+            `;
+          }).join('')}
+          <div class="p-3.5 rounded-2xl bg-zeus-card border border-zeus-border flex flex-col justify-between">
+            <div class="text-xs font-bold text-slate-300">사용 / 잔여 포인트</div>
+            <div class="text-lg font-extrabold text-white mt-1">${plan.spent}P <span class="text-xs font-normal text-slate-400">/ ${e.points}P</span></div>
+            <div class="text-[11px] text-emerald-300">개방 노드 ${plan.totalNodesUnlocked}개 · 잔여 ${plan.leftover}P</div>
+          </div>
+        </div>
+
+        <!-- 예상 합산 스탯 -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white">추천 세팅 적용 시 총 획득 스탯 (${activePreset.label})</h3>
+            <span class="text-xs text-slate-400">${e.jobClass === 'ALL' ? '공통 기준' : `${e.jobClass} 특화`}</span>
+          </div>
+          ${sortedStats.length === 0 ? `
+            <p class="text-xs text-slate-500">포인트를 1P 이상 입력하면 추천 스탯이 계산됩니다.</p>
+          ` : `
+            <div class="flex flex-wrap gap-2">
+              ${sortedStats.map(([stat, val]) => {
+                const w = getEtherionStatWeight(stat, e.preset, e.jobClass);
+                const isCore = w >= 11;
+                return `
+                  <div class="px-3 py-1.5 rounded-xl border text-xs font-bold ${isCore ? 'bg-zeus-gold/15 border-zeus-gold/50 text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-200'}">
+                    ${escapeHtml(stat)} <span class="font-mono text-white">+${val}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+
+        <!-- 회로별 상세 노드 가이드 -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white">회로별 추천 노드 지도</h3>
+            <div class="inline-flex flex-wrap rounded-xl bg-zeus-card p-1 border border-zeus-border gap-1">
+              <button type="button" onclick="selectEtherionCircuitView('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${e.activeCircuit === 'ALL' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">전체 보기</button>
+              ${ETHERION_CIRCUITS.map(c => `
+                <button type="button" onclick="selectEtherionCircuitView('${c.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${e.activeCircuit === c.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${c.name}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 ${e.activeCircuit === 'ALL' ? 'xl:grid-cols-2' : ''} gap-4">
+            ${visibleCircuits.map(circuit => {
+              const res = plan.circuits[circuit.id] || { unlocked: false, cost: 0, masks: [0, 0, 0, 0], maxReached: false };
+              return `
+                <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-3 ${!res.unlocked ? 'opacity-60' : ''}">
+                  <div class="flex items-center justify-between border-b border-zeus-border/70 pb-2.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-extrabold text-white">${circuit.name}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-zeus-bg border border-zeus-border text-[11px] text-slate-300">노드당 ${circuit.costPerNode}P</span>
+                      ${res.maxReached ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold">MAX 보너스 달성</span>' : ''}
+                    </div>
+                    <span class="text-xs font-mono font-bold ${res.unlocked ? 'text-zeus-goldLight' : 'text-slate-500'}">
+                      ${res.unlocked ? `${res.cost} / ${circuit.maxPoints}P` : `Lv.${circuit.unlockLevel} 필요`}
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${circuit.branches.map((branch, bIdx) => {
+                      const mask = res.masks[bIdx] || 0;
+                      const pickedCount = branch.nodes.filter((_, idx) => (mask & (1 << idx)) !== 0).length;
+                      return `
+                        <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border/80 space-y-2">
+                          <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-300">${branch.label}</span>
+                            <span class="text-[11px] font-mono ${pickedCount > 0 ? 'text-emerald-300 font-bold' : 'text-slate-500'}">${pickedCount}/5</span>
+                          </div>
+                          <div class="space-y-1">
+                            ${branch.nodes.map((node, nIdx) => {
+                              const picked = (mask & (1 << nIdx)) !== 0;
+                              return `
+                                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${picked ? 'bg-emerald-500/15 border-emerald-400/50 text-white font-bold' : 'bg-zeus-card/40 border-zeus-border/50 text-slate-500'}">
+                                  <span class="flex items-center gap-1.5">
+                                    <span class="text-[10px] ${picked ? 'text-emerald-300' : 'text-slate-600'}">${picked ? '●' : '○'}</span>
+                                    <span>${escapeHtml(node.stat)} +${node.val}</span>
+                                  </span>
+                                  <span class="text-[10px] ${picked ? 'text-emerald-200' : 'text-slate-600'}">${node.pos}</span>
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initFontScale();
       loadAuthConfig();
