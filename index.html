@@ -202,6 +202,10 @@
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>일정 · 회칙 · 불참신청</span>
         </button>
+        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>에테리온 추천</span>
+        </button>
         <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="swords" class="w-4 h-4"></i>
           <span>길드레이드 스킬 분배</span>
@@ -213,10 +217,6 @@
         <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="camera" class="w-4 h-4"></i>
           <span>스크린샷 분석 & 출석</span>
-        </button>
-        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>에테리온 추천</span>
         </button>
       </nav>
     </div>
@@ -243,6 +243,10 @@
         <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
         <span class="text-[10px] font-bold leading-none whitespace-nowrap">일정·회칙</span>
       </button>
+      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">에테리온</span>
+      </button>
       <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
         <span class="text-[10px] font-bold leading-none whitespace-nowrap">스킬분배</span>
@@ -254,10 +258,6 @@
       <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
         <span class="text-[10px] font-bold leading-none whitespace-nowrap">출석스샷</span>
-      </button>
-      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">에테리온</span>
       </button>
     </div>
   </nav>
@@ -8788,6 +8788,44 @@ ${eList.map(m => m.nickname).join(', ')}`,
       }
     ];
 
+    // 인게임 실측 스탯 1당 성장도 환산표 (29개 고유 옵션 실측 반영)
+    const ETHERION_GROWTH_PER_UNIT = {
+      '방어력 관통': 10,
+      '물약 회복량': 10,
+      '최대 생명력': 0.2, // +100 기준 20
+      '명중': 8,
+      '회피': 8,
+      '피해 증가': 8,
+      '피해 감소': 8,
+      '무기 증폭': 7,
+      '막기 관통': 7,
+      '무기 증폭 방어': 7,
+      '막기': 7,
+      '공격력': 6,
+      '방어력': 6,
+      '약화 내성': 6,
+      '지속 피해 내성': 6,
+      '군중제어 내성': 6,
+      '약화 적중': 6,
+      '지속 피해 적중': 6,
+      '군중제어 적중': 6,
+      '생명력 재생': 5,
+      '마나 재생': 5,
+      '치명': 4,
+      '극대화': 4,
+      '치명 방어': 4,
+      '극대화 방어': 4,
+      '치명 추가 공격력': 2.5,
+      '극대화 추가 공격력': 2.5,
+      '치명 추가 방어력': 2.5,
+      '극대화 추가 방어력': 2.5
+    };
+
+    function getEtherionNodeGrowth(statName, val) {
+      const unit = ETHERION_GROWTH_PER_UNIT[statName] || 0;
+      return Math.round(unit * (Number(val) || 0));
+    }
+
     const ETHERION_PRESETS = {
       accuracy: {
         label: '⚔️ 사냥 · 명중 우선',
@@ -8795,7 +8833,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
         weights: {
           '명중': 15, '공격력': 12, '무기 증폭': 9, '피해 증가': 9, '방어력 관통': 7,
           '치명': 5, '극대화': 5, '막기 관통': 4, '치명 추가 공격력': 4, '극대화 추가 공격력': 4,
-          '회피': 3, '방어력': 3, '물약 회복량': 2.5, '마나 재생': 2, '최대 생명력': 1.5
+          '회피': 3, '방어력': 3, '물약 회복량': 2.5, '마나 재생': 0.2, '최대 생명력': 1.5
         }
       },
       crit_burst: {
@@ -8828,16 +8866,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
       },
       power_cut: {
         label: '📈 성장도(투력 컷) 우선',
-        desc: '동일 포인트 대비 가장 많은 노드를 개방해 전투력(성장도) 상승 효율을 극대화',
-        weights: {
-          '공격력': 13, '명중': 13, '방어력': 12, '치명': 12, '극대화': 12, '회피': 12,
-          '무기 증폭': 11, '방어력 관통': 11, '피해 증가': 11, '피해 감소': 11,
-          '막기': 10, '막기 관통': 10, '치명 방어': 10, '극대화 방어': 10,
-          '치명 추가 공격력': 10, '극대화 추가 공격력': 10, '치명 추가 방어력': 10, '극대화 추가 방어력': 10,
-          '무기 증폭 방어': 10, '최대 생명력': 10, '물약 회복량': 10, '마나 재생': 10, '생명력 재생': 10,
-          '약화 적중': 9, '약화 내성': 9, '지속 피해 적중': 9, '지속 피해 내성': 9,
-          '군중제어 적중': 9, '군중제어 내성': 9
-        }
+        desc: '인게임 실측치 기반 — 동일 포인트 대비 총 성장도(전투력) 상승폭이 최대인 경로 계산',
+        weights: {}
       }
     };
 
@@ -8847,13 +8877,19 @@ ${eList.map(m => m.nickname).join(', ')}`,
       '버서커': { '공격력': 4, '치명': 3, '극대화': 3, '피해 증가': 3, '방어력 관통': 3 },
       '어쌔신': { '치명': 4, '극대화': 4, '치명 추가 공격력': 3, '회피': 3, '방어력 관통': 3 },
       '레인저': { '명중': 4, '치명': 3, '극대화': 3, '무기 증폭': 3, '회피': 2 },
-      '엘리멘탈리스트': { '무기 증폭': 4, '피해 증가': 4, '명중': 3, '치명': 2, '마나 재생': 2 },
-      '오라클': { '무기 증폭': 3, '마나 재생': 4, '회피': 3, '방어력': 3, '최대 생명력': 3 },
-      '블레스드': { '방어력': 4, '물약 회복량': 4, '최대 생명력': 4, '마나 재생': 3, '군중제어 내성': 3 },
-      '아티산': { '명중': 4, '공격력': 3, '무기 증폭': 3, '마나 재생': 3, '물약 회복량': 2 }
+      '엘리멘탈리스트': { '무기 증폭': 4, '피해 증가': 4, '명중': 3, '치명': 2, '극대화': 2 },
+      '오라클': { '무기 증폭': 3, '회피': 3, '방어력': 3, '최대 생명력': 3, '피해 감소': 3 },
+      '블레스드': { '방어력': 4, '물약 회복량': 4, '최대 생명력': 4, '군중제어 내성': 3, '피해 감소': 3 },
+      '아티산': { '명중': 4, '공격력': 3, '무기 증폭': 3, '물약 회복량': 2, '치명': 2 }
     };
 
-    function getEtherionStatWeight(statName, presetKey, jobClass) {
+    function getEtherionStatWeight(statName, presetKey, jobClass, val = 2) {
+      if (presetKey === 'power_cut') {
+        const growth = getEtherionNodeGrowth(statName, val);
+        const clsTie = (ETHERION_CLASS_MODS[jobClass] && ETHERION_CLASS_MODS[jobClass][statName]) ? 0.05 : 0;
+        const manaPenalty = statName === '마나 재생' ? -0.1 : 0;
+        return growth + clsTie + manaPenalty;
+      }
       const preset = ETHERION_PRESETS[presetKey] || ETHERION_PRESETS.accuracy;
       const base = preset.weights[statName] || 1;
       const clsMod = (ETHERION_CLASS_MODS[jobClass] && ETHERION_CLASS_MODS[jobClass][statName]) || 0;
@@ -8913,7 +8949,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             let s = 0;
             for (let i = 0; i < 5; i++) {
               if (sub.mask & (1 << i)) {
-                s += getEtherionStatWeight(branch.nodes[i].stat, presetKey, jobClass);
+                s += getEtherionStatWeight(branch.nodes[i].stat, presetKey, jobClass, branch.nodes[i].val);
               }
             }
             return { mask: sub.mask, cost: sub.cost, score: s };
@@ -8935,7 +8971,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
         });
 
         // Add MAX completion bonus if all 20 nodes (maxPoints) unlocked
-        const maxBonusScore = getEtherionStatWeight(circuit.maxBonus.stat, presetKey, jobClass) * 1.5;
+        const maxBonusScore = presetKey === 'power_cut'
+          ? getEtherionNodeGrowth(circuit.maxBonus.stat, circuit.maxBonus.val)
+          : getEtherionStatWeight(circuit.maxBonus.stat, presetKey, jobClass, circuit.maxBonus.val) * 1.5;
         for (const [cSpent, cEntry] of circDp.entries()) {
           if (cSpent === circuit.maxPoints) {
             cEntry.score += maxBonusScore;
@@ -8993,11 +9031,17 @@ ${eList.map(m => m.nickname).join(', ')}`,
         }
       });
 
+      let totalGrowth = 0;
+      Object.entries(statTotals).forEach(([stat, val]) => {
+        totalGrowth += getEtherionNodeGrowth(stat, val);
+      });
+
       return {
         budget,
         spent: best.spent,
         leftover: budget - best.spent,
         totalNodesUnlocked,
+        totalGrowth,
         circuits: best.circuits,
         statTotals
       };
@@ -9056,7 +9100,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
         .sort((a, b) => b[1] - a[1])
         .map(([k, v]) => `${k} +${v}`)
         .join(', ');
-      lines.push('', `총 획득 스탯: ${topStats || '-'}`);
+      lines.push('', `예상 성장도 상승: +${formatNumber(plan.totalGrowth)}`, `총 획득 스탯: ${topStats || '-'}`);
       return lines.join('\n');
     }
 
@@ -9078,6 +9122,11 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const activePreset = ETHERION_PRESETS[e.preset] || ETHERION_PRESETS.accuracy;
 
       const sortedStats = Object.entries(plan.statTotals).sort((a, b) => {
+        if (e.preset === 'power_cut') {
+          const ga = getEtherionNodeGrowth(a[0], a[1]);
+          const gb = getEtherionNodeGrowth(b[0], b[1]);
+          return gb - ga || b[1] - a[1];
+        }
         const wa = getEtherionStatWeight(a[0], e.preset, e.jobClass);
         const wb = getEtherionStatWeight(b[0], e.preset, e.jobClass);
         return wb - wa || b[1] - a[1];
@@ -9180,10 +9229,13 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </button>
             `;
           }).join('')}
-          <div class="p-3.5 rounded-2xl bg-zeus-card border border-zeus-border flex flex-col justify-between">
-            <div class="text-xs font-bold text-slate-300">사용 / 잔여 포인트</div>
-            <div class="text-lg font-extrabold text-white mt-1">${plan.spent}P <span class="text-xs font-normal text-slate-400">/ ${e.points}P</span></div>
-            <div class="text-[11px] text-emerald-300">개방 노드 ${plan.totalNodesUnlocked}개 · 잔여 ${plan.leftover}P</div>
+          <div class="p-3.5 rounded-2xl bg-zeus-card border border-zeus-gold/40 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-300">예상 성장도</span>
+              <span class="text-[11px] font-mono text-slate-400">${plan.spent}/${e.points}P</span>
+            </div>
+            <div class="text-lg font-extrabold text-zeus-goldLight mt-1">+${formatNumber(plan.totalGrowth)}</div>
+            <div class="text-[11px] text-emerald-300">개방 ${plan.totalNodesUnlocked}노드 · 잔여 ${plan.leftover}P</div>
           </div>
         </div>
 
@@ -9191,18 +9243,23 @@ ${eList.map(m => m.nickname).join(', ')}`,
         <div class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-white">추천 세팅 적용 시 총 획득 스탯 (${activePreset.label})</h3>
-            <span class="text-xs text-slate-400">${e.jobClass === 'ALL' ? '공통 기준' : `${e.jobClass} 특화`}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-zeus-gold/15 border border-zeus-gold/40 text-xs font-extrabold text-zeus-goldLight">예상 성장도 +${formatNumber(plan.totalGrowth)}</span>
+              <span class="text-xs text-slate-400">${e.jobClass === 'ALL' ? '공통 기준' : `${e.jobClass} 특화`}</span>
+            </div>
           </div>
           ${sortedStats.length === 0 ? `
             <p class="text-xs text-slate-500">포인트를 1P 이상 입력하면 추천 스탯이 계산됩니다.</p>
           ` : `
             <div class="flex flex-wrap gap-2">
               ${sortedStats.map(([stat, val]) => {
+                const g = getEtherionNodeGrowth(stat, val);
                 const w = getEtherionStatWeight(stat, e.preset, e.jobClass);
-                const isCore = w >= 11;
+                const isCore = e.preset === 'power_cut' ? g >= 40 : w >= 11;
                 return `
                   <div class="px-3 py-1.5 rounded-xl border text-xs font-bold ${isCore ? 'bg-zeus-gold/15 border-zeus-gold/50 text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-200'}">
                     ${escapeHtml(stat)} <span class="font-mono text-white">+${val}</span>
+                    <span class="ml-1 text-[10px] font-normal ${isCore ? 'text-amber-300/90' : 'text-slate-400'}">(+${formatNumber(g)})</span>
                   </div>
                 `;
               }).join('')}
@@ -9257,7 +9314,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                                     <span class="text-[10px] ${picked ? 'text-emerald-300' : 'text-slate-600'}">${picked ? '●' : '○'}</span>
                                     <span>${escapeHtml(node.stat)} +${node.val}</span>
                                   </span>
-                                  <span class="text-[10px] ${picked ? 'text-emerald-200' : 'text-slate-600'}">${node.pos}</span>
+                                  <span class="text-[10px] ${picked ? 'text-emerald-200' : 'text-slate-600'}">투력+${getEtherionNodeGrowth(node.stat, node.val)} · ${node.pos}</span>
                                 </div>
                               `;
                             }).join('')}
