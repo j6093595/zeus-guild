@@ -4270,6 +4270,11 @@
             </div>
           ` : ''}
 
+          <datalist id="scan-existing-members-list">
+            ${[...missingMembers, ...appState.members.filter(m => !missingMembers.some(mm => mm.id === m.id))]
+              .map(m => `<option value="${escapeHtml(m.nickname)}"></option>`).join('')}
+          </datalist>
+
           <div class="overflow-x-auto rounded-xl border border-zeus-border">
             <table class="w-full text-xs text-left">
               <thead class="bg-zeus-elevated/80 text-slate-400">
@@ -4302,9 +4307,18 @@
                   return `
                     <tr class="border-t border-zeus-border/60">
                       <td class="px-3 py-2 font-bold text-white">
-                        ${escapeHtml(row.nickname)}
-                        ${!row.matchedMemberId ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px]">신규</span>' : ''}
-                        ${!isRosterOnly ? (() => { const ab = getAbsenceForMemberOnDate(row.nickname, s.date, s.content); return ab ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px]" title="사전 공유 (${ab.expectedStatus === 'ai' ? 'AI 모드 예정' : ab.expectedStatus === 'late' ? '지각 예정' : '불참'})">📩 사전공유</span>` : ''; })() : ''}
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <input type="text" list="scan-existing-members-list" value="${escapeHtml(row.nickname)}" onchange="updateScanRowNickname(${idx}, this.value)" title="클릭해서 닉네임 직접 수정 가능" class="w-32 sm:w-36 px-2 py-1 rounded-lg bg-transparent hover:bg-zeus-bg/80 focus:bg-zeus-bg border border-transparent hover:border-zeus-border focus:border-zeus-gold text-xs font-bold text-white focus:outline-none transition" />
+                          ${row.ocrFixedFrom ? `<button type="button" onclick="revertScanRowOcrFix(${idx})" class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-semibold hover:bg-amber-500/30 transition" title="AI 오인식(${escapeHtml(row.ocrFixedFrom)})을 기존 길드원으로 자동 보정했습니다. 클릭 시 원문으로 되돌립니다.">✨ 보정(${escapeHtml(row.ocrFixedFrom)}) ↺</button>` : ''}
+                          ${!row.matchedMemberId ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px]">신규</span>' : ''}
+                          ${!row.matchedMemberId && missingMembers.length > 0 ? `
+                            <select onchange="if(this.value) updateScanRowNickname(${idx}, this.value)" class="px-1.5 py-0.5 rounded-md bg-zeus-bg border border-amber-500/40 text-[10px] text-amber-200 focus:outline-none" title="미포함 기존 길드원으로 바로 매칭">
+                              <option value="">기존 인원 매칭...</option>
+                              ${missingMembers.map(mm => `<option value="${escapeHtml(mm.nickname)}">${escapeHtml(mm.nickname)}</option>`).join('')}
+                            </select>
+                          ` : ''}
+                          ${!isRosterOnly ? (() => { const ab = getAbsenceForMemberOnDate(row.nickname, s.date, s.content); return ab ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px]" title="사전 공유 (${ab.expectedStatus === 'ai' ? 'AI 모드 예정' : ab.expectedStatus === 'late' ? '지각 예정' : '불참'})">📩 사전공유</span>` : ''; })() : ''}
+                        </div>
                       </td>
                       <td class="px-3 py-2 text-slate-300">Lv.${row.level}</td>
                       <td class="px-3 py-2 font-mono text-zeus-goldLight">${formatNumber(row.power)}</td>
@@ -5602,16 +5616,104 @@ ${CLASS_ICON_PROMPT_GUIDE}
       }
     }
 
+    function decomposeHangulForFuzzy(str) {
+      const s = String(str || '').trim().toLowerCase();
+      let out = '';
+      for (let i = 0; i < s.length; i++) {
+        const code = s.charCodeAt(i);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+          const offset = code - 0xAC00;
+          const cho = Math.floor(offset / 588);
+          const jung = Math.floor((offset % 588) / 28);
+          const jong = offset % 28;
+          out += String.fromCharCode(0x1100 + cho) + String.fromCharCode(0x1161 + jung);
+          if (jong > 0) out += String.fromCharCode(0x11A7 + jong);
+        } else {
+          out += s[i];
+        }
+      }
+      return out;
+    }
+
+    function levenshteinDistance(a, b) {
+      if (a === b) return 0;
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const prev = new Array(n + 1);
+      const curr = new Array(n + 1);
+      for (let j = 0; j <= n; j++) prev[j] = j;
+      for (let i = 1; i <= m; i++) {
+        curr[0] = i;
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        }
+        for (let j = 0; j <= n; j++) prev[j] = curr[j];
+      }
+      return prev[n];
+    }
+
+    function findFuzzyExistingMember(rawNick, usedMemberIds, targetGuild) {
+      const clean = String(rawNick || '').trim().toLowerCase();
+      if (clean.length < 2) return null;
+      const cleanJamo = decomposeHangulForFuzzy(clean);
+
+      const candidates = [];
+      (appState.members || []).forEach(m => {
+        if (usedMemberIds.has(m.id)) return;
+        const mNick = m.nickname.trim().toLowerCase();
+        if (mNick.length < 2) return;
+        const charDist = levenshteinDistance(clean, mNick);
+        const jamoDist = levenshteinDistance(cleanJamo, decomposeHangulForFuzzy(mNick));
+        const isMatch = jamoDist <= 1 || (clean.length >= 3 && mNick.length >= 3 && charDist <= 1);
+        if (isMatch) {
+          const sameGuildBonus = m.guild === targetGuild ? 0 : 10;
+          candidates.push({ member: m, score: sameGuildBonus + jamoDist * 2 + charDist });
+        }
+      });
+
+      if (candidates.length === 0) return null;
+      candidates.sort((a, b) => a.score - b.score);
+      if (candidates.length > 1 && candidates[0].score === candidates[1].score) return null;
+      return candidates[0].member;
+    }
+
     function normalizeScannedItems(items, ctx = {}) {
       const scanDate = ctx.date ?? uiState.scan?.date ?? '';
       const scanContent = ctx.content ?? uiState.scan?.content ?? '';
+      const scanGuild = ctx.guild ?? uiState.scan?.guild ?? GUILDS.THEON;
       const dedup = new Map();
+
+      // 1차 패스: 정확히 일치하는 기존 길드원 ID 확보 (오타 보정이 정상 인원을 뺏지 않도록 보호)
+      const claimedMemberIds = new Set();
       (items || []).forEach(item => {
         if (!item || typeof item !== 'object') return;
         const nick = String(item.nickname ?? item.name ?? item['닉네임'] ?? '').trim();
         if (!nick) return;
-        const key = nick.toLowerCase();
-        const existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === key);
+        const exact = appState.members.find(m => m.nickname.trim().toLowerCase() === nick.toLowerCase());
+        if (exact) claimedMemberIds.add(exact.id);
+      });
+
+      (items || []).forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const nick = String(item.nickname ?? item.name ?? item['닉네임'] ?? '').trim();
+        if (!nick) return;
+        const rawKey = nick.toLowerCase();
+        let existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === rawKey);
+        let ocrFixedFrom = null;
+
+        if (!existingMember) {
+          const fuzzy = findFuzzyExistingMember(nick, claimedMemberIds, scanGuild);
+          if (fuzzy) {
+            existingMember = fuzzy;
+            ocrFixedFrom = nick;
+            claimedMemberIds.add(fuzzy.id);
+          }
+        }
+
+        const resolvedNick = existingMember ? existingMember.nickname : nick;
+        const dedupKey = resolvedNick.trim().toLowerCase();
 
         const rawClass = item.jobClass ?? item.class ?? item['클래스'] ?? item['직업'] ?? '';
         let finalClass = normalizeClass(rawClass);
@@ -5619,8 +5721,8 @@ ${CLASS_ICON_PROMPT_GUIDE}
         if (existingMember && normalizeClass(existingMember.jobClass) !== '미지정') {
           finalClass = normalizeClass(existingMember.jobClass);
           classSource = 'kept';
-        } else if (KNOWN_CLASS_CORRECTIONS[nick]) {
-          finalClass = KNOWN_CLASS_CORRECTIONS[nick];
+        } else if (KNOWN_CLASS_CORRECTIONS[resolvedNick]) {
+          finalClass = KNOWN_CLASS_CORRECTIONS[resolvedNick];
           classSource = 'kept';
         }
 
@@ -5639,7 +5741,6 @@ ${CLASS_ICON_PROMPT_GUIDE}
           status = 'offline';
         }
 
-        const resolvedNick = existingMember ? existingMember.nickname : nick;
         if (status !== 'present' && status !== 'excused' && scanDate && getAbsenceForMemberOnDate(resolvedNick, scanDate, scanContent)) {
           status = 'excused';
         }
@@ -5648,8 +5749,9 @@ ${CLASS_ICON_PROMPT_GUIDE}
         const rawLevel = String(item.level ?? item['레벨'] ?? 0).replace(/[^0-9]/g, '');
         const rawRole = String(item.role ?? item['직책'] ?? '').trim();
 
-        dedup.set(key, {
+        dedup.set(dedupKey, {
           nickname: resolvedNick,
+          ocrFixedFrom,
           level: Number(rawLevel) || existingMember?.level || 1,
           power: Math.round(Number(rawPower)) || existingMember?.power || 0,
           role: ROLES.includes(rawRole) ? rawRole : (existingMember?.role || '길드원'),
@@ -5862,6 +5964,42 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const idx = uiState.scan.excludedDeleteIds.indexOf(memberId);
       if (idx >= 0) uiState.scan.excludedDeleteIds.splice(idx, 1);
       else uiState.scan.excludedDeleteIds.push(memberId);
+      renderScanTab();
+    }
+
+    function updateScanRowNickname(idx, newNick) {
+      const s = uiState.scan;
+      const rows = (s.mode === 'ai' || s.mode === 'json') ? s.parsedRows : s.manualRows;
+      const row = rows[idx];
+      if (!row) return;
+      const trimmed = String(newNick || '').trim();
+      if (!trimmed) {
+        renderScanTab();
+        return;
+      }
+      const existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === trimmed.toLowerCase());
+      row.nickname = existingMember ? existingMember.nickname : trimmed;
+      row.matchedMemberId = existingMember ? existingMember.id : null;
+      row.ocrFixedFrom = null;
+      if (existingMember && normalizeClass(existingMember.jobClass) !== '미지정') {
+        row.jobClass = normalizeClass(existingMember.jobClass);
+        row.classSource = 'kept';
+      }
+      if (s.savePurpose !== 'roster_only' && row.status !== 'present' && row.status !== 'excused' && s.date && getAbsenceForMemberOnDate(row.nickname, s.date, s.content)) {
+        row.status = 'excused';
+      }
+      renderScanTab();
+    }
+
+    function revertScanRowOcrFix(idx) {
+      const s = uiState.scan;
+      const rows = (s.mode === 'ai' || s.mode === 'json') ? s.parsedRows : s.manualRows;
+      const row = rows[idx];
+      if (!row || !row.ocrFixedFrom) return;
+      const orig = row.ocrFixedFrom;
+      row.nickname = orig;
+      row.matchedMemberId = null;
+      row.ocrFixedFrom = null;
       renderScanTab();
     }
 
