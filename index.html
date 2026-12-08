@@ -851,8 +851,8 @@
         points: 83,
         level: 69,
         jobClass: 'ALL',
-        preset: 'accuracy',
-        activeCircuit: 'ALL'
+        preset: 'power_cut',
+        activeCircuit: 'wildness'
       },
       swap: {
         selectedTheonIds: [],
@@ -8525,15 +8525,48 @@ ${eList.map(m => m.nickname).join(', ')}`,
     // =========================================================================
 
     // =========================================================================
-    // 13. ETHERION BUILD OPTIMIZER & RECOMMENDER (인게임 실제 100노드 트리 기반)
+    // 13. ETHERION BUILD OPTIMIZER & RECOMMENDER (인게임 실제 100노드 순차 연결 트리)
     // =========================================================================
+    // 인게임 모든 가지는 중심에서 바깥으로 1개씩 순차 연결됨: 0 -> 1 -> 2 -> 3 -> 4
     const ETHERION_BRANCH_PREREQS = [
-      [],       // 0: 중심 인접 내부 노드
-      [0],      // 1: 중간 가지 A
-      [0],      // 2: 중간 가지 B
-      [1, 2],   // 3: 외곽 중앙 (1 또는 2 개방 시 활성)
-      [2, 3]    // 4: 외곽 끝단 (2 또는 3 개방 시 활성)
+      [],   // 0: 중심 인접 1단계
+      [0],  // 1: 2단계
+      [1],  // 2: 3단계
+      [2],  // 3: 4단계
+      [3]   // 4: 5단계 (끝단)
     ];
+
+    // 인게임 화면(820x560 SVG)과 동일한 4방향 지그재그 노드 좌표
+    const ETHERION_NODE_COORDS = {
+      top: [
+        { x: 410, y: 198 },
+        { x: 350, y: 134 },
+        { x: 410, y: 68 },
+        { x: 470, y: 134 },
+        { x: 530, y: 68 }
+      ],
+      right: [
+        { x: 496, y: 280 },
+        { x: 560, y: 340 },
+        { x: 624, y: 280 },
+        { x: 688, y: 340 },
+        { x: 752, y: 280 }
+      ],
+      bottom: [
+        { x: 410, y: 362 },
+        { x: 470, y: 426 },
+        { x: 410, y: 492 },
+        { x: 350, y: 426 },
+        { x: 290, y: 492 }
+      ],
+      left: [
+        { x: 324, y: 280 },
+        { x: 260, y: 340 },
+        { x: 196, y: 280 },
+        { x: 132, y: 340 },
+        { x: 68, y: 280 }
+      ]
+    };
 
     const ETHERION_CIRCUITS = [
       {
@@ -8547,41 +8580,41 @@ ${eList.map(m => m.nickname).join(', ')}`,
           {
             dir: 'top', label: '상단 (12시)',
             nodes: [
-              { id: 'w_t0', stat: '무기 증폭', val: 2, pos: '내부' },
-              { id: 'w_t1', stat: '치명 방어', val: 2, pos: '중간 좌' },
-              { id: 'w_t2', stat: '치명', val: 2, pos: '중간 우' },
-              { id: 'w_t3', stat: '명중', val: 2, pos: '외곽 좌' },
-              { id: 'w_t4', stat: '극대화', val: 2, pos: '외곽 우' }
+              { id: 'w_t0', stat: '무기 증폭', val: 2, pos: '1단계' },
+              { id: 'w_t1', stat: '치명 방어', val: 2, pos: '2단계' },
+              { id: 'w_t2', stat: '명중', val: 2, pos: '3단계' },
+              { id: 'w_t3', stat: '치명', val: 2, pos: '4단계' },
+              { id: 'w_t4', stat: '극대화', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'right', label: '우측 (3시)',
             nodes: [
-              { id: 'w_r0', stat: '회피', val: 2, pos: '내부' },
-              { id: 'w_r1', stat: '방어력', val: 2, pos: '중간 하' },
-              { id: 'w_r2', stat: '치명', val: 2, pos: '중간 상' },
-              { id: 'w_r3', stat: '치명 방어', val: 2, pos: '외곽 하' },
-              { id: 'w_r4', stat: '방어력 관통', val: 2, pos: '외곽 상' }
+              { id: 'w_r0', stat: '회피', val: 2, pos: '1단계' },
+              { id: 'w_r1', stat: '방어력', val: 2, pos: '2단계' },
+              { id: 'w_r2', stat: '치명', val: 2, pos: '3단계' },
+              { id: 'w_r3', stat: '치명 방어', val: 2, pos: '4단계' },
+              { id: 'w_r4', stat: '방어력 관통', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'bottom', label: '하단 (6시)',
             nodes: [
-              { id: 'w_b0', stat: '명중', val: 2, pos: '내부' },
-              { id: 'w_b1', stat: '무기 증폭 방어', val: 2, pos: '중간 우' },
-              { id: 'w_b2', stat: '회피', val: 2, pos: '중간 좌' },
-              { id: 'w_b3', stat: '막기', val: 2, pos: '외곽 우' },
-              { id: 'w_b4', stat: '무기 증폭', val: 2, pos: '외곽 좌' }
+              { id: 'w_b0', stat: '명중', val: 2, pos: '1단계' },
+              { id: 'w_b1', stat: '무기 증폭 방어', val: 2, pos: '2단계' },
+              { id: 'w_b2', stat: '막기', val: 2, pos: '3단계' },
+              { id: 'w_b3', stat: '회피', val: 2, pos: '4단계' },
+              { id: 'w_b4', stat: '무기 증폭', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'left', label: '좌측 (9시)',
             nodes: [
-              { id: 'w_l0', stat: '막기 관통', val: 2, pos: '내부' },
-              { id: 'w_l1', stat: '회피', val: 2, pos: '중간 하' },
-              { id: 'w_l2', stat: '극대화 방어', val: 2, pos: '중간 상' },
-              { id: 'w_l3', stat: '무기 증폭', val: 2, pos: '외곽 하' },
-              { id: 'w_l4', stat: '명중', val: 2, pos: '외곽 상' }
+              { id: 'w_l0', stat: '막기 관통', val: 2, pos: '1단계' },
+              { id: 'w_l1', stat: '회피', val: 2, pos: '2단계' },
+              { id: 'w_l2', stat: '극대화 방어', val: 2, pos: '3단계' },
+              { id: 'w_l3', stat: '무기 증폭', val: 2, pos: '4단계' },
+              { id: 'w_l4', stat: '명중', val: 2, pos: '5단계' }
             ]
           }
         ]
@@ -8597,41 +8630,41 @@ ${eList.map(m => m.nickname).join(', ')}`,
           {
             dir: 'top', label: '상단 (12시)',
             nodes: [
-              { id: 'f_t0', stat: '약화 적중', val: 2, pos: '내부' },
-              { id: 'f_t1', stat: '치명 방어', val: 2, pos: '중간 좌' },
-              { id: 'f_t2', stat: '약화 내성', val: 2, pos: '중간 우' },
-              { id: 'f_t3', stat: '막기 관통', val: 2, pos: '외곽 좌' },
-              { id: 'f_t4', stat: '방어력', val: 2, pos: '외곽 우' }
+              { id: 'f_t0', stat: '약화 적중', val: 2, pos: '1단계' },
+              { id: 'f_t1', stat: '치명 방어', val: 2, pos: '2단계' },
+              { id: 'f_t2', stat: '막기 관통', val: 2, pos: '3단계' },
+              { id: 'f_t3', stat: '약화 내성', val: 2, pos: '4단계' },
+              { id: 'f_t4', stat: '방어력', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'right', label: '우측 (3시)',
             nodes: [
-              { id: 'f_r0', stat: '마나 재생', val: 2, pos: '내부' },
-              { id: 'f_r1', stat: '무기 증폭 방어', val: 2, pos: '중간 하' },
-              { id: 'f_r2', stat: '피해 증가', val: 2, pos: '중간 상' },
-              { id: 'f_r3', stat: '생명력 재생', val: 2, pos: '외곽 하' },
-              { id: 'f_r4', stat: '물약 회복량', val: 2, pos: '외곽 상' }
+              { id: 'f_r0', stat: '마나 재생', val: 2, pos: '1단계' },
+              { id: 'f_r1', stat: '무기 증폭 방어', val: 2, pos: '2단계' },
+              { id: 'f_r2', stat: '피해 증가', val: 2, pos: '3단계' },
+              { id: 'f_r3', stat: '생명력 재생', val: 2, pos: '4단계' },
+              { id: 'f_r4', stat: '물약 회복량', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'bottom', label: '하단 (6시)',
             nodes: [
-              { id: 'f_b0', stat: '지속 피해 적중', val: 2, pos: '내부' },
-              { id: 'f_b1', stat: '막기', val: 2, pos: '중간 우' },
-              { id: 'f_b2', stat: '지속 피해 내성', val: 2, pos: '중간 좌' },
-              { id: 'f_b3', stat: '명중', val: 2, pos: '외곽 우' },
-              { id: 'f_b4', stat: '방어력', val: 2, pos: '외곽 좌' }
+              { id: 'f_b0', stat: '지속 피해 적중', val: 2, pos: '1단계' },
+              { id: 'f_b1', stat: '막기', val: 2, pos: '2단계' },
+              { id: 'f_b2', stat: '명중', val: 2, pos: '3단계' },
+              { id: 'f_b3', stat: '지속 피해 내성', val: 2, pos: '4단계' },
+              { id: 'f_b4', stat: '방어력', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'left', label: '좌측 (9시)',
             nodes: [
-              { id: 'f_l0', stat: '치명', val: 2, pos: '내부' },
-              { id: 'f_l1', stat: '회피', val: 2, pos: '중간 하' },
-              { id: 'f_l2', stat: '극대화', val: 2, pos: '중간 상' },
-              { id: 'f_l3', stat: '군중제어 내성', val: 2, pos: '외곽 하' },
-              { id: 'f_l4', stat: '군중제어 적중', val: 2, pos: '외곽 상' }
+              { id: 'f_l0', stat: '치명', val: 2, pos: '1단계' },
+              { id: 'f_l1', stat: '회피', val: 2, pos: '2단계' },
+              { id: 'f_l2', stat: '극대화', val: 2, pos: '3단계' },
+              { id: 'f_l3', stat: '군중제어 내성', val: 2, pos: '4단계' },
+              { id: 'f_l4', stat: '군중제어 적중', val: 2, pos: '5단계' }
             ]
           }
         ]
@@ -8647,41 +8680,41 @@ ${eList.map(m => m.nickname).join(', ')}`,
           {
             dir: 'top', label: '상단 (12시)',
             nodes: [
-              { id: 'e_t0', stat: '방어력', val: 2, pos: '내부' },
-              { id: 'e_t1', stat: '공격력', val: 2, pos: '중간 좌' },
-              { id: 'e_t2', stat: '극대화 방어', val: 2, pos: '중간 우' },
-              { id: 'e_t3', stat: '극대화', val: 2, pos: '외곽 좌' },
-              { id: 'e_t4', stat: '군중제어 내성', val: 2, pos: '외곽 우' }
+              { id: 'e_t0', stat: '방어력', val: 2, pos: '1단계' },
+              { id: 'e_t1', stat: '공격력', val: 2, pos: '2단계' },
+              { id: 'e_t2', stat: '극대화', val: 2, pos: '3단계' },
+              { id: 'e_t3', stat: '극대화 방어', val: 2, pos: '4단계' },
+              { id: 'e_t4', stat: '군중제어 내성', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'right', label: '우측 (3시)',
             nodes: [
-              { id: 'e_r0', stat: '방어력', val: 2, pos: '내부' },
-              { id: 'e_r1', stat: '공격력', val: 2, pos: '중간 하' },
-              { id: 'e_r2', stat: '막기 관통', val: 2, pos: '중간 상' },
-              { id: 'e_r3', stat: '막기', val: 2, pos: '외곽 하' },
-              { id: 'e_r4', stat: '최대 생명력', val: 100, pos: '외곽 상' }
+              { id: 'e_r0', stat: '방어력', val: 2, pos: '1단계' },
+              { id: 'e_r1', stat: '공격력', val: 2, pos: '2단계' },
+              { id: 'e_r2', stat: '막기 관통', val: 2, pos: '3단계' },
+              { id: 'e_r3', stat: '막기', val: 2, pos: '4단계' },
+              { id: 'e_r4', stat: '최대 생명력', val: 100, pos: '5단계' }
             ]
           },
           {
             dir: 'bottom', label: '하단 (6시)',
             nodes: [
-              { id: 'e_b0', stat: '방어력', val: 2, pos: '내부' },
-              { id: 'e_b1', stat: '공격력', val: 2, pos: '중간 우' },
-              { id: 'e_b2', stat: '무기 증폭 방어', val: 2, pos: '중간 좌' },
-              { id: 'e_b3', stat: '무기 증폭', val: 2, pos: '외곽 우' },
-              { id: 'e_b4', stat: '지속 피해 내성', val: 2, pos: '외곽 좌' }
+              { id: 'e_b0', stat: '방어력', val: 2, pos: '1단계' },
+              { id: 'e_b1', stat: '공격력', val: 2, pos: '2단계' },
+              { id: 'e_b2', stat: '무기 증폭', val: 2, pos: '3단계' },
+              { id: 'e_b3', stat: '무기 증폭 방어', val: 2, pos: '4단계' },
+              { id: 'e_b4', stat: '지속 피해 내성', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'left', label: '좌측 (9시)',
             nodes: [
-              { id: 'e_l0', stat: '방어력', val: 2, pos: '내부' },
-              { id: 'e_l1', stat: '공격력', val: 2, pos: '중간 하' },
-              { id: 'e_l2', stat: '치명', val: 2, pos: '중간 상' },
-              { id: 'e_l3', stat: '치명 방어', val: 2, pos: '외곽 하' },
-              { id: 'e_l4', stat: '약화 내성', val: 2, pos: '외곽 상' }
+              { id: 'e_l0', stat: '방어력', val: 2, pos: '1단계' },
+              { id: 'e_l1', stat: '공격력', val: 2, pos: '2단계' },
+              { id: 'e_l2', stat: '치명', val: 2, pos: '3단계' },
+              { id: 'e_l3', stat: '치명 방어', val: 2, pos: '4단계' },
+              { id: 'e_l4', stat: '약화 내성', val: 2, pos: '5단계' }
             ]
           }
         ]
@@ -8697,41 +8730,41 @@ ${eList.map(m => m.nickname).join(', ')}`,
           {
             dir: 'top', label: '상단 (12시)',
             nodes: [
-              { id: 'c_t0', stat: '공격력', val: 2, pos: '내부' },
-              { id: 'c_t1', stat: '극대화', val: 2, pos: '중간 좌' },
-              { id: 'c_t2', stat: '회피', val: 2, pos: '중간 우' },
-              { id: 'c_t3', stat: '무기 증폭', val: 2, pos: '외곽 좌' },
-              { id: 'c_t4', stat: '방어력 관통', val: 2, pos: '외곽 우' }
+              { id: 'c_t0', stat: '공격력', val: 2, pos: '1단계' },
+              { id: 'c_t1', stat: '극대화', val: 2, pos: '2단계' },
+              { id: 'c_t2', stat: '무기 증폭', val: 2, pos: '3단계' },
+              { id: 'c_t3', stat: '회피', val: 2, pos: '4단계' },
+              { id: 'c_t4', stat: '방어력 관통', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'right', label: '우측 (3시)',
             nodes: [
-              { id: 'c_r0', stat: '공격력', val: 2, pos: '내부' },
-              { id: 'c_r1', stat: '무기 증폭', val: 2, pos: '중간 하' },
-              { id: 'c_r2', stat: '치명 추가 공격력', val: 2, pos: '중간 상' },
-              { id: 'c_r3', stat: '회피', val: 2, pos: '외곽 하' },
-              { id: 'c_r4', stat: '극대화 추가 공격력', val: 2, pos: '외곽 상' }
+              { id: 'c_r0', stat: '공격력', val: 2, pos: '1단계' },
+              { id: 'c_r1', stat: '무기 증폭', val: 2, pos: '2단계' },
+              { id: 'c_r2', stat: '치명 추가 공격력', val: 2, pos: '3단계' },
+              { id: 'c_r3', stat: '회피', val: 2, pos: '4단계' },
+              { id: 'c_r4', stat: '극대화 추가 공격력', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'bottom', label: '하단 (6시)',
             nodes: [
-              { id: 'c_b0', stat: '공격력', val: 2, pos: '내부' },
-              { id: 'c_b1', stat: '치명', val: 2, pos: '중간 우' },
-              { id: 'c_b2', stat: '회피', val: 2, pos: '중간 좌' },
-              { id: 'c_b3', stat: '명중', val: 2, pos: '외곽 우' },
-              { id: 'c_b4', stat: '극대화', val: 2, pos: '외곽 좌' }
+              { id: 'c_b0', stat: '공격력', val: 2, pos: '1단계' },
+              { id: 'c_b1', stat: '치명', val: 2, pos: '2단계' },
+              { id: 'c_b2', stat: '명중', val: 2, pos: '3단계' },
+              { id: 'c_b3', stat: '회피', val: 2, pos: '4단계' },
+              { id: 'c_b4', stat: '극대화', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'left', label: '좌측 (9시)',
             nodes: [
-              { id: 'c_l0', stat: '공격력', val: 2, pos: '내부' },
-              { id: 'c_l1', stat: '방어력 관통', val: 2, pos: '중간 하' },
-              { id: 'c_l2', stat: '막기 관통', val: 2, pos: '중간 상' },
-              { id: 'c_l3', stat: '회피', val: 2, pos: '외곽 하' },
-              { id: 'c_l4', stat: '공격력', val: 2, pos: '외곽 상' }
+              { id: 'c_l0', stat: '공격력', val: 2, pos: '1단계' },
+              { id: 'c_l1', stat: '방어력 관통', val: 2, pos: '2단계' },
+              { id: 'c_l2', stat: '막기 관통', val: 2, pos: '3단계' },
+              { id: 'c_l3', stat: '회피', val: 2, pos: '4단계' },
+              { id: 'c_l4', stat: '공격력', val: 2, pos: '5단계' }
             ]
           }
         ]
@@ -8747,41 +8780,41 @@ ${eList.map(m => m.nickname).join(', ')}`,
           {
             dir: 'top', label: '상단 (12시)',
             nodes: [
-              { id: 's_t0', stat: '극대화', val: 2, pos: '내부' },
-              { id: 's_t1', stat: '극대화 추가 공격력', val: 2, pos: '중간 좌' },
-              { id: 's_t2', stat: '명중', val: 2, pos: '중간 우' },
-              { id: 's_t3', stat: '무기 증폭', val: 2, pos: '외곽 좌' },
-              { id: 's_t4', stat: '피해 증가', val: 2, pos: '외곽 우' }
+              { id: 's_t0', stat: '극대화', val: 2, pos: '1단계' },
+              { id: 's_t1', stat: '극대화 추가 공격력', val: 2, pos: '2단계' },
+              { id: 's_t2', stat: '무기 증폭', val: 2, pos: '3단계' },
+              { id: 's_t3', stat: '명중', val: 2, pos: '4단계' },
+              { id: 's_t4', stat: '피해 증가', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'right', label: '우측 (3시)',
             nodes: [
-              { id: 's_r0', stat: '회피', val: 2, pos: '내부' },
-              { id: 's_r1', stat: '치명 추가 방어력', val: 2, pos: '중간 하' },
-              { id: 's_r2', stat: '피해 감소', val: 2, pos: '중간 상' },
-              { id: 's_r3', stat: '명중', val: 2, pos: '외곽 하' },
-              { id: 's_r4', stat: '무기 증폭', val: 2, pos: '외곽 상' }
+              { id: 's_r0', stat: '회피', val: 2, pos: '1단계' },
+              { id: 's_r1', stat: '치명 추가 방어력', val: 2, pos: '2단계' },
+              { id: 's_r2', stat: '피해 감소', val: 2, pos: '3단계' },
+              { id: 's_r3', stat: '명중', val: 2, pos: '4단계' },
+              { id: 's_r4', stat: '무기 증폭', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'bottom', label: '하단 (6시)',
             nodes: [
-              { id: 's_b0', stat: '방어력', val: 2, pos: '내부' },
-              { id: 's_b1', stat: '극대화 추가 방어력', val: 2, pos: '중간 우' },
-              { id: 's_b2', stat: '명중', val: 2, pos: '중간 좌' },
-              { id: 's_b3', stat: '공격력', val: 2, pos: '외곽 우' },
-              { id: 's_b4', stat: '방어력 관통', val: 2, pos: '외곽 좌' }
+              { id: 's_b0', stat: '방어력', val: 2, pos: '1단계' },
+              { id: 's_b1', stat: '극대화 추가 방어력', val: 2, pos: '2단계' },
+              { id: 's_b2', stat: '공격력', val: 2, pos: '3단계' },
+              { id: 's_b3', stat: '명중', val: 2, pos: '4단계' },
+              { id: 's_b4', stat: '방어력 관통', val: 2, pos: '5단계' }
             ]
           },
           {
             dir: 'left', label: '좌측 (9시)',
             nodes: [
-              { id: 's_l0', stat: '치명', val: 2, pos: '내부' },
-              { id: 's_l1', stat: '치명 추가 공격력', val: 2, pos: '중간 하' },
-              { id: 's_l2', stat: '방어력 관통', val: 2, pos: '중간 상' },
-              { id: 's_l3', stat: '명중', val: 2, pos: '외곽 하' },
-              { id: 's_l4', stat: '막기 관통', val: 2, pos: '외곽 상' }
+              { id: 's_l0', stat: '치명', val: 2, pos: '1단계' },
+              { id: 's_l1', stat: '치명 추가 공격력', val: 2, pos: '2단계' },
+              { id: 's_l2', stat: '방어력 관통', val: 2, pos: '3단계' },
+              { id: 's_l3', stat: '명중', val: 2, pos: '4단계' },
+              { id: 's_l4', stat: '막기 관통', val: 2, pos: '5단계' }
             ]
           }
         ]
@@ -8897,23 +8930,11 @@ ${eList.map(m => m.nickname).join(', ')}`,
     }
 
     function getValidBranchSubsets(costPerNode) {
-      // Returns all valid connected subsets of indices [0..4] (including empty [])
+      // 각 가지는 중심에서 바깥으로 1개씩 순차 개방만 가능 (0, 0->1, 0->1->2, ...)
       const subsets = [];
-      for (let mask = 0; mask < 32; mask++) {
-        let valid = true;
-        for (let i = 0; i < 5; i++) {
-          if (!(mask & (1 << i))) continue;
-          const reqs = ETHERION_BRANCH_PREREQS[i];
-          if (reqs.length > 0 && !reqs.some(r => (mask & (1 << r)) !== 0)) {
-            valid = false;
-            break;
-          }
-        }
-        if (valid) {
-          let count = 0;
-          for (let i = 0; i < 5; i++) if (mask & (1 << i)) count++;
-          subsets.push({ mask, count, cost: count * costPerNode });
-        }
+      for (let count = 0; count <= 5; count++) {
+        const mask = count === 0 ? 0 : ((1 << count) - 1);
+        subsets.push({ mask, count, cost: count * costPerNode });
       }
       return subsets;
     }
@@ -9113,6 +9134,123 @@ ${eList.map(m => m.nickname).join(', ')}`,
       }
     }
 
+    function renderEtherionCircuitSvgCard(circuit, res) {
+      const state = res || { unlocked: false, cost: 0, masks: [0, 0, 0, 0], maxReached: false };
+      const cx = 410, cy = 280;
+      const linesSvg = [];
+      const nodesSvg = [];
+
+      circuit.branches.forEach((branch, bIdx) => {
+        const mask = state.masks[bIdx] || 0;
+        const coords = ETHERION_NODE_COORDS[branch.dir];
+        for (let i = 0; i < 5; i++) {
+          const from = i === 0 ? { x: cx, y: cy } : coords[i - 1];
+          const to = coords[i];
+          const active = (mask & (1 << i)) !== 0;
+          linesSvg.push(`
+            <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"
+              stroke="${active ? '#f5c451' : '#334155'}"
+              stroke-width="${active ? 3.5 : 2}"
+              stroke-linecap="round"
+              opacity="${active ? '0.95' : '0.55'}" />
+          `);
+        }
+
+        branch.nodes.forEach((node, i) => {
+          const pt = coords[i];
+          const active = (mask & (1 << i)) !== 0;
+          const growth = getEtherionNodeGrowth(node.stat, node.val);
+          const labelText = `${node.stat} ${node.val}`;
+          const labelParts = labelText.length > 9 ? [node.stat, `+${node.val}`] : [labelText];
+
+          nodesSvg.push(`
+            <g class="etherion-node">
+              <title>${escapeHtml(circuit.name)} · ${escapeHtml(branch.label)} ${i + 1}단계: ${escapeHtml(node.stat)} +${node.val} (소모 ${circuit.costPerNode}P / 투력 +${growth})</title>
+              ${active ? `<circle cx="${pt.x}" cy="${pt.y}" r="26" fill="rgba(245, 196, 81, 0.16)" />` : ''}
+              <circle cx="${pt.x}" cy="${pt.y}" r="21"
+                fill="${active ? '#1d2433' : '#111622'}"
+                stroke="${active ? '#f5c451' : '#475569'}"
+                stroke-width="${active ? 2.8 : 1.8}" />
+              <circle cx="${pt.x}" cy="${pt.y}" r="16.5"
+                fill="none"
+                stroke="${active ? 'rgba(253, 224, 71, 0.45)' : 'rgba(100, 116, 139, 0.25)'}"
+                stroke-width="1" />
+              <text x="${pt.x}" y="${pt.y + 1}" text-anchor="middle" dominant-baseline="middle"
+                fill="${active ? '#fde68a' : '#64748b'}" font-size="${active ? '12' : '11'}" font-weight="800" font-family="Inter, sans-serif">
+                ${active ? `${i + 1}` : `${circuit.costPerNode}P`}
+              </text>
+              ${labelParts.length === 1 ? `
+                <text x="${pt.x}" y="${pt.y + 34}" text-anchor="middle"
+                  fill="${active ? '#f8fafc' : '#64748b'}" font-size="11.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
+                  ${escapeHtml(labelParts[0])}
+                </text>
+              ` : `
+                <text x="${pt.x}" y="${pt.y + 33}" text-anchor="middle"
+                  fill="${active ? '#f8fafc' : '#64748b'}" font-size="10.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
+                  ${escapeHtml(labelParts[0])}
+                </text>
+                <text x="${pt.x}" y="${pt.y + 45}" text-anchor="middle"
+                  fill="${active ? '#fde68a' : '#64748b'}" font-size="10.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
+                  ${escapeHtml(labelParts[1])}
+                </text>
+              `}
+            </g>
+          `);
+        });
+      });
+
+      const branchChips = circuit.branches.map((br, bIdx) => {
+        const cnt = br.nodes.filter((_, i) => ((state.masks[bIdx] || 0) & (1 << i)) !== 0).length;
+        return `<span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${cnt > 0 ? 'bg-amber-500/15 border-amber-400/40 text-amber-200' : 'bg-zeus-bg border-zeus-border text-slate-500'}">${br.label.split(' ')[0]} ${cnt}/5</span>`;
+      }).join('');
+
+      return `
+        <div class="rounded-2xl bg-[#0b0e16] border border-zeus-border overflow-hidden shadow-xl ${!state.unlocked ? 'opacity-60' : ''}">
+          <div class="px-4 py-3 bg-zeus-card/90 border-b border-zeus-border flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold text-white">${circuit.name}</span>
+              <span class="px-2 py-0.5 rounded-md bg-zeus-bg border border-zeus-border text-[11px] text-slate-300">노드당 ${circuit.costPerNode}P</span>
+              ${state.maxReached ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold">MAX 보너스 달성</span>' : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${branchChips}
+              <span class="ml-1 text-xs font-mono font-extrabold ${state.unlocked ? 'text-zeus-goldLight' : 'text-slate-500'}">
+                ${state.unlocked ? `${state.cost}/${circuit.maxPoints}P` : `Lv.${circuit.unlockLevel} 해금`}
+              </span>
+            </div>
+          </div>
+
+          <div class="p-2 sm:p-4 bg-[radial-gradient(circle_at_center,_rgba(212,175,55,0.10)_0%,_rgba(11,14,22,1)_68%)]">
+            <svg viewBox="0 0 820 560" class="w-full h-auto max-h-[540px] select-none" role="img" aria-label="${escapeHtml(circuit.name)} 에테리온 회로도">
+              <!-- 장식용 룬 링 -->
+              <circle cx="${cx}" cy="${cy}" r="118" fill="none" stroke="rgba(212,175,55,0.14)" stroke-width="1.5" stroke-dasharray="6 6" />
+              <circle cx="${cx}" cy="${cy}" r="158" fill="none" stroke="rgba(148,163,184,0.10)" stroke-width="1" />
+              <circle cx="${cx}" cy="${cy}" r="82" fill="rgba(212,175,55,0.05)" stroke="rgba(212,175,55,0.22)" stroke-width="1.2" />
+
+              <!-- 연결선 -->
+              ${linesSvg.join('')}
+
+              <!-- 20개 노드 -->
+              ${nodesSvg.join('')}
+
+              <!-- 중앙 허브 -->
+              <g>
+                <circle cx="${cx}" cy="${cy}" r="45" fill="${state.maxReached ? 'rgba(245,196,81,0.20)' : 'rgba(245,196,81,0.08)'}" />
+                <circle cx="${cx}" cy="${cy}" r="38" fill="#131722" stroke="${state.cost > 0 ? '#f5c451' : '#475569'}" stroke-width="3.2" />
+                <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800" font-family="Noto Sans KR, sans-serif">${escapeHtml(circuit.name)}</text>
+                <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="${state.maxReached ? '#fcd34d' : '#cbd5e1'}" font-size="12.5" font-weight="800" font-family="Inter, sans-serif">
+                  ${!state.unlocked ? `Lv.${circuit.unlockLevel}` : state.maxReached ? 'MAX' : `${state.cost}/${circuit.maxPoints}`}
+                </text>
+                <text x="${cx}" y="${cy + 53}" text-anchor="middle" fill="${state.maxReached ? '#fde68a' : '#94a3b8'}" font-size="11" font-weight="700" font-family="Noto Sans KR, sans-serif">
+                  ${escapeHtml(circuit.maxBonus.stat)} +${circuit.maxBonus.val}
+                </text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      `;
+    }
+
     function renderEtherionTab() {
       const container = document.getElementById('tab-etherion');
       if (!container) return;
@@ -9267,65 +9405,28 @@ ${eList.map(m => m.nickname).join(', ')}`,
           `}
         </div>
 
-        <!-- 회로별 상세 노드 가이드 -->
+        <!-- 인게임 스타일 에테리온 회로도 -->
         <div class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-white">회로별 추천 노드 지도</h3>
+            <div>
+              <h3 class="text-sm font-extrabold text-white">인게임 에테리온 추천 회로도</h3>
+              <p class="text-[11px] text-slate-400">황금빛으로 켜진 노드를 중심에서 바깥쪽 순서(1→5)대로 따라 찍으시면 됩니다.</p>
+            </div>
             <div class="inline-flex flex-wrap rounded-xl bg-zeus-card p-1 border border-zeus-border gap-1">
-              <button type="button" onclick="selectEtherionCircuitView('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${e.activeCircuit === 'ALL' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">전체 보기</button>
-              ${ETHERION_CIRCUITS.map(c => `
-                <button type="button" onclick="selectEtherionCircuitView('${c.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${e.activeCircuit === c.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${c.name}</button>
-              `).join('')}
+              ${ETHERION_CIRCUITS.map(c => {
+                const r = plan.circuits[c.id] || { unlocked: false, cost: 0, maxReached: false };
+                return `
+                  <button type="button" onclick="selectEtherionCircuitView('${c.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${e.activeCircuit === c.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-300 hover:text-white'}">
+                    ${c.name} <span class="text-[10px] opacity-80">${!r.unlocked ? '🔒' : r.maxReached ? 'MAX' : `${r.cost}/${c.maxPoints}`}</span>
+                  </button>
+                `;
+              }).join('')}
+              <button type="button" onclick="selectEtherionCircuitView('ALL')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${e.activeCircuit === 'ALL' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">5개 한눈에</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 ${e.activeCircuit === 'ALL' ? 'xl:grid-cols-2' : ''} gap-4">
-            ${visibleCircuits.map(circuit => {
-              const res = plan.circuits[circuit.id] || { unlocked: false, cost: 0, masks: [0, 0, 0, 0], maxReached: false };
-              return `
-                <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-3 ${!res.unlocked ? 'opacity-60' : ''}">
-                  <div class="flex items-center justify-between border-b border-zeus-border/70 pb-2.5">
-                    <div class="flex items-center gap-2">
-                      <span class="text-sm font-extrabold text-white">${circuit.name}</span>
-                      <span class="px-2 py-0.5 rounded-md bg-zeus-bg border border-zeus-border text-[11px] text-slate-300">노드당 ${circuit.costPerNode}P</span>
-                      ${res.maxReached ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-extrabold">MAX 보너스 달성</span>' : ''}
-                    </div>
-                    <span class="text-xs font-mono font-bold ${res.unlocked ? 'text-zeus-goldLight' : 'text-slate-500'}">
-                      ${res.unlocked ? `${res.cost} / ${circuit.maxPoints}P` : `Lv.${circuit.unlockLevel} 필요`}
-                    </span>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    ${circuit.branches.map((branch, bIdx) => {
-                      const mask = res.masks[bIdx] || 0;
-                      const pickedCount = branch.nodes.filter((_, idx) => (mask & (1 << idx)) !== 0).length;
-                      return `
-                        <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border/80 space-y-2">
-                          <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-300">${branch.label}</span>
-                            <span class="text-[11px] font-mono ${pickedCount > 0 ? 'text-emerald-300 font-bold' : 'text-slate-500'}">${pickedCount}/5</span>
-                          </div>
-                          <div class="space-y-1">
-                            ${branch.nodes.map((node, nIdx) => {
-                              const picked = (mask & (1 << nIdx)) !== 0;
-                              return `
-                                <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg border text-xs ${picked ? 'bg-emerald-500/15 border-emerald-400/50 text-white font-bold' : 'bg-zeus-card/40 border-zeus-border/50 text-slate-500'}">
-                                  <span class="flex items-center gap-1.5">
-                                    <span class="text-[10px] ${picked ? 'text-emerald-300' : 'text-slate-600'}">${picked ? '●' : '○'}</span>
-                                    <span>${escapeHtml(node.stat)} +${node.val}</span>
-                                  </span>
-                                  <span class="text-[10px] ${picked ? 'text-emerald-200' : 'text-slate-600'}">투력+${getEtherionNodeGrowth(node.stat, node.val)} · ${node.pos}</span>
-                                </div>
-                              `;
-                            }).join('')}
-                          </div>
-                        </div>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-              `;
-            }).join('')}
+          <div class="grid grid-cols-1 ${e.activeCircuit === 'ALL' ? '2xl:grid-cols-2' : ''} gap-4">
+            ${visibleCircuits.map(circuit => renderEtherionCircuitSvgCard(circuit, plan.circuits[circuit.id])).join('')}
           </div>
         </div>
       `;
