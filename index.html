@@ -4569,13 +4569,13 @@
                 </div>
                 <div class="pt-2 flex flex-col items-center gap-2">
                   <div class="text-[11px] text-slate-400 flex flex-wrap items-center justify-center gap-1.5">
-                    <span>${s.speedMode === 'precise' ? '🔍 정밀 · 1회 통합 호출' : s.speedMode === 'parallel_fast' ? `⚡ 고속 · 병렬 분할 (${s.files.length >= 4 ? Math.ceil(s.files.length / 2) : s.files.length}회 호출)` : '⚡ 고속 · 1회 통합 호출 (API 1회)'}</span>
+                    <span>${s.speedMode === 'precise' ? '🔍 정밀 · 1회 통합 호출' : s.speedMode === 'parallel_fast' ? `⚡ 고속 · 병렬 분할 (${s.files.length >= 4 ? Math.ceil(s.files.length / 2) : s.files.length}회 호출)` : s.speedMode === 'single_fast' ? '⚡ 고속 · 1회 통합 호출 (API 1회)' : `🛡️ 안정 · 순차 분할 (${s.files.length >= 4 ? Math.ceil(s.files.length / 2) : s.files.length}회 순차 JSON 변환)`}</span>
                     <span>·</span>
                     <span class="font-mono text-zeus-goldLight">${s.selectedModel && s.selectedModel !== 'auto' ? escapeHtml(s.selectedModel) : '모델 자동 선택'}</span>
                   </div>
                   <div class="flex flex-wrap items-center justify-center gap-2">
                     <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-60 text-zeus-bg text-sm font-extrabold shadow gold-glow">
-                      <span id="scan-analyze-btn-label">${s.analyzing ? escapeHtml(s.analyzeStatus || '⏳ AI가 스크린샷을 분석하는 중...') : `${s.speedMode === 'precise' ? '🔍 정밀' : s.speedMode === 'parallel_fast' ? '⚡ 고속 병렬' : '⚡ 고속 1회'} AI 분석 실행 (${s.files.length}장)`}</span>
+                      <span id="scan-analyze-btn-label">${s.analyzing ? escapeHtml(s.analyzeStatus || '⏳ AI가 스크린샷을 분석하는 중...') : `${s.speedMode === 'precise' ? '🔍 정밀' : s.speedMode === 'parallel_fast' ? '⚡ 고속 병렬' : s.speedMode === 'single_fast' ? '⚡ 고속 1회' : '🛡️ 안정 순차'} AI 분석 실행 (${s.files.length}장)`}</span>
                     </button>
                     ${(() => {
                       const failedCnt = s.files.filter(f => f.scanStatus === 'error').length;
