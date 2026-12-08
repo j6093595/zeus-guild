@@ -832,7 +832,7 @@
         files: [],
         analyzing: false,
         fastMode: true,
-        speedMode: 'single_fast',
+        speedMode: 'sequential_safe',
         selectedModel: 'auto',
         availableModels: [],
         loadingModels: false,
@@ -4243,9 +4243,15 @@
               <h4 class="text-sm font-bold text-white">${isRosterOnly ? `명단 · 투력 최신화 검토 (${activeRows.length}명)` : `분석 결과 검토 (${activeRows.length}명)`}</h4>
               <p class="text-xs text-slate-400">${isRosterOnly ? '출석 회차·참여율에는 반영되지 않으며, 신규 가입·레벨·직책·전투력 및 미포함 인원 정리만 저장됩니다.' : '판정 버튼 클릭으로 [참여 / AI / 미접속 / 참여(사전불참)]을 즉시 수정할 수 있습니다. (사전 불참 신청자는 미접속·AI 시 자동 참여 인정)'}</p>
             </div>
-            <button onclick="saveAttendanceSession()" class="px-5 py-2.5 rounded-xl ${isRosterOnly ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950' : 'bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg'} hover:brightness-110 text-xs font-extrabold shadow">
-              ${isRosterOnly ? '🔄 명단 · 전투력 최신화 저장 (출석 미반영)' : '✓ 출석 회차 저장 및 투력/명단 반영'}
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${isParsedMode ? `
+                <button type="button" onclick="copyParsedRowsAsJson()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200 transition" title="현재 추출된 결과를 JSON으로 복사">📋 JSON 복사</button>
+                ${s.mode === 'ai' ? `<button type="button" onclick="openParsedRowsInJsonTab()" class="px-3 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-indigo-300 transition" title="추출된 JSON을 JSON 붙여넣기 탭에서 직접 편집">JSON 편집</button>` : ''}
+              ` : ''}
+              <button onclick="saveAttendanceSession()" class="px-5 py-2.5 rounded-xl ${isRosterOnly ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950' : 'bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg'} hover:brightness-110 text-xs font-extrabold shadow">
+                ${isRosterOnly ? '🔄 명단 · 전투력 최신화 저장 (출석 미반영)' : '✓ 출석 회차 저장 및 투력/명단 반영'}
+              </button>
+            </div>
           </div>
 
           ${isParsedMode ? `
@@ -4464,23 +4470,26 @@
           ${s.mode === 'ai' ? `
             <!-- AI 호출 방식 & 모델 직접 선택 바 -->
             ${(() => {
-              const curSpeed = ['single_fast', 'parallel_fast', 'precise'].includes(s.speedMode) ? s.speedMode : 'single_fast';
+              const curSpeed = ['sequential_safe', 'single_fast', 'parallel_fast', 'precise'].includes(s.speedMode) ? s.speedMode : 'sequential_safe';
               const curModel = s.selectedModel || 'auto';
               const presetModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
               const fetchedModels = (s.availableModels || []).filter(m => !presetModels.includes(m));
               const hasCustomPinned = curModel !== 'auto' && !presetModels.includes(curModel) && !fetchedModels.includes(curModel);
-              const speedHint = curSpeed === 'single_fast'
-                ? '모든 스샷을 단 1회 호출로 빠르게 분석 (무료 API 한도 절약·추천)'
-                : curSpeed === 'parallel_fast'
-                  ? '2장씩 묶어 병렬 고속 분석 (스샷이 10장 이상일 때 유용)'
-                  : '전체 1회 통합 심층 추론 (신규 클래스 아이콘 판별 강화)';
+              const speedHint = curSpeed === 'sequential_safe'
+                ? '이미지를 자동 경량화 후 1~2장씩 순차로 JSON 변환·실시간 누적 (멈춤 방지·추천)'
+                : curSpeed === 'single_fast'
+                  ? '모든 스샷을 단 1회 호출로 빠르게 분석 (스샷 3장 이하일 때 추천)'
+                  : curSpeed === 'parallel_fast'
+                    ? '2장씩 묶어 병렬 고속 분석 (스샷이 10장 이상일 때 유용)'
+                    : '전체 1회 통합 심층 추론 (신규 클래스 아이콘 판별 강화)';
               return `
                 <div class="p-3.5 rounded-xl bg-zeus-bg/90 border border-zeus-border flex flex-col xl:flex-row xl:items-center justify-between gap-3">
                   <div class="space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="text-[11px] font-bold text-slate-400">호출 방식</span>
                       <div class="inline-flex flex-wrap rounded-lg bg-zeus-card p-0.5 border border-zeus-border gap-0.5 text-[11px]">
-                        <button type="button" onclick="setScanSpeedMode('single_fast')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'single_fast' ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'text-slate-400 hover:text-white'}">⚡ 고속 · 1회 통합</button>
+                        <button type="button" onclick="setScanSpeedMode('sequential_safe')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'sequential_safe' ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'text-slate-400 hover:text-white'}">🛡️ 안정 · 순차 분할</button>
+                        <button type="button" onclick="setScanSpeedMode('single_fast')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'single_fast' ? 'bg-teal-500/25 text-teal-300 border border-teal-400/40' : 'text-slate-400 hover:text-white'}">⚡ 고속 · 1회 통합</button>
                         <button type="button" onclick="setScanSpeedMode('parallel_fast')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'parallel_fast' ? 'bg-sky-500/25 text-sky-300 border border-sky-400/40' : 'text-slate-400 hover:text-white'}">⚡ 고속 · 병렬 분할</button>
                         <button type="button" onclick="setScanSpeedMode('precise')" ${s.analyzing ? 'disabled' : ''} class="px-2.5 py-1 rounded-md font-bold transition ${curSpeed === 'precise' ? 'bg-zeus-gold/25 text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">🔍 정밀 · 1회 통합</button>
                       </div>
@@ -4903,7 +4912,7 @@
 
     function loadScanPreferences() {
       const savedMode = safeLsGet(STORAGE_KEYS.SCAN_SPEED_MODE, 'single_fast');
-      uiState.scan.speedMode = ['single_fast', 'parallel_fast', 'precise'].includes(savedMode) ? savedMode : 'single_fast';
+      uiState.scan.speedMode = ['sequential_safe', 'single_fast', 'parallel_fast', 'precise'].includes(savedMode) ? savedMode : 'single_fast';
       uiState.scan.fastMode = uiState.scan.speedMode !== 'precise';
       const savedModel = safeLsGet(STORAGE_KEYS.GEMINI_SELECTED_MODEL, 'auto');
       uiState.scan.selectedModel = (savedModel && savedModel.trim()) ? savedModel.trim() : 'auto';
@@ -4918,8 +4927,42 @@
       }
     }
 
+    function serializeParsedRowsToJson(rows) {
+      return JSON.stringify((rows || []).map(r => ({
+        nickname: r.nickname,
+        level: r.level,
+        power: r.power,
+        role: r.role,
+        jobClass: r.jobClass,
+        status: r.status,
+        rawText: r.rawText
+      })), null, 2);
+    }
+
+    function copyParsedRowsAsJson() {
+      const rows = uiState.scan.parsedRows || [];
+      if (rows.length === 0) {
+        showToast('복사할 분석 결과가 없습니다.', 'warning');
+        return;
+      }
+      const text = serializeParsedRowsToJson(rows);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`${rows.length}명 분석 JSON이 복사되었습니다.`, 'success');
+        }).catch(() => showToast('클립보드 복사에 실패했습니다.', 'warning'));
+      }
+    }
+
+    function openParsedRowsInJsonTab() {
+      const rows = uiState.scan.parsedRows || [];
+      uiState.scan.jsonInput = serializeParsedRowsToJson(rows);
+      uiState.scan.mode = 'json';
+      renderScanTab();
+      showToast('추출된 JSON을 편집 탭으로 옮겼습니다.', 'info');
+    }
+
     function setScanSpeedMode(mode) {
-      const valid = ['single_fast', 'parallel_fast', 'precise'].includes(mode) ? mode : 'single_fast';
+      const valid = ['sequential_safe', 'single_fast', 'parallel_fast', 'precise'].includes(mode) ? mode : 'sequential_safe';
       uiState.scan.speedMode = valid;
       uiState.scan.fastMode = valid !== 'precise';
       safeLsSet(STORAGE_KEYS.SCAN_SPEED_MODE, valid);
@@ -4998,11 +5041,11 @@
       if (el) el.textContent = text;
     }
 
-    function optimizeImageForVision(fileObj, maxWidth = 1440, quality = 0.88) {
+    function optimizeImageForVision(fileObj, maxWidth = 1280, quality = 0.82) {
       if (!fileObj || !fileObj.dataUrl) return Promise.resolve(fileObj);
       if (typeof Image === 'undefined' || typeof document === 'undefined') return Promise.resolve(fileObj);
-      // Skip tiny JPEGs already under ~220KB
-      if (fileObj.mimeType === 'image/jpeg' && (fileObj.base64?.length || 0) < 300000) {
+      // Skip tiny JPEGs already under ~135KB
+      if (fileObj.mimeType === 'image/jpeg' && (fileObj.base64?.length || 0) < 180000) {
         return Promise.resolve(fileObj);
       }
       return new Promise(resolve => {
@@ -5430,10 +5473,11 @@ ${CLASS_ICON_PROMPT_GUIDE}
 - JSON 배열 외에 어떠한 설명이나 마크다운도 출력하지 마세요.`;
 
       activeAnalyzeRun = { cancelled: false, controllers: new Set() };
-      const speedMode = ['single_fast', 'parallel_fast', 'precise'].includes(uiState.scan.speedMode)
+      const speedMode = ['sequential_safe', 'single_fast', 'parallel_fast', 'precise'].includes(uiState.scan.speedMode)
         ? uiState.scan.speedMode
-        : (uiState.scan.fastMode ? 'single_fast' : 'precise');
+        : (uiState.scan.fastMode ? 'sequential_safe' : 'precise');
       const fastMode = speedMode !== 'precise';
+      const isSequential = speedMode === 'sequential_safe';
       const isParallel = speedMode === 'parallel_fast';
       const pinnedModel = (uiState.scan.selectedModel && uiState.scan.selectedModel !== 'auto')
         ? uiState.scan.selectedModel.trim()
@@ -5443,11 +5487,13 @@ ${CLASS_ICON_PROMPT_GUIDE}
 
       const startedAt = Date.now();
       let doneCount = 0;
-      let phaseLabel = '이미지 최적화 중...';
+      let liveRowCount = 0;
+      let phaseLabel = '이미지 경량화 중...';
       const elapsedSec = () => ((Date.now() - startedAt) / 1000).toFixed(1);
       const refreshLabel = () => {
-        if (doneCount > 0 || phaseLabel.includes('병렬') || phaseLabel.includes('고속')) {
-          updateAnalyzeStatusLabel(`⏳ ${phaseLabel} (${doneCount}/${totalFiles}장 · ${elapsedSec()}초)`);
+        const rowPart = liveRowCount > 0 ? ` · ${liveRowCount}명 추출` : '';
+        if (doneCount > 0 || phaseLabel.includes('순차') || phaseLabel.includes('병렬') || phaseLabel.includes('고속')) {
+          updateAnalyzeStatusLabel(`⏳ ${phaseLabel} (${doneCount}/${totalFiles}장${rowPart} · ${elapsedSec()}초)`);
         } else {
           updateAnalyzeStatusLabel(`⏳ ${phaseLabel} (${elapsedSec()}초)`);
         }
@@ -5457,7 +5503,7 @@ ${CLASS_ICON_PROMPT_GUIDE}
 
       try {
         const optimizedFiles = await Promise.all(
-          targetFiles.map(f => optimizeImageForVision(f, 1440, 0.88))
+          targetFiles.map(f => optimizeImageForVision(f, 1280, 0.82))
         );
 
         let allItems = onlyFailed ? [...(uiState.scan.parsedRows || [])] : [];
@@ -5466,11 +5512,11 @@ ${CLASS_ICON_PROMPT_GUIDE}
         const failedNames = [];
         let firstFailInfo = null;
 
-        if (isParallel && optimizedFiles.length >= 2) {
-          phaseLabel = '고속 병렬 분석 중';
+        if ((isSequential || isParallel) && optimizedFiles.length >= 2) {
+          phaseLabel = isSequential ? '순차 JSON 변환 중' : '고속 병렬 분석 중';
           refreshLabel();
 
-          // Group 2 images per request when 4+ screenshots are uploaded to cut free-tier API RPM/RPD usage in half
+          // 4장 이상이면 2장씩, 3장 이하면 1장씩 안정 분할
           const chunkSize = optimizedFiles.length >= 4 ? 2 : 1;
           const chunks = [];
           for (let i = 0; i < optimizedFiles.length; i += chunkSize) {
@@ -5497,6 +5543,10 @@ ${CLASS_ICON_PROMPT_GUIDE}
               allItems.push(...rows);
               newlyParsedCount += rows.length;
               doneCount += chunkFiles.length;
+              const liveNorm = normalizeScannedItems(allItems);
+              uiState.scan.parsedRows = liveNorm;
+              uiState.scan.jsonInput = serializeParsedRowsToJson(liveNorm);
+              liveRowCount = liveNorm.length;
               chunkFiles.forEach(f => setFileScanStatus(f.id, 'done'));
               refreshLabel();
             } catch (err1) {
@@ -5539,7 +5589,7 @@ ${CLASS_ICON_PROMPT_GUIDE}
             }
           };
 
-          const CONCURRENCY = 2;
+          const CONCURRENCY = isSequential ? 1 : 2;
           for (let i = 0; i < chunks.length; i += CONCURRENCY) {
             if (activeAnalyzeRun.cancelled) break;
             if (abortRemainingOnQuota && doneCount === 0) {
@@ -5587,6 +5637,7 @@ ${CLASS_ICON_PROMPT_GUIDE}
         }
 
         uiState.scan.parsedRows = normalizeScannedItems(allItems);
+        uiState.scan.jsonInput = serializeParsedRowsToJson(uiState.scan.parsedRows);
         uiState.scan.excludedDeleteIds = [];
         const modelTag = usedModel ? ` · ${usedModel}` : '';
         if (failedNames.length > 0) {
