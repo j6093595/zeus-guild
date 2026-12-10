@@ -608,6 +608,94 @@
       }
     }
 
+    function computeGuildMvps(scopedRows) {
+      const attendList = scopedRows
+        .filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null)
+        .sort((a, b) => (b.st.score - a.st.score) || (b.st.present - a.st.present) || (b.st.presentStreak - a.st.presentStreak) || (b.m.power - a.m.power));
+
+      const rateList = scopedRows
+        .filter(x => x.gw.hasData && x.gw.diff > 0)
+        .sort((a, b) => (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff) || (b.m.power - a.m.power));
+
+      const curSorted = [...scopedRows].filter(x => x.m.power > 0).sort((a, b) => b.m.power - a.m.power);
+      const prevSorted = [...scopedRows]
+        .filter(x => (x.gw.hasData ? x.gw.basePower : x.m.power) > 0)
+        .sort((a, b) => (b.gw.hasData ? b.gw.basePower : b.m.power) - (a.gw.hasData ? a.gw.basePower : a.m.power));
+      const curRankMap = new Map(curSorted.map((x, idx) => [x.m.id, idx + 1]));
+      const prevRankMap = new Map(prevSorted.map((x, idx) => [x.m.id, idx + 1]));
+      const rankJumpList = scopedRows
+        .filter(x => x.gw.hasData && x.gw.diff > 0 && curRankMap.has(x.m.id) && prevRankMap.has(x.m.id))
+        .map(x => {
+          const curRank = curRankMap.get(x.m.id);
+          const prevRank = prevRankMap.get(x.m.id);
+          return { ...x, curRank, prevRank, rankDelta: prevRank - curRank };
+        })
+        .filter(x => x.rankDelta > 0)
+        .sort((a, b) => (b.rankDelta - a.rankDelta) || (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff) || (b.m.power - a.m.power));
+
+      const allrounderPool = scopedRows.filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null && x.gw.hasData && x.gw.diff > 0);
+      const maxAllRate = allrounderPool.reduce((mx, x) => Math.max(mx, x.gw.rate), 0);
+      const allrounderList = allrounderPool
+        .map(x => {
+          const normRate = maxAllRate > 0 ? (x.gw.rate / maxAllRate) * 100 : 0;
+          const comboScore = Math.round((x.st.score * 0.5) + (normRate * 0.5));
+          return { ...x, comboScore };
+        })
+        .sort((a, b) => (b.comboScore - a.comboScore) || (b.st.score - a.st.score) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power));
+
+      const steadyList = scopedRows
+        .map(x => {
+          ensureMemberPowerHistory(x.m);
+          const hist = x.m.powerHistory || [];
+          let steadyStreak = 0;
+          for (let i = hist.length - 1; i >= 1; i--) {
+            if (Number(hist[i].power || 0) > Number(hist[i - 1].power || 0)) steadyStreak++;
+            else break;
+          }
+          const totalSteadyGain = steadyStreak > 0
+            ? Number(hist[hist.length - 1].power || 0) - Number(hist[hist.length - 1 - steadyStreak].power || 0)
+            : 0;
+          return { ...x, steadyStreak, totalSteadyGain };
+        })
+        .filter(x => x.steadyStreak >= 1 && x.totalSteadyGain > 0)
+        .sort((a, b) => (b.steadyStreak - a.steadyStreak) || (b.totalSteadyGain - a.totalSteadyGain) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power));
+
+      // 원시 부문별 1위 집계 (다관왕 배지용)
+      const crownMap = new Map();
+      const registerCrown = (topItem, label) => {
+        if (!topItem) return;
+        const id = topItem.m.id;
+        if (!crownMap.has(id)) crownMap.set(id, []);
+        crownMap.get(id).push(label);
+      };
+      registerCrown(attendList[0], '개근왕');
+      registerCrown(rateList[0], '폭풍성장왕');
+      registerCrown(rankJumpList[0], '순위 도약왕');
+      registerCrown(allrounderList[0], '이주의 올라운더');
+      registerCrown(steadyList[0], '꾸준성장왕');
+
+      // 1인 1관왕 규칙: 앞 부문 선정자는 제외하고 차순위 배정
+      const usedIds = new Set();
+      const pickUnique = (list) => {
+        const picked = list.find(x => !usedIds.has(x.m.id)) || null;
+        if (!picked) return null;
+        usedIds.add(picked.m.id);
+        const titles = crownMap.get(picked.m.id) || [];
+        return { ...picked, crowns: titles.length, crownTitles: titles };
+      };
+
+      const attend = pickUnique(attendList);
+      const attendTies = attend
+        ? attendList.filter(x => x.st.score === attend.st.score && x.st.present === attend.st.present && x.st.total === attend.st.total).length - 1
+        : 0;
+      const rate = pickUnique(rateList);
+      const rankJump = pickUnique(rankJumpList);
+      const allrounder = pickUnique(allrounderList);
+      const steady = pickUnique(steadyList);
+
+      return { attend, attendTies, rate, rankJump, allrounder, steady };
+    }
+
     function calcPowerGrowth(member, period = 'weekly') {
       ensureMemberPowerHistory(member);
       const hist = member.powerHistory || [];
@@ -2797,62 +2885,21 @@
         `;
       };
 
-      // (B) 이주의 MVP 명예의 전당 (핵심 2대 + 신규 3대 = 5칸)
-      const mvpAttendanceList = guildScopedRows
-        .filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null)
-        .sort((a, b) => (b.st.score - a.st.score) || (b.st.present - a.st.present) || (b.st.presentStreak - a.st.presentStreak) || (b.m.power - a.m.power));
-      const mvpAttend = mvpAttendanceList[0] || null;
-      const mvpAttendTies = mvpAttend
-        ? mvpAttendanceList.filter(x => x.st.score === mvpAttend.st.score && x.st.present === mvpAttend.st.present && x.st.total === mvpAttend.st.total).length - 1
-        : 0;
+      // (B) 이주의 MVP 명예의 전당 (1인 1관왕 · 중복 수상 제외 + 다관왕 배지)
+      const {
+        attend: mvpAttend,
+        attendTies: mvpAttendTies,
+        rate: mvpRate,
+        rankJump: mvpRankJump,
+        allrounder: mvpAllrounder,
+        steady: mvpSteady
+      } = computeGuildMvps(guildScopedRows);
 
-      const mvpRate = topGrowth10[0] || null;
-
-      // 1) 순위 도약왕 (길드/스코프 내 이전 집계 대비 투력 순위 최다 상승)
-      const curSortedForRank = [...guildScopedRows].filter(x => x.m.power > 0).sort((a, b) => b.m.power - a.m.power);
-      const prevSortedForRank = [...guildScopedRows]
-        .filter(x => (x.gw.hasData ? x.gw.basePower : x.m.power) > 0)
-        .sort((a, b) => (b.gw.hasData ? b.gw.basePower : b.m.power) - (a.gw.hasData ? a.gw.basePower : a.m.power));
-      const curRankMap = new Map(curSortedForRank.map((x, idx) => [x.m.id, idx + 1]));
-      const prevRankMap = new Map(prevSortedForRank.map((x, idx) => [x.m.id, idx + 1]));
-      const mvpRankJump = growthRankPool
-        .filter(x => x.gw.diff > 0 && curRankMap.has(x.m.id) && prevRankMap.has(x.m.id))
-        .map(x => {
-          const curRank = curRankMap.get(x.m.id);
-          const prevRank = prevRankMap.get(x.m.id);
-          return { ...x, curRank, prevRank, rankDelta: prevRank - curRank };
-        })
-        .filter(x => x.rankDelta > 0)
-        .sort((a, b) => (b.rankDelta - a.rankDelta) || (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff) || (b.m.power - a.m.power))[0] || null;
-
-      // 2) 이주의 올라운더 (참여율 + 투력 성장률 균형 종합 MVP)
-      const allrounderPool = guildScopedRows.filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null && x.gw.hasData && x.gw.diff > 0);
-      const maxAllrounderRate = allrounderPool.reduce((mx, x) => Math.max(mx, x.gw.rate), 0);
-      const mvpAllrounder = allrounderPool
-        .map(x => {
-          const normRate = maxAllrounderRate > 0 ? (x.gw.rate / maxAllrounderRate) * 100 : 0;
-          const comboScore = Math.round((x.st.score * 0.5) + (normRate * 0.5));
-          return { ...x, comboScore };
-        })
-        .sort((a, b) => (b.comboScore - a.comboScore) || (b.st.score - a.st.score) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power))[0] || null;
-
-      // 3) 꾸준성장왕 (최근 스냅샷 기준 연속 투력 상승 최다)
-      const mvpSteady = guildScopedRows
-        .map(x => {
-          ensureMemberPowerHistory(x.m);
-          const hist = x.m.powerHistory || [];
-          let steadyStreak = 0;
-          for (let i = hist.length - 1; i >= 1; i--) {
-            if (Number(hist[i].power || 0) > Number(hist[i - 1].power || 0)) steadyStreak++;
-            else break;
-          }
-          const totalSteadyGain = steadyStreak > 0
-            ? Number(hist[hist.length - 1].power || 0) - Number(hist[hist.length - 1 - steadyStreak].power || 0)
-            : 0;
-          return { ...x, steadyStreak, totalSteadyGain };
-        })
-        .filter(x => x.steadyStreak >= 1 && x.totalSteadyGain > 0)
-        .sort((a, b) => (b.steadyStreak - a.steadyStreak) || (b.totalSteadyGain - a.totalSteadyGain) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power))[0] || null;
+      const renderCrownBadge = (item) => {
+        if (!item || (item.crowns || 0) < 2) return '';
+        const tip = escapeHtml((item.crownTitles || []).join(' · ') + ' 동시 1위');
+        return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-zeus-gold/20 border border-zeus-gold/45 text-[10px] font-extrabold text-zeus-goldLight whitespace-nowrap" title="${tip}">🏆 ${item.crowns}관왕</span>`;
+      };
 
       const mvpPodiumHtml = `
         <div class="rounded-2xl bg-gradient-to-b from-zeus-card to-zeus-bg/90 border border-zeus-gold/30 p-4 space-y-3">
@@ -2891,6 +2938,7 @@
                         <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpAttend.m.nickname)}</span>
                         ${renderClassBadge(mvpAttend.m.jobClass, true)}
                         ${renderStreakBadge(mvpAttend.st.presentStreak, true)}
+                        ${renderCrownBadge(mvpAttend)}
                       </div>
                       <div class="text-[11px] text-slate-400 mt-0.5 break-keep">${mvpAttend.st.present}/${mvpAttend.st.total}회 참여${mvpAttendTies > 0 ? ` · 동률 +${mvpAttendTies}명` : ''}</div>
                     ` : `<div class="text-xs text-slate-500 mt-1">참여 기록 대기 중</div>`}
@@ -2915,6 +2963,7 @@
                       <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpRate.m.nickname)}</span>
                         ${renderClassBadge(mvpRate.m.jobClass, true)}
+                        ${renderCrownBadge(mvpRate)}
                       </div>
                       <div class="text-[11px] text-slate-400 mt-0.5 font-mono break-keep">+${formatNumber(mvpRate.gw.diff)} · 현재 ${formatNumber(mvpRate.m.power)}</div>
                     ` : `<div class="text-xs text-slate-500 mt-1">기록 2건↑ 누적 대기</div>`}
@@ -2941,6 +2990,7 @@
                       <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpRankJump.m.nickname)}</span>
                         ${renderClassBadge(mvpRankJump.m.jobClass, true)}
+                        ${renderCrownBadge(mvpRankJump)}
                       </div>
                       <div class="text-[11px] text-slate-400 mt-0.5 font-mono whitespace-nowrap">${mvpRankJump.prevRank}위 → ${mvpRankJump.curRank}위 (+${formatNumber(mvpRankJump.gw.diff)})</div>
                     ` : `<div class="text-xs text-slate-500 mt-1">순위 변동 데이터 대기</div>`}
@@ -2965,6 +3015,7 @@
                       <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpAllrounder.m.nickname)}</span>
                         ${renderClassBadge(mvpAllrounder.m.jobClass, true)}
+                        ${renderCrownBadge(mvpAllrounder)}
                       </div>
                       <div class="text-[11px] text-slate-400 mt-0.5 font-mono whitespace-nowrap">참여 ${mvpAllrounder.st.score}점 · +${mvpAllrounder.gw.rate.toFixed(2)}%</div>
                     ` : `<div class="text-xs text-slate-500 mt-1">참여·성장 기록 대기</div>`}
@@ -2989,6 +3040,7 @@
                       <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpSteady.m.nickname)}</span>
                         ${renderClassBadge(mvpSteady.m.jobClass, true)}
+                        ${renderCrownBadge(mvpSteady)}
                       </div>
                       <div class="text-[11px] text-slate-400 mt-0.5 font-mono whitespace-nowrap">누적 +${formatNumber(mvpSteady.totalSteadyGain)} · ${formatNumber(mvpSteady.m.power)}</div>
                     ` : `<div class="text-xs text-slate-500 mt-1">연속 상승 기록 대기</div>`}
@@ -6422,62 +6474,26 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         .map(m => ({ m, st: calcMemberStats(m.id), gw: calcPowerGrowth(m, period) }));
 
       if (sh.includeMvp) {
-        const attendMvp = scopedRows
-          .filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null)
-          .sort((a, b) => (b.st.score - a.st.score) || (b.st.present - a.st.present) || (b.st.presentStreak - a.st.presentStreak) || (b.m.power - a.m.power))[0];
-        const rateMvp = scopedRows
-          .filter(x => x.gw.hasData && x.gw.diff > 0)
-          .sort((a, b) => (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff) || (b.m.power - a.m.power))[0];
-        const curRankShare = [...scopedRows].filter(x => x.m.power > 0).sort((a, b) => b.m.power - a.m.power);
-        const prevRankShare = [...scopedRows]
-          .filter(x => (x.gw.hasData ? x.gw.basePower : x.m.power) > 0)
-          .sort((a, b) => (b.gw.hasData ? b.gw.basePower : b.m.power) - (a.gw.hasData ? a.gw.basePower : a.m.power));
-        const curRankShareMap = new Map(curRankShare.map((x, idx) => [x.m.id, idx + 1]));
-        const prevRankShareMap = new Map(prevRankShare.map((x, idx) => [x.m.id, idx + 1]));
-        const rankJumpMvp = scopedRows
-          .filter(x => x.gw.hasData && x.gw.diff > 0 && curRankShareMap.has(x.m.id) && prevRankShareMap.has(x.m.id))
-          .map(x => ({ ...x, curRank: curRankShareMap.get(x.m.id), prevRank: prevRankShareMap.get(x.m.id), rankDelta: prevRankShareMap.get(x.m.id) - curRankShareMap.get(x.m.id) }))
-          .filter(x => x.rankDelta > 0)
-          .sort((a, b) => (b.rankDelta - a.rankDelta) || (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff))[0];
-
-        const allrounderSharePool = scopedRows.filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null && x.gw.hasData && x.gw.diff > 0);
-        const maxAllShareRate = allrounderSharePool.reduce((mx, x) => Math.max(mx, x.gw.rate), 0);
-        const allrounderMvp = allrounderSharePool
-          .map(x => ({ ...x, comboScore: Math.round((x.st.score * 0.5) + ((maxAllShareRate > 0 ? (x.gw.rate / maxAllShareRate) * 100 : 0) * 0.5)) }))
-          .sort((a, b) => (b.comboScore - a.comboScore) || (b.st.score - a.st.score) || (b.gw.rate - a.gw.rate))[0];
-
-        const steadyMvp = scopedRows
-          .map(x => {
-            ensureMemberPowerHistory(x.m);
-            const hist = x.m.powerHistory || [];
-            let steadyStreak = 0;
-            for (let i = hist.length - 1; i >= 1; i--) {
-              if (Number(hist[i].power || 0) > Number(hist[i - 1].power || 0)) steadyStreak++;
-              else break;
-            }
-            const totalSteadyGain = steadyStreak > 0 ? Number(hist[hist.length - 1].power || 0) - Number(hist[hist.length - 1 - steadyStreak].power || 0) : 0;
-            return { ...x, steadyStreak, totalSteadyGain };
-          })
-          .filter(x => x.steadyStreak >= 1 && x.totalSteadyGain > 0)
-          .sort((a, b) => (b.steadyStreak - a.steadyStreak) || (b.totalSteadyGain - a.totalSteadyGain) || (b.gw.rate - a.gw.rate))[0];
+        const { attend: attendMvp, rate: rateMvp, rankJump: rankJumpMvp, allrounder: allrounderMvp, steady: steadyMvp } = computeGuildMvps(scopedRows);
+        const crownSuffix = (item) => (item && (item.crowns || 0) >= 2 ? ` [🏆${item.crowns}관왕]` : '');
 
         if (attendMvp || rateMvp || rankJumpMvp || allrounderMvp || steadyMvp) {
           lines.push('');
-          lines.push(`🏆 ${B(`${scopeLabel} MVP`)} (${periodLabel})`);
+          lines.push(`🏆 ${B(`${scopeLabel} MVP`)} (${periodLabel} · 중복 제외)`);
           if (attendMvp) {
-            lines.push(`• 개근왕: ${B(attendMvp.m.nickname)} (${attendMvp.st.score}점 · ${attendMvp.st.present}/${attendMvp.st.total}회)`);
+            lines.push(`• 개근왕: ${B(attendMvp.m.nickname)}${crownSuffix(attendMvp)} (${attendMvp.st.score}점 · ${attendMvp.st.present}/${attendMvp.st.total}회)`);
           }
           if (rateMvp) {
-            lines.push(`• 폭풍성장왕: ${B(rateMvp.m.nickname)} (+${rateMvp.gw.rate.toFixed(2)}% / +${formatNumber(rateMvp.gw.diff)})`);
+            lines.push(`• 폭풍성장왕: ${B(rateMvp.m.nickname)}${crownSuffix(rateMvp)} (+${rateMvp.gw.rate.toFixed(2)}% / +${formatNumber(rateMvp.gw.diff)})`);
           }
           if (rankJumpMvp) {
-            lines.push(`• 순위 도약왕: ${B(rankJumpMvp.m.nickname)} (+${rankJumpMvp.rankDelta}계단 · ${rankJumpMvp.prevRank}위→${rankJumpMvp.curRank}위)`);
+            lines.push(`• 순위 도약왕: ${B(rankJumpMvp.m.nickname)}${crownSuffix(rankJumpMvp)} (+${rankJumpMvp.rankDelta}계단 · ${rankJumpMvp.prevRank}위→${rankJumpMvp.curRank}위)`);
           }
           if (allrounderMvp) {
-            lines.push(`• 이주의 올라운더: ${B(allrounderMvp.m.nickname)} (${allrounderMvp.comboScore}점 · 참여 ${allrounderMvp.st.score}점/+${allrounderMvp.gw.rate.toFixed(2)}%)`);
+            lines.push(`• 이주의 올라운더: ${B(allrounderMvp.m.nickname)}${crownSuffix(allrounderMvp)} (${allrounderMvp.comboScore}점 · 참여 ${allrounderMvp.st.score}점/+${allrounderMvp.gw.rate.toFixed(2)}%)`);
           }
           if (steadyMvp) {
-            lines.push(`• 꾸준성장왕: ${B(steadyMvp.m.nickname)} (${steadyMvp.steadyStreak}연속↑ · 누적 +${formatNumber(steadyMvp.totalSteadyGain)})`);
+            lines.push(`• 꾸준성장왕: ${B(steadyMvp.m.nickname)}${crownSuffix(steadyMvp)} (${steadyMvp.steadyStreak}연속↑ · 누적 +${formatNumber(steadyMvp.totalSteadyGain)})`);
           }
         }
       }
