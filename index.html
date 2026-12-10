@@ -2665,6 +2665,24 @@
       if (pinnedMember) {
         const mySt = calcMemberStats(pinnedMember.id);
         const myGw = calcPowerGrowth(pinnedMember, period);
+        const allPowerSorted = [...appState.members].sort((a, b) => b.power - a.power);
+        const guildPowerSorted = allPowerSorted.filter(m => m.guild === pinnedMember.guild);
+        const overallPowerRank = allPowerSorted.findIndex(m => m.id === pinnedMember.id) + 1;
+        const guildPowerRank = guildPowerSorted.findIndex(m => m.id === pinnedMember.id) + 1;
+        const myTargetCut = Math.max(10000, Number(safeLsGet('zeus_my_target_cut', '') || 65000));
+        const cutDiff = pinnedMember.power - myTargetCut;
+        const cutPct = Math.min(100, Math.max(0, Math.round((pinnedMember.power / myTargetCut) * 100)));
+        const periodDays = period === 'monthly' ? 30 : 7;
+        let cutEtaText = '';
+        if (cutDiff >= 0) {
+          cutEtaText = `✅ 목표 달성 (+${formatNumber(cutDiff)} 여유)`;
+        } else if (myGw.hasData && myGw.diff > 0) {
+          const dailyGain = myGw.diff / periodDays;
+          const estDays = Math.max(1, Math.ceil(Math.abs(cutDiff) / dailyGain));
+          cutEtaText = `-${formatNumber(Math.abs(cutDiff))} 남음 · 현재 속도 약 ${estDays}일 후 달성 예상`;
+        } else {
+          cutEtaText = `-${formatNumber(Math.abs(cutDiff))} 남음`;
+        }
         const activeRound = getActiveSkillRound();
         let skillRankText = '';
         let skillSubText = '';
@@ -2706,18 +2724,30 @@
                   <span class="text-[11px] text-slate-400">${escapeHtml(pinnedMember.guild)} · ${escapeHtml(pinnedMember.role)}</span>
                   ${renderStreakBadge(mySt.presentStreak, false)}
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-5 mt-2 text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 mt-2 text-xs">
                   <div>
                     <div class="text-[10px] text-slate-400">참여 등급 / 점수</div>
                     <div class="font-bold text-white mt-0.5">${mySt.score === null ? '미집계' : `${mySt.gradeLabel} · ${mySt.score}점`} <span class="text-[10px] text-slate-400 font-normal">(${mySt.present}/${mySt.total}${mySt.excused > 0 ? ` · <span class="text-sky-300">사전불참 ${mySt.excused} 포함</span>` : ''})</span></div>
                   </div>
                   <button type="button" onclick="openPowerTrendModal('${pinnedMember.id}')" class="text-left group">
-                    <div class="text-[10px] text-slate-400">성장도 (${period === 'monthly' ? '월간' : '주간'})</div>
+                    <div class="text-[10px] text-slate-400">성장도 · 순위 (${escapeHtml(pinnedMember.guild)} ${guildPowerRank}위 / 전체 ${overallPowerRank}위)</div>
                     <div class="font-mono font-bold text-zeus-goldLight group-hover:underline mt-0.5">
                       ${formatNumber(pinnedMember.power)}
-                      ${myGw.hasData ? `<span class="text-[10px] ${myGw.diff > 0 ? 'text-emerald-400' : myGw.diff < 0 ? 'text-rose-400' : 'text-slate-400'}">(${myGw.diff > 0 ? '+' : ''}${myGw.rate}%)</span>` : ''}
+                      ${myGw.hasData ? `<span class="text-[10px] ${myGw.diff > 0 ? 'text-emerald-400' : myGw.diff < 0 ? 'text-rose-400' : 'text-slate-400'}">(${myGw.diff > 0 ? '+' : ''}${formatNumber(myGw.diff)} / ${myGw.diff > 0 ? '+' : ''}${myGw.rate}%)</span>` : ''}
                     </div>
                   </button>
+                  <div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+                      <span>목표 컷</span>
+                      <select onchange="setMyTargetCut(this.value)" class="px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border text-[10px] font-bold text-zeus-goldLight">
+                        ${[60000, 62000, 65000, 70000, 80000, 100000].map(v => `<option value="${v}" ${myTargetCut === v ? 'selected' : ''}>${(v / 10000).toFixed(v % 10000 === 0 ? 0 : 1)}만</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="text-[11px] font-bold ${cutDiff >= 0 ? 'text-emerald-300' : 'text-amber-300'} mt-0.5">${cutEtaText}</div>
+                    <div class="w-full h-1.5 rounded-full bg-zeus-bg overflow-hidden mt-1">
+                      <div class="h-full ${cutDiff >= 0 ? 'bg-emerald-400' : 'bg-zeus-gold'}" style="width:${cutPct}%"></div>
+                    </div>
+                  </div>
                   <div class="col-span-2 sm:col-span-1 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/10">
                     <div class="text-[10px] text-slate-400">스킬 분배 순번</div>
                     <div class="font-bold text-emerald-300 mt-0.5">${escapeHtml(skillRankText)} <span class="text-[11px] text-slate-300 font-normal ml-1">${escapeHtml(skillSubText)}</span></div>
@@ -4499,7 +4529,7 @@
                   <div class="flex flex-wrap items-center gap-2">
                     <label for="scan-model-select" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">🤖 AI 모델</label>
                     <select id="scan-model-select" onchange="setScanSelectedModel(this.value)" ${s.analyzing ? 'disabled' : ''} class="min-w-[205px] max-w-[270px] px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-slate-100 font-medium focus:outline-none focus:border-zeus-gold">
-                      <option value="auto" ${curModel === 'auto' ? 'selected' : ''}>자동 선택 (2.5 Flash 우선)</option>
+                      <option value="auto" ${curModel === 'auto' ? 'selected' : ''}>자동 선택 (2.5 Flash-Lite 초고속 우선)</option>
                       <optgroup label="기본 추천 모델">
                         ${presetModels.map(m => `<option value="${escapeHtml(m)}" ${curModel === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
                       </optgroup>
@@ -5002,7 +5032,7 @@
           throw err;
         }
         const json = await res.json();
-        const excludePattern = /(embedding|tts|audio|imagen|veo|aqa|robotics|computer-use|deep-research|learnlm|nano|gemma)/i;
+        const excludePattern = /(embedding|tts|audio|imagen|image|omni|veo|aqa|robotics|computer-use|deep-research|learnlm|nano|gemma)/i;
         const models = (json.models || [])
           .filter(m =>
             (m.supportedGenerationMethods || []).includes('generateContent') &&
@@ -5249,17 +5279,15 @@
     }
 
     async function callGeminiVisionWithFallback(apiKey, promptText, files, opts = {}) {
-      const { fastMode = true, preferredModel = '', strictModel = false, timeoutMs = 0 } = opts;
-      const reqTimeout = timeoutMs || (fastMode && files.length <= 2 ? 35000 : Math.min(95000, 35000 + files.length * 10000));
+      const { fastMode = true, preferredModel = '', strictModel = false, timeoutMs = 0, onModelTry = null } = opts;
+      const reqTimeout = timeoutMs || (fastMode && files.length <= 2 ? 20000 : Math.min(48000, 20000 + files.length * 5000));
       const cached = preferredModel || safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, '');
-      const baseCandidates = [
-        'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
-        'gemini-flash-latest'
-      ];
+      const baseCandidates = fastMode
+        ? ['gemini-2.5-flash-lite', 'gemini-2.5-flash']
+        : ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       const candidateModels = strictModel && cached
         ? [cached]
-        : (cached ? [cached, ...baseCandidates.filter(m => m !== cached)] : baseCandidates);
+        : (cached ? [cached, ...baseCandidates.filter(m => m !== cached)].slice(0, 2) : baseCandidates);
 
       const triedModels = new Set();
       let lastErr = '';
@@ -5312,6 +5340,9 @@
         const cleanName = String(modelName || '').replace(/^models\//, '').trim();
         if (!cleanName || triedModels.has(cleanName)) return null;
         triedModels.add(cleanName);
+        if (typeof onModelTry === 'function') {
+          try { onModelTry(cleanName); } catch (e) {}
+        }
 
         const wantsNoThink = Boolean(fastMode) && /2\.5|3\.|flash-latest/i.test(cleanName);
         let attempt = await invokeRaw(cleanName, wantsNoThink, 16384);
@@ -5345,16 +5376,17 @@
         if (result) return result;
       }
 
-      if (!strictModel && !activeAnalyzeRun.cancelled) {
+      // 타임아웃(408)·한도초과(429)에서는 무의미한 모델 순회를 중단하고, 404일 때만 대체 모델 1개 탐색
+      if (!strictModel && !activeAnalyzeRun.cancelled && lastStatus === 404) {
         try {
           const listRes = await fetchWithTimeout(
             `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
             { method: 'GET' },
-            10000
+            8000
           );
           if (listRes.ok) {
             const listJson = await listRes.json();
-            const excludePattern = /(embedding|tts|audio|imagen|veo|aqa|robotics|computer-use|thinking|deep-research|learnlm|pro)/i;
+            const excludePattern = /(embedding|tts|audio|imagen|image|omni|veo|aqa|robotics|computer-use|thinking|deep-research|learnlm|pro)/i;
             const discovered = (listJson.models || [])
               .filter(m =>
                 (m.supportedGenerationMethods || []).includes('generateContent') &&
@@ -5369,7 +5401,7 @@
                 return verB - verA;
               });
 
-            for (const modelName of discovered.slice(0, 3)) {
+            for (const modelName of discovered.slice(0, 1)) {
               const result = await tryInvokeModel(modelName);
               if (result) return result;
             }
@@ -5488,14 +5520,16 @@ ${CLASS_ICON_PROMPT_GUIDE}
       const startedAt = Date.now();
       let doneCount = 0;
       let liveRowCount = 0;
+      let currentTryingModel = '';
       let phaseLabel = '이미지 경량화 중...';
       const elapsedSec = () => ((Date.now() - startedAt) / 1000).toFixed(1);
       const refreshLabel = () => {
         const rowPart = liveRowCount > 0 ? ` · ${liveRowCount}명 추출` : '';
+        const modelPart = currentTryingModel ? ` [${currentTryingModel}]` : '';
         if (doneCount > 0 || phaseLabel.includes('순차') || phaseLabel.includes('병렬') || phaseLabel.includes('고속')) {
-          updateAnalyzeStatusLabel(`⏳ ${phaseLabel} (${doneCount}/${totalFiles}장${rowPart} · ${elapsedSec()}초)`);
+          updateAnalyzeStatusLabel(`⏳ ${phaseLabel}${modelPart} (${doneCount}/${totalFiles}장${rowPart} · ${elapsedSec()}초)`);
         } else {
-          updateAnalyzeStatusLabel(`⏳ ${phaseLabel} (${elapsedSec()}초)`);
+          updateAnalyzeStatusLabel(`⏳ ${phaseLabel}${modelPart} (${elapsedSec()}초)`);
         }
       };
       refreshLabel();
@@ -5529,13 +5563,14 @@ ${CLASS_ICON_PROMPT_GUIDE}
           const runChunk = async chunkFiles => {
             if (activeAnalyzeRun.cancelled) return;
             chunkFiles.forEach(f => setFileScanStatus(f.id, 'running'));
-            const baseTimeout = chunkFiles.length > 1 ? 42000 : 35000;
+            const baseTimeout = chunkFiles.length > 1 ? 22000 : 18000;
             try {
               const res = await callGeminiVisionWithFallback(apiKey, prompt, chunkFiles, {
                 fastMode: true,
                 preferredModel: activeModel,
                 strictModel: Boolean(pinnedModel || activeModel),
-                timeoutMs: baseTimeout
+                timeoutMs: baseTimeout,
+                onModelTry: m => { currentTryingModel = m; refreshLabel(); }
               });
               if (!pinnedModel) activeModel = res.model || activeModel;
               usedModel = res.model || usedModel;
@@ -5561,11 +5596,13 @@ ${CLASS_ICON_PROMPT_GUIDE}
                 await new Promise(r => setTimeout(r, 3500));
               }
               try {
+                const fallbackRetryModel = pinnedModel || (currentTryingModel === 'gemini-2.5-flash-lite' ? 'gemini-2.5-flash' : 'gemini-2.5-flash-lite');
                 const res2 = await callGeminiVisionWithFallback(apiKey, prompt, chunkFiles, {
                   fastMode: true,
-                  preferredModel: pinnedModel || '',
-                  strictModel: Boolean(pinnedModel),
-                  timeoutMs: baseTimeout + 12000
+                  preferredModel: fallbackRetryModel,
+                  strictModel: true,
+                  timeoutMs: 22000,
+                  onModelTry: m => { currentTryingModel = m; refreshLabel(); }
                 });
                 if (!pinnedModel) activeModel = res2.model || activeModel;
                 usedModel = res2.model || usedModel;
@@ -5610,7 +5647,8 @@ ${CLASS_ICON_PROMPT_GUIDE}
           const res = await callGeminiVisionWithFallback(apiKey, prompt, optimizedFiles, {
             fastMode,
             preferredModel: pinnedModel || '',
-            strictModel: Boolean(pinnedModel)
+            strictModel: Boolean(pinnedModel),
+            onModelTry: m => { currentTryingModel = m; refreshLabel(); }
           });
           usedModel = res.model;
           const rows = parseVisionJsonArray(res.text);
@@ -8448,11 +8486,15 @@ ${eList.map(m => m.nickname).join(', ')}`,
       container.innerHTML = `
         <!-- Quick Section Jump Bar -->
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="scrollToGuideElement('guide-checklist')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-emerald-500/40 text-xs font-bold text-emerald-300 transition">✅ 일일·주간 숙제</button>
           <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📅 주간 시간표</button>
           <button type="button" onclick="scrollToGuideElement('guide-absence')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📩 사전 불참 신청 (${upcomingCount})</button>
           <button type="button" onclick="scrollToGuideElement('guide-links')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">🔗 유용한 외부 링크 (${allLinks.length})</button>
           <button type="button" onclick="scrollToGuideElement('guide-charter')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight transition">📜 공식 회칙 및 운영 규정</button>
         </div>
+
+        <!-- 0. 제우스 일일 · 주간 숙제 체크리스트 (오전 5시 자동 리셋) -->
+        ${renderZeusChecklistCardHtml()}
 
         <!-- 1. 주간 공식 길드 콘텐츠 시간표 -->
         <div id="guide-schedule" class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
@@ -9616,6 +9658,184 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
           <div class="grid grid-cols-1 ${e.activeCircuit === 'ALL' ? '2xl:grid-cols-2' : ''} gap-4">
             ${visibleCircuits.map(circuit => renderEtherionCircuitSvgCard(circuit, plan.circuits[circuit.id])).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+
+    // =========================================================================
+    // 14. MY CHARACTER TARGET CUT & ZEUS DAILY/WEEKLY CHECKLIST (05:00 KST)
+    // =========================================================================
+    const ZEUS_DAILY_TASKS = [
+      { id: 'd_orichalcum', label: '오리하르콘 광산 (일일 25개)', desc: '컬렉션 핵심 재료 · 매일 05시 초기화' },
+      { id: 'd_python', label: '피톤의 황금 은신처', desc: '골드 및 성장 재화 수급' },
+      { id: 'd_free_summon', label: '캐시상점 무료 소환 (의상·탈것 10회)', desc: '매일 공짜 10회 소환 챙기기' },
+      { id: 'd_oracle', label: '신탁 퀘스트 완료', desc: '교단 공헌·경험치 수급' },
+      { id: 'd_guild', label: '길드 출석 · 기부 · 공물', desc: '공헌도 및 길드 상점 재화' },
+      { id: 'd_disaster', label: '재앙의 물결 참여', desc: '재앙 코인 수급 (적정 지역 확인)' }
+    ];
+
+    const ZEUS_WEEKLY_TASKS = [
+      { id: 'w_tartaros', label: '타르타로스 주간 던전', desc: '매주 수요일 05시 초기화' },
+      { id: 'w_shop', label: '교단 / 재앙 코인 주간 상점 구매', desc: '축성 조각·신석·비법서 조각 등' },
+      { id: 'w_guild_content', label: '길드레이드 · 성물방어전 · 아카디아 제전', desc: '주간 길드 핵심 콘텐츠 참여' }
+    ];
+
+    function setMyTargetCut(val) {
+      const n = Math.max(10000, parseInt(val, 10) || 65000);
+      safeLsSet('zeus_my_target_cut', String(n));
+      renderOverviewTab();
+    }
+
+    function getKstNowDate() {
+      const now = new Date();
+      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      return new Date(utcMs + 9 * 3600000);
+    }
+
+    function getZeusDailyResetKey() {
+      const kst = getKstNowDate();
+      const shifted = new Date(kst.getTime() - 5 * 3600000);
+      const y = shifted.getFullYear();
+      const m = String(shifted.getMonth() + 1).padStart(2, '0');
+      const d = String(shifted.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getZeusWeeklyResetKey() {
+      // 매주 수요일 오전 5시(KST) 기준 주간 키
+      const kst = getKstNowDate();
+      const shifted = new Date(kst.getTime() - 5 * 3600000);
+      const dow = shifted.getDay(); // 0=일..3=수..6=토
+      const diffToWed = (dow - 3 + 7) % 7;
+      const wed = new Date(shifted.getTime() - diffToWed * 86400000);
+      const y = wed.getFullYear();
+      const m = String(wed.getMonth() + 1).padStart(2, '0');
+      const d = String(wed.getDate()).padStart(2, '0');
+      return `W-${y}-${m}-${d}`;
+    }
+
+    function getNextDailyResetCountdownText() {
+      const kst = getKstNowDate();
+      const next = new Date(kst.getTime());
+      next.setHours(5, 0, 0, 0);
+      if (kst.getHours() >= 5) next.setDate(next.getDate() + 1);
+      const diffMin = Math.max(1, Math.floor((next.getTime() - kst.getTime()) / 60000));
+      const h = Math.floor(diffMin / 60);
+      const m = diffMin % 60;
+      return `${h}시간 ${m}분 후 초기화`;
+    }
+
+    function loadZeusChecklistState() {
+      const dKey = getZeusDailyResetKey();
+      const wKey = getZeusWeeklyResetKey();
+      try {
+        const raw = safeLsGet('zeus_checklist_v1', '');
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          dailyKey: dKey,
+          weeklyKey: wKey,
+          daily: parsed.dailyKey === dKey && parsed.daily ? parsed.daily : {},
+          weekly: parsed.weeklyKey === wKey && parsed.weekly ? parsed.weekly : {}
+        };
+      } catch (e) {
+        return { dailyKey: dKey, weeklyKey: wKey, daily: {}, weekly: {} };
+      }
+    }
+
+    function toggleZeusChecklistTask(scope, taskId) {
+      const st = loadZeusChecklistState();
+      const bucket = scope === 'weekly' ? st.weekly : st.daily;
+      bucket[taskId] = !bucket[taskId];
+      safeLsSet('zeus_checklist_v1', JSON.stringify(st));
+      renderGuideTab();
+    }
+
+    function resetZeusChecklistScope(scope) {
+      const st = loadZeusChecklistState();
+      if (scope === 'weekly') st.weekly = {};
+      else st.daily = {};
+      safeLsSet('zeus_checklist_v1', JSON.stringify(st));
+      renderGuideTab();
+    }
+
+    function renderZeusChecklistCardHtml() {
+      const st = loadZeusChecklistState();
+      const dailyDone = ZEUS_DAILY_TASKS.filter(t => st.daily[t.id]).length;
+      const weeklyDone = ZEUS_WEEKLY_TASKS.filter(t => st.weekly[t.id]).length;
+      const dailyPct = Math.round((dailyDone / ZEUS_DAILY_TASKS.length) * 100);
+      const weeklyPct = Math.round((weeklyDone / ZEUS_WEEKLY_TASKS.length) * 100);
+      const countdown = getNextDailyResetCountdownText();
+
+      return `
+        <div id="guide-checklist" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="check-square" class="w-5 h-5 text-emerald-400"></i> 내 일일 · 주간 숙제 체크리스트
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">본인 기기에 자동 저장되며, 일일은 매일 05시 · 주간은 수요일 05시(KST)에 자동 초기화됩니다.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-[11px] font-mono text-emerald-300 self-start sm:self-auto">⏰ ${countdown}</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- 일일 숙제 -->
+            <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-white">☀️ 일일 숙제</span>
+                  <span class="text-[11px] font-mono font-bold ${dailyDone === ZEUS_DAILY_TASKS.length ? 'text-emerald-300' : 'text-zeus-goldLight'}">${dailyDone}/${ZEUS_DAILY_TASKS.length}</span>
+                </div>
+                ${dailyDone > 0 ? `<button type="button" onclick="resetZeusChecklistScope('daily')" class="text-[11px] text-slate-500 hover:text-slate-300">초기화</button>` : ''}
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-zeus-card overflow-hidden">
+                <div class="h-full ${dailyDone === ZEUS_DAILY_TASKS.length ? 'bg-emerald-400' : 'bg-zeus-gold'}" style="width:${dailyPct}%"></div>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                ${ZEUS_DAILY_TASKS.map(t => {
+                  const checked = Boolean(st.daily[t.id]);
+                  return `
+                    <label class="flex items-start gap-2.5 p-2 rounded-lg border cursor-pointer transition ${checked ? 'bg-emerald-950/25 border-emerald-500/35' : 'bg-zeus-card/60 border-zeus-border/70 hover:border-slate-500'}">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleZeusChecklistTask('daily', '${t.id}')" class="mt-0.5 w-4 h-4 accent-emerald-500 shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold ${checked ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(t.label)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(t.desc)}</div>
+                      </div>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 주간 숙제 -->
+            <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-white">📆 주간 숙제 (수요일 05시 리셋)</span>
+                  <span class="text-[11px] font-mono font-bold ${weeklyDone === ZEUS_WEEKLY_TASKS.length ? 'text-emerald-300' : 'text-indigo-300'}">${weeklyDone}/${ZEUS_WEEKLY_TASKS.length}</span>
+                </div>
+                ${weeklyDone > 0 ? `<button type="button" onclick="resetZeusChecklistScope('weekly')" class="text-[11px] text-slate-500 hover:text-slate-300">초기화</button>` : ''}
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-zeus-card overflow-hidden">
+                <div class="h-full ${weeklyDone === ZEUS_WEEKLY_TASKS.length ? 'bg-emerald-400' : 'bg-indigo-400'}" style="width:${weeklyPct}%"></div>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                ${ZEUS_WEEKLY_TASKS.map(t => {
+                  const checked = Boolean(st.weekly[t.id]);
+                  return `
+                    <label class="flex items-start gap-2.5 p-2 rounded-lg border cursor-pointer transition ${checked ? 'bg-emerald-950/25 border-emerald-500/35' : 'bg-zeus-card/60 border-zeus-border/70 hover:border-slate-500'}">
+                      <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleZeusChecklistTask('weekly', '${t.id}')" class="mt-0.5 w-4 h-4 accent-emerald-500 shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold ${checked ? 'text-slate-400 line-through' : 'text-white'}">${escapeHtml(t.label)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHtml(t.desc)}</div>
+                      </div>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
           </div>
         </div>
       `;
