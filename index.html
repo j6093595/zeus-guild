@@ -2740,7 +2740,7 @@
                     <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
                       <span>목표 컷</span>
                       <select onchange="setMyTargetCut(this.value)" class="px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border text-[10px] font-bold text-zeus-goldLight">
-                        ${[60000, 62000, 65000, 70000, 80000, 100000].map(v => `<option value="${v}" ${myTargetCut === v ? 'selected' : ''}>${(v / 10000).toFixed(v % 10000 === 0 ? 0 : 1)}만</option>`).join('')}
+                        ${[60000, 62000, 65000, 70000, 80000, 90000, 100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 190000, 200000].map(v => `<option value="${v}" ${myTargetCut === v ? 'selected' : ''}>${(v / 10000).toFixed(v % 10000 === 0 ? 0 : 1)}만</option>`).join('')}
                       </select>
                     </div>
                     <div class="text-[11px] font-bold ${cutDiff >= 0 ? 'text-emerald-300' : 'text-amber-300'} mt-0.5">${cutEtaText}</div>
@@ -2797,7 +2797,7 @@
         `;
       };
 
-      // (B) 이주의 MVP 명예의 전당 (3칸 포디움)
+      // (B) 이주의 MVP 명예의 전당 (핵심 2대 + 신규 3대 = 5칸)
       const mvpAttendanceList = guildScopedRows
         .filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null)
         .sort((a, b) => (b.st.score - a.st.score) || (b.st.present - a.st.present) || (b.st.presentStreak - a.st.presentStreak) || (b.m.power - a.m.power));
@@ -2807,10 +2807,52 @@
         : 0;
 
       const mvpRate = topGrowth10[0] || null;
-      const mvpDiffList = growthRankPool
-        .filter(x => x.gw.diff > 0)
-        .sort((a, b) => (b.gw.diff - a.gw.diff) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power));
-      const mvpDiff = mvpDiffList[0] || null;
+
+      // 1) 순위 도약왕 (길드/스코프 내 이전 집계 대비 투력 순위 최다 상승)
+      const curSortedForRank = [...guildScopedRows].filter(x => x.m.power > 0).sort((a, b) => b.m.power - a.m.power);
+      const prevSortedForRank = [...guildScopedRows]
+        .filter(x => (x.gw.hasData ? x.gw.basePower : x.m.power) > 0)
+        .sort((a, b) => (b.gw.hasData ? b.gw.basePower : b.m.power) - (a.gw.hasData ? a.gw.basePower : a.m.power));
+      const curRankMap = new Map(curSortedForRank.map((x, idx) => [x.m.id, idx + 1]));
+      const prevRankMap = new Map(prevSortedForRank.map((x, idx) => [x.m.id, idx + 1]));
+      const mvpRankJump = growthRankPool
+        .filter(x => x.gw.diff > 0 && curRankMap.has(x.m.id) && prevRankMap.has(x.m.id))
+        .map(x => {
+          const curRank = curRankMap.get(x.m.id);
+          const prevRank = prevRankMap.get(x.m.id);
+          return { ...x, curRank, prevRank, rankDelta: prevRank - curRank };
+        })
+        .filter(x => x.rankDelta > 0)
+        .sort((a, b) => (b.rankDelta - a.rankDelta) || (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff) || (b.m.power - a.m.power))[0] || null;
+
+      // 2) 이주의 올라운더 (참여율 + 투력 성장률 균형 종합 MVP)
+      const allrounderPool = guildScopedRows.filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null && x.gw.hasData && x.gw.diff > 0);
+      const maxAllrounderRate = allrounderPool.reduce((mx, x) => Math.max(mx, x.gw.rate), 0);
+      const mvpAllrounder = allrounderPool
+        .map(x => {
+          const normRate = maxAllrounderRate > 0 ? (x.gw.rate / maxAllrounderRate) * 100 : 0;
+          const comboScore = Math.round((x.st.score * 0.5) + (normRate * 0.5));
+          return { ...x, comboScore };
+        })
+        .sort((a, b) => (b.comboScore - a.comboScore) || (b.st.score - a.st.score) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power))[0] || null;
+
+      // 3) 꾸준성장왕 (최근 스냅샷 기준 연속 투력 상승 최다)
+      const mvpSteady = guildScopedRows
+        .map(x => {
+          ensureMemberPowerHistory(x.m);
+          const hist = x.m.powerHistory || [];
+          let steadyStreak = 0;
+          for (let i = hist.length - 1; i >= 1; i--) {
+            if (Number(hist[i].power || 0) > Number(hist[i - 1].power || 0)) steadyStreak++;
+            else break;
+          }
+          const totalSteadyGain = steadyStreak > 0
+            ? Number(hist[hist.length - 1].power || 0) - Number(hist[hist.length - 1 - steadyStreak].power || 0)
+            : 0;
+          return { ...x, steadyStreak, totalSteadyGain };
+        })
+        .filter(x => x.steadyStreak >= 1 && x.totalSteadyGain > 0)
+        .sort((a, b) => (b.steadyStreak - a.steadyStreak) || (b.totalSteadyGain - a.totalSteadyGain) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power))[0] || null;
 
       const mvpPodiumHtml = `
         <div class="rounded-2xl bg-gradient-to-b from-zeus-card to-zeus-bg/90 border border-zeus-gold/30 p-4 space-y-3">
@@ -2835,23 +2877,27 @@
               ` : ''}
             </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <!-- 개근왕 -->
             <div ${mvpAttend ? `onclick="openMemberDetailModal('${mvpAttend.m.id}')"` : ''} class="${mvpAttend ? 'cursor-pointer hover:border-zeus-gold/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-zeus-gold/15 via-zeus-elevated/60 to-zeus-bg border border-zeus-gold/35 transition flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-[11px] font-bold text-zeus-goldLight flex items-center gap-1">👑 개근왕 · 참여율 1위</div>
-                  ${mvpAttend ? `
-                    <div class="flex items-center gap-1.5 mt-1 min-w-0 flex-wrap">
-                      <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpAttend.m.nickname)}</span>
-                      ${renderClassBadge(mvpAttend.m.jobClass, true)}
-                      ${renderStreakBadge(mvpAttend.st.presentStreak, true)}
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">${mvpAttend.st.present}/${mvpAttend.st.total}회 참여${mvpAttendTies > 0 ? ` · 동률 +${mvpAttendTies}명` : ''}</div>
-                  ` : `<div class="text-xs text-slate-500 mt-1.5">참여 기록 대기 중</div>`}
+              <div>
+                <div class="text-[11px] font-bold text-zeus-goldLight flex items-center gap-1.5 break-keep whitespace-nowrap">
+                  <span>👑 개근왕</span><span class="text-slate-400 font-medium">· 참여율 1위</span>
                 </div>
-                <div class="text-right shrink-0">
-                  <div class="text-xl font-mono font-extrabold ${mvpAttend ? 'text-zeus-goldLight' : 'text-slate-600'}">${mvpAttend ? `${mvpAttend.st.score}점` : '-'}</div>
+                <div class="flex items-center justify-between gap-3 mt-1.5">
+                  <div class="min-w-0">
+                    ${mvpAttend ? `
+                      <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpAttend.m.nickname)}</span>
+                        ${renderClassBadge(mvpAttend.m.jobClass, true)}
+                        ${renderStreakBadge(mvpAttend.st.presentStreak, true)}
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5 break-keep">${mvpAttend.st.present}/${mvpAttend.st.total}회 참여${mvpAttendTies > 0 ? ` · 동률 +${mvpAttendTies}명` : ''}</div>
+                    ` : `<div class="text-xs text-slate-500 mt-1">참여 기록 대기 중</div>`}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xl font-mono font-extrabold whitespace-nowrap ${mvpAttend ? 'text-zeus-goldLight' : 'text-slate-600'}">${mvpAttend ? `${mvpAttend.st.score}점` : '-'}</div>
+                  </div>
                 </div>
               </div>
               ${renderCheerBar('attend', mvpAttend?.m)}
@@ -2859,42 +2905,100 @@
 
             <!-- 폭풍성장왕 -->
             <div ${mvpRate ? `onclick="openPowerTrendModal('${mvpRate.m.id}')"` : ''} class="${mvpRate ? 'cursor-pointer hover:border-emerald-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-emerald-500/15 via-zeus-elevated/60 to-zeus-bg border border-emerald-500/35 transition flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-[11px] font-bold text-emerald-300 flex items-center gap-1">⚡ 폭풍성장왕 · 상승률 1위</div>
-                  ${mvpRate ? `
-                    <div class="flex items-center gap-1.5 mt-1 min-w-0 flex-wrap">
-                      <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpRate.m.nickname)}</span>
-                      ${renderClassBadge(mvpRate.m.jobClass, true)}
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5 font-mono">+${formatNumber(mvpRate.gw.diff)} (현재 ${formatNumber(mvpRate.m.power)})</div>
-                  ` : `<div class="text-xs text-slate-500 mt-1.5">기록 2건↑ 누적 대기</div>`}
+              <div>
+                <div class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
+                  <span>⚡ 폭풍성장왕</span><span class="text-slate-400 font-medium">· 상승률 1위</span>
                 </div>
-                <div class="text-right shrink-0">
-                  <div class="text-xl font-mono font-extrabold ${mvpRate ? 'text-emerald-400' : 'text-slate-600'}">${mvpRate ? `+${mvpRate.gw.rate.toFixed(2)}%` : '-'}</div>
+                <div class="flex items-center justify-between gap-3 mt-1.5">
+                  <div class="min-w-0">
+                    ${mvpRate ? `
+                      <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpRate.m.nickname)}</span>
+                        ${renderClassBadge(mvpRate.m.jobClass, true)}
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5 font-mono break-keep">+${formatNumber(mvpRate.gw.diff)} · 현재 ${formatNumber(mvpRate.m.power)}</div>
+                    ` : `<div class="text-xs text-slate-500 mt-1">기록 2건↑ 누적 대기</div>`}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-xl font-mono font-extrabold whitespace-nowrap ${mvpRate ? 'text-emerald-400' : 'text-slate-600'}">${mvpRate ? `+${mvpRate.gw.rate.toFixed(2)}%` : '-'}</div>
+                  </div>
                 </div>
               </div>
               ${renderCheerBar('rate', mvpRate?.m)}
             </div>
+          </div>
 
-            <!-- 성장량왕 -->
-            <div ${mvpDiff ? `onclick="openPowerTrendModal('${mvpDiff.m.id}')"` : ''} class="${mvpDiff ? 'cursor-pointer hover:border-sky-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-sky-500/15 via-zeus-elevated/60 to-zeus-bg border border-sky-500/35 transition flex flex-col justify-between">
-              <div class="flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1">💪 성장량왕 · 투력 상승 1위</div>
-                  ${mvpDiff ? `
-                    <div class="flex items-center gap-1.5 mt-1 min-w-0 flex-wrap">
-                      <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpDiff.m.nickname)}</span>
-                      ${renderClassBadge(mvpDiff.m.jobClass, true)}
-                    </div>
-                    <div class="text-[11px] text-slate-400 mt-0.5 font-mono">+${mvpDiff.gw.rate.toFixed(2)}% (현재 ${formatNumber(mvpDiff.m.power)})</div>
-                  ` : `<div class="text-xs text-slate-500 mt-1.5">기록 2건↑ 누적 대기</div>`}
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <!-- 순위 도약왕 -->
+            <div ${mvpRankJump ? `onclick="openPowerTrendModal('${mvpRankJump.m.id}')"` : ''} class="${mvpRankJump ? 'cursor-pointer hover:border-sky-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-sky-500/15 via-zeus-elevated/60 to-zeus-bg border border-sky-500/35 transition flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
+                  <span>🚀 순위 도약왕</span><span class="text-slate-400 font-medium">· 순위 상승 1위</span>
                 </div>
-                <div class="text-right shrink-0">
-                  <div class="text-lg sm:text-xl font-mono font-extrabold ${mvpDiff ? 'text-sky-300' : 'text-slate-600'}">${mvpDiff ? `+${formatNumber(mvpDiff.gw.diff)}` : '-'}</div>
+                <div class="flex items-center justify-between gap-2 mt-1.5">
+                  <div class="min-w-0">
+                    ${mvpRankJump ? `
+                      <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpRankJump.m.nickname)}</span>
+                        ${renderClassBadge(mvpRankJump.m.jobClass, true)}
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5 font-mono whitespace-nowrap">${mvpRankJump.prevRank}위 → ${mvpRankJump.curRank}위 (+${formatNumber(mvpRankJump.gw.diff)})</div>
+                    ` : `<div class="text-xs text-slate-500 mt-1">순위 변동 데이터 대기</div>`}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-lg sm:text-xl font-mono font-extrabold whitespace-nowrap ${mvpRankJump ? 'text-sky-300' : 'text-slate-600'}">${mvpRankJump ? `+${mvpRankJump.rankDelta}계단` : '-'}</div>
+                  </div>
                 </div>
               </div>
-              ${renderCheerBar('diff', mvpDiff?.m)}
+              ${renderCheerBar('rankjump', mvpRankJump?.m)}
+            </div>
+
+            <!-- 이주의 올라운더 -->
+            <div ${mvpAllrounder ? `onclick="openMemberDetailModal('${mvpAllrounder.m.id}')"` : ''} class="${mvpAllrounder ? 'cursor-pointer hover:border-violet-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-violet-500/15 via-zeus-elevated/60 to-zeus-bg border border-violet-500/35 transition flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-violet-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
+                  <span>🌟 이주의 올라운더</span><span class="text-slate-400 font-medium">· 참여+성장</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-1.5">
+                  <div class="min-w-0">
+                    ${mvpAllrounder ? `
+                      <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpAllrounder.m.nickname)}</span>
+                        ${renderClassBadge(mvpAllrounder.m.jobClass, true)}
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5 font-mono whitespace-nowrap">참여 ${mvpAllrounder.st.score}점 · +${mvpAllrounder.gw.rate.toFixed(2)}%</div>
+                    ` : `<div class="text-xs text-slate-500 mt-1">참여·성장 기록 대기</div>`}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-lg sm:text-xl font-mono font-extrabold whitespace-nowrap ${mvpAllrounder ? 'text-violet-300' : 'text-slate-600'}">${mvpAllrounder ? `${mvpAllrounder.comboScore}점` : '-'}</div>
+                  </div>
+                </div>
+              </div>
+              ${renderCheerBar('allrounder', mvpAllrounder?.m)}
+            </div>
+
+            <!-- 꾸준성장왕 -->
+            <div ${mvpSteady ? `onclick="openPowerTrendModal('${mvpSteady.m.id}')"` : ''} class="${mvpSteady ? 'cursor-pointer hover:border-amber-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-amber-500/15 via-zeus-elevated/60 to-zeus-bg border border-amber-500/35 transition flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
+                  <span>🌱 꾸준성장왕</span><span class="text-slate-400 font-medium">· 연속 성장 1위</span>
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-1.5">
+                  <div class="min-w-0">
+                    ${mvpSteady ? `
+                      <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                        <span class="text-base font-extrabold text-white truncate">${escapeHtml(mvpSteady.m.nickname)}</span>
+                        ${renderClassBadge(mvpSteady.m.jobClass, true)}
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5 font-mono whitespace-nowrap">누적 +${formatNumber(mvpSteady.totalSteadyGain)} · ${formatNumber(mvpSteady.m.power)}</div>
+                    ` : `<div class="text-xs text-slate-500 mt-1">연속 상승 기록 대기</div>`}
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-lg sm:text-xl font-mono font-extrabold whitespace-nowrap ${mvpSteady ? 'text-amber-300' : 'text-slate-600'}">${mvpSteady ? `${mvpSteady.steadyStreak}연속↑` : '-'}</div>
+                  </div>
+                </div>
+              </div>
+              ${renderCheerBar('steady', mvpSteady?.m)}
             </div>
           </div>
         </div>
@@ -6324,11 +6428,40 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         const rateMvp = scopedRows
           .filter(x => x.gw.hasData && x.gw.diff > 0)
           .sort((a, b) => (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff) || (b.m.power - a.m.power))[0];
-        const diffMvp = scopedRows
-          .filter(x => x.gw.hasData && x.gw.diff > 0)
-          .sort((a, b) => (b.gw.diff - a.gw.diff) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power))[0];
+        const curRankShare = [...scopedRows].filter(x => x.m.power > 0).sort((a, b) => b.m.power - a.m.power);
+        const prevRankShare = [...scopedRows]
+          .filter(x => (x.gw.hasData ? x.gw.basePower : x.m.power) > 0)
+          .sort((a, b) => (b.gw.hasData ? b.gw.basePower : b.m.power) - (a.gw.hasData ? a.gw.basePower : a.m.power));
+        const curRankShareMap = new Map(curRankShare.map((x, idx) => [x.m.id, idx + 1]));
+        const prevRankShareMap = new Map(prevRankShare.map((x, idx) => [x.m.id, idx + 1]));
+        const rankJumpMvp = scopedRows
+          .filter(x => x.gw.hasData && x.gw.diff > 0 && curRankShareMap.has(x.m.id) && prevRankShareMap.has(x.m.id))
+          .map(x => ({ ...x, curRank: curRankShareMap.get(x.m.id), prevRank: prevRankShareMap.get(x.m.id), rankDelta: prevRankShareMap.get(x.m.id) - curRankShareMap.get(x.m.id) }))
+          .filter(x => x.rankDelta > 0)
+          .sort((a, b) => (b.rankDelta - a.rankDelta) || (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff))[0];
 
-        if (attendMvp || rateMvp || diffMvp) {
+        const allrounderSharePool = scopedRows.filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null && x.gw.hasData && x.gw.diff > 0);
+        const maxAllShareRate = allrounderSharePool.reduce((mx, x) => Math.max(mx, x.gw.rate), 0);
+        const allrounderMvp = allrounderSharePool
+          .map(x => ({ ...x, comboScore: Math.round((x.st.score * 0.5) + ((maxAllShareRate > 0 ? (x.gw.rate / maxAllShareRate) * 100 : 0) * 0.5)) }))
+          .sort((a, b) => (b.comboScore - a.comboScore) || (b.st.score - a.st.score) || (b.gw.rate - a.gw.rate))[0];
+
+        const steadyMvp = scopedRows
+          .map(x => {
+            ensureMemberPowerHistory(x.m);
+            const hist = x.m.powerHistory || [];
+            let steadyStreak = 0;
+            for (let i = hist.length - 1; i >= 1; i--) {
+              if (Number(hist[i].power || 0) > Number(hist[i - 1].power || 0)) steadyStreak++;
+              else break;
+            }
+            const totalSteadyGain = steadyStreak > 0 ? Number(hist[hist.length - 1].power || 0) - Number(hist[hist.length - 1 - steadyStreak].power || 0) : 0;
+            return { ...x, steadyStreak, totalSteadyGain };
+          })
+          .filter(x => x.steadyStreak >= 1 && x.totalSteadyGain > 0)
+          .sort((a, b) => (b.steadyStreak - a.steadyStreak) || (b.totalSteadyGain - a.totalSteadyGain) || (b.gw.rate - a.gw.rate))[0];
+
+        if (attendMvp || rateMvp || rankJumpMvp || allrounderMvp || steadyMvp) {
           lines.push('');
           lines.push(`🏆 ${B(`${scopeLabel} MVP`)} (${periodLabel})`);
           if (attendMvp) {
@@ -6337,8 +6470,14 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           if (rateMvp) {
             lines.push(`• 폭풍성장왕: ${B(rateMvp.m.nickname)} (+${rateMvp.gw.rate.toFixed(2)}% / +${formatNumber(rateMvp.gw.diff)})`);
           }
-          if (diffMvp) {
-            lines.push(`• 성장량왕: ${B(diffMvp.m.nickname)} (+${formatNumber(diffMvp.gw.diff)} / +${diffMvp.gw.rate.toFixed(2)}%)`);
+          if (rankJumpMvp) {
+            lines.push(`• 순위 도약왕: ${B(rankJumpMvp.m.nickname)} (+${rankJumpMvp.rankDelta}계단 · ${rankJumpMvp.prevRank}위→${rankJumpMvp.curRank}위)`);
+          }
+          if (allrounderMvp) {
+            lines.push(`• 이주의 올라운더: ${B(allrounderMvp.m.nickname)} (${allrounderMvp.comboScore}점 · 참여 ${allrounderMvp.st.score}점/+${allrounderMvp.gw.rate.toFixed(2)}%)`);
+          }
+          if (steadyMvp) {
+            lines.push(`• 꾸준성장왕: ${B(steadyMvp.m.nickname)} (${steadyMvp.steadyStreak}연속↑ · 누적 +${formatNumber(steadyMvp.totalSteadyGain)})`);
           }
         }
       }
