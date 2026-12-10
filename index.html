@@ -365,9 +365,11 @@
     const CHEER_EMOJIS = ['👏', '🔥', '🎉'];
 
     const OFFICIAL_WEEKLY_SCHEDULE = [
+      { dayIdx: 1, day: '월요일', guild: '공통', time: '21:00', timeNote: '정기 보스', title: '침공 보스', content: '침공 보스', optional: false },
       { dayIdx: 1, day: '월요일', guild: '테온', time: '21:00', timeNote: '침공 이후', title: '성물 방어전', content: '성물방어전', optional: false },
       { dayIdx: 2, day: '화요일', guild: '엘피스', time: '21:00', timeNote: '', title: '성물 방어전', content: '성물방어전', optional: false },
       { dayIdx: 3, day: '수요일', guild: '테온', time: '21:00', timeNote: '기본 정기', title: '항아리 보스', content: '항아리 보스', optional: false },
+      { dayIdx: 4, day: '목요일', guild: '공통', time: '21:00', timeNote: '정기 보스', title: '침공 보스', content: '침공 보스', optional: false },
       { dayIdx: 4, day: '목요일', guild: '엘피스', time: '21:00', timeNote: '', title: '항아리 보스', content: '항아리 보스', optional: false },
       { dayIdx: 5, day: '금요일', guild: '테온', time: '21:00', timeNote: '요청 시 추가', title: '항아리 보스', content: '항아리 보스', optional: true },
       { dayIdx: 6, day: '토요일', guild: '엘피스', time: '21:00', timeNote: '1차', title: '아카디아 제전', content: '아카디아 제전', optional: false, chain: '토요일 제전 → 레이드 순차 진행 (없는 콘텐츠 제외)' },
@@ -976,7 +978,7 @@
       },
       guide: {
         section: 'all',
-        scheduleGuild: 'ALL',
+        scheduleGuild: GUILDS.THEON,
         absenceGuildFilter: 'ALL',
         absenceShowPast: false,
         linkCategory: 'ALL'
@@ -8515,7 +8517,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const scheduleCardsHtml = weekdayOrder.map(wd => {
         const isToday = wd.idx === todayDow;
         const items = OFFICIAL_WEEKLY_SCHEDULE.filter(it =>
-          it.dayIdx === wd.idx && (g.scheduleGuild === 'ALL' || it.guild === g.scheduleGuild)
+          it.dayIdx === wd.idx && (it.guild === '공통' || g.scheduleGuild === 'ALL' || it.guild === g.scheduleGuild)
         );
         const nextDate = getNextDateForWeekday(wd.idx);
         return `
@@ -8526,10 +8528,13 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
               </div>
               ${items.length === 0 ? `<div class="py-4 text-center text-[11px] text-slate-600">정기 일정 없음</div>` : items.map(it => {
+                const isCommon = it.guild === '공통';
                 const isTheon = it.guild === GUILDS.THEON;
-                const gBadge = isTheon
-                  ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
-                  : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
+                const gBadge = isCommon
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                  : isTheon
+                    ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
+                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
                 return `
                   <div class="p-2 rounded-xl bg-zeus-card border ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'} space-y-1">
                     <div class="flex items-center justify-between gap-1">
@@ -8538,7 +8543,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                     </div>
                     <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
                     ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
-                    ${it.content === '항아리 보스'
+                    ${(it.content === '항아리 보스' || it.content === '침공 보스')
                       ? '<div class="w-full mt-1 py-0.5 rounded bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-500 text-center">자율 · 체크 제외</div>'
                       : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1 py-0.5 rounded bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/70 text-[10px] text-slate-400 hover:text-zeus-goldLight transition">불참 공유</button>`}
                   </div>
@@ -8662,9 +8667,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
             </div>
             <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border self-start sm:self-auto">
               ${[
-                { id: 'ALL', label: '전체' },
                 { id: GUILDS.THEON, label: '테온' },
-                { id: GUILDS.ELPIS, label: '엘피스' }
+                { id: GUILDS.ELPIS, label: '엘피스' },
+                { id: 'ALL', label: '전체' }
               ].map(f => `
                 <button type="button" onclick="setGuideFilter('scheduleGuild', '${f.id}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${g.scheduleGuild === f.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${f.label}</button>
               `).join('')}
