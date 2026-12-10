@@ -2352,7 +2352,7 @@
       return hasTheon ? GUILDS.THEON : (hasElpis ? GUILDS.ELPIS : GUILDS.THEON);
     }
 
-    function renderOverviewTab() {
+    function renderOverviewTab(options = {}) {
       const container = document.getElementById('tab-overview');
       if (!container) return;
 
@@ -3243,6 +3243,92 @@
           ? `테온(메인): <strong class="text-zeus-goldLight">${theonMembers.length}명</strong>`
           : `엘피스(서브): <strong class="text-indigo-300">${elpisMembers.length}명</strong>`;
 
+      const membersSectionHtml = `
+        ${adminMode && totalSelectedCount > 0 ? `
+          <!-- Bulk Action Toolbar -->
+          <div class="p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 font-extrabold">
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i> ${totalSelectedCount}명 선택됨
+              </span>
+              ${hiddenSelectedCount > 0 ? `<span class="text-amber-300">(다른 필터/검색 ${hiddenSelectedCount}명 포함)</span>` : ''}
+              <span class="text-slate-400 hidden sm:inline">· Shift+클릭으로 여러 명을 한 번에 범위 선택할 수 있습니다.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="clearOverviewSelection()" class="px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-semibold text-slate-200 transition">
+                선택 해제
+              </button>
+              <button type="button" onclick="confirmBulkDeleteMembers()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 선택 삭제 (${totalSelectedCount}명)
+              </button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Members List (Mobile Cards < md, Desktop Table >= md) -->
+        <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+          <div class="md:hidden">
+            <div class="px-3.5 py-2.5 bg-zeus-elevated/80 border-b border-zeus-border flex items-center justify-between text-xs text-slate-300">
+              <div class="flex items-center gap-2">
+                ${adminMode ? `
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input type="checkbox" ${allVisibleSelected ? 'checked' : ''} ${visibleIds.length === 0 ? 'disabled' : ''} onchange="toggleOverviewSelectAll(this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer disabled:opacity-40" />
+                    <span class="font-bold">전체</span>
+                  </label>
+                ` : ''}
+                <span class="font-bold text-white">명단 (${rows.length}명)</span>
+              </div>
+              <button type="button" onclick="setPowerPeriod('${period === 'weekly' ? 'monthly' : 'weekly'}')" class="px-2 py-0.5 rounded bg-zeus-bg border border-zeus-border text-[11px] text-zeus-goldLight font-semibold">
+                ${period === 'weekly' ? '주간 · 월간전환' : '월간 · 주간전환'}
+              </button>
+            </div>
+            <div class="divide-y divide-zeus-border/70">${mobileMemberCardsHtml}</div>
+          </div>
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-zeus-elevated/80 text-xs uppercase text-slate-400">
+                <tr>
+                  ${adminMode ? `
+                    <th class="pl-4 pr-1 py-3.5 w-10 text-center">
+                      <label class="inline-flex items-center justify-center p-1 cursor-pointer select-none" title="현재 목록 전체 선택/해제">
+                        <input id="overview-select-all" type="checkbox" ${allVisibleSelected ? 'checked' : ''} ${visibleIds.length === 0 ? 'disabled' : ''} onchange="toggleOverviewSelectAll(this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer disabled:opacity-40" aria-label="현재 목록 전체 선택" />
+                      </label>
+                    </th>
+                  ` : ''}
+                  <th class="px-4 py-3.5 w-10">#</th>
+                  <th class="px-4 py-3.5">닉네임 / 레벨</th>
+                  <th class="px-4 py-3.5">클래스</th>
+                  <th class="px-4 py-3.5">
+                    <div class="flex items-center gap-2">
+                      <span>전투력 (${periodLabel})</span>
+                      <button onclick="setPowerPeriod('${period === 'weekly' ? 'monthly' : 'weekly'}')" class="px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border text-[10px] text-zeus-goldLight hover:border-zeus-gold">
+                        ${period === 'weekly' ? '월간 보기' : '주간 보기'}
+                      </button>
+                    </div>
+                  </th>
+                  <th class="px-4 py-3.5 text-center">참여</th>
+                  <th class="px-4 py-3.5 text-center">AI 모드</th>
+                  <th class="px-4 py-3.5 text-center">미접속</th>
+                  <th class="px-4 py-3.5 text-center">참여 등급 / 점수</th>
+                  <th class="px-4 py-3.5 text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody>${tableRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+      `;
+      if (options.membersOnly) {
+        const membersSec = document.getElementById('overview-members-section');
+        if (membersSec) {
+          membersSec.innerHTML = membersSectionHtml;
+          const selectAllEl = document.getElementById('overview-select-all');
+          if (selectAllEl) selectAllEl.indeterminate = someVisibleSelected;
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+      }
       container.innerHTML = `
         ${announcementBannerHtml}
         ${myCardHtml}
@@ -3485,7 +3571,7 @@
             <div class="flex flex-wrap items-center gap-2 flex-1">
               <div class="relative flex-1 min-w-[180px] max-w-xs">
                 <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input type="text" value="${escapeHtml(uiState.overview.search)}" oninput="setOverviewSearch(this.value)" placeholder="닉네임 / 클래스 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+                <input id="overview-search-input" type="text" value="${escapeHtml(uiState.overview.search)}" oninput="setOverviewSearch(this.value)" placeholder="닉네임 / 클래스 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
               </div>
 
               <select onchange="setOverviewFilter('sortBy', this.value)" class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-slate-200 focus:outline-none focus:border-zeus-gold">
@@ -3513,79 +3599,7 @@
           </div>
         </div>
 
-        ${adminMode && totalSelectedCount > 0 ? `
-          <!-- Bulk Action Toolbar -->
-          <div class="p-3.5 rounded-2xl bg-rose-950/40 border border-rose-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 font-extrabold">
-                <i data-lucide="check-square" class="w-3.5 h-3.5"></i> ${totalSelectedCount}명 선택됨
-              </span>
-              ${hiddenSelectedCount > 0 ? `<span class="text-amber-300">(다른 필터/검색 ${hiddenSelectedCount}명 포함)</span>` : ''}
-              <span class="text-slate-400 hidden sm:inline">· Shift+클릭으로 여러 명을 한 번에 범위 선택할 수 있습니다.</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="clearOverviewSelection()" class="px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-semibold text-slate-200 transition">
-                선택 해제
-              </button>
-              <button type="button" onclick="confirmBulkDeleteMembers()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow transition">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> 선택 삭제 (${totalSelectedCount}명)
-              </button>
-            </div>
-          </div>
-        ` : ''}
-
-        <!-- Members List (Mobile Cards < md, Desktop Table >= md) -->
-        <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
-          <div class="md:hidden">
-            <div class="px-3.5 py-2.5 bg-zeus-elevated/80 border-b border-zeus-border flex items-center justify-between text-xs text-slate-300">
-              <div class="flex items-center gap-2">
-                ${adminMode ? `
-                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                    <input type="checkbox" ${allVisibleSelected ? 'checked' : ''} ${visibleIds.length === 0 ? 'disabled' : ''} onchange="toggleOverviewSelectAll(this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer disabled:opacity-40" />
-                    <span class="font-bold">전체</span>
-                  </label>
-                ` : ''}
-                <span class="font-bold text-white">명단 (${rows.length}명)</span>
-              </div>
-              <button type="button" onclick="setPowerPeriod('${period === 'weekly' ? 'monthly' : 'weekly'}')" class="px-2 py-0.5 rounded bg-zeus-bg border border-zeus-border text-[11px] text-zeus-goldLight font-semibold">
-                ${period === 'weekly' ? '주간 · 월간전환' : '월간 · 주간전환'}
-              </button>
-            </div>
-            <div class="divide-y divide-zeus-border/70">${mobileMemberCardsHtml}</div>
-          </div>
-          <div class="hidden md:block overflow-x-auto">
-            <table class="w-full text-sm text-left">
-              <thead class="bg-zeus-elevated/80 text-xs uppercase text-slate-400">
-                <tr>
-                  ${adminMode ? `
-                    <th class="pl-4 pr-1 py-3.5 w-10 text-center">
-                      <label class="inline-flex items-center justify-center p-1 cursor-pointer select-none" title="현재 목록 전체 선택/해제">
-                        <input id="overview-select-all" type="checkbox" ${allVisibleSelected ? 'checked' : ''} ${visibleIds.length === 0 ? 'disabled' : ''} onchange="toggleOverviewSelectAll(this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer disabled:opacity-40" aria-label="현재 목록 전체 선택" />
-                      </label>
-                    </th>
-                  ` : ''}
-                  <th class="px-4 py-3.5 w-10">#</th>
-                  <th class="px-4 py-3.5">닉네임 / 레벨</th>
-                  <th class="px-4 py-3.5">클래스</th>
-                  <th class="px-4 py-3.5">
-                    <div class="flex items-center gap-2">
-                      <span>전투력 (${periodLabel})</span>
-                      <button onclick="setPowerPeriod('${period === 'weekly' ? 'monthly' : 'weekly'}')" class="px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border text-[10px] text-zeus-goldLight hover:border-zeus-gold">
-                        ${period === 'weekly' ? '월간 보기' : '주간 보기'}
-                      </button>
-                    </div>
-                  </th>
-                  <th class="px-4 py-3.5 text-center">참여</th>
-                  <th class="px-4 py-3.5 text-center">AI 모드</th>
-                  <th class="px-4 py-3.5 text-center">미접속</th>
-                  <th class="px-4 py-3.5 text-center">참여 등급 / 점수</th>
-                  <th class="px-4 py-3.5 text-right">관리</th>
-                </tr>
-              </thead>
-              <tbody>${tableRowsHtml}</tbody>
-            </table>
-          </div>
-        </div>
+        <div id="overview-members-section" class="space-y-4">${membersSectionHtml}</div>
           </div>
         </div>
       `;
@@ -3650,8 +3664,13 @@
     }
 
     function setOverviewSearch(val) {
+      const prevScrollY = typeof window !== 'undefined' ? (window.scrollY || window.pageYOffset || 0) : 0;
       uiState.overview.search = val;
-      renderOverviewTab();
+      renderOverviewTab({ membersOnly: true });
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        const curScrollY = window.scrollY || window.pageYOffset || 0;
+        if (Math.abs(curScrollY - prevScrollY) > 2) window.scrollTo(0, prevScrollY);
+      }
     }
 
     function setPowerPeriod(period) {
