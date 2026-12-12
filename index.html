@@ -170,7 +170,7 @@
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
               </div>
-              <p class="hidden sm:block text-xs text-slate-400">제우스: 오만의 신 · 길드 콘텐츠 참여율 점수 · 스킬 분배 · 인원 교체 센터</p>
+              <p class="hidden sm:block text-xs text-slate-400">제우스: 오만의 신</p>
             </div>
           </div>
         </div>
@@ -195,19 +195,23 @@
         </div>
       </div>
 
-      <!-- 5 Main Navigation Tabs (Desktop/Tablet) -->
+      <!-- Main Navigation Tabs (Desktop/Tablet) -->
       <nav class="hidden md:flex gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" id="main-tabs">
         <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>종합 현황 & 참여율</span>
         </button>
-        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          <span>일정 · 회칙 · 불참신청</span>
+        <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span>보스 타이머</span>
         </button>
         <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>에테리온 추천</span>
+        </button>
+        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>일정 · 회칙 · 불참신청</span>
         </button>
         <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="swords" class="w-4 h-4"></i>
@@ -228,6 +232,7 @@
   <!-- Main Content Area -->
   <main class="max-w-[1520px] mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-24 md:pb-8">
     <section id="tab-overview" class="tab-panel space-y-4 sm:space-y-6"></section>
+    <section id="tab-boss" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-guide" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-skills" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-swap" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
@@ -237,30 +242,34 @@
 
   <!-- Mobile Bottom Navigation Bar (< md) -->
   <nav id="mobile-bottom-tabs" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden bg-zeus-bg/95 backdrop-blur-md border-t border-zeus-border px-1.5 pt-1.5 shadow-2xl" aria-label="모바일 하단 메뉴">
-    <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
-      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+    <div class="grid grid-cols-7 gap-0.5 max-w-xl mx-auto">
+      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">종합현황</span>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">종합</span>
       </button>
-      <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">일정·회칙</span>
+      <button type="button" data-tab="boss" onclick="switchTab('boss')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">보스</span>
       </button>
-      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
         <span class="text-[10px] font-bold leading-none whitespace-nowrap">에테리온</span>
       </button>
-      <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">일정·회칙</span>
+      </button>
+      <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">스킬분배</span>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">스킬</span>
       </button>
-      <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">교체센터</span>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">교체</span>
       </button>
-      <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">출석스샷</span>
+        <span class="text-[10px] font-bold leading-none whitespace-nowrap">스샷</span>
       </button>
     </div>
   </nav>
@@ -1173,6 +1182,8 @@
                 safeLsSet(STORAGE_KEYS.COMMUNITY, JSON.stringify(communityState));
                 if (uiState.activeTab === 'overview') renderOverviewTab();
                 if (uiState.activeTab === 'guide') renderGuideTab();
+      if (uiState.activeTab === 'boss') renderBossTab();
+                if (uiState.activeTab === 'boss') renderBossTab();
                 if (uiState.activeTab === 'scan') renderScanTab();
               } catch (e) {
                 console.error('Cloud community parse error:', e);
@@ -1464,10 +1475,13 @@
         const tip = cloudTs > 0
           ? `최신 반영: [${latest.guild}] ${latest.title} (${latest.date}${latest.timeStr ? ' ' + latest.timeStr : ''}) · 서버 동기화 ${formatCloudTime(cloudTs)}`
           : `최신 반영: [${latest.guild}] ${latest.title} (${latest.date}${latest.timeStr ? ' ' + latest.timeStr : ''})`;
+        const contentPillHtml = isRoster
+          ? ''
+          : `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border ${badgeCls} whitespace-nowrap shrink-0">${escapeHtml(latest.title)}</span>`;
         el.innerHTML = `
-          <button type="button" onclick="switchTab('scan')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border/90 text-xs transition max-w-full" title="${escapeHtml(tip)}">
+          <button type="button" onclick="switchTab('scan')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border/90 text-xs transition whitespace-nowrap shrink-0" title="${escapeHtml(tip)}">
             <span class="text-[11px] text-slate-400 shrink-0">🕒 최근 반영</span>
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border ${badgeCls} whitespace-nowrap shrink-0">${escapeHtml(latest.title)}</span>
+            ${contentPillHtml}
             <span class="text-xs font-bold text-white whitespace-nowrap shrink-0">${escapeHtml(latest.guild)}</span>
             <span class="text-xs font-mono font-bold text-zeus-goldLight whitespace-nowrap shrink-0">${escapeHtml(dateTimeLabel)}</span>
           </button>
@@ -2553,6 +2567,7 @@
       if (tabId === 'scan') renderScanTab();
       if (tabId === 'skills') renderSkillsTab();
       if (tabId === 'swap') renderSwapTab();
+      if (tabId === 'boss') renderBossTab();
       if (tabId === 'guide') renderGuideTab();
       if (tabId === 'etherion') renderEtherionTab();
       if (window.lucide) lucide.createIcons();
@@ -5447,8 +5462,7 @@ Return ONLY a valid JSON array with no markdown fences:
       await saveCommunityState(true);
       uiState.scan.files = [];
       showToast(`보스 ${rows.length}종의 젠 시간표가 전 길드원에게 실시간 반영되었습니다!`, 'success');
-      switchTab('guide');
-      setTimeout(() => scrollToGuideElement('guide-boss-timer'), 120);
+      switchTab('boss');
     }
 
     function setScanMode(mode) {
@@ -9248,7 +9262,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       await saveCommunityState(true);
       const nextAt = target.lastCutAt + (Number(target.respawnMin || 240) * 60000);
       showToast(`${target.name} 컷 등록! 다음 젠 예정: ${formatCompactCloudTime(nextAt)}`, 'success');
-      renderGuideTab();
+      renderBossTab();
     }
 
     function openBossCutTimeModal(bossId) {
@@ -9293,7 +9307,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       await saveCommunityState(true);
       closeModal();
       showToast(`${b.name} 컷 기록을 초기화했습니다.`, 'info');
-      renderGuideTab();
+      renderBossTab();
     }
 
     async function submitBossCutTimeModal(bossId) {
@@ -9369,7 +9383,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       await saveCommunityState(true);
       closeModal();
       showToast(bossId ? '보스 정보를 수정했습니다.' : '새 보스 타이머를 추가했습니다.', 'success');
-      renderGuideTab();
+      renderBossTab();
     }
 
     function confirmDeleteBossTimer(bossId) {
@@ -9382,7 +9396,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           communityState.bossTimers = (communityState.bossTimers || []).filter(b => b.id !== bossId);
           await saveCommunityState(true);
           showToast(`'${target.name}' 타이머를 삭제했습니다.`, 'info');
-          renderGuideTab();
+          renderBossTab();
         },
         true
       );
@@ -9440,6 +9454,13 @@ ${eList.map(m => m.nickname).join(', ')}`,
       });
     }
     setInterval(tickBossTimers, 1000);
+
+    function renderBossTab() {
+      const container = document.getElementById('tab-boss');
+      if (!container) return;
+      container.innerHTML = renderBossTimerCardHtml();
+      if (window.lucide) lucide.createIcons();
+    }
 
     function renderGuideTab() {
       const container = document.getElementById('tab-guide');
@@ -9593,15 +9614,11 @@ ${eList.map(m => m.nickname).join(', ')}`,
       container.innerHTML = `
         <!-- Quick Section Jump Bar -->
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="scrollToGuideElement('guide-boss-timer')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-rose-500/45 text-xs font-bold text-rose-300 transition">⏱️ 보스 타이머</button>
           <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📅 주간 시간표</button>
           <button type="button" onclick="scrollToGuideElement('guide-absence')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📩 사전 불참 신청 (${upcomingCount})</button>
           <button type="button" onclick="scrollToGuideElement('guide-links')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">🔗 유용한 외부 링크 (${allLinks.length})</button>
           <button type="button" onclick="scrollToGuideElement('guide-charter')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight transition">📜 공식 회칙 및 운영 규정</button>
         </div>
-
-        <!-- 0-A. 실시간 보스 컷타임 공유 & 젠 타이머 -->
-        ${renderBossTimerCardHtml()}
 
         <!-- 1. 주간 공식 길드 콘텐츠 시간표 -->
         <div id="guide-schedule" class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
