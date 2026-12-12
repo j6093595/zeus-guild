@@ -1350,6 +1350,13 @@
       return Math.max(Number(cloudSync.lastSnapshotAt || 0), Number(cloudSync.lastPushOkAt || 0));
     }
 
+    function extractTimestampFromId(id) {
+      const m = String(id || '').match(/_(\d{13})(?:_|$)/);
+      if (!m) return 0;
+      const ts = Number(m[1]);
+      return Number.isFinite(ts) && ts > 1600000000000 && ts < 4102444800000 ? ts : 0;
+    }
+
     function getLatestDataDatesSummary() {
       let latestPowerDate = '';
       (appState.members || []).forEach(m => {
@@ -1363,9 +1370,16 @@
       let latestSessionSavedAt = 0;
       (appState.sessions || []).forEach(s => {
         if ((s.date || '') > latestSessionDate) latestSessionDate = s.date;
-        if (Number(s.savedAt || 0) > latestSessionSavedAt) latestSessionSavedAt = Number(s.savedAt || 0);
+        const ts = Number(s.savedAt || 0) || extractTimestampFromId(s.id);
+        if (ts > latestSessionSavedAt) latestSessionSavedAt = ts;
       });
-      const lastPowerUpdatedAt = Number(appState.meta?.lastPowerUpdatedAt || 0);
+      let latestRosterSavedAt = 0;
+      (appState.swapHistory || []).forEach(log => {
+        if (log?.type !== 'roster_update') return;
+        const ts = Number(log.savedAt || 0) || extractTimestampFromId(log.id);
+        if (ts > latestRosterSavedAt) latestRosterSavedAt = ts;
+      });
+      const lastPowerUpdatedAt = Math.max(Number(appState.meta?.lastPowerUpdatedAt || 0), latestRosterSavedAt);
       const lastAttendanceUpdatedAt = Math.max(Number(appState.meta?.lastAttendanceUpdatedAt || 0), latestSessionSavedAt);
       return { latestPowerDate, latestSessionDate, lastPowerUpdatedAt, lastAttendanceUpdatedAt };
     }
@@ -1379,16 +1393,17 @@
       const items = [];
       (appState.sessions || []).forEach((sess, idx) => {
         const rawDate = String(sess.date || '').slice(0, 10);
-        const timeStr = sess.savedAt
-          ? formatCompactTimeOnly(sess.savedAt)
-          : (extractHHMMFromText(sess.memo) || '');
-        const fallbackTs = rawDate ? Date.parse(`${rawDate}T${timeStr || '00:00'}:00+09:00`) : 0;
+        const memoTime = extractHHMMFromText(sess.memo);
+        const savedTs = Number(sess.savedAt || 0) || extractTimestampFromId(sess.id);
+        const timeStr = memoTime || (savedTs ? formatCompactTimeOnly(savedTs) : '');
+        const dateBasedTs = rawDate ? Date.parse(`${rawDate}T${timeStr || '00:00'}:00+09:00`) : 0;
+        const sortTs = Number.isFinite(dateBasedTs) && dateBasedTs > 0 ? dateBasedTs : (savedTs || 0);
         items.push({
           kind: 'session',
           id: sess.id,
           date: rawDate,
           timeStr,
-          sortTs: Number(sess.savedAt || 0) || (Number.isFinite(fallbackTs) ? fallbackTs : 0),
+          sortTs,
           orderIdx: idx,
           guild: sess.guild || GUILDS.THEON,
           title: sess.content || '출석',
@@ -1400,10 +1415,12 @@
       (appState.swapHistory || []).forEach((log, idx) => {
         if (log?.type !== 'roster_update') return;
         const rawDate = String(log.rawDate || log.date || '').slice(0, 10);
-        const timeStr = log.savedAt
-          ? formatCompactTimeOnly(log.savedAt)
+        const savedTs = Number(log.savedAt || 0) || extractTimestampFromId(log.id);
+        const timeStr = savedTs
+          ? formatCompactTimeOnly(savedTs)
           : (extractHHMMFromText(log.date) || extractHHMMFromText(log.summary) || '');
-        const fallbackTs = rawDate ? Date.parse(`${rawDate}T${timeStr || '00:00'}:00+09:00`) : 0;
+        const dateBasedTs = rawDate ? Date.parse(`${rawDate}T${timeStr || '00:00'}:00+09:00`) : 0;
+        const sortTs = savedTs || (Number.isFinite(dateBasedTs) ? dateBasedTs : 0);
         const guildMatch = String(log.summary || '').match(/(테온|엘피스)/);
         const guild = log.guild || (guildMatch ? guildMatch[1] : GUILDS.THEON);
         items.push({
@@ -1411,7 +1428,7 @@
           id: log.id || `roster_${idx}`,
           date: rawDate,
           timeStr,
-          sortTs: Number(log.savedAt || 0) || (Number.isFinite(fallbackTs) ? fallbackTs : 0),
+          sortTs,
           orderIdx: idx,
           guild,
           title: '투력 최신화',
@@ -4962,7 +4979,7 @@
                   <div class="flex flex-wrap items-center gap-2">
                     <label for="scan-model-select" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">🤖 AI 모델</label>
                     <select id="scan-model-select" onchange="setScanSelectedModel(this.value)" ${s.analyzing ? 'disabled' : ''} class="min-w-[205px] max-w-[270px] px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-slate-100 font-medium focus:outline-none focus:border-zeus-gold">
-                      <option value="auto" ${curModel === 'auto' ? 'selected' : ''}>자동 선택 (2.5 Flash-Lite 초고속 우선)</option>
+                      <option value="auto" ${curModel === 'auto' ? 'selected' : ''}>${(() => { const cm = safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, ''); return cm ? `자동 선택 (현재: ${escapeHtml(cm)} 우선)` : '자동 선택 (2.5 Flash-Lite 초고속 우선)'; })()}</option>
                       <optgroup label="기본 추천 모델">
                         ${presetModels.map(m => `<option value="${escapeHtml(m)}" ${curModel === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('')}
                       </optgroup>
@@ -5034,7 +5051,7 @@
                   <div class="text-[11px] text-slate-400 flex flex-wrap items-center justify-center gap-1.5">
                     <span>${s.speedMode === 'precise' ? '🔍 정밀 · 1회 통합 호출' : s.speedMode === 'parallel_fast' ? `⚡ 고속 · 병렬 분할 (${s.files.length >= 4 ? Math.ceil(s.files.length / 2) : s.files.length}회 호출)` : s.speedMode === 'single_fast' ? '⚡ 고속 · 1회 통합 호출 (API 1회)' : `🛡️ 안정 · 순차 분할 (${s.files.length >= 4 ? Math.ceil(s.files.length / 2) : s.files.length}회 순차 JSON 변환)`}</span>
                     <span>·</span>
-                    <span class="font-mono text-zeus-goldLight">${s.selectedModel && s.selectedModel !== 'auto' ? escapeHtml(s.selectedModel) : '모델 자동 선택'}</span>
+                    <span class="font-mono text-zeus-goldLight">${s.selectedModel && s.selectedModel !== 'auto' ? escapeHtml(s.selectedModel) : (() => { const cm = safeLsGet(STORAGE_KEYS.GEMINI_MODEL_CACHE, ''); return cm ? `자동 (${escapeHtml(cm)})` : '모델 자동 선택'; })()}</span>
                   </div>
                   <div class="flex flex-wrap items-center justify-center gap-2">
                     <button type="button" onclick="runAiScreenshotAnalysis()" ${s.analyzing ? 'disabled' : ''} class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark hover:brightness-110 disabled:opacity-60 text-zeus-bg text-sm font-extrabold shadow gold-glow">
@@ -9135,7 +9152,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 <span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-[10px] font-bold text-rose-300">길드 실시간 동기화</span>
                 ${soonCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-extrabold text-amber-200 animate-pulse">🔥 젠 임박 ${soonCount}</span>` : ''}
               </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">누구나 <strong class="text-rose-300">[방금 컷]</strong> 버튼만 누르면 다음 젠 시각과 카운트다운이 전 길드원 화면에 실시간 공유됩니다.</p>
+              <p class="text-[11px] text-slate-400 mt-0.5"><strong class="text-rose-300">[📸 스샷 일괄 업데이트]</strong> 또는 <strong class="text-slate-200">[🕒 시각 수정]</strong>으로 다음 젠 시각과 카운트다운을 전 길드원 화면에 실시간 공유합니다.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="toggleBossAlertSetting()" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${alertOn ? 'bg-amber-500/20 border-amber-400/50 text-amber-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}" title="보스 젠 5분 전 브라우저/화면 알림">
@@ -9205,7 +9222,6 @@ ${eList.map(m => m.nickname).join(', ')}`,
                       ${b.hasCut ? `최근 컷: ${formatCompactCloudTime(b.lastCutAt)}${b.lastCutBy ? ` (${escapeHtml(b.lastCutBy)})` : ''}` : '아직 기록된 컷 시각이 없습니다'}
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="markBossCutNow('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-extrabold shadow-sm transition">⚔️ 방금 컷</button>
                       <button type="button" onclick="openBossCutTimeModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] text-slate-200 font-semibold transition">🕒 시각 수정</button>
                     </div>
                   </div>
@@ -9578,7 +9594,6 @@ ${eList.map(m => m.nickname).join(', ')}`,
         <!-- Quick Section Jump Bar -->
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="scrollToGuideElement('guide-boss-timer')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-rose-500/45 text-xs font-bold text-rose-300 transition">⏱️ 보스 타이머</button>
-          <button type="button" onclick="scrollToGuideElement('guide-checklist')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-emerald-500/40 text-xs font-bold text-emerald-300 transition">✅ 일일·주간 숙제</button>
           <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📅 주간 시간표</button>
           <button type="button" onclick="scrollToGuideElement('guide-absence')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📩 사전 불참 신청 (${upcomingCount})</button>
           <button type="button" onclick="scrollToGuideElement('guide-links')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">🔗 유용한 외부 링크 (${allLinks.length})</button>
@@ -9587,9 +9602,6 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
         <!-- 0-A. 실시간 보스 컷타임 공유 & 젠 타이머 -->
         ${renderBossTimerCardHtml()}
-
-        <!-- 0-B. 제우스 일일 · 주간 숙제 체크리스트 (오전 5시 자동 리셋) -->
-        ${renderZeusChecklistCardHtml()}
 
         <!-- 1. 주간 공식 길드 콘텐츠 시간표 -->
         <div id="guide-schedule" class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
