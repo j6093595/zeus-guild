@@ -175,6 +175,9 @@
           </div>
         </div>
 
+        <!-- Latest Updated Record (Center Header) -->
+        <div id="header-latest-record" class="hidden md:flex items-center justify-center flex-1 min-w-0 px-2"></div>
+
         <!-- Sync Status & Auth Controls -->
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
           <div class="flex items-center gap-1.5">
@@ -857,6 +860,10 @@
         skillRounds,
         activeSkillRoundId: s.activeSkillRoundId || skillRounds[0].id,
         swapHistory: Array.isArray(s.swapHistory) ? s.swapHistory : [],
+        meta: {
+          lastPowerUpdatedAt: Number(s.meta?.lastPowerUpdatedAt || 0),
+          lastAttendanceUpdatedAt: Number(s.meta?.lastAttendanceUpdatedAt || 0)
+        },
         settings: {
           threshold: typeof s.settings?.threshold === 'number' ? s.settings.threshold : 50,
           includeSiege: Boolean(s.settings?.includeSiege),
@@ -888,7 +895,32 @@
     let appState = createInitialState();
     let authConfig = null;
     let currentAdmin = null;
-    let communityState = { absences: [], cheers: {} };
+    const BOSS_CAPTURE_BASE_TS = Date.parse('2026-12-12T11:40:00+09:00');
+    const makeSeedBoss = (id, level, name, zone, respawnMin, remH, remM) => {
+      const nextAt = BOSS_CAPTURE_BASE_TS + ((remH * 60 + remM) * 60000);
+      return {
+        id, level, name, zone, respawnMin,
+        lastCutAt: nextAt - (respawnMin * 60000),
+        lastCutBy: '현황판 스샷',
+        note: ''
+      };
+    };
+    const DEFAULT_BOSS_TIMERS = [
+      // 8시간 보스 (6종)
+      makeSeedBoss('boss_chrysophagos', 35, '크리소파고스', '테살리아 · 테살리아 평원', 480, 5, 9),
+      makeSeedBoss('boss_amorphos_f', 35, '아모르포스', '테살리아 · 침식된 경작지', 480, 5, 10),
+      makeSeedBoss('boss_thrason', 40, '트라손', '테살리아 · 고대 신전 유적지', 480, 5, 10),
+      makeSeedBoss('boss_alastor', 55, '알라스토르', '자하브 · 무법자의 길목', 480, 5, 11),
+      makeSeedBoss('boss_bedix', 60, '베딕스', '자하브 · 공헌의 제단', 480, 5, 12),
+      makeSeedBoss('boss_gotsis', 60, '고트시스', '자하브 · 황금 리라 부락', 480, 5, 13),
+      // 12시간 보스 (4종)
+      makeSeedBoss('boss_iokantos', 45, '이오칸토스', '테살리아 · 아르보리아스 폐허', 720, 11, 26),
+      makeSeedBoss('boss_kini', 45, '키니 러우리', '테살리아 · 금지된 숲', 720, 11, 27),
+      makeSeedBoss('boss_tripoke', 65, '트리포크', '자하브 · 가시 덤불 지대', 720, 11, 28),
+      makeSeedBoss('boss_giant_hand', 70, '거인의 세번째 손', '자하브 · 유적지 폐허', 720, 11, 29)
+    ];
+    let communityState = { absences: [], cheers: {}, bossTimers: DEFAULT_BOSS_TIMERS.map(b => ({ ...b })) };
+    let bossAlertNotifiedKeys = new Set();
     let myCheersMap = {};
     let myPinnedMemberId = '';
 
@@ -918,6 +950,8 @@
         selectedSessionIds: [],
         lastSavedSessionId: null,
         lastRosterUpdateInfo: null,
+        bossScanRows: [],
+        bossScanBusy: false,
         jsonInput: '',
         files: [],
         analyzing: false,
@@ -1294,6 +1328,157 @@
       return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
     }
 
+    function formatCompactCloudTime(ms) {
+      const n = Number(ms || 0);
+      if (!n) return '-';
+      const d = new Date(n);
+      if (Number.isNaN(d.getTime())) return '-';
+      const p = v => String(v).padStart(2, '0');
+      return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function formatCompactTimeOnly(ms) {
+      const n = Number(ms || 0);
+      if (!n) return '';
+      const d = new Date(n);
+      if (Number.isNaN(d.getTime())) return '';
+      const p = v => String(v).padStart(2, '0');
+      return `${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function getLatestCloudUpdatedAtMs() {
+      return Math.max(Number(cloudSync.lastSnapshotAt || 0), Number(cloudSync.lastPushOkAt || 0));
+    }
+
+    function getLatestDataDatesSummary() {
+      let latestPowerDate = '';
+      (appState.members || []).forEach(m => {
+        const hist = m.powerHistory || [];
+        if (hist.length > 0) {
+          const d = hist[hist.length - 1]?.date || '';
+          if (d > latestPowerDate) latestPowerDate = d;
+        }
+      });
+      let latestSessionDate = '';
+      let latestSessionSavedAt = 0;
+      (appState.sessions || []).forEach(s => {
+        if ((s.date || '') > latestSessionDate) latestSessionDate = s.date;
+        if (Number(s.savedAt || 0) > latestSessionSavedAt) latestSessionSavedAt = Number(s.savedAt || 0);
+      });
+      const lastPowerUpdatedAt = Number(appState.meta?.lastPowerUpdatedAt || 0);
+      const lastAttendanceUpdatedAt = Math.max(Number(appState.meta?.lastAttendanceUpdatedAt || 0), latestSessionSavedAt);
+      return { latestPowerDate, latestSessionDate, lastPowerUpdatedAt, lastAttendanceUpdatedAt };
+    }
+
+    function extractHHMMFromText(text) {
+      const m = String(text || '').match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+      return m ? `${m[1].padStart(2, '0')}:${m[2]}` : '';
+    }
+
+    function getUnifiedScanHistory() {
+      const items = [];
+      (appState.sessions || []).forEach((sess, idx) => {
+        const rawDate = String(sess.date || '').slice(0, 10);
+        const timeStr = sess.savedAt
+          ? formatCompactTimeOnly(sess.savedAt)
+          : (extractHHMMFromText(sess.memo) || '');
+        const fallbackTs = rawDate ? Date.parse(`${rawDate}T${timeStr || '00:00'}:00+09:00`) : 0;
+        items.push({
+          kind: 'session',
+          id: sess.id,
+          date: rawDate,
+          timeStr,
+          sortTs: Number(sess.savedAt || 0) || (Number.isFinite(fallbackTs) ? fallbackTs : 0),
+          orderIdx: idx,
+          guild: sess.guild || GUILDS.THEON,
+          title: sess.content || '출석',
+          memo: sess.memo || '',
+          sess
+        });
+      });
+
+      (appState.swapHistory || []).forEach((log, idx) => {
+        if (log?.type !== 'roster_update') return;
+        const rawDate = String(log.rawDate || log.date || '').slice(0, 10);
+        const timeStr = log.savedAt
+          ? formatCompactTimeOnly(log.savedAt)
+          : (extractHHMMFromText(log.date) || extractHHMMFromText(log.summary) || '');
+        const fallbackTs = rawDate ? Date.parse(`${rawDate}T${timeStr || '00:00'}:00+09:00`) : 0;
+        const guildMatch = String(log.summary || '').match(/(테온|엘피스)/);
+        const guild = log.guild || (guildMatch ? guildMatch[1] : GUILDS.THEON);
+        items.push({
+          kind: 'roster_update',
+          id: log.id || `roster_${idx}`,
+          date: rawDate,
+          timeStr,
+          sortTs: Number(log.savedAt || 0) || (Number.isFinite(fallbackTs) ? fallbackTs : 0),
+          orderIdx: idx,
+          guild,
+          title: '투력 최신화',
+          memo: log.memo || '',
+          summary: log.summary || '',
+          log
+        });
+      });
+
+      items.sort((a, b) => (b.sortTs - a.sortTs) || b.date.localeCompare(a.date) || (a.orderIdx - b.orderIdx));
+      return items;
+    }
+
+    function updateHeaderLatestRecordBadge() {
+      const el = document.getElementById('header-latest-record');
+      if (!el) return;
+      const unified = getUnifiedScanHistory();
+      const latest = unified[0] || null;
+      const cloudTs = getLatestCloudUpdatedAtMs();
+
+      if (!latest && !cloudTs) {
+        el.innerHTML = '';
+        return;
+      }
+
+      if (latest) {
+        const isRoster = latest.kind === 'roster_update';
+        const shortDate = latest.date ? latest.date.slice(5).replace('-', '/') : '';
+        const dateTimeLabel = `${shortDate}${latest.timeStr ? ` ${latest.timeStr}` : ''}`.trim();
+        const badgeCls = isRoster
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+          : 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40';
+        const tip = cloudTs > 0
+          ? `최신 반영: [${latest.guild}] ${latest.title} (${latest.date}${latest.timeStr ? ' ' + latest.timeStr : ''}) · 서버 동기화 ${formatCloudTime(cloudTs)}`
+          : `최신 반영: [${latest.guild}] ${latest.title} (${latest.date}${latest.timeStr ? ' ' + latest.timeStr : ''})`;
+        el.innerHTML = `
+          <button type="button" onclick="switchTab('scan')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border/90 text-xs transition max-w-full" title="${escapeHtml(tip)}">
+            <span class="text-[11px] text-slate-400 shrink-0">🕒 최근 반영</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border ${badgeCls} whitespace-nowrap shrink-0">${escapeHtml(latest.title)}</span>
+            <span class="text-xs font-bold text-white whitespace-nowrap shrink-0">${escapeHtml(latest.guild)}</span>
+            <span class="text-xs font-mono font-bold text-zeus-goldLight whitespace-nowrap shrink-0">${escapeHtml(dateTimeLabel)}</span>
+          </button>
+        `;
+      } else {
+        el.innerHTML = `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zeus-card/90 border border-zeus-border/90 text-xs font-mono text-slate-300" title="서버 동기화 ${formatCloudTime(cloudTs)}">
+            <span class="text-zeus-goldLight">🕒</span> 최근 업데이트 <strong class="text-zeus-goldLight">${formatCompactCloudTime(cloudTs)}</strong>
+          </span>
+        `;
+      }
+    }
+
+    function confirmDeleteRosterLog(logId) {
+      if (!requireAdmin()) return;
+      openConfirmModal(
+        '투력 최신화 기록 삭제',
+        '이 투력 최신화 히스토리 항목을 목록에서 삭제할까요? (반영된 길드원 투력 데이터는 유지됩니다.)',
+        () => {
+          appState.swapHistory = (appState.swapHistory || []).filter(x => x.id !== logId);
+          saveState();
+          showToast('투력 최신화 히스토리 항목이 삭제되었습니다.', 'info');
+          renderAll();
+        },
+        true
+      );
+    }
+
     async function readMainStateFromServer() {
       const fs = cloudSync.firestore;
       const readFn = fs && (typeof fs.getDocFromServer === 'function' ? fs.getDocFromServer : fs.getDoc);
@@ -1534,7 +1719,22 @@
       const cheers = (raw?.cheers && typeof raw.cheers === 'object' && !Array.isArray(raw.cheers))
         ? raw.cheers
         : {};
-      return { absences, cheers };
+      const rawBosses = Array.isArray(raw?.bossTimers) ? raw.bossTimers.filter(b => b && b.name) : [];
+      const isOldPlaceholderOnly = rawBosses.length === 4
+        && rawBosses.every(b => ['boss_amorphos', 'boss_iokantos', 'boss_zahav', 'boss_thebes'].includes(b.id) && Number(b.lastCutAt || 0) === 0);
+      const bossTimers = (rawBosses.length > 0 && !isOldPlaceholderOnly)
+        ? rawBosses.map(b => ({
+            id: String(b.id || genId('boss')),
+            level: Number(b.level || 0),
+            name: String(b.name).trim(),
+            zone: String(b.zone || '').trim(),
+            respawnMin: Math.max(10, Math.min(10080, Number(b.respawnMin || 480))),
+            lastCutAt: Number(b.lastCutAt || 0),
+            lastCutBy: String(b.lastCutBy || '').trim(),
+            note: String(b.note || '').trim()
+          }))
+        : DEFAULT_BOSS_TIMERS.map(b => ({ ...b }));
+      return { absences, cheers, bossTimers };
     }
 
     function loadCommunityAndPersonal() {
@@ -1542,7 +1742,7 @@
         const rawC = safeLsGet(STORAGE_KEYS.COMMUNITY, '');
         if (rawC) communityState = normalizeCommunityState(JSON.parse(rawC));
       } catch (e) {
-        communityState = { absences: [], cheers: {} };
+        communityState = { absences: [], cheers: {}, bossTimers: DEFAULT_BOSS_TIMERS.map(b => ({ ...b })) };
       }
       try {
         const rawCh = safeLsGet(STORAGE_KEYS.MY_CHEERS, '');
@@ -1635,14 +1835,22 @@
     function updateSyncBadge(text, color = 'emerald') {
       const dot = document.getElementById('sync-dot');
       const txt = document.getElementById('sync-text');
-      if (!dot || !txt) return;
-      const colorMap = {
-        emerald: 'bg-emerald-400',
-        amber: 'bg-amber-400 animate-pulse',
-        rose: 'bg-rose-400'
-      };
-      dot.className = `w-2 h-2 rounded-full ${colorMap[color] || 'bg-emerald-400'}`;
-      txt.textContent = text;
+      if (dot && txt) {
+        const colorMap = {
+          emerald: 'bg-emerald-400',
+          amber: 'bg-amber-400 animate-pulse',
+          rose: 'bg-rose-400'
+        };
+        dot.className = `w-2 h-2 rounded-full ${colorMap[color] || 'bg-emerald-400'}`;
+        txt.textContent = text;
+      }
+      const ts = getLatestCloudUpdatedAtMs();
+      updateHeaderLatestRecordBadge();
+      const ovTxt = document.getElementById('overview-last-updated-text');
+      if (ovTxt && ts > 0) {
+        ovTxt.textContent = formatCompactCloudTime(ts);
+        ovTxt.title = `최신 서버 업데이트: ${formatCloudTime(ts)}`;
+      }
     }
 
     // =========================================================================
@@ -2337,6 +2545,7 @@
     }
 
     function renderAll() {
+      updateHeaderLatestRecordBadge();
       renderHeaderAuthControls();
       switchTab(uiState.activeTab);
     }
@@ -3335,10 +3544,20 @@
 
         <!-- Top Guild Scope Selector -->
         <div class="px-3 sm:px-4 py-2.5 rounded-2xl bg-zeus-card border border-zeus-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-center gap-2 text-xs text-slate-300 font-semibold">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300 font-semibold">
             <i data-lucide="shield" class="w-4 h-4 text-zeus-gold shrink-0"></i>
             <span>조회 길드 선택</span>
-            <span class="text-[11px] text-slate-400 hidden sm:inline">· 상단 지표 · MVP · 참여도/성장 랭킹 · 명단에 일괄 적용</span>
+            <span class="text-[11px] text-slate-400 hidden lg:inline">· 상단 지표 · MVP · 참여도/성장 랭킹 · 명단에 일괄 적용</span>
+            ${(() => {
+              const ts = getLatestCloudUpdatedAtMs();
+              const { latestPowerDate, latestSessionDate, lastPowerUpdatedAt, lastAttendanceUpdatedAt } = getLatestDataDatesSummary();
+              const parts = [];
+              if (lastPowerUpdatedAt > 0) parts.push(`투력 ${formatCompactCloudTime(lastPowerUpdatedAt)}`);
+              else if (latestPowerDate) parts.push(`투력 ${latestPowerDate.slice(5)}`);
+              if (lastAttendanceUpdatedAt > 0) parts.push(`출석 ${formatCompactCloudTime(lastAttendanceUpdatedAt)}`);
+              else if (latestSessionDate) parts.push(`출석 ${latestSessionDate.slice(5)}`);
+              return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zeus-bg/90 border border-zeus-border/80 text-[10px] font-mono font-normal text-slate-300" title="${ts > 0 ? `최신 서버 업데이트: ${formatCloudTime(ts)}` : '서버 동기화 대기 중'}">🕒 업데이트 <strong id="overview-last-updated-text" class="text-zeus-goldLight">${ts > 0 ? formatCompactCloudTime(ts) : '동기화 중'}</strong>${parts.length > 0 ? ` <span class="text-slate-400">(${parts.join(' · ')})</span>` : ''}</span>`;
+            })()}
           </div>
           <div class="grid grid-cols-3 sm:inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border w-full sm:w-auto">
             ${guildFilterOptions.map(g => `
@@ -4363,52 +4582,85 @@
       const allSessSelected = totalSessCount > 0 && selectedSessCount === totalSessCount;
       const someSessSelected = selectedSessCount > 0 && selectedSessCount < totalSessCount;
 
-      const sessionsHtml = totalSessCount === 0 ? `
-        <div class="text-center py-8 text-xs text-slate-500">아직 등록된 출석 회차가 없습니다.</div>
+      const unifiedHistory = getUnifiedScanHistory();
+      const rosterLogCount = unifiedHistory.filter(x => x.kind === 'roster_update').length;
+      const historyCountLabel = rosterLogCount > 0
+        ? `출석 ${totalSessCount}회 · 투력 최신화 ${rosterLogCount}회`
+        : `${totalSessCount}회`;
+
+      const sessionsHtml = unifiedHistory.length === 0 ? `
+        <div class="text-center py-8 text-xs text-slate-500">아직 등록된 출석 · 투력 최신화 이력이 없습니다.</div>
       ` : (() => {
         const nickMap = new Map(appState.members.map(m => [m.id, m.nickname]));
-        return appState.sessions.map(sess => {
-        let pCnt = 0, aCnt = 0, oCnt = 0, eCnt = 0;
-        Object.entries(sess.records || {}).forEach(([mid, r]) => {
-          const eff = getEffectiveRecordStatus(r, nickMap.get(mid), sess.date, sess.content);
-          if (eff === 'present') pCnt++;
-          else if (eff === 'excused') { pCnt++; eCnt++; }
-          else if (eff === 'ai') aCnt++;
-          else oCnt++;
-        });
-        const isSessChecked = adminMode && selectedSessSet.has(sess.id);
-        return `
-          <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition ${isSessChecked ? 'bg-rose-950/25 border-rose-500/50' : 'bg-zeus-bg border-zeus-border'}">
-            <div class="flex items-start gap-2.5">
-              ${adminMode ? `
-                <label class="inline-flex items-center justify-center pt-0.5 cursor-pointer select-none" title="회차 선택">
-                  <input type="checkbox" ${isSessChecked ? 'checked' : ''} onchange="toggleSessionSelect('${sess.id}', this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer" aria-label="${escapeHtml(sess.date)} ${escapeHtml(sess.content)} 선택" />
-                </label>
-              ` : ''}
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md bg-zeus-gold/15 text-zeus-goldLight text-xs font-bold">${escapeHtml(sess.content)}</span>
-                  <span class="text-xs font-mono text-slate-300">${escapeHtml(sess.date)}</span>
-                  <span class="text-xs text-slate-500">${escapeHtml(sess.guild || GUILDS.THEON)}</span>
+        return unifiedHistory.map(item => {
+          if (item.kind === 'roster_update') {
+            const log = item.log || {};
+            const detailCounts = typeof log.updated === 'number'
+              ? `<span>갱신 <strong class="text-emerald-400">${log.updated}</strong></span><span>신규 <strong class="text-sky-300">${log.added || 0}</strong></span>${(log.deleted || 0) > 0 ? `<span>정리 <strong class="text-rose-400">${log.deleted}</strong></span>` : ''}<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-300">출석 미반영</span>`
+              : `<span class="text-slate-400">${escapeHtml(item.summary.replace(/^\[명단·투력 최신화\]\s*/, ''))}</span>`;
+            return `
+              <div class="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-950/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition">
+                <div class="flex items-start gap-2.5">
+                  <div class="w-4 shrink-0 text-center text-emerald-400 pt-0.5 text-xs">🔄</div>
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-xs font-bold">투력 최신화</span>
+                      <span class="text-xs font-mono text-slate-200">${escapeHtml(item.date)}${item.timeStr ? ` <span class="text-emerald-300 font-bold">${escapeHtml(item.timeStr)}</span>` : ''}</span>
+                      <span class="text-xs text-slate-400">${escapeHtml(item.guild)}</span>
+                    </div>
+                    ${item.memo ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(item.memo)}</p>` : ''}
+                  </div>
                 </div>
-                ${sess.memo ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(sess.memo)}</p>` : ''}
+                <div class="flex items-center gap-3 text-xs flex-wrap">
+                  ${detailCounts}
+                  ${isAdmin() ? `<button onclick="confirmDeleteRosterLog('${escapeHtml(item.id)}')" class="p-1 rounded-lg text-rose-400 hover:bg-rose-950/60" title="히스토리 항목 삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+              </div>
+            `;
+          }
+
+          const sess = item.sess;
+          let pCnt = 0, aCnt = 0, oCnt = 0, eCnt = 0;
+          Object.entries(sess.records || {}).forEach(([mid, r]) => {
+            const eff = getEffectiveRecordStatus(r, nickMap.get(mid), sess.date, sess.content);
+            if (eff === 'present') pCnt++;
+            else if (eff === 'excused') { pCnt++; eCnt++; }
+            else if (eff === 'ai') aCnt++;
+            else oCnt++;
+          });
+          const isSessChecked = adminMode && selectedSessSet.has(sess.id);
+          return `
+            <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition ${isSessChecked ? 'bg-rose-950/25 border-rose-500/50' : 'bg-zeus-bg border-zeus-border'}">
+              <div class="flex items-start gap-2.5">
+                ${adminMode ? `
+                  <label class="inline-flex items-center justify-center pt-0.5 cursor-pointer select-none" title="회차 선택">
+                    <input type="checkbox" ${isSessChecked ? 'checked' : ''} onchange="toggleSessionSelect('${sess.id}', this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer" aria-label="${escapeHtml(sess.date)} ${escapeHtml(sess.content)} 선택" />
+                  </label>
+                ` : ''}
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md bg-zeus-gold/15 text-zeus-goldLight text-xs font-bold">${escapeHtml(sess.content)}</span>
+                    <span class="text-xs font-mono text-slate-200">${escapeHtml(sess.date)}${item.timeStr ? ` <span class="text-zeus-goldLight font-bold">${escapeHtml(item.timeStr)}</span>` : ''}</span>
+                    <span class="text-xs text-slate-500">${escapeHtml(sess.guild || GUILDS.THEON)}</span>
+                  </div>
+                  ${sess.memo ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(sess.memo)}</p>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span>참여 <strong class="text-emerald-400">${pCnt}</strong>${eCnt > 0 ? ` <span class="text-[10px] text-sky-300">(사전불참 ${eCnt} 포함)</span>` : ''}</span>
+                <span>AI <strong class="text-amber-400">${aCnt}</strong></span>
+                <span>미접속 <strong class="text-rose-400">${oCnt}</strong></span>
+                ${adminMode ? `
+                  <button onclick="openShareSummaryModal('${sess.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/35 text-zeus-goldLight font-bold transition" title="이 회차 요약 텍스트 복사 (관리자 전용)">
+                    <i data-lucide="share-2" class="w-3 h-3"></i> 요약
+                  </button>
+                ` : ''}
+                <button onclick="openSessionDetailModal('${sess.id}')" class="px-2.5 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 text-slate-200 font-semibold">명단</button>
+                ${isAdmin() ? `<button onclick="confirmDeleteSession('${sess.id}')" class="p-1 rounded-lg text-rose-400 hover:bg-rose-950/60"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
               </div>
             </div>
-            <div class="flex items-center gap-3 text-xs">
-              <span>참여 <strong class="text-emerald-400">${pCnt}</strong>${eCnt > 0 ? ` <span class="text-[10px] text-sky-300">(사전불참 ${eCnt} 포함)</span>` : ''}</span>
-              <span>AI <strong class="text-amber-400">${aCnt}</strong></span>
-              <span>미접속 <strong class="text-rose-400">${oCnt}</strong></span>
-              ${adminMode ? `
-                <button onclick="openShareSummaryModal('${sess.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/35 text-zeus-goldLight font-bold transition" title="이 회차 요약 텍스트 복사 (관리자 전용)">
-                  <i data-lucide="share-2" class="w-3 h-3"></i> 요약
-                </button>
-              ` : ''}
-              <button onclick="openSessionDetailModal('${sess.id}')" class="px-2.5 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 text-slate-200 font-semibold">명단</button>
-              ${isAdmin() ? `<button onclick="confirmDeleteSession('${sess.id}')" class="p-1 rounded-lg text-rose-400 hover:bg-rose-950/60"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
       })();
 
       if (!isAdmin()) {
@@ -4424,7 +4676,7 @@
 
           <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 회차 히스토리 (${appState.sessions.length}회)
+              <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 · 투력 최신화 히스토리 (${historyCountLabel})
             </h3>
             <div class="space-y-2">${sessionsHtml}</div>
           </div>
@@ -4434,6 +4686,7 @@
       }
 
       const isRosterOnly = s.savePurpose === 'roster_only';
+      const isBossTimerMode = s.savePurpose === 'boss_timer';
       const isParsedMode = s.mode === 'ai' || s.mode === 'json';
       const targetGuildMembers = appState.members.filter(m => m.guild === s.guild);
       const scannedNickSet = new Set(s.parsedRows.map(r => r.nickname.trim().toLowerCase()));
@@ -4571,7 +4824,7 @@
         <div class="px-4 py-3 rounded-2xl bg-emerald-950/35 border border-emerald-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-center gap-2 text-xs text-emerald-200">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-            <span><strong class="text-white">${escapeHtml(lastSavedSess.date)} ${escapeHtml(lastSavedSess.guild || GUILDS.THEON)} ${escapeHtml(lastSavedSess.content)}</strong> 출석이 저장되었습니다. 단체방에 바로 공유해 보세요!</span>
+            <span><strong class="text-white">${escapeHtml(lastSavedSess.date)}${lastSavedSess.savedAt ? ` ${formatCompactTimeOnly(lastSavedSess.savedAt)}` : ''} ${escapeHtml(lastSavedSess.guild || GUILDS.THEON)} ${escapeHtml(lastSavedSess.content)}</strong> 출석이 저장되었습니다. 단체방에 바로 공유해 보세요!</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="quickCopyShareSummary('${lastSavedSess.id}', 'kakao')" class="px-3 py-1.5 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] font-extrabold transition">💬 카톡용 바로 복사</button>
@@ -4586,7 +4839,7 @@
         <div class="px-4 py-3 rounded-2xl bg-emerald-950/35 border border-emerald-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-center gap-2 text-xs text-emerald-200">
             <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-            <span><strong class="text-white">${escapeHtml(s.lastRosterUpdateInfo.date)} ${escapeHtml(s.lastRosterUpdateInfo.guild)}</strong> 명단·투력 최신화가 반영되었습니다. (갱신 ${s.lastRosterUpdateInfo.updated}명 · 신규 ${s.lastRosterUpdateInfo.added}명${s.lastRosterUpdateInfo.deleted > 0 ? ` · 정리 ${s.lastRosterUpdateInfo.deleted}명` : ''} · <strong class="text-emerald-300">출석 미반영</strong>)</span>
+            <span><strong class="text-white">${escapeHtml(s.lastRosterUpdateInfo.date)}${s.lastRosterUpdateInfo.savedAt ? ` ${formatCompactTimeOnly(s.lastRosterUpdateInfo.savedAt)}` : ''} ${escapeHtml(s.lastRosterUpdateInfo.guild)}</strong> 명단·투력 최신화가 반영되었습니다. (갱신 ${s.lastRosterUpdateInfo.updated}명 · 신규 ${s.lastRosterUpdateInfo.added}명${s.lastRosterUpdateInfo.deleted > 0 ? ` · 정리 ${s.lastRosterUpdateInfo.deleted}명` : ''} · <strong class="text-emerald-300">출석 미반영</strong>)</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="switchTab('overview')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition">현황 대시보드</button>
@@ -4603,14 +4856,17 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-bold text-slate-400">등록 목적</span>
               <div class="inline-flex flex-wrap rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-1">
-                <button type="button" onclick="setScanSavePurpose('attendance')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isRosterOnly ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📊 출석 체크 + 명단/투력 반영</button>
-                <button type="button" onclick="setScanSavePurpose('roster_only')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isRosterOnly ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">🔄 명단 · 투력만 최신화 (출석 미반영)</button>
+                <button type="button" onclick="setScanSavePurpose('attendance')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isRosterOnly && !isBossTimerMode ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📊 출석 체크 + 명단/투력 반영</button>
+                <button type="button" onclick="setScanSavePurpose('roster_only')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isRosterOnly ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">🔄 명단 · 투력만 최신화</button>
+                <button type="button" onclick="setScanSavePurpose('boss_timer')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isBossTimerMode ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'}">⏱️ 보스 젠 시간표 업데이트</button>
               </div>
             </div>
-            <span class="text-[11px] ${isRosterOnly ? 'text-emerald-300 font-semibold' : 'text-slate-400'}">
-              ${isRosterOnly ? '출석 회차·참여율에 영향 없이 명단·전투력만 업데이트합니다' : '길드 콘텐츠 출석 회차와 투력을 함께 기록합니다'}
+            <span class="text-[11px] ${isBossTimerMode ? 'text-rose-300 font-semibold' : isRosterOnly ? 'text-emerald-300 font-semibold' : 'text-slate-400'}">
+              ${isBossTimerMode ? '콘텐츠 현황판 스샷(1~2장)으로 8시간·12시간 보스 출현 시각을 한 번에 갱신합니다' : isRosterOnly ? '출석 회차·참여율에 영향 없이 명단·전투력만 업데이트합니다' : '길드 콘텐츠 출석 회차와 투력을 함께 기록합니다'}
             </span>
           </div>
+
+          ${isBossTimerMode ? renderBossTimerScanSectionHtml() : `
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="inline-flex flex-wrap rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-0.5">
@@ -4865,14 +5121,15 @@
               <button type="button" onclick="loadManualRows()" class="px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">명단 불러오기</button>
             </div>
           `}
+          `}
         </div>
 
-        ${reviewTableHtml}
+        ${isBossTimerMode ? '' : reviewTableHtml}
 
         <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 회차 히스토리 (${appState.sessions.length}회)
+              <i data-lucide="history" class="w-4 h-4 text-zeus-gold"></i> 등록된 출석 · 투력 최신화 히스토리 (${historyCountLabel})
             </h3>
             ${totalSessCount > 0 ? `
               <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -4900,11 +5157,281 @@
     }
 
     function setScanSavePurpose(purpose) {
-      uiState.scan.savePurpose = purpose === 'roster_only' ? 'roster_only' : 'attendance';
+      uiState.scan.savePurpose = ['roster_only', 'boss_timer'].includes(purpose) ? purpose : 'attendance';
       if (uiState.scan.savePurpose === 'roster_only' && uiState.scan.mode === 'manual') {
         uiState.scan.mode = 'ai';
       }
+      if (uiState.scan.savePurpose === 'boss_timer' && (!uiState.scan.bossScanRows || uiState.scan.bossScanRows.length === 0)) {
+        loadBossScanRowsFromCurrent();
+      }
       renderScanTab();
+    }
+
+    function openBossScreenshotUpdater() {
+      if (!isAdmin()) {
+        showToast('스샷 일괄 업데이트는 관리자 로그인 후 이용할 수 있습니다.', 'warning');
+        openAdminLoginModal();
+        return;
+      }
+      uiState.scan.savePurpose = 'boss_timer';
+      loadBossScanRowsFromCurrent();
+      switchTab('scan');
+    }
+
+    function loadBossScanRowsFromCurrent() {
+      const now = Date.now();
+      uiState.scan.bossScanRows = (communityState.bossTimers || []).map(b => {
+        const respawnMs = Math.max(10, Number(b.respawnMin || 480)) * 60000;
+        const nextAt = Number(b.lastCutAt || 0) > 0 ? (Number(b.lastCutAt) + respawnMs) : 0;
+        const remMinTotal = nextAt > now ? Math.round((nextAt - now) / 60000) : 0;
+        return {
+          id: b.id,
+          level: Number(b.level || 0),
+          name: b.name,
+          zone: b.zone || '',
+          respawnMin: Number(b.respawnMin || 480),
+          remainHours: Math.floor(remMinTotal / 60),
+          remainMinutes: remMinTotal % 60,
+          matched: true,
+          checked: true
+        };
+      });
+    }
+
+    function renderBossTimerScanSectionHtml() {
+      const s = uiState.scan;
+      const rows = s.bossScanRows || [];
+      const now = Date.now();
+      const apiKeyReady = Boolean(getGeminiApiKey());
+      return `
+        <div class="space-y-4">
+          ${!apiKeyReady ? `
+            <div class="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              <input id="scan-boss-gemini-key" type="password" placeholder="Gemini API 키 입력 (스샷 자동 분석용 · 내 브라우저에만 저장)" class="flex-1 px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+              <button type="button" onclick="saveGeminiApiKey('scan-boss-gemini-key')" class="px-4 py-2 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold whitespace-nowrap">API 키 저장</button>
+            </div>
+          ` : ''}
+
+          <!-- Boss Status Screenshot Dropzone -->
+          <div ondragover="event.preventDefault(); this.classList.add('border-rose-400')" ondragleave="this.classList.remove('border-rose-400')" ondrop="handleDropFiles(event)" class="p-5 rounded-2xl border-2 border-dashed border-rose-500/40 bg-zeus-bg/60 text-center space-y-3 transition">
+            <div class="text-xs text-slate-300 font-semibold">
+              📸 게임 내 <strong class="text-rose-300">콘텐츠 현황판(보스 목록)</strong> 스샷 1~2장을 드래그하거나 <kbd class="px-1.5 py-0.5 rounded bg-zeus-elevated border border-zeus-border text-[10px]">Ctrl+V</kbd> 붙여넣기
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <label class="px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-white cursor-pointer transition">
+                📁 스샷 파일 선택
+                <input type="file" accept="image/*" multiple onchange="handleScreenshotFiles(this.files); this.value=''" class="hidden" />
+              </label>
+              <button type="button" onclick="pasteScreenshotFromClipboard()" class="px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight transition">📋 클립보드 붙여넣기</button>
+              ${s.files.length > 0 ? `<button type="button" onclick="clearUploadedScreenshots()" class="px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 text-xs font-bold text-rose-200 transition">비우기 (${s.files.length}장)</button>` : ''}
+            </div>
+            ${s.files.length > 0 ? `
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                ${s.files.map((f, idx) => `
+                  <div class="relative rounded-xl overflow-hidden border border-zeus-border bg-zeus-card">
+                    <img src="${f.dataUrl}" alt="${escapeHtml(f.name)}" class="w-full h-24 object-cover" />
+                    <button type="button" onclick="removeUploadedFile('${f.id}')" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 text-white text-[10px] hover:bg-rose-600">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="pt-1">
+                <button type="button" onclick="analyzeBossScreenshots()" ${s.bossScanBusy ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold shadow transition">
+                  ${s.bossScanBusy ? '⏳ 보스 현황판 AI 분석 중...' : `⏱️ 보스 시간표 AI 분석 실행 (${s.files.length}장)`}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Editable Boss Schedule Preview Table -->
+          <div class="rounded-2xl bg-zeus-bg/80 border border-zeus-border overflow-hidden">
+            <div class="px-4 py-3 bg-zeus-elevated/70 border-b border-zeus-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white">⏱️ 보스 젠 시간표 일괄 수정 · 반영 (${rows.length}종)</h4>
+                <p class="text-[11px] text-slate-400">스샷 분석 결과를 확인하거나 남은 시간(시간·분)을 직접 입력한 뒤 저장하면 모든 길드원 타이머가 즉시 갱신됩니다.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="loadBossScanRowsFromCurrent(); renderScanTab();" class="px-3 py-1.5 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] text-slate-300 font-semibold">현재값 불러오기</button>
+                <button type="button" onclick="commitBossTimerBatch()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 text-xs font-extrabold shadow">✓ 보스 타이머 일괄 반영</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-zeus-card/80 text-[11px] text-slate-400 border-b border-zeus-border">
+                  <tr>
+                    <th class="px-3 py-2.5 w-8 text-center">반영</th>
+                    <th class="px-3 py-2.5">보스명 / 지역</th>
+                    <th class="px-3 py-2.5 text-center">리젠 주기</th>
+                    <th class="px-3 py-2.5 text-center">남은 시간 (후 출현)</th>
+                    <th class="px-3 py-2.5 text-right">계산된 출현 시각</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zeus-border/60">
+                  ${rows.map((r, i) => {
+                    const remMs = ((Number(r.remainHours || 0) * 60) + Number(r.remainMinutes || 0)) * 60000;
+                    const estAt = now + remMs;
+                    return `
+                      <tr class="${r.checked ? '' : 'opacity-45'}">
+                        <td class="px-3 py-2 text-center">
+                          <input type="checkbox" ${r.checked ? 'checked' : ''} onchange="updateBossScanRow(${i}, 'checked', this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer" />
+                        </td>
+                        <td class="px-3 py-2">
+                          <div class="font-bold text-white">${r.level ? `<span class="text-slate-400 font-mono mr-1">Lv.${r.level}</span>` : ''}${escapeHtml(r.name)}</div>
+                          <div class="text-[10px] text-slate-500">${escapeHtml(r.zone || '')}</div>
+                        </td>
+                        <td class="px-3 py-2 text-center">
+                          <select onchange="updateBossScanRow(${i}, 'respawnMin', Number(this.value))" class="px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-[11px] font-bold ${r.respawnMin >= 720 ? 'text-violet-300' : 'text-sky-300'}">
+                            <option value="480" ${r.respawnMin === 480 ? 'selected' : ''}>8시간</option>
+                            <option value="720" ${r.respawnMin === 720 ? 'selected' : ''}>12시간</option>
+                            <option value="240" ${r.respawnMin === 240 ? 'selected' : ''}>4시간</option>
+                            <option value="360" ${r.respawnMin === 360 ? 'selected' : ''}>6시간</option>
+                          </select>
+                        </td>
+                        <td class="px-3 py-2 text-center">
+                          <div class="inline-flex items-center gap-1">
+                            <input type="number" min="0" max="48" value="${r.remainHours}" onchange="updateBossScanRow(${i}, 'remainHours', Math.max(0, Number(this.value || 0)))" class="w-14 px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-center font-mono text-white" />
+                            <span class="text-slate-400">시간</span>
+                            <input type="number" min="0" max="59" value="${r.remainMinutes}" onchange="updateBossScanRow(${i}, 'remainMinutes', Math.max(0, Math.min(59, Number(this.value || 0))))" class="w-14 px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-center font-mono text-white" />
+                            <span class="text-slate-400">분</span>
+                          </div>
+                        </td>
+                        <td class="px-3 py-2 text-right font-mono font-bold text-zeus-goldLight whitespace-nowrap">
+                          ${remMs > 0 ? formatCompactCloudTime(estAt) : '지금 출현'}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateBossScanRow(idx, field, val) {
+      if (!uiState.scan.bossScanRows || !uiState.scan.bossScanRows[idx]) return;
+      uiState.scan.bossScanRows[idx][field] = val;
+      renderScanTab();
+    }
+
+    async function analyzeBossScreenshots() {
+      if (!requireAdmin()) return;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) { showToast('먼저 Gemini API 키를 저장해 주세요.', 'warning'); return; }
+      const files = uiState.scan.files || [];
+      if (files.length === 0) { showToast('보스 현황판 스크린샷을 먼저 올려 주세요.', 'warning'); return; }
+
+      uiState.scan.bossScanBusy = true;
+      activeAnalyzeRun = { cancelled: false };
+      renderScanTab();
+
+      try {
+        const prepared = [];
+        for (const f of files) {
+          const opt = await compressImageDataUrlForAi(f.dataUrl, 1280, 0.85);
+          prepared.push({ ...f, dataUrl: opt.dataUrl, mimeType: opt.mimeType });
+        }
+        const promptText = `You are reading screenshots of the Korean mobile MMORPG "제우스: 오만의 신" boss status board (콘텐츠 현황판).
+Extract every FIELD BOSS card that has a countdown like "X시간 Y분 후 출현" or "Y분 후 출현" or "출현 중".
+SKIP fixed-schedule events like "심연의 틈" (매일 12시, 19시, 23시) and "침공 보스" (월요일 21시, 목요일 21시).
+Return ONLY a valid JSON array with no markdown fences:
+[{"name":"크리소파고스","level":35,"zone":"테살리아 · 테살리아 평원","remainHours":5,"remainMinutes":9}]`;
+
+        const res = await callGeminiVisionWithFallback(apiKey, promptText, prepared, { fastMode: true, timeoutMs: 25000 });
+        const rawText = String(res?.text || '').trim();
+        const match = rawText.match(/\[[\s\S]*\]/);
+        if (!match) throw new Error('JSON 배열을 찾지 못했습니다.');
+        const parsed = JSON.parse(match[0]);
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('인식된 보스 카드가 없습니다.');
+
+        applyParsedBossArrayToScanRows(parsed);
+        showToast(`보스 ${parsed.length}종의 출현 남은 시간을 인식했습니다! 확인 후 [일괄 반영]을 눌러 주세요.`, 'success');
+      } catch (err) {
+        showToast(`보스 스샷 분석 실패: ${err?.message || err}`, 'error');
+      } finally {
+        uiState.scan.bossScanBusy = false;
+        renderScanTab();
+      }
+    }
+
+    function applyParsedBossArrayToScanRows(parsedArr) {
+      const normName = s => String(s || '').replace(/^Lv\.\s*\d+\s*/i, '').replace(/\s+/g, '').trim();
+      if (!uiState.scan.bossScanRows || uiState.scan.bossScanRows.length === 0) {
+        loadBossScanRowsFromCurrent();
+      }
+      const rows = uiState.scan.bossScanRows;
+      const seenNames = new Set();
+      parsedArr.forEach(item => {
+        const cleanName = String(item?.name || '').replace(/^Lv\.\s*\d+\s*/i, '').trim();
+        if (!cleanName || /심연의\s*틈|침공\s*보스/.test(cleanName)) return;
+        const key = normName(cleanName);
+        if (seenNames.has(key)) return;
+        seenNames.add(key);
+        const h = Math.max(0, Number(item.remainHours || 0));
+        const m = Math.max(0, Math.min(59, Number(item.remainMinutes || 0)));
+        const existing = rows.find(r => normName(r.name) === key || normName(r.name).includes(key) || key.includes(normName(r.name)));
+        if (existing) {
+          existing.remainHours = h;
+          existing.remainMinutes = m;
+          if (item.level) existing.level = Number(item.level);
+          if (item.zone && !existing.zone) existing.zone = String(item.zone).trim();
+          existing.checked = true;
+        } else {
+          const guessedRespawn = (h >= 8) ? 720 : 480;
+          rows.push({
+            id: genId('boss'),
+            level: Number(item.level || 0),
+            name: cleanName,
+            zone: String(item.zone || '').trim(),
+            respawnMin: guessedRespawn,
+            remainHours: h,
+            remainMinutes: m,
+            matched: false,
+            checked: true
+          });
+        }
+      });
+    }
+
+    async function commitBossTimerBatch() {
+      if (!requireAdmin()) return;
+      const rows = (uiState.scan.bossScanRows || []).filter(r => r.checked);
+      if (rows.length === 0) { showToast('반영할 보스를 1개 이상 선택해 주세요.', 'warning'); return; }
+      const now = Date.now();
+      const actor = getCurrentActorNickname();
+      if (!Array.isArray(communityState.bossTimers)) communityState.bossTimers = [];
+
+      rows.forEach(r => {
+        const respawnMin = Math.max(10, Number(r.respawnMin || 480));
+        const remMs = ((Number(r.remainHours || 0) * 60) + Number(r.remainMinutes || 0)) * 60000;
+        const nextSpawnAt = now + remMs;
+        const lastCutAt = nextSpawnAt - (respawnMin * 60000);
+        const existing = communityState.bossTimers.find(b => b.id === r.id || b.name === r.name);
+        if (existing) {
+          existing.level = Number(r.level || existing.level || 0);
+          existing.zone = r.zone || existing.zone;
+          existing.respawnMin = respawnMin;
+          existing.lastCutAt = lastCutAt;
+          existing.lastCutBy = `${actor} (스샷)`;
+        } else {
+          communityState.bossTimers.push({
+            id: r.id || genId('boss'),
+            level: Number(r.level || 0),
+            name: r.name,
+            zone: r.zone || '',
+            respawnMin,
+            lastCutAt,
+            lastCutBy: `${actor} (스샷)`,
+            note: ''
+          });
+        }
+      });
+
+      await saveCommunityState(true);
+      uiState.scan.files = [];
+      showToast(`보스 ${rows.length}종의 젠 시간표가 전 길드원에게 실시간 반영되었습니다!`, 'success');
+      switchTab('guide');
+      setTimeout(() => scrollToGuideElement('guide-boss-timer'), 120);
     }
 
     function setScanMode(mode) {
@@ -6365,10 +6892,17 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         }
       }
 
+      const savedNow = Date.now();
+      if (!appState.meta || typeof appState.meta !== 'object') {
+        appState.meta = { lastPowerUpdatedAt: 0, lastAttendanceUpdatedAt: 0 };
+      }
+      appState.meta.lastPowerUpdatedAt = savedNow;
+
       if (isRosterOnly) {
         s.lastSavedSessionId = null;
         s.lastRosterUpdateInfo = {
           date: s.date,
+          savedAt: savedNow,
           guild: s.guild,
           total: rows.length,
           added: addedCount,
@@ -6377,16 +6911,26 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         };
         appState.swapHistory.unshift({
           id: genId('log'),
-          date: s.date,
+          date: `${s.date} ${formatCompactTimeOnly(savedNow)}`,
+          rawDate: s.date,
+          savedAt: savedNow,
+          guild: s.guild,
+          total: rows.length,
+          updated: updatedCount,
+          added: addedCount,
+          deleted: deletedNames.length,
+          memo: s.memo.trim(),
           type: 'roster_update',
           summary: `[명단·투력 최신화] ${s.guild} ${rows.length}명 반영 (갱신 ${updatedCount} · 신규 ${addedCount}${deletedNames.length > 0 ? ` · 정리 ${deletedNames.length}` : ''}, 출석 미반영)`
         });
       } else {
+        appState.meta.lastAttendanceUpdatedAt = savedNow;
         s.lastRosterUpdateInfo = null;
         const newSessId = genId('sess');
         appState.sessions.unshift({
           id: newSessId,
           date: s.date,
+          savedAt: savedNow,
           content: s.content,
           guild: s.guild,
           memo: s.memo.trim(),
@@ -8513,6 +9057,374 @@ ${eList.map(m => m.nickname).join(', ')}`,
       renderGuideTab();
     }
 
+
+    // =========================================================================
+    // 13-D. REALTIME BOSS CUT & RESPAWN TIMER (FIREBASE SYNCED)
+    // =========================================================================
+    function isBossAlertEnabled() {
+      return safeLsGet('zeus_boss_alert_on', '0') === '1';
+    }
+
+    function toggleBossAlertSetting() {
+      const next = !isBossAlertEnabled();
+      safeLsSet('zeus_boss_alert_on', next ? '1' : '0');
+      if (next && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (e) {}
+      }
+      showToast(next ? '젠 5분 전 알림이 켜졌습니다.' : '젠 5분 전 알림을 껐습니다.', 'info');
+      renderGuideTab();
+    }
+
+    function formatDurationHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const p = v => String(v).padStart(2, '0');
+      return h > 0 ? `${h}시간 ${p(m)}분 ${p(s)}초` : `${p(m)}분 ${p(s)}초`;
+    }
+
+    function formatRespawnLabel(min) {
+      const m = Number(min || 0);
+      const h = Math.floor(m / 60);
+      const r = m % 60;
+      if (h > 0 && r > 0) return `${h}시간 ${r}분`;
+      if (h > 0) return `${h}시간`;
+      return `${r}분`;
+    }
+
+    function getBossTimerComputedList() {
+      const now = Date.now();
+      const list = (communityState.bossTimers || []).map(b => {
+        const respawnMs = Math.max(10, Number(b.respawnMin || 240)) * 60000;
+        const hasCut = Number(b.lastCutAt || 0) > 0;
+        const nextSpawnAt = hasCut ? (Number(b.lastCutAt) + respawnMs) : 0;
+        const remainMs = hasCut ? (nextSpawnAt - now) : null;
+        let state = 'idle'; // idle | upcoming | soon | spawned
+        if (hasCut) {
+          if (remainMs <= 0) state = 'spawned';
+          else if (remainMs <= 15 * 60000) state = 'soon';
+          else state = 'upcoming';
+        }
+        return { ...b, hasCut, nextSpawnAt, remainMs, state };
+      });
+      // Sort: soon -> upcoming (soonest first) -> spawned (most recently spawned) -> idle
+      const rank = { soon: 0, upcoming: 1, spawned: 2, idle: 3 };
+      list.sort((a, b) => {
+        if (rank[a.state] !== rank[b.state]) return rank[a.state] - rank[b.state];
+        if (a.hasCut && b.hasCut) return a.nextSpawnAt - b.nextSpawnAt;
+        return a.name.localeCompare(b.name, 'ko');
+      });
+      return list;
+    }
+
+    function renderBossTimerCardHtml() {
+      const bosses = getBossTimerComputedList();
+      const alertOn = isBossAlertEnabled();
+      const activeCount = bosses.filter(b => b.hasCut).length;
+      const soonCount = bosses.filter(b => b.state === 'soon').length;
+
+      return `
+        <div id="guide-boss-timer" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-rose-500/35 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+                  <span>⏱️</span> 실시간 보스 컷타임 & 젠 타이머
+                </h2>
+                <span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-[10px] font-bold text-rose-300">길드 실시간 동기화</span>
+                ${soonCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-extrabold text-amber-200 animate-pulse">🔥 젠 임박 ${soonCount}</span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">누구나 <strong class="text-rose-300">[방금 컷]</strong> 버튼만 누르면 다음 젠 시각과 카운트다운이 전 길드원 화면에 실시간 공유됩니다.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="toggleBossAlertSetting()" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${alertOn ? 'bg-amber-500/20 border-amber-400/50 text-amber-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}" title="보스 젠 5분 전 브라우저/화면 알림">
+                ${alertOn ? '🔔 5분 전 알림 ON' : '🔕 5분 전 알림 OFF'}
+              </button>
+              <button type="button" onclick="copyBossScheduleText()" class="px-2.5 py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-[11px] font-extrabold text-zeus-goldLight transition">
+                📋 톡방 시간표 복사
+              </button>
+              <button type="button" onclick="openBossScreenshotUpdater()" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/45 text-[11px] font-extrabold text-rose-200 transition">
+                📸 스샷 일괄 업데이트
+              </button>
+              <button type="button" onclick="openBossTimerEditModal()" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
+                + 보스 추가
+              </button>
+            </div>
+          </div>
+
+          <div class="px-3 py-2 rounded-xl bg-zeus-bg/80 border border-zeus-border/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>📌 <strong class="text-slate-200">고정 출현:</strong> 심연의 틈(매일 12·19·23시) · 침공 보스(월·목 21시) · 메데이아(화 21시) · 키메라(토 21시)</span>
+            <span class="text-emerald-300/90">💡 필드 보스 처치 후 보스 사념 1타로 영혼 파편 획득 가능</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${bosses.length === 0 ? `
+              <div class="col-span-full py-6 text-center text-xs text-slate-500">등록된 보스가 없습니다. [+ 보스 추가]로 추가해 보세요.</div>
+            ` : bosses.map(b => {
+              const borderCls = b.state === 'soon'
+                ? 'border-amber-400/65 bg-amber-950/20'
+                : b.state === 'spawned'
+                  ? 'border-rose-400/55 bg-rose-950/20'
+                  : b.state === 'upcoming'
+                    ? 'border-emerald-500/35 bg-zeus-bg/90'
+                    : 'border-zeus-border bg-zeus-bg/70';
+              const statusHtml = b.state === 'soon'
+                ? `<span class="text-amber-300 font-extrabold">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`
+                : b.state === 'upcoming'
+                  ? `<span class="text-emerald-300 font-extrabold">${formatDurationHMS(b.remainMs)} 남음</span>`
+                  : b.state === 'spawned'
+                    ? `<span class="text-rose-300 font-extrabold">⚡ 젠 완료 (${formatDurationHMS(-b.remainMs)} 경과)</span>`
+                    : `<span class="text-slate-500">컷 기록 대기 중</span>`;
+              return `
+                <div class="p-3.5 rounded-xl border ${borderCls} flex flex-col justify-between gap-2.5 transition">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        ${b.level ? `<span class="text-[10px] font-mono font-bold text-slate-400">Lv.${b.level}</span>` : ''}
+                        <span class="text-sm font-extrabold text-white">${escapeHtml(b.name)}</span>
+                        <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${b.respawnMin >= 720 ? 'bg-violet-500/15 border-violet-500/40 text-violet-300' : 'bg-sky-500/15 border-sky-500/40 text-sky-300'}">${formatRespawnLabel(b.respawnMin)}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(b.zone || '지역 미지정')}${b.note ? ` · ${escapeHtml(b.note)}` : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="openBossTimerEditModal('${escapeHtml(b.id)}')" class="p-1 rounded text-slate-400 hover:text-white hover:bg-zeus-elevated" title="보스 정보 수정">✏️</button>
+                      <button type="button" onclick="confirmDeleteBossTimer('${escapeHtml(b.id)}')" class="p-1 rounded text-slate-500 hover:text-rose-300 hover:bg-rose-950/40" title="보스 삭제">✕</button>
+                    </div>
+                  </div>
+
+                  <div class="px-2.5 py-2 rounded-lg bg-zeus-card/80 border border-zeus-border/60 flex items-center justify-between gap-2 text-xs font-mono">
+                    <div data-boss-countdown="${escapeHtml(b.id)}">${statusHtml}</div>
+                    <div class="text-right text-[11px] text-slate-300 shrink-0">
+                      ${b.hasCut ? `다음 젠 <strong class="text-zeus-goldLight">${formatCompactCloudTime(b.nextSpawnAt)}</strong>` : '<span class="text-slate-500">예정 미정</span>'}
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="text-[10px] text-slate-500 truncate">
+                      ${b.hasCut ? `최근 컷: ${formatCompactCloudTime(b.lastCutAt)}${b.lastCutBy ? ` (${escapeHtml(b.lastCutBy)})` : ''}` : '아직 기록된 컷 시각이 없습니다'}
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="markBossCutNow('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-extrabold shadow-sm transition">⚔️ 방금 컷</button>
+                      <button type="button" onclick="openBossCutTimeModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] text-slate-200 font-semibold transition">🕒 시각 수정</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${activeCount > 0 ? `<div class="text-[10px] text-slate-500 text-right">활성 타이머 ${activeCount}/${bosses.length} · 1초마다 자동 갱신</div>` : ''}
+        </div>
+      `;
+    }
+
+    function getCurrentActorNickname() {
+      const pinned = myPinnedMemberId ? appState.members.find(m => m.id === myPinnedMemberId) : null;
+      return pinned?.nickname || (isAdmin() ? '운영진' : '길드원');
+    }
+
+    async function markBossCutNow(bossId, customTs = null) {
+      const list = communityState.bossTimers || [];
+      const target = list.find(b => b.id === bossId);
+      if (!target) return;
+      target.lastCutAt = Number(customTs || Date.now());
+      target.lastCutBy = getCurrentActorNickname();
+      await saveCommunityState(true);
+      const nextAt = target.lastCutAt + (Number(target.respawnMin || 240) * 60000);
+      showToast(`${target.name} 컷 등록! 다음 젠 예정: ${formatCompactCloudTime(nextAt)}`, 'success');
+      renderGuideTab();
+    }
+
+    function openBossCutTimeModal(bossId) {
+      const b = (communityState.bossTimers || []).find(x => x.id === bossId);
+      if (!b) return;
+      const base = b.lastCutAt ? new Date(b.lastCutAt) : new Date();
+      const p = v => String(v).padStart(2, '0');
+      const defDate = `${base.getFullYear()}-${p(base.getMonth() + 1)}-${p(base.getDate())}`;
+      const defTime = `${p(base.getHours())}:${p(base.getMinutes())}`;
+      openModal(`🕒 ${escapeHtml(b.name)} 컷 시각 수정`, `
+        <div class="space-y-3 text-xs">
+          <p class="text-slate-400">보스가 처치된 시각을 직접 입력하거나 아래 빠른 버튼으로 설정하세요.</p>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="closeModal(); markBossCutNow('${escapeHtml(b.id)}', Date.now() - 5*60000)" class="px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-200 font-semibold">5분 전 컷</button>
+            <button type="button" onclick="closeModal(); markBossCutNow('${escapeHtml(b.id)}', Date.now() - 10*60000)" class="px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-200 font-semibold">10분 전 컷</button>
+            <button type="button" onclick="closeModal(); markBossCutNow('${escapeHtml(b.id)}', Date.now() - 30*60000)" class="px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-200 font-semibold">30분 전 컷</button>
+            <button type="button" onclick="clearBossCutTime('${escapeHtml(b.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 text-rose-200 font-semibold">기록 초기화</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">날짜</label>
+              <input id="boss-cut-date" type="date" value="${defDate}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">시각 (시:분)</label>
+              <input id="boss-cut-time" type="time" value="${defTime}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-zeus-elevated text-slate-300 font-semibold">취소</button>
+            <button type="button" onclick="submitBossCutTimeModal('${escapeHtml(b.id)}')" class="px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg font-extrabold">저장</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function clearBossCutTime(bossId) {
+      const b = (communityState.bossTimers || []).find(x => x.id === bossId);
+      if (!b) return;
+      b.lastCutAt = 0;
+      b.lastCutBy = '';
+      await saveCommunityState(true);
+      closeModal();
+      showToast(`${b.name} 컷 기록을 초기화했습니다.`, 'info');
+      renderGuideTab();
+    }
+
+    async function submitBossCutTimeModal(bossId) {
+      const d = document.getElementById('boss-cut-date')?.value;
+      const t = document.getElementById('boss-cut-time')?.value;
+      if (!d || !t) { showToast('날짜와 시각을 모두 입력해 주세요.', 'warning'); return; }
+      const ts = new Date(`${d}T${t}:00`).getTime();
+      if (!Number.isFinite(ts)) { showToast('유효한 시각이 아닙니다.', 'warning'); return; }
+      closeModal();
+      await markBossCutNow(bossId, ts);
+    }
+
+    function openBossTimerEditModal(bossId = '') {
+      const existing = bossId ? (communityState.bossTimers || []).find(x => x.id === bossId) : null;
+      const curMin = existing ? Number(existing.respawnMin || 240) : 240;
+      const defH = Math.floor(curMin / 60);
+      const defM = curMin % 60;
+      openModal(existing ? '✏️ 보스 정보 수정' : '+ 보스 타이머 추가', `
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">보스 이름 *</label>
+            <input id="boss-edit-name" type="text" value="${escapeHtml(existing?.name || '')}" placeholder="예: 봉인된 아모르포스" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">출현 지역</label>
+            <input id="boss-edit-zone" type="text" value="${escapeHtml(existing?.zone || '')}" placeholder="예: 타르타로스 1계 / 테살리아" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">리젠 주기 (시간)</label>
+              <input id="boss-edit-hours" type="number" min="0" max="168" value="${defH}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-white font-mono" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">리젠 주기 (분)</label>
+              <input id="boss-edit-mins" type="number" min="0" max="59" value="${defM}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-white font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">메모 (선택)</label>
+            <input id="boss-edit-note" type="text" value="${escapeHtml(existing?.note || '')}" placeholder="예: 처치 후 보스 사념 1타 가능" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-white" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-zeus-elevated text-slate-300 font-semibold">취소</button>
+            <button type="button" onclick="saveBossTimerModal('${escapeHtml(bossId)}')" class="px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg font-extrabold">저장</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveBossTimerModal(bossId = '') {
+      const name = String(document.getElementById('boss-edit-name')?.value || '').trim();
+      const zone = String(document.getElementById('boss-edit-zone')?.value || '').trim();
+      const hours = Math.max(0, Number(document.getElementById('boss-edit-hours')?.value || 0));
+      const mins = Math.max(0, Number(document.getElementById('boss-edit-mins')?.value || 0));
+      const note = String(document.getElementById('boss-edit-note')?.value || '').trim();
+      const respawnMin = Math.max(10, Math.min(10080, (hours * 60) + mins));
+      if (!name) { showToast('보스 이름을 입력해 주세요.', 'warning'); return; }
+      if (!Array.isArray(communityState.bossTimers)) communityState.bossTimers = [];
+      if (bossId) {
+        const target = communityState.bossTimers.find(b => b.id === bossId);
+        if (target) {
+          target.name = name;
+          target.zone = zone;
+          target.respawnMin = respawnMin;
+          target.note = note;
+        }
+      } else {
+        communityState.bossTimers.push({
+          id: genId('boss'),
+          name, zone, respawnMin, lastCutAt: 0, lastCutBy: '', note
+        });
+      }
+      await saveCommunityState(true);
+      closeModal();
+      showToast(bossId ? '보스 정보를 수정했습니다.' : '새 보스 타이머를 추가했습니다.', 'success');
+      renderGuideTab();
+    }
+
+    function confirmDeleteBossTimer(bossId) {
+      const target = (communityState.bossTimers || []).find(b => b.id === bossId);
+      if (!target) return;
+      openConfirmModal(
+        '보스 타이머 삭제',
+        `'${target.name}' 타이머를 목록에서 삭제할까요?`,
+        async () => {
+          communityState.bossTimers = (communityState.bossTimers || []).filter(b => b.id !== bossId);
+          await saveCommunityState(true);
+          showToast(`'${target.name}' 타이머를 삭제했습니다.`, 'info');
+          renderGuideTab();
+        },
+        true
+      );
+    }
+
+    function copyBossScheduleText() {
+      const bosses = getBossTimerComputedList();
+      const nowLabel = formatCompactCloudTime(Date.now());
+      const lines = [`⏱️ [제우스] 보스 젠 시간표 (${nowLabel} 기준)`];
+      const active = bosses.filter(b => b.hasCut);
+      if (active.length === 0) {
+        lines.push('• 현재 등록된 컷타임이 없습니다.');
+      } else {
+        active.forEach(b => {
+          const z = b.zone ? ` (${b.zone})` : '';
+          if (b.state === 'spawned') {
+            lines.push(`• ${b.name}${z}: ⚡ 젠 완료 (${formatCompactCloudTime(b.nextSpawnAt)})`);
+          } else {
+            lines.push(`• ${b.name}${z}: ${formatCompactCloudTime(b.nextSpawnAt)} 예정 (${formatDurationHMS(b.remainMs)} 남음)`);
+          }
+        });
+      }
+      lines.push('📌 고정 보스: 침공(월·목 21:00) · 메데이아(화 21:00) · 키메라(토 21:00)');
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('보스 젠 시간표를 클립보드에 복사했습니다!', 'success'))
+          .catch(() => showToast('복사에 실패했습니다.', 'error'));
+      }
+      return text;
+    }
+
+    function tickBossTimers() {
+      const bosses = getBossTimerComputedList();
+      const alertOn = isBossAlertEnabled();
+      bosses.forEach(b => {
+        const el = document.querySelector(`[data-boss-countdown="${b.id}"]`);
+        if (el) {
+          if (b.state === 'soon') el.innerHTML = `<span class="text-amber-300 font-extrabold">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`;
+          else if (b.state === 'upcoming') el.innerHTML = `<span class="text-emerald-300 font-extrabold">${formatDurationHMS(b.remainMs)} 남음</span>`;
+          else if (b.state === 'spawned') el.innerHTML = `<span class="text-rose-300 font-extrabold">⚡ 젠 완료 (${formatDurationHMS(-b.remainMs)} 경과)</span>`;
+        }
+        if (alertOn && b.hasCut && b.remainMs > 0 && b.remainMs <= 5 * 60000) {
+          const key = `${b.id}_${b.nextSpawnAt}`;
+          if (!bossAlertNotifiedKeys.has(key)) {
+            bossAlertNotifiedKeys.add(key);
+            showToast(`🔔 [보스 임박] ${b.name} 5분 내 출현 예정 (${formatCompactCloudTime(b.nextSpawnAt)})!`, 'warning');
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+              try {
+                new Notification(`⏱️ ${b.name} 젠 임박!`, { body: `${b.zone || ''} · ${formatCompactCloudTime(b.nextSpawnAt)} 출현 예정` });
+              } catch (e) {}
+            }
+          }
+        }
+      });
+    }
+    setInterval(tickBossTimers, 1000);
+
     function renderGuideTab() {
       const container = document.getElementById('tab-guide');
       if (!container) return;
@@ -8665,6 +9577,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       container.innerHTML = `
         <!-- Quick Section Jump Bar -->
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="scrollToGuideElement('guide-boss-timer')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-rose-500/45 text-xs font-bold text-rose-300 transition">⏱️ 보스 타이머</button>
           <button type="button" onclick="scrollToGuideElement('guide-checklist')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-emerald-500/40 text-xs font-bold text-emerald-300 transition">✅ 일일·주간 숙제</button>
           <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📅 주간 시간표</button>
           <button type="button" onclick="scrollToGuideElement('guide-absence')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📩 사전 불참 신청 (${upcomingCount})</button>
@@ -8672,7 +9585,10 @@ ${eList.map(m => m.nickname).join(', ')}`,
           <button type="button" onclick="scrollToGuideElement('guide-charter')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight transition">📜 공식 회칙 및 운영 규정</button>
         </div>
 
-        <!-- 0. 제우스 일일 · 주간 숙제 체크리스트 (오전 5시 자동 리셋) -->
+        <!-- 0-A. 실시간 보스 컷타임 공유 & 젠 타이머 -->
+        ${renderBossTimerCardHtml()}
+
+        <!-- 0-B. 제우스 일일 · 주간 숙제 체크리스트 (오전 5시 자동 리셋) -->
         ${renderZeusChecklistCardHtml()}
 
         <!-- 1. 주간 공식 길드 콘텐츠 시간표 -->
