@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.6.5</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.6.6</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.6.5 · 12/18</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.6.6 · 12/18</button>
               </div>
             </div>
           </div>
@@ -246,9 +246,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.6.5</span>
+        <span>v2.6.6</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-18 14:50 빌드</span>
+        <span class="text-slate-400">2026-12-18 15:05 빌드</span>
       </button>
     </footer>
   </main>
@@ -2261,10 +2261,19 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.6.5';
-    const APP_BUILD_DATE = '2026-12-18 14:50';
+    const APP_VERSION = 'v2.6.6';
+    const APP_BUILD_DATE = '2026-12-18 15:05';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.6.6',
+        date: '2026-12-18 15:05',
+        type: '신규 기능',
+        title: '에테리온 [극딜 + 회피 + 성장] 하이브리드 트리 추가',
+        items: [
+          '극딜·회피 핵심 스탯과 인게임 실측 성장도(투력) 상승효율을 함께 반영하는 [🔥 극딜 + 회피 + 성장] 프리셋 추가'
+        ]
+      },
       {
         ver: 'v2.6.5',
         date: '2026-12-18 14:50',
@@ -12274,6 +12283,16 @@ ${eList.map(m => m.nickname).join(', ')}`,
           '막기 관통': 5.5, '피해 감소': 4.5, '방어력': 4
         }
       },
+      burst_evasion_growth: {
+        label: '🔥 극딜 + 회피 + 성장',
+        desc: '극딜·회피 핵심 스탯을 우선 챙기면서 동일 포인트 대비 실측 성장도(투력)까지 높게 확보',
+        weights: {
+          '회피': 14, '방어력 관통': 13, '치명': 11.5, '극대화': 11.5, '공격력': 10.5,
+          '피해 증가': 10.5, '명중': 9.5, '무기 증폭': 9.5, '치명 추가 공격력': 9, '극대화 추가 공격력': 9,
+          '막기 관통': 7, '피해 감소': 6.5, '물약 회복량': 5, '방어력': 4.5
+        },
+        growthBlend: 0.45
+      },
       evasion: {
         label: '🛡️ 회피 · 생존 유지력',
         desc: '회피·방어력·피해 감소·막기·물약 회복량 중심의 안정적인 유지력 세팅',
@@ -12322,7 +12341,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const preset = ETHERION_PRESETS[presetKey] || ETHERION_PRESETS.accuracy;
       const base = preset.weights[statName] || 1;
       const clsMod = (ETHERION_CLASS_MODS[jobClass] && ETHERION_CLASS_MODS[jobClass][statName]) || 0;
-      return base + clsMod;
+      const growthBonus = preset.growthBlend ? (getEtherionNodeGrowth(statName, val) * preset.growthBlend) : 0;
+      return base + clsMod + growthBonus;
     }
 
     function getValidBranchSubsets(costPerNode) {
