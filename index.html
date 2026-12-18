@@ -1511,20 +1511,234 @@
       }
     }
 
+    function analyzeRosterLogRollback(log) {
+      const targetDate = String(log?.rawDate || log?.date || '').slice(0, 10);
+      const guildMatch = String(log?.summary || '').match(/(테온|엘피스)/);
+      const targetGuild = log?.guild || (guildMatch ? guildMatch[1] : '');
+      const logTs = Number(log?.savedAt || 0) || extractTimestampFromId(log?.id);
+      const members = appState.members || [];
+
+      let addedMembers = [];
+      if (Array.isArray(log?.addedIds) && log.addedIds.length > 0) {
+        const idSet = new Set(log.addedIds);
+        addedMembers = members.filter(m => idSet.has(m.id));
+      } else if (logTs > 0) {
+        // genId('m')와 genId('log')가 동일 커밋에서 생성되므로 타임스탬프 차이로 당시 신규 인원을 정밀 식별
+        addedMembers = members.filter(m => {
+          const mts = extractTimestampFromId(m.id);
+          return mts > 0 && Math.abs(mts - logTs) <= 15000 && (!targetGuild || m.guild === targetGuild);
+        });
+      }
+      if (addedMembers.length === 0 && Number(log?.added || 0) > 0 && targetDate) {
+        addedMembers = members.filter(m => {
+          if (targetGuild && m.guild !== targetGuild) return false;
+          const firstDate = m.powerHistory?.[0]?.date || '';
+          return m.joinedAt === targetDate || (firstDate === targetDate && (m.powerHistory?.length || 0) <= 2);
+        });
+      }
+
+      const addedIdSet = new Set(addedMembers.map(m => m.id));
+      const updatedIdSet = Array.isArray(log?.updatedIds) && log.updatedIds.length > 0 ? new Set(log.updatedIds) : null;
+
+      const powerAffectedMembers = members.filter(m => {
+        if (addedIdSet.has(m.id)) return false;
+        if (updatedIdSet && !updatedIdSet.has(m.id)) return false;
+        if (!updatedIdSet && targetGuild && m.guild !== targetGuild) return false;
+        const hist = m.powerHistory || [];
+        return targetDate && hist.length > 1 && hist.some(h => h.date === targetDate);
+      });
+
+      const deletedSnapshots = Array.isArray(log?.deletedSnapshots) ? log.deletedSnapshots : [];
+      return { targetDate, targetGuild, logTs, addedMembers, powerAffectedMembers, deletedSnapshots };
+    }
+
+    function executeRosterLogDelete(logId, withRollback) {
+      if (!requireAdmin()) return;
+      const log = (appState.swapHistory || []).find(x => x.id === logId);
+      if (!log) {
+        closeModal();
+        showToast('해당 기록을 찾을 수 없습니다.', 'warning');
+        return;
+      }
+
+      let removedAddedCount = 0;
+      let rolledBackPowerCount = 0;
+      let restoredDeletedCount = 0;
+
+      if (withRollback) {
+        const info = analyzeRosterLogRollback(log);
+        const rollbackPower = document.getElementById('rb-power-chk')?.checked ?? false;
+        const rollbackAdded = document.getElementById('rb-added-chk')?.checked ?? false;
+        const restoreDeleted = document.getElementById('rb-restore-chk')?.checked ?? false;
+
+        // 1) 선택된 당시 신규 추가 인원 삭제
+        if (rollbackAdded && info.addedMembers.length > 0) {
+          const checkedEls = Array.from(document.querySelectorAll('.rb-added-member-chk:checked'));
+          const selectedIds = checkedEls.length > 0
+            ? new Set(checkedEls.map(el => el.value))
+            : new Set(info.addedMembers.map(m => m.id));
+          const beforeLen = appState.members.length;
+          appState.members = appState.members.filter(m => !selectedIds.has(m.id));
+          removedAddedCount = beforeLen - appState.members.length;
+        }
+
+        // 2) 해당 날짜 투력 스냅샷 제거 및 최신 투력 재계산
+        if (rollbackPower && info.targetDate) {
+          const targetIdSet = new Set(info.powerAffectedMembers.map(m => m.id));
+          appState.members.forEach(m => {
+            if (!targetIdSet.has(m.id)) return;
+            const hist = m.powerHistory || [];
+            if (hist.length <= 1) return;
+            const hadDate = hist.some(h => h.date === info.targetDate);
+            if (!hadDate) return;
+            const wasLatest = hist[hist.length - 1]?.date === info.targetDate;
+            m.powerHistory = hist.filter(h => h.date !== info.targetDate);
+            if (wasLatest && m.powerHistory.length > 0) {
+              m.power = Number(m.powerHistory[m.powerHistory.length - 1].power || m.power);
+            }
+            rolledBackPowerCount++;
+          });
+        }
+
+        // 3) 당시 자동 정리된 인원 복구 (스냅샷이 존재하는 경우)
+        if (restoreDeleted && info.deletedSnapshots.length > 0) {
+          const existingIds = new Set(appState.members.map(m => m.id));
+          const existingNicks = new Set(appState.members.map(m => String(m.nickname || '').trim().toLowerCase()));
+          info.deletedSnapshots.forEach(snap => {
+            if (!snap || existingIds.has(snap.id) || existingNicks.has(String(snap.nickname || '').trim().toLowerCase())) return;
+            appState.members.push(JSON.parse(JSON.stringify(snap)));
+            restoredDeletedCount++;
+          });
+        }
+
+        // 동일 커밋의 auto_cleanup 로그가 있으면 함께 정리
+        if (info.logTs > 0) {
+          appState.swapHistory = (appState.swapHistory || []).filter(x => {
+            if (x.id === logId) return false;
+            if (x.type === 'auto_cleanup') {
+              const xts = extractTimestampFromId(x.id);
+              if (xts > 0 && Math.abs(xts - info.logTs) <= 15000) return false;
+            }
+            return true;
+          });
+        } else {
+          appState.swapHistory = (appState.swapHistory || []).filter(x => x.id !== logId);
+        }
+      } else {
+        appState.swapHistory = (appState.swapHistory || []).filter(x => x.id !== logId);
+      }
+
+      saveState();
+      closeModal();
+
+      if (withRollback) {
+        const parts = [];
+        if (rolledBackPowerCount > 0) parts.push(`투력 기록 ${rolledBackPowerCount}명 복원`);
+        if (removedAddedCount > 0) parts.push(`신규 인원 ${removedAddedCount}명 삭제`);
+        if (restoredDeletedCount > 0) parts.push(`정리 인원 ${restoredDeletedCount}명 복구`);
+        const detail = parts.length > 0 ? ` (${parts.join(' · ')})` : '';
+        showToast(`투력 최신화 기록과 반영 데이터를 롤백했습니다.${detail}`, 'success');
+      } else {
+        showToast('투력 최신화 히스토리 항목을 목록에서 삭제했습니다.', 'info');
+      }
+      renderAll();
+    }
+
     function confirmDeleteRosterLog(logId) {
       if (!requireAdmin()) return;
-      openConfirmModal({
-        title: '투력 최신화 기록 삭제',
-        message: '이 투력 최신화 히스토리 항목을 목록에서 삭제할까요?\n(이미 반영된 길드원 전투력 데이터는 유지되며, 기록 목록에서만 삭제됩니다.)',
-        confirmText: '삭제',
-        confirmStyle: 'danger',
-        onConfirm: () => {
-          appState.swapHistory = (appState.swapHistory || []).filter(x => x.id !== logId);
-          saveState();
-          showToast('투력 최신화 히스토리 항목이 삭제되었습니다.', 'info');
-          renderAll();
-        }
-      });
+      const log = (appState.swapHistory || []).find(x => x.id === logId);
+      if (!log) {
+        showToast('해당 기록을 찾을 수 없습니다.', 'warning');
+        return;
+      }
+      const info = analyzeRosterLogRollback(log);
+      const hasRollbackTargets = info.powerAffectedMembers.length > 0 || info.addedMembers.length > 0 || info.deletedSnapshots.length > 0;
+
+      const addedListHtml = info.addedMembers.length > 0 ? `
+        <div class="mt-2 max-h-36 overflow-y-auto rounded-lg bg-zeus-bg/80 border border-zeus-border p-2 space-y-1">
+          ${info.addedMembers.map(m => `
+            <label class="flex items-center justify-between gap-2 px-2 py-1 rounded hover:bg-zeus-elevated/60 text-xs cursor-pointer">
+              <span class="flex items-center gap-2 text-slate-200 font-medium">
+                <input type="checkbox" class="rb-added-member-chk accent-rose-500 rounded" value="${escapeHtml(m.id)}" checked />
+                <span>${escapeHtml(m.nickname)}</span>
+                <span class="text-[10px] text-slate-400">Lv.${m.level || 1}</span>
+              </span>
+              <span class="font-mono text-[11px] text-slate-400">${Number(m.power || 0).toLocaleString('ko-KR')}</span>
+            </label>
+          `).join('')}
+        </div>
+      ` : '';
+
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <span class="text-rose-400">🗑️</span> 투력 최신화 기록 삭제 · 데이터 롤백
+            </h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-zeus-bg/90 border border-zeus-border text-xs space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-bold">투력 최신화</span>
+              <span class="font-mono text-white font-semibold">${escapeHtml(log.date || info.targetDate)}</span>
+              ${info.targetGuild ? `<span class="text-zeus-goldLight font-bold">${escapeHtml(info.targetGuild)}</span>` : ''}
+            </div>
+            <p class="text-slate-400">${escapeHtml(log.summary || '')}</p>
+          </div>
+
+          ${hasRollbackTargets ? `
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-slate-200">함께 되돌릴 잘못 반영된 데이터 선택</div>
+
+              ${info.powerAffectedMembers.length > 0 ? `
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-zeus-elevated/60 border border-zeus-border cursor-pointer hover:border-rose-400/50">
+                  <input id="rb-power-chk" type="checkbox" class="mt-0.5 accent-rose-500" checked />
+                  <div class="text-xs space-y-0.5">
+                    <div class="font-bold text-white">📉 ${escapeHtml(info.targetDate)} 투력 기록 일괄 삭제 (${info.powerAffectedMembers.length}명)</div>
+                    <p class="text-[11px] text-slate-400">해당 날짜의 성장도 기록을 제거합니다. 이후 날짜(예: 최신 스샷)가 있으면 현재 투력은 유지되고, 해당 날짜가 최신이었다면 직전 투력으로 복원됩니다.</p>
+                  </div>
+                </label>
+              ` : ''}
+
+              ${info.addedMembers.length > 0 ? `
+                <div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/40 space-y-1">
+                  <label class="flex items-start gap-2.5 cursor-pointer">
+                    <input id="rb-added-chk" type="checkbox" class="mt-0.5 accent-rose-500" checked onchange="document.querySelectorAll('.rb-added-member-chk').forEach(c => c.checked = this.checked)" />
+                    <div class="text-xs space-y-0.5">
+                      <div class="font-bold text-rose-200">👤 당시 신규 추가된 인원 삭제 (${info.addedMembers.length}명 감지)</div>
+                      <p class="text-[11px] text-rose-200/75">체크된 인원을 명단에서 완전히 삭제합니다. 남길 인원이 있다면 아래에서 체크를 해제하세요.</p>
+                    </div>
+                  </label>
+                  ${addedListHtml}
+                </div>
+              ` : ''}
+
+              ${info.deletedSnapshots.length > 0 ? `
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 cursor-pointer">
+                  <input id="rb-restore-chk" type="checkbox" class="mt-0.5 accent-emerald-500" checked />
+                  <div class="text-xs space-y-0.5">
+                    <div class="font-bold text-emerald-200">♻️ 당시 자동 정리된 인원 복구 (${info.deletedSnapshots.length}명)</div>
+                    <p class="text-[11px] text-emerald-200/75">${escapeHtml(info.deletedSnapshots.map(s => s.nickname).join(', '))}</p>
+                  </div>
+                </label>
+              ` : ''}
+            </div>
+          ` : `
+            <p class="text-xs text-slate-400">해당 날짜에 연동된 추가 투력 기록이나 신규 인원이 감지되지 않아 기록 목록에서만 삭제됩니다.</p>
+          `}
+
+          <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-zeus-border">
+            <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 text-slate-200 text-xs font-semibold">취소</button>
+            ${hasRollbackTargets ? `
+              <button type="button" onclick="executeRosterLogDelete('${escapeHtml(logId)}', false)" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-zeus-border text-slate-200 text-xs font-bold">목록 기록만 삭제</button>
+              <button type="button" onclick="executeRosterLogDelete('${escapeHtml(logId)}', true)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow">선택 데이터 포함 완전 삭제 · 롤백</button>
+            ` : `
+              <button type="button" onclick="executeRosterLogDelete('${escapeHtml(logId)}', false)" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">삭제</button>
+            `}
+          </div>
+        </div>
+      `, 'max-w-lg');
     }
 
     async function readMainStateFromServer() {
@@ -7126,6 +7340,8 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const scannedNickSet = new Set();
       let addedCount = 0;
       let updatedCount = 0;
+      const addedIds = [];
+      const updatedIds = [];
 
       rows.forEach(row => {
         const key = row.nickname.trim().toLowerCase();
@@ -7148,8 +7364,10 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           };
           member.joinedAt = s.date || getTodayStr();
           appState.members.push(member);
+          addedIds.push(member.id);
         } else {
           updatedCount++;
+          updatedIds.push(member.id);
           member.guild = s.guild;
           member.level = Number(row.level || member.level);
           member.role = ROLES.includes(row.role) ? row.role : member.role;
@@ -7167,6 +7385,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       });
 
       let deletedNames = [];
+      let deletedSnapshots = [];
       if (isParsedMode && s.autoDeleteMissing) {
         const toDelete = appState.members.filter(m =>
           m.guild === s.guild &&
@@ -7175,6 +7394,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         );
         if (toDelete.length > 0) {
           deletedNames = toDelete.map(m => m.nickname);
+          deletedSnapshots = toDelete.map(m => JSON.parse(JSON.stringify(m)));
           const delIds = new Set(toDelete.map(m => m.id));
           appState.members = appState.members.filter(m => !delIds.has(m.id));
           appState.swapHistory.unshift({
@@ -7213,6 +7433,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           updated: updatedCount,
           added: addedCount,
           deleted: deletedNames.length,
+          addedIds,
+          updatedIds,
+          deletedSnapshots,
           memo: s.memo.trim(),
           type: 'roster_update',
           summary: `[명단·투력 최신화] ${s.guild} ${rows.length}명 반영 (갱신 ${updatedCount} · 신규 ${addedCount}${deletedNames.length > 0 ? ` · 정리 ${deletedNames.length}` : ''}, 출석 미반영)`
