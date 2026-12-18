@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.6.4</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.6.5</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.6.4 · 12/18</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.6.5 · 12/18</button>
               </div>
             </div>
           </div>
@@ -246,9 +246,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.6.4</span>
+        <span>v2.6.5</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-18 14:20 빌드</span>
+        <span class="text-slate-400">2026-12-18 14:50 빌드</span>
       </button>
     </footer>
   </main>
@@ -2261,10 +2261,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.6.4';
-    const APP_BUILD_DATE = '2026-12-18 14:20';
+    const APP_VERSION = 'v2.6.5';
+    const APP_BUILD_DATE = '2026-12-18 14:50';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.6.5',
+        date: '2026-12-18 14:50',
+        type: '신규 기능',
+        title: '에테리온 [극딜 + 회피 트리] 프리셋 추가',
+        items: [
+          '에테리온 목적별 프리셋에 [⚡ 극딜 + 회피 트리] 추가 (회피·치명·극대화·방어력 관통 집중 가중치)',
+          '프리셋 6종이 데스크톱에서 깔끔하게 보이도록 3열 × 2행 그리드로 레이아웃 정렬'
+        ]
+      },
       {
         ver: 'v2.6.4',
         date: '2026-12-18 14:20',
@@ -12255,6 +12265,15 @@ ${eList.map(m => m.nickname).join(', ')}`,
           '막기 관통': 5, '회피': 2, '방어력': 1.5
         }
       },
+      burst_evasion: {
+        label: '⚡ 극딜 + 회피 트리',
+        desc: '회피와 치명·극대화·방어력 관통을 함께 챙겨 딜량과 생존 회피를 극대화',
+        weights: {
+          '회피': 14.5, '치명': 13.5, '극대화': 13.5, '치명 추가 공격력': 11, '극대화 추가 공격력': 11,
+          '공격력': 10, '방어력 관통': 9, '무기 증폭': 8.5, '피해 증가': 8.5, '명중': 7.5,
+          '막기 관통': 5.5, '피해 감소': 4.5, '방어력': 4
+        }
+      },
       evasion: {
         label: '🛡️ 회피 · 생존 유지력',
         desc: '회피·방어력·피해 감소·막기·물약 회복량 중심의 안정적인 유지력 세팅',
@@ -12711,7 +12730,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           <!-- 목적별 프리셋 -->
           <div class="space-y-2">
             <div class="text-xs font-bold text-slate-300">목적별 세팅 프리셋</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               ${Object.entries(ETHERION_PRESETS).map(([key, p]) => `
                 <button type="button" onclick="setEtherionPreset('${key}')" class="p-3 rounded-xl border text-left transition ${e.preset === key ? 'bg-zeus-gold/15 border-zeus-gold text-white shadow-sm' : 'bg-zeus-bg border-zeus-border text-slate-300 hover:border-slate-500'}">
                   <div class="text-xs font-extrabold ${e.preset === key ? 'text-zeus-goldLight' : 'text-white'}">${p.label}</div>
