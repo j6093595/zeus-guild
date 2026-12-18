@@ -169,8 +169,12 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.6.4</button>
               </div>
-              <p class="hidden sm:block text-xs text-slate-400">제우스: 오만의 신</p>
+              <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+                <span>제우스: 오만의 신</span>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.6.4 · 12/18</button>
+              </div>
             </div>
           </div>
         </div>
@@ -238,6 +242,15 @@
     <section id="tab-swap" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-scan" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-etherion" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
+    <footer class="mt-8 pt-4 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+      <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
+      <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span>v2.6.4</span>
+        <span class="text-slate-500">·</span>
+        <span class="text-slate-400">2026-12-18 14:20 빌드</span>
+      </button>
+    </footer>
   </main>
 
   <!-- Mobile Bottom Navigation Bar (< md) -->
@@ -2246,6 +2259,207 @@
       window.__pendingConfirmAction = null;
       closeModal();
       if (typeof fn === 'function') fn();
+    }
+
+    const APP_VERSION = 'v2.6.4';
+    const APP_BUILD_DATE = '2026-12-18 14:20';
+    let versionHistoryFilter = 'all';
+    const APP_CHANGELOG = [
+      {
+        ver: 'v2.6.4',
+        date: '2026-12-18 14:20',
+        type: '버그 수정',
+        title: 'AI 모델 503 혼잡 자동 우회 & 전체 버전 히스토리 보드 추가',
+        items: [
+          'Gemini 503(일시 혼잡) 발생 시 429 한도 초과로 오표시되던 문제 수정 및 내 API 키의 다른 정상 Flash 모델로 즉시 자동 우회',
+          '모델 캐시가 비어 있을 때 종료된 2.5 모델 대신 내 API 키의 최신 Flash 모델 목록을 먼저 자동 탐색',
+          '[일정 · 회칙 · 불참신청] 탭 하단에 일자·버전·카테고리별 전체 업데이트 히스토리 보드 추가'
+        ]
+      },
+      {
+        ver: 'v2.6.3',
+        date: '2026-12-18 14:15',
+        type: 'UI 개선',
+        title: '대시보드 버전 배지 표시 및 업데이트 내역 팝업 추가',
+        items: [
+          '상단 헤더·하단 푸터에 현재 버전 배지 표시 (배포 반영 여부 즉시 확인 가능)',
+          '버전 배지 클릭 시 최근 변경 이력 팝업 제공'
+        ]
+      },
+      {
+        ver: 'v2.6.2',
+        date: '2026-12-18 14:04',
+        type: '신규 기능',
+        title: '투력 최신화 기록 완전 삭제 · 데이터 롤백 기능',
+        items: [
+          '투력 최신화 기록 삭제 시 당시 잘못 반영된 투력 스냅샷 및 신규 추가 인원까지 선택 롤백 지원',
+          '이후 저장되는 투력 최신화 기록에 자동 정리된 인원 스냅샷까지 보관하여 원클릭 복구 지원'
+        ]
+      },
+      {
+        ver: 'v2.6.1',
+        date: '2026-12-18 13:20',
+        type: '버그 수정',
+        title: 'AI 모델 404 캐시 복구 & 삭제 확인 팝업 오류 수정',
+        items: [
+          '종료된 2.5 모델 캐시 404 오류 자동 초기화 및 최신 모델 탐색 복구',
+          '투력 최신화·보스 타이머 삭제 확인 창이 비어 보이던 버그 수정'
+        ]
+      },
+      {
+        ver: 'v2.6.0',
+        date: '2026-12-18 12:58',
+        type: '신규 기능',
+        title: '분석 중단 즉시 정지 · PNG 카드 저장 · 신규 2주 정착 트래커',
+        items: [
+          'AI 스크린샷 분석 중단 버튼 즉시 정지 개선 및 보스 스샷 분석 중단 버튼 추가',
+          '주간 길드 결산 & 내 캐릭터 카드 이미지(PNG) 저장·카톡 Ctrl+V 복사 기능 추가',
+          '신규 · 서버이전 합류 길드원 2주 정착 트래커 추가 (환영 체크 실시간 동기화)'
+        ]
+      },
+      {
+        ver: 'v2.5.0',
+        date: '2026-12-18 00:51',
+        type: '신규 기능',
+        title: '사냥터 스펙 신호등 · 출석 이의신청 보정함 · 운영진 인사이트',
+        items: [
+          '사냥터별 명중 · 오한 적응(텔레스마) 스펙 신호등 및 길드원 한줄 팁 추가',
+          '출석 누락 확인 요청(이의신청) & 원클릭 보정함 추가',
+          '참여 급감 조기 경보 & 콘텐츠·요일별 집결률 히트맵 추가',
+          '성장도 정체 Top 5에서 마이너스(-) 성장(장비 해체/리세) 인원 제외'
+        ]
+      },
+      {
+        ver: 'v2.4.0',
+        date: '2026-12-12',
+        type: 'UI 개선',
+        title: '보스 타이머 독립 메뉴 승격 & 헤더·기록 시각 정밀화',
+        items: [
+          '보스 타이머를 독립 탭으로 분리 (종합 > 보스 > 에테리온 > 일정·회칙 순)',
+          '인게임 실제 필드 보스 10종(8시간 6종 · 12시간 4종) + 보스 현황판 스샷 AI 일괄 업데이트 추가',
+          '상단 헤더 [최근 반영] 시각 표시 정리 및 히스토리 시:분(HH:MM) 복원'
+        ]
+      },
+      {
+        ver: 'v2.0.0',
+        date: '2026-12-06',
+        type: '신규 기능',
+        title: '에테리온 추천 회로도 · 실시간 동기화 · 스크린샷 AI 분석',
+        items: [
+          'Firebase 실시간 동기화 및 관리자 권한(RBAC) 체계 구축',
+          '에테리온 100노드 실측 성장도 기반 추천 회로도 최적화기 추가',
+          '길드레이드 스킬 분배 · 테온↔엘피스 N:M 교체 센터 · 스크린샷 AI 자동 분석 도입'
+        ]
+      }
+    ];
+
+    function setVersionHistoryFilter(filterKey) {
+      versionHistoryFilter = filterKey || 'all';
+      renderGuideTab();
+    }
+
+    function jumpToVersionHistorySection() {
+      closeModal();
+      switchTab('guide');
+      setTimeout(() => {
+        const el = document.getElementById('version-history-board');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+
+    function renderVersionHistoryBoardHtml() {
+      const f = versionHistoryFilter || 'all';
+      const filtered = f === 'all' ? APP_CHANGELOG : APP_CHANGELOG.filter(x => x.type === f);
+      const badgeStyle = t => t === '신규 기능'
+        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+        : t === '버그 수정'
+          ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+          : 'bg-sky-500/15 text-sky-300 border-sky-500/35';
+
+      return `
+        <div id="version-history-board" class="rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
+                <span>📋 대시보드 업데이트 · 버전 히스토리</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-xs">${APP_VERSION}</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">최신 빌드: <span class="font-mono text-slate-300">${APP_BUILD_DATE} (KST)</span> · 누적 ${APP_CHANGELOG.length}개 버전 기록</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              ${[
+                { k: 'all', label: `전체 (${APP_CHANGELOG.length})` },
+                { k: '신규 기능', label: '신규 기능' },
+                { k: '버그 수정', label: '버그 수정' },
+                { k: 'UI 개선', label: 'UI 개선' }
+              ].map(btn => `
+                <button type="button" onclick="setVersionHistoryFilter('${btn.k}')" class="px-2.5 py-1 rounded-lg font-bold border transition ${f === btn.k ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-bg/80 text-slate-300 border-zeus-border hover:text-white'}">${btn.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.map((entry, idx) => {
+              const isLatest = entry.ver === APP_VERSION;
+              return `
+                <div class="p-3.5 sm:p-4 rounded-xl ${isLatest ? 'bg-emerald-950/20 border border-emerald-500/40' : 'bg-zeus-bg/80 border border-zeus-border'} space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-md font-mono text-xs font-extrabold ${isLatest ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-zeus-elevated text-zeus-goldLight border border-zeus-border'}">${escapeHtml(entry.ver)}${isLatest ? ' · 최신' : ''}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeStyle(entry.type)}">${escapeHtml(entry.type)}</span>
+                      <span class="text-xs sm:text-sm font-bold text-white">${escapeHtml(entry.title)}</span>
+                    </div>
+                    <span class="font-mono text-[11px] text-slate-400">${escapeHtml(entry.date)}</span>
+                  </div>
+                  <ul class="list-disc list-inside space-y-1 text-xs text-slate-300 leading-relaxed pl-1">
+                    ${entry.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+                  </ul>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openVersionHistoryModal() {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <span>🏷️ 대시보드 버전 정보</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono text-xs">${APP_VERSION}</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5 font-mono">빌드 일시: ${APP_BUILD_DATE} (KST)</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-3 max-h-[55vh] overflow-y-auto pr-1">
+            ${APP_CHANGELOG.map((entry, idx) => `
+              <div class="p-3.5 rounded-xl ${idx === 0 ? 'bg-emerald-950/25 border border-emerald-500/40' : 'bg-zeus-bg/80 border border-zeus-border'} space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono text-xs font-extrabold ${idx === 0 ? 'text-emerald-300' : 'text-zeus-goldLight'}">${escapeHtml(entry.ver)}${idx === 0 ? ' (현재)' : ''}</span>
+                    <span class="text-[11px] font-bold text-slate-200">${escapeHtml(entry.title)}</span>
+                  </div>
+                  <span class="font-mono text-[11px] text-slate-400">${escapeHtml(entry.date)}</span>
+                </div>
+                <ul class="list-disc list-inside space-y-1 text-xs text-slate-300">
+                  ${entry.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zeus-border text-[11px] text-slate-400">
+            <span>안 보이면 <strong class="text-slate-200">Ctrl+F5</strong> 새로고침</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="jumpToVersionHistorySection()" class="px-3 py-1.5 rounded-xl bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-zeus-goldLight text-xs font-bold">📋 전체 히스토리 보드</button>
+              <button type="button" onclick="closeModal()" class="px-4 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 text-white text-xs font-bold">닫기</button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-lg');
     }
 
     // =========================================================================
@@ -6545,52 +6759,71 @@ Return ONLY a valid JSON array with no markdown fences:
         return null;
       }
 
-      for (const model of candidateModels) {
+      async function discoverFlashModels() {
+        const listRes = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+          { method: 'GET' },
+          8000,
+          run
+        );
+        try {
+          if (!listRes.ok) return [];
+          const listJson = await raceWithCancel(listRes.json(), run);
+          const excludePattern = /(embedding|tts|audio|imagen|image|omni|veo|aqa|robotics|computer-use|thinking|deep-research|learnlm|pro|nano|gemma)/i;
+          const discovered = Array.from(new Set(
+            (listJson.models || [])
+              .filter(m =>
+                (m.supportedGenerationMethods || []).includes('generateContent') &&
+                /gemini/i.test(m.name || '') &&
+                /flash/i.test(m.name || '') &&
+                !excludePattern.test(m.name || '')
+              )
+              .map(m => String(m.name).replace(/^models\//, ''))
+          )).sort((a, b) => {
+            const verA = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+            const verB = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
+            return verB - verA;
+          });
+          if (discovered.length > 0) {
+            uiState.scan.availableModels = Array.from(new Set([...discovered, ...(uiState.scan.availableModels || [])]));
+            safeLsSet(STORAGE_KEYS.GEMINI_MODEL_LIST, JSON.stringify(uiState.scan.availableModels));
+          }
+          return discovered;
+        } finally {
+          if (listRes && typeof listRes._abortCleanup === 'function') listRes._abortCleanup();
+        }
+      }
+
+      // 캐시와 불러온 모델 목록이 모두 비어 있으면 먼저 내 API 키의 최신 Flash 모델을 자동 탐색 (구형 2.5 404 / 503 방지)
+      let didDiscover = false;
+      let runCandidates = [...candidateModels];
+      if (!strictModel && !cached && knownFlash.length === 0 && !run?.cancelled) {
+        try {
+          didDiscover = true;
+          const discoveredFirst = await discoverFlashModels();
+          if (discoveredFirst.length > 0) {
+            runCandidates = Array.from(new Set([...discoveredFirst.slice(0, 4), ...runCandidates]));
+          }
+        } catch (e) {
+          if (e?.isCancelled || run?.cancelled) throw makeCancelError();
+        }
+      }
+
+      for (const model of runCandidates) {
+        if (run?.cancelled) throw makeCancelError();
         const result = await tryInvokeModel(model);
         if (result) return result;
       }
 
-      // 타임아웃(408)·한도초과(429)에서는 무의미한 모델 순회를 중단하고, 404일 때만 대체 모델 1개 탐색
-      if (!strictModel && !run?.cancelled && lastStatus === 404) {
+      // 404(모델 종료) · 503(일시 혼잡) · 429(특정 모델 한도) 발생 시 아직 탐색 전이라면 내 키의 다른 정상 Flash 모델로 자동 우회
+      if (!strictModel && !didDiscover && !run?.cancelled && (lastStatus === 404 || lastStatus === 503 || lastStatus === 500 || lastStatus === 429)) {
         try {
-          const listRes = await fetchWithTimeout(
-            `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
-            { method: 'GET' },
-            8000,
-            run
-          );
-          try {
-            if (listRes.ok) {
-              const listJson = await raceWithCancel(listRes.json(), run);
-            const excludePattern = /(embedding|tts|audio|imagen|image|omni|veo|aqa|robotics|computer-use|thinking|deep-research|learnlm|pro|nano|gemma)/i;
-            const discovered = Array.from(new Set(
-              (listJson.models || [])
-                .filter(m =>
-                  (m.supportedGenerationMethods || []).includes('generateContent') &&
-                  /gemini/i.test(m.name || '') &&
-                  /flash/i.test(m.name || '') &&
-                  !excludePattern.test(m.name || '')
-                )
-                .map(m => String(m.name).replace(/^models\//, ''))
-            )).sort((a, b) => {
-              const verA = parseFloat((a.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
-              const verB = parseFloat((b.match(/gemini-(\d+(?:\.\d+)?)/i) || [])[1] || '0');
-              return verB - verA;
-            });
-
-            if (discovered.length > 0) {
-              uiState.scan.availableModels = Array.from(new Set([...discovered, ...(uiState.scan.availableModels || [])]));
-              safeLsSet(STORAGE_KEYS.GEMINI_MODEL_LIST, JSON.stringify(uiState.scan.availableModels));
-            }
-
-              for (const modelName of discovered.slice(0, 3)) {
-                if (run?.cancelled) throw makeCancelError();
-                const result = await tryInvokeModel(modelName);
-                if (result) return result;
-              }
-            }
-          } finally {
-            if (listRes && typeof listRes._abortCleanup === 'function') listRes._abortCleanup();
+          const discovered = await discoverFlashModels();
+          const untried = discovered.filter(m => !triedModels.has(m));
+          for (const modelName of untried.slice(0, 4)) {
+            if (run?.cancelled) throw makeCancelError();
+            const result = await tryInvokeModel(modelName);
+            if (result) return result;
           }
         } catch (e) {
           if (e?.isCancelled || run?.cancelled) throw makeCancelError();
@@ -6600,7 +6833,7 @@ Return ONLY a valid JSON array with no markdown fences:
 
       const err = new Error(lastErr || 'Gemini API 호출에 실패했습니다.');
       err.httpStatus = lastStatus;
-      err.isRateLimit = sawRateLimit;
+      err.isRateLimit = (lastStatus === 429);
       err.isTimeout = sawTimeout;
       throw err;
     }
@@ -11659,6 +11892,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             </div>
           </div>
         </div>
+        ${renderVersionHistoryBoardHtml()}
       `;
       if (window.lucide) lucide.createIcons();
     }
