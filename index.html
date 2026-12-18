@@ -281,6 +281,7 @@
     const STORAGE_KEYS = {
       STATE: 'zeus_guild_dashboard_state_v2',
       AUTH: 'zeus_guild_dashboard_auth_v3',
+      MY_HUNTING_SPEC: 'zeus_my_hunting_spec_v1',
       GEMINI_KEY: 'zeus_guild_dashboard_gemini_key',
       GEMINI_MODEL_CACHE: 'zeus_guild_gemini_best_model_v1',
       GEMINI_SELECTED_MODEL: 'zeus_guild_gemini_selected_model_v1',
@@ -914,6 +915,21 @@
         note: ''
       };
     };
+    const DEFAULT_HUNTING_SPOTS = [
+      { id: 'spot_thes_1', region: '테살리아', name: '테살리아 평원', level: 35, minAcc: 95, safeAcc: 115, minDef: 90, minChill: 0, dropNote: '초반 컬렉션 장비 · 강화 주문서', tips: [] },
+      { id: 'spot_thes_2', region: '테살리아', name: '침식된 경작지', level: 38, minAcc: 110, safeAcc: 130, minDef: 105, minChill: 0, dropNote: '아모르포스 구역 · 희귀 재료', tips: [] },
+      { id: 'spot_thes_3', region: '테살리아', name: '고대 신전 유적지', level: 42, minAcc: 125, safeAcc: 145, minDef: 120, minChill: 0, dropNote: '트라손 구역 · 컬렉션 무기', tips: [] },
+      { id: 'spot_thes_4', region: '테살리아', name: '아르보리아스 폐허', level: 46, minAcc: 145, safeAcc: 165, minDef: 135, minChill: 0, dropNote: '이오칸토스 구역 · 영웅 재료', tips: [] },
+      { id: 'spot_thes_5', region: '테살리아', name: '금지된 숲', level: 50, minAcc: 165, safeAcc: 185, minDef: 155, minChill: 0, dropNote: '키니 러우리 구역 · 고효율 자사', tips: [] },
+      { id: 'spot_zahav_1', region: '자하브', name: '무법자의 길목', level: 55, minAcc: 190, safeAcc: 215, minDef: 180, minChill: 0, dropNote: '알라스토르 구역 · 자하브 입문', tips: [] },
+      { id: 'spot_zahav_2', region: '자하브', name: '공헌의 제단', level: 60, minAcc: 215, safeAcc: 240, minDef: 205, minChill: 0, dropNote: '베딕스 구역 · 미다스/컬렉 장비', tips: [] },
+      { id: 'spot_zahav_3', region: '자하브', name: '황금 리라 부락', level: 62, minAcc: 230, safeAcc: 255, minDef: 220, minChill: 0, dropNote: '고트시스 구역 · 희귀~영웅 드랍', tips: [] },
+      { id: 'spot_zahav_4', region: '자하브', name: '가시 덤불 지대', level: 65, minAcc: 250, safeAcc: 275, minDef: 240, minChill: 0, dropNote: '트리포크 구역 · 상위 파밍', tips: [] },
+      { id: 'spot_zahav_5', region: '자하브', name: '유적지 폐허', level: 70, minAcc: 275, safeAcc: 300, minDef: 265, minChill: 0, dropNote: '거인의 세번째 손 구역 · 최상위', tips: [] },
+      { id: 'spot_thebes_1', region: '얼어붙은 테베', name: '얼어붙은 테베 (입구·외곽)', level: 68, minAcc: 280, safeAcc: 305, minDef: 270, minChill: 30, dropNote: '온기의 텔레스마 필수 · 오한 적응 30+', tips: [] },
+      { id: 'spot_thebes_2', region: '얼어붙은 테베', name: '얼어붙은 테베 (심층)', level: 72, minAcc: 310, safeAcc: 340, minDef: 300, minChill: 60, dropNote: '고강 텔레스마 필수 · 최상위 수집템', tips: [] }
+    ];
+
     const DEFAULT_BOSS_TIMERS = [
       // 8시간 보스 (6종)
       makeSeedBoss('boss_chrysophagos', 35, '크리소파고스', '테살리아 · 테살리아 평원', 480, 5, 9),
@@ -1765,7 +1781,53 @@
             note: String(b.note || '').trim()
           }))
         : DEFAULT_BOSS_TIMERS.map(b => ({ ...b }));
-      return { absences, cheers, bossTimers };
+      const attendanceAppeals = Array.isArray(raw?.attendanceAppeals)
+        ? raw.attendanceAppeals
+            .filter(a => a && a.memberId && a.sessionId)
+            .map(a => ({
+              id: String(a.id || genId('apl')),
+              memberId: String(a.memberId),
+              memberNickname: String(a.memberNickname || '').trim(),
+              guild: a.guild === GUILDS.ELPIS ? GUILDS.ELPIS : GUILDS.THEON,
+              sessionId: String(a.sessionId),
+              sessionDate: String(a.sessionDate || '').slice(0, 10),
+              sessionContent: String(a.sessionContent || '출석').trim(),
+              prevStatus: String(a.prevStatus || 'offline'),
+              note: String(a.note || '').trim(),
+              status: ['pending', 'approved', 'rejected'].includes(a.status) ? a.status : 'pending',
+              createdAt: Number(a.createdAt || Date.now()),
+              resolvedAt: Number(a.resolvedAt || 0),
+              resolvedBy: String(a.resolvedBy || '').trim()
+            }))
+            .sort((a, b) => (a.status === 'pending' ? -1 : 1) - (b.status === 'pending' ? -1 : 1) || (b.createdAt - a.createdAt))
+        : [];
+      const rawSpots = Array.isArray(raw?.huntingSpots) ? raw.huntingSpots.filter(s => s && s.name) : [];
+      const huntingSpots = rawSpots.length > 0
+        ? rawSpots.map(s => ({
+            id: String(s.id || genId('spot')),
+            region: String(s.region || '테살리아').trim(),
+            name: String(s.name).trim(),
+            level: Number(s.level || 0),
+            minAcc: Number(s.minAcc || 0),
+            safeAcc: Number(s.safeAcc || 0),
+            minDef: Number(s.minDef || 0),
+            minChill: Number(s.minChill || 0),
+            dropNote: String(s.dropNote || '').trim(),
+            tips: Array.isArray(s.tips) ? s.tips.filter(t => t && t.text).map(t => ({
+              id: String(t.id || genId('tip')),
+              author: String(t.author || '길드원').trim(),
+              text: String(t.text).trim(),
+              createdAt: Number(t.createdAt || Date.now())
+            })) : []
+          }))
+        : DEFAULT_HUNTING_SPOTS.map(s => ({ ...s, tips: [...(s.tips || [])] }));
+      const newcomerWelcomes = (raw?.newcomerWelcomes && typeof raw.newcomerWelcomes === 'object' && !Array.isArray(raw.newcomerWelcomes))
+        ? raw.newcomerWelcomes
+        : {};
+      const manualNewcomers = (raw?.manualNewcomers && typeof raw.manualNewcomers === 'object' && !Array.isArray(raw.manualNewcomers))
+        ? raw.manualNewcomers
+        : {};
+      return { absences, cheers, bossTimers, attendanceAppeals, huntingSpots, newcomerWelcomes, manualNewcomers };
     }
 
     function loadCommunityAndPersonal() {
@@ -2663,8 +2725,9 @@
         .slice(0, 5);
       const topGrowthIdSet = new Set(topGrowth10.map(x => x.m.id));
       const stagnant10 = [...growthRankPool]
+        .filter(x => x.gw.diff >= 0 && x.gw.rate >= 0)
         .sort((a, b) => (a.gw.rate - b.gw.rate) || (a.gw.diff - b.gw.diff) || (a.m.power - b.m.power))
-        .filter(x => x.gw.diff <= 0 || !topGrowthIdSet.has(x.m.id))
+        .filter(x => x.gw.diff === 0 || !topGrowthIdSet.has(x.m.id))
         .slice(0, 5);
       const maxTopRate = topGrowth10.length > 0 ? Math.max(0.01, topGrowth10[0].gw.rate) : 1;
 
@@ -2750,7 +2813,7 @@
       const stagnantRowsHtml = growthRankPool.length === 0
         ? `<div class="py-7 px-3 text-center text-[11px] text-slate-500 leading-relaxed">날짜별 성장도 기록이 2건 이상 쌓이면<br/>자동으로 집계됩니다.</div>`
         : stagnant10.length === 0
-          ? `<div class="py-6 px-3 text-center text-[11px] text-slate-500 leading-relaxed">변동 0% 이하 정체 인원이 없습니다.<br/>(집계 인원 전원 상승 Top 5 포함)</div>`
+          ? `<div class="py-6 px-3 text-center text-[11px] text-slate-500 leading-relaxed">정체 인원이 없습니다.<br/>(리세 등 -변동 제외 · 전원 상승 중)</div>`
           : stagnant10.map(({ m, gw }, idx) => {
               const rateCls = gw.diff < 0 ? 'text-rose-400' : gw.diff === 0 ? 'text-slate-300' : 'text-amber-300';
               const rateText = gw.diff === 0 ? '0.00%' : `${gw.rate > 0 ? '+' : ''}${gw.rate.toFixed(2)}%`;
@@ -2800,7 +2863,7 @@
         if (sortBy === 'score_desc') return (b.st.score ?? -1) - (a.st.score ?? -1);
         if (sortBy === 'score_asc') return (a.st.score ?? 999) - (b.st.score ?? 999);
         if (sortBy === 'growth_rate_desc') return (b.gw.hasData ? b.gw.rate : -9999) - (a.gw.hasData ? a.gw.rate : -9999);
-        if (sortBy === 'growth_rate_asc') return (a.gw.hasData ? a.gw.rate : 9999) - (b.gw.hasData ? b.gw.rate : 9999);
+        if (sortBy === 'growth_rate_asc') return ((a.gw.hasData && a.gw.diff >= 0) ? a.gw.rate : 9999) - ((b.gw.hasData && b.gw.diff >= 0) ? b.gw.rate : 9999);
         if (sortBy === 'growth_diff_desc') return (b.gw.hasData ? b.gw.diff : -9999999) - (a.gw.hasData ? a.gw.diff : -9999999);
         if (sortBy === 'streak_desc') return (b.st.presentStreak - a.st.presentStreak) || ((b.st.score ?? -1) - (a.st.score ?? -1)) || (b.m.power - a.m.power);
         if (sortBy === 'level_desc') return b.m.level - a.m.level;
@@ -3087,6 +3150,7 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openMyCharacterCardModal('${pinnedMember.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/45 text-[11px] font-extrabold text-indigo-200 transition" title="내 캐릭터 성장·출석 카드를 PNG 이미지로 저장">📸 내 카드 저장</button>
               <button type="button" onclick="openMemberDetailModal('${pinnedMember.id}')" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">내 이력</button>
               <button type="button" onclick="openAbsenceRequestModal({ guild: '${escapeHtml(pinnedMember.guild)}', nickname: '${escapeHtml(pinnedMember.nickname)}' })" class="px-2.5 py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-[11px] font-bold text-zeus-goldLight transition">📩 불참 신청</button>
               <button type="button" onclick="openPinCharacterModal()" class="px-2.5 py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-[11px] text-slate-300 transition">변경</button>
@@ -3160,6 +3224,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] text-slate-400">${periodLabel} · ${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'}</span>
+              <button type="button" onclick="openWeeklyGuildReportCardModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-[11px] font-extrabold text-indigo-200 transition" title="이번 주 길드 결산 카드를 PNG 이미지로 저장·공유">
+                📸 주간 결산 카드(PNG)
+              </button>
               ${adminMode ? `
                 <button type="button" onclick="openShareSummaryModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/45 text-[11px] font-extrabold text-zeus-goldLight transition" title="카카오톡·디스코드용 요약 텍스트 생성 및 복사 (관리자 전용)">
                   <i data-lucide="share-2" class="w-3.5 h-3.5"></i> 톡방·디스코드 요약 복사
@@ -3734,7 +3801,7 @@
                       <i data-lucide="pause-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
                       <span class="truncate">성장도 정체 Top 5</span>
                     </h3>
-                    <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(guildScopeLabel)} · ${periodLabel} 낮은 순 · ${stagnant10.length}명</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(guildScopeLabel)} · ${periodLabel} 낮은 순 · -변동(리세) 제외 · ${stagnant10.length}명</p>
                   </div>
                   <span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300 shrink-0">2건↑</span>
                 </div>
@@ -3781,6 +3848,9 @@
               </div>
             </div>
 
+            ${renderPendingAppealsBannerHtml()}
+            ${renderAdminInsightsCardHtml(activeGuildFilter, guildScopeLabel)}
+            ${renderNewcomerTrackerCardHtml(activeGuildFilter, guildScopeLabel)}
             ${adminCareHtml}
 
         <!-- Settings & Controls Bar -->
@@ -4060,12 +4130,26 @@
               : eff === 'ai'
                 ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
                 : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
+          const existingAppeal = (communityState.attendanceAppeals || []).find(a => a.memberId === m.id && a.sessionId === s.id);
+          let appealCell = '<span class="text-[10px] text-slate-600">-</span>';
+          if (eff === 'ai' || eff === 'offline') {
+            if (existingAppeal?.status === 'pending') {
+              appealCell = '<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-bold whitespace-nowrap">⏳ 확인 대기</span>';
+            } else if (existingAppeal?.status === 'approved') {
+              appealCell = '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold whitespace-nowrap">✓ 보정 완료</span>';
+            } else {
+              appealCell = `<button type="button" onclick="openAttendanceAppealModal('${escapeHtml(m.id)}', '${escapeHtml(s.id)}')" class="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-300 text-[10px] font-bold whitespace-nowrap transition">🙋 확인 요청</button>`;
+            }
+          } else if (existingAppeal?.status === 'approved') {
+            appealCell = '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold whitespace-nowrap">✓ 보정 완료</span>';
+          }
           return `
             <tr class="border-t border-zeus-border/60 text-xs">
               <td class="py-2 px-3 text-slate-400">${escapeHtml(s.date)}</td>
               <td class="py-2 px-3 text-white font-medium">${escapeHtml(s.content)}</td>
               <td class="py-2 px-3">${badge}</td>
               <td class="py-2 px-3 text-slate-400">${escapeHtml(rec.rawText || '-')}</td>
+              <td class="py-2 px-3 text-right">${appealCell}</td>
             </tr>
           `;
         }).join('');
@@ -4094,9 +4178,14 @@
           <div>
             <div class="flex items-center justify-between mb-2">
               <h4 class="text-xs font-bold text-slate-400 uppercase">최근 출석 기록</h4>
-              <button onclick="openPowerTrendModal('${m.id}')" class="text-xs font-bold text-zeus-goldLight hover:underline flex items-center gap-1">
-                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> 전투력 성장 추이 보기
-              </button>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="openMyCharacterCardModal('${m.id}')" class="text-xs font-bold text-indigo-300 hover:underline flex items-center gap-1">
+                  📸 캐릭터 카드(PNG)
+                </button>
+                <button onclick="openPowerTrendModal('${m.id}')" class="text-xs font-bold text-zeus-goldLight hover:underline flex items-center gap-1">
+                  <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> 전투력 성장 추이 보기
+                </button>
+              </div>
             </div>
             <div class="rounded-xl bg-zeus-bg border border-zeus-border overflow-x-auto">
               <table class="w-full text-left min-w-[420px]">
@@ -4106,10 +4195,11 @@
                     <th class="py-2 px-3">콘텐츠</th>
                     <th class="py-2 px-3">판정</th>
                     <th class="py-2 px-3">원본 표기</th>
+                    <th class="py-2 px-3 text-right">이의신청</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${historyRows || '<tr><td colspan="4" class="py-6 text-center text-xs text-slate-500">출석 기록이 없습니다.</td></tr>'}
+                  ${historyRows || '<tr><td colspan="5" class="py-6 text-center text-xs text-slate-500">출석 기록이 없습니다.</td></tr>'}
                 </tbody>
               </table>
             </div>
@@ -4383,6 +4473,7 @@
         contribTotal: 0,
         powerHistory: [{ date: getTodayStr(), power }]
       };
+      newMember.joinedAt = getTodayStr();
       appState.members.push(newMember);
       saveState();
       closeModal();
@@ -5157,6 +5248,9 @@
         </div>
 
         ${isBossTimerMode ? '' : reviewTableHtml}
+
+        <!-- Attendance Appeals One-Click Correction Box -->
+        ${renderAttendanceAppealsBoxHtml()}
 
         <div class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -6884,6 +6978,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             contribTotal: 0,
             powerHistory: [{ date: s.date, power: Number(row.power || 0) }]
           };
+          member.joinedAt = s.date || getTodayStr();
           appState.members.push(member);
         } else {
           updatedCount++;
@@ -9455,10 +9550,1311 @@ ${eList.map(m => m.nickname).join(', ')}`,
     }
     setInterval(tickBossTimers, 1000);
 
+
+    // =========================================================================
+    // 9-B. ATTENDANCE APPEALS (이의신청 & 원클릭 보정함)
+    // =========================================================================
+    function openAttendanceAppealModal(memberId, sessionId) {
+      const m = appState.members.find(x => x.id === memberId);
+      const s = (appState.sessions || []).find(x => x.id === sessionId);
+      if (!m || !s) return;
+      const rec = (s.records || {})[m.id] || {};
+      const eff = getEffectiveRecordStatus(rec, m.nickname, s.date, s.content);
+      const statusLabel = eff === 'ai' ? 'AI 모드' : '미접속';
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-start justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white flex items-center gap-1.5">🙋 출석 누락 확인 요청</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(m.nickname)} (${escapeHtml(m.guild)}) · ${escapeHtml(s.date)} ${escapeHtml(s.content)}</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-slate-300 space-y-1">
+            <div>현재 판정: <strong class="text-rose-300">${statusLabel}</strong> ${rec.rawText ? `<span class="text-slate-500">(${escapeHtml(rec.rawText)})</span>` : ''}</div>
+            <div class="text-[11px] text-slate-400">실제 참여했는데 스샷 경계나 인식 오류로 누락된 경우 간단히 사유를 적어 요청해 주세요. 운영진이 확인 후 원클릭으로 출석 보정합니다.</div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">확인 요청 메모 (선택)</label>
+            <textarea id="appeal-note-input" rows="3" placeholder="예: 21시 성물 방어전 끝까지 참여했는데 스샷에서 누락된 것 같습니다." class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-sky-400 resize-none"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-300">취소</button>
+            <button type="button" onclick="submitAttendanceAppeal('${escapeHtml(m.id)}', '${escapeHtml(s.id)}')" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zeus-bg text-xs font-extrabold transition">확인 요청 등록</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function submitAttendanceAppeal(memberId, sessionId) {
+      const m = appState.members.find(x => x.id === memberId);
+      const s = (appState.sessions || []).find(x => x.id === sessionId);
+      if (!m || !s) return;
+      const note = (document.getElementById('appeal-note-input')?.value || '').trim();
+      const rec = (s.records || {})[m.id] || {};
+      const eff = getEffectiveRecordStatus(rec, m.nickname, s.date, s.content);
+      const list = Array.isArray(communityState.attendanceAppeals) ? communityState.attendanceAppeals : [];
+      const dup = list.find(a => a.memberId === m.id && a.sessionId === s.id && a.status === 'pending');
+      if (dup) {
+        showToast('이미 확인 대기 중인 요청이 있습니다.', 'info');
+        closeModal();
+        return;
+      }
+      list.unshift({
+        id: genId('apl'),
+        memberId: m.id,
+        memberNickname: m.nickname,
+        guild: m.guild || GUILDS.THEON,
+        sessionId: s.id,
+        sessionDate: String(s.date || '').slice(0, 10),
+        sessionContent: s.content || '출석',
+        prevStatus: eff,
+        note: note || '실제 참여 확인 요청',
+        status: 'pending',
+        createdAt: Date.now(),
+        resolvedAt: 0,
+        resolvedBy: ''
+      });
+      communityState.attendanceAppeals = list;
+      await saveCommunityState(true);
+      closeModal();
+      showToast('출석 확인 요청이 등록되었습니다! 운영진 확인 후 반영됩니다.', 'success');
+      if (uiState.activeTab === 'overview') renderOverviewTab();
+      if (uiState.activeTab === 'scan') renderScanTab();
+    }
+
+    async function approveAttendanceAppeal(appealId) {
+      if (!requireAdmin()) return;
+      const list = communityState.attendanceAppeals || [];
+      const appeal = list.find(a => a.id === appealId);
+      if (!appeal) return;
+      const sess = (appState.sessions || []).find(s => s.id === appeal.sessionId);
+      if (sess) {
+        if (!sess.records) sess.records = {};
+        const prev = sess.records[appeal.memberId] || {};
+        const prevRaw = prev.rawText ? `${prev.rawText} → ` : '';
+        sess.records[appeal.memberId] = {
+          ...prev,
+          status: 'present',
+          rawText: `${prevRaw}이의보정(참여)`
+        };
+        await saveState(true);
+      }
+      appeal.status = 'approved';
+      appeal.resolvedAt = Date.now();
+      appeal.resolvedBy = getCurrentActorNickname() || '관리자';
+      await saveCommunityState(true);
+      showToast(`${appeal.memberNickname}님 [${appeal.sessionDate} ${appeal.sessionContent}] 출석 인정 완료!`, 'success');
+      renderAll();
+    }
+
+    async function rejectAttendanceAppeal(appealId) {
+      if (!requireAdmin()) return;
+      const list = communityState.attendanceAppeals || [];
+      const appeal = list.find(a => a.id === appealId);
+      if (!appeal) return;
+      appeal.status = 'rejected';
+      appeal.resolvedAt = Date.now();
+      appeal.resolvedBy = getCurrentActorNickname() || '관리자';
+      await saveCommunityState(true);
+      showToast(`${appeal.memberNickname}님 확인 요청을 반려 처리했습니다.`, 'info');
+      renderAll();
+    }
+
+    function renderPendingAppealsBannerHtml() {
+      const pending = (communityState.attendanceAppeals || []).filter(a => a.status === 'pending');
+      if (pending.length === 0) return '';
+      return `
+        <div class="p-3.5 rounded-2xl bg-sky-950/35 border border-sky-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-[11px] font-extrabold text-sky-200 shrink-0 animate-pulse">🙋 출석 확인 요청 ${pending.length}건</span>
+            <p class="text-xs text-slate-200 truncate">
+              ${pending.slice(0, 2).map(a => `<strong>${escapeHtml(a.memberNickname)}</strong>(${escapeHtml(a.sessionDate.slice(5))} ${escapeHtml(a.sessionContent)})`).join(', ')}${pending.length > 2 ? ` 외 ${pending.length - 2}건` : ''} 확인 대기 중
+            </p>
+          </div>
+          <button type="button" onclick="switchTab('scan')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-xs font-extrabold text-sky-200 whitespace-nowrap shrink-0 transition">
+            원클릭 보정함 열기 →
+          </button>
+        </div>
+      `;
+    }
+
+    function renderAttendanceAppealsBoxHtml() {
+      const all = communityState.attendanceAppeals || [];
+      const pending = all.filter(a => a.status === 'pending');
+      const resolved = all.filter(a => a.status !== 'pending').slice(0, 5);
+      const admin = isAdmin();
+      return `
+        <div id="scan-appeals-box" class="p-5 rounded-2xl bg-zeus-card border ${pending.length > 0 ? 'border-sky-500/45' : 'border-zeus-border'} space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                <span>🙋</span> 출석 누락 확인 요청(이의신청) & 원클릭 보정함
+                ${pending.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-[11px] font-extrabold text-sky-200">대기 ${pending.length}건</span>` : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-300">미처리 없음</span>'}
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">길드원이 [내 캐릭터 리포트 > 내 이력]에서 누락 확인을 요청하면 여기서 원클릭으로 출석 인정·점수 재집계할 수 있습니다.</p>
+            </div>
+          </div>
+
+          ${pending.length === 0 ? `
+            <div class="py-4 px-3 rounded-xl bg-zeus-bg/60 border border-zeus-border/60 text-center text-xs text-slate-500">
+              현재 확인 대기 중인 출석 이의신청이 없습니다.
+            </div>
+          ` : `
+            <div class="space-y-2">
+              ${pending.map(a => `
+                <div class="p-3 rounded-xl bg-sky-950/20 border border-sky-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-xs font-extrabold text-white">${escapeHtml(a.memberNickname)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-zeus-elevated text-[10px] font-bold text-slate-300">${escapeHtml(a.guild)}</span>
+                      <span class="px-1.5 py-0.5 rounded bg-zeus-gold/15 text-zeus-goldLight text-[10px] font-bold">${escapeHtml(a.sessionContent)}</span>
+                      <span class="text-[11px] font-mono text-slate-300">${escapeHtml(a.sessionDate)}</span>
+                      <span class="text-[10px] text-rose-300">(${a.prevStatus === 'ai' ? 'AI 모드' : '미접속'} → 참여 요청)</span>
+                    </div>
+                    <p class="text-xs text-slate-300">💬 ${escapeHtml(a.note || '참여 확인 요청')}</p>
+                    <p class="text-[10px] text-slate-500 font-mono">요청 시각: ${formatCompactCloudTime(a.createdAt)}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${admin ? `
+                      <button type="button" onclick="approveAttendanceAppeal('${escapeHtml(a.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">✓ 출석 인정</button>
+                      <button type="button" onclick="rejectAttendanceAppeal('${escapeHtml(a.id)}')" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-rose-950/60 border border-zeus-border text-xs font-semibold text-slate-300 hover:text-rose-300 transition">✕ 반려</button>
+                    ` : '<span class="text-[11px] text-slate-400">관리자 로그인 후 처리 가능</span>'}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+
+          ${resolved.length > 0 ? `
+            <div class="pt-2 border-t border-zeus-border/60 space-y-1.5">
+              <div class="text-[10px] font-bold text-slate-400">최근 처리 내역 (${resolved.length}건)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${resolved.map(a => `
+                  <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-zeus-bg border border-zeus-border/70 text-[10px] text-slate-300">
+                    <strong class="${a.status === 'approved' ? 'text-emerald-300' : 'text-slate-400'}">${a.status === 'approved' ? '✓ 인정' : '✕ 반려'}</strong>
+                    <span>${escapeHtml(a.memberNickname)}</span>
+                    <span class="text-slate-500">${escapeHtml(a.sessionDate.slice(5))} ${escapeHtml(a.sessionContent)}</span>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9-C. ADMIN INSIGHTS (참여 급감 조기 경보 & 콘텐츠·요일별 집결률 히트맵)
+    // =========================================================================
+    function computeAttendanceInsights(guildFilter) {
+      const scopedMembers = (appState.members || []).filter(m => guildFilter === 'ALL' || m.guild === guildFilter);
+      const scopedSessions = (appState.sessions || [])
+        .filter(s => guildFilter === 'ALL' || s.guild === guildFilter)
+        .filter(s => appState.settings.includeSiege || s.content !== '공성전')
+        .slice()
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || '')));
+
+      // 1. Early Drop-off Alerts (최근 구간 vs 직전 구간 30%p 이상 급감)
+      const dropAlerts = [];
+      scopedMembers.forEach(m => {
+        const memSess = scopedSessions.filter(s => s.records && s.records[m.id]);
+        if (memSess.length < 2) return;
+        const recentCount = memSess.length >= 4 ? 2 : 1;
+        const prevSlice = memSess.slice(0, memSess.length - recentCount);
+        const recentSlice = memSess.slice(memSess.length - recentCount);
+        const calcRate = (arr) => {
+          if (arr.length === 0) return 0;
+          let ok = 0;
+          arr.forEach(s => {
+            const eff = getEffectiveRecordStatus(s.records[m.id], m.nickname, s.date, s.content);
+            if (eff === 'present' || eff === 'excused') ok++;
+          });
+          return Math.round((ok / arr.length) * 100);
+        };
+        const prevRate = calcRate(prevSlice);
+        const recentRate = calcRate(recentSlice);
+        const dropPct = prevRate - recentRate;
+        if (dropPct >= 30 || (prevRate >= 70 && recentRate === 0)) {
+          let lastPresentDate = '';
+          for (let i = memSess.length - 1; i >= 0; i--) {
+            const eff = getEffectiveRecordStatus(memSess[i].records[m.id], m.nickname, memSess[i].date, memSess[i].content);
+            if (eff === 'present' || eff === 'excused') {
+              lastPresentDate = memSess[i].date;
+              break;
+            }
+          }
+          dropAlerts.push({ m, prevRate, recentRate, dropPct, totalSess: memSess.length, lastPresentDate });
+        }
+      });
+      dropAlerts.sort((a, b) => (b.dropPct - a.dropPct) || (a.recentRate - b.recentRate));
+
+      // 2. Content & Weekday Heatmap
+      const contentHeat = CONTENTS.map(c => {
+        const list = scopedSessions.filter(s => s.content === c);
+        let totalPct = 0, totalPresent = 0, totalMembers = 0;
+        list.forEach(s => {
+          const ids = Object.keys(s.records || {});
+          if (ids.length === 0) return;
+          let p = 0;
+          ids.forEach(id => {
+            const mem = appState.members.find(x => x.id === id);
+            const eff = getEffectiveRecordStatus(s.records[id], mem?.nickname || '', s.date, s.content);
+            if (eff === 'present' || eff === 'excused') p++;
+          });
+          totalPct += (p / ids.length) * 100;
+          totalPresent += p;
+          totalMembers += ids.length;
+        });
+        const avgPct = list.length > 0 ? Math.round(totalPct / list.length) : null;
+        const avgPresent = list.length > 0 ? Math.round(totalPresent / list.length) : 0;
+        const avgTotal = list.length > 0 ? Math.round(totalMembers / list.length) : 0;
+        return { content: c, count: list.length, avgPct, avgPresent, avgTotal };
+      });
+
+      const dayLabels = ['월', '화', '수', '목', '금', '토', '일'];
+      const dowMap = [6, 0, 1, 2, 3, 4, 5]; // JS getDay() 0(Sun)->6, 1(Mon)->0
+      const weekdayBuckets = dayLabels.map(label => ({ label, count: 0, pctSum: 0 }));
+      scopedSessions.forEach(s => {
+        const d = new Date(`${String(s.date || '').slice(0, 10)}T12:00:00+09:00`);
+        if (isNaN(d.getTime())) return;
+        const bIdx = dowMap[d.getDay()];
+        const ids = Object.keys(s.records || {});
+        if (ids.length === 0) return;
+        let p = 0;
+        ids.forEach(id => {
+          const mem = appState.members.find(x => x.id === id);
+          const eff = getEffectiveRecordStatus(s.records[id], mem?.nickname || '', s.date, s.content);
+          if (eff === 'present' || eff === 'excused') p++;
+        });
+        weekdayBuckets[bIdx].count++;
+        weekdayBuckets[bIdx].pctSum += (p / ids.length) * 100;
+      });
+      const weekdayHeat = weekdayBuckets.map(b => ({
+        label: b.label,
+        count: b.count,
+        avgPct: b.count > 0 ? Math.round(b.pctSum / b.count) : null
+      }));
+
+      return { dropAlerts, contentHeat, weekdayHeat, sessionCount: scopedSessions.length };
+    }
+
+    function renderAdminInsightsCardHtml(activeGuildFilter, guildScopeLabel) {
+      const ins = computeAttendanceInsights(activeGuildFilter);
+      const heatTone = (pct) => {
+        if (pct === null) return 'bg-zeus-bg/60 border-zeus-border/60 text-slate-500';
+        if (pct >= 80) return 'bg-emerald-500/15 border-emerald-500/45 text-emerald-300';
+        if (pct >= 55) return 'bg-amber-500/15 border-amber-500/45 text-amber-300';
+        return 'bg-rose-500/15 border-rose-500/45 text-rose-300';
+      };
+
+      return `
+        <div class="p-4 rounded-2xl bg-zeus-card border border-amber-500/30 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                <span>🚨</span> ${escapeHtml(guildScopeLabel)} 운영진 인사이트 · 참여 급감 조기 경보 & 집결률 히트맵
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">직전 대비 최근 참여율이 30%p 이상 하락한 안부 체크 대상과 콘텐츠·요일별 집결률을 자동 분석합니다.</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-[10px] font-bold text-amber-300">누적 ${ins.sessionCount}회 분석</span>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+            <!-- Left: Early Drop-off Alerts -->
+            <div class="p-3 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-amber-300">🔔 참여 급감 조기 경보 (${ins.dropAlerts.length}명)</span>
+                <span class="text-[10px] text-slate-500">이전 → 최근 (-30%p↓)</span>
+              </div>
+              ${ins.dropAlerts.length === 0 ? `
+                <div class="py-5 text-center text-xs text-emerald-300/90">✨ 최근 참여율이 급감한 길드원이 없습니다!</div>
+              ` : `
+                <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  ${ins.dropAlerts.slice(0, 8).map(item => `
+                    <button type="button" onclick="openMemberDetailModal('${escapeHtml(item.m.id)}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-between gap-2 transition">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                          <span class="text-xs font-bold text-white truncate">${escapeHtml(item.m.nickname)}</span>
+                          <span class="text-[10px] text-slate-400">${escapeHtml(item.m.guild)}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-500">마지막 참여: ${item.lastPresentDate || '기록 없음'}</div>
+                      </div>
+                      <div class="text-right shrink-0 font-mono">
+                        <div class="text-xs font-extrabold text-rose-300">${item.prevRate}% → ${item.recentRate}%</div>
+                        <div class="text-[10px] text-amber-300">-${item.dropPct}%p · 안부 체크</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Right: Content & Weekday Attendance Heatmap -->
+            <div class="p-3 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold text-emerald-300">🔥 콘텐츠별 평균 집결률</span>
+                  <span class="text-[10px] text-slate-500">초록 80%↑ · 노랑 55%↑</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                  ${ins.contentHeat.map(c => `
+                    <div class="p-2 rounded-lg border text-center ${heatTone(c.avgPct)}">
+                      <div class="text-[10px] font-bold truncate">${escapeHtml(c.content)}</div>
+                      <div class="text-sm font-mono font-extrabold mt-0.5">${c.avgPct !== null ? `${c.avgPct}%` : '-'}</div>
+                      <div class="text-[9px] opacity-80">${c.count > 0 ? `${c.count}회 · 평균 ${c.avgPresent}명` : '미집계'}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="text-[11px] font-bold text-slate-300 mb-1.5">📅 요일별 집결률 히트맵</div>
+                <div class="grid grid-cols-7 gap-1">
+                  ${ins.weekdayHeat.map(w => `
+                    <div class="py-1.5 px-1 rounded-lg border text-center ${heatTone(w.avgPct)}" title="${w.label}요일 (${w.count}회)">
+                      <div class="text-[10px] font-bold">${w.label}</div>
+                      <div class="text-[11px] font-mono font-extrabold">${w.avgPct !== null ? `${w.avgPct}%` : '-'}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9-D. HUNTING SPOT ACCURACY & CHILL SPEC TRAFFIC LIGHT (사냥터 스펙 신호등)
+    // =========================================================================
+    function getMyHuntingSpec() {
+      try {
+        const raw = safeLsGet(STORAGE_KEYS.MY_HUNTING_SPEC, '');
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            level: Number(p.level || 0),
+            acc: Number(p.acc || 0),
+            def: Number(p.def || 0),
+            chill: Number(p.chill || 0),
+            regionFilter: String(p.regionFilter || 'ALL'),
+            onlyGreen: Boolean(p.onlyGreen)
+          };
+        }
+      } catch (e) {}
+      return { level: 0, acc: 0, def: 0, chill: 0, regionFilter: 'ALL', onlyGreen: false };
+    }
+
+    function updateMyHuntingSpec(field, val) {
+      const cur = getMyHuntingSpec();
+      if (field === 'regionFilter') cur.regionFilter = String(val || 'ALL');
+      else if (field === 'onlyGreen') cur.onlyGreen = Boolean(val);
+      else cur[field] = Math.max(0, Number(val || 0));
+      safeLsSet(STORAGE_KEYS.MY_HUNTING_SPEC, JSON.stringify(cur));
+      renderBossTab();
+    }
+
+    function evaluateHuntingSpotTrafficLight(spot, spec) {
+      const hasInput = spec.acc > 0 || spec.def > 0 || spec.chill > 0;
+      if (!hasInput) {
+        return { state: 'none', badge: '⚪ 스펙 입력 대기', cls: 'border-zeus-border bg-zeus-bg/70', textCls: 'text-slate-400', reason: '위 내 명중·방어·오한 수치를 입력하면 자동 판정됩니다.' };
+      }
+      const chillShort = spot.minChill > 0 && spec.chill < spot.minChill;
+      const accShort = spot.minAcc > 0 && spec.acc < spot.minAcc;
+      if (accShort || chillShort) {
+        const reasons = [];
+        if (accShort) reasons.push(`명중 -${spot.minAcc - spec.acc}`);
+        if (chillShort) reasons.push(`오한 적응 -${spot.minChill - spec.chill}`);
+        return { state: 'red', badge: '🔴 스펙 부족', cls: 'border-rose-500/45 bg-rose-950/20', textCls: 'text-rose-300', reason: reasons.join(' · ') };
+      }
+      const accWarn = spot.safeAcc > 0 && spec.acc < spot.safeAcc;
+      const defWarn = spot.minDef > 0 && spec.def > 0 && spec.def < spot.minDef;
+      if (accWarn || defWarn) {
+        const reasons = [];
+        if (accWarn) reasons.push(`쾌적 명중까지 -${spot.safeAcc - spec.acc}`);
+        if (defWarn) reasons.push(`권장 방어까지 -${spot.minDef - spec.def}`);
+        return { state: 'yellow', badge: '🟡 물약 소모(주의)', cls: 'border-amber-400/50 bg-amber-950/20', textCls: 'text-amber-300', reason: reasons.join(' · ') };
+      }
+      return { state: 'green', badge: '🟢 쾌적 사냥', cls: 'border-emerald-500/45 bg-emerald-950/20', textCls: 'text-emerald-300', reason: '명중·방어·오한 조건 모두 충족!' };
+    }
+
+    function openHuntingTipModal(spotId) {
+      const spot = (communityState.huntingSpots || []).find(s => s.id === spotId);
+      if (!spot) return;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-start justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">💬 사냥터 체감 컷 · 꿀팁 공유</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(spot.region)} · ${escapeHtml(spot.name)} (Lv.${spot.level})</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5">길드원에게 공유할 한 줄 팁</label>
+            <input id="hunting-tip-input" type="text" maxlength="100" placeholder="예: 명중 245부터 빗나감 거의 없고 물약 자급자족 가능!" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-300">취소</button>
+            <button type="button" onclick="saveHuntingSpotTip('${escapeHtml(spot.id)}')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zeus-bg text-xs font-extrabold transition">팁 등록</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveHuntingSpotTip(spotId) {
+      const spot = (communityState.huntingSpots || []).find(s => s.id === spotId);
+      if (!spot) return;
+      const txt = (document.getElementById('hunting-tip-input')?.value || '').trim();
+      if (!txt) { showToast('팁 내용을 입력해 주세요.', 'warning'); return; }
+      if (!Array.isArray(spot.tips)) spot.tips = [];
+      spot.tips.unshift({
+        id: genId('tip'),
+        author: getCurrentActorNickname() || '길드원',
+        text: txt,
+        createdAt: Date.now()
+      });
+      spot.tips = spot.tips.slice(0, 5);
+      await saveCommunityState(true);
+      closeModal();
+      showToast('사냥터 꿀팁이 실시간 공유되었습니다!', 'success');
+      renderBossTab();
+    }
+
+    function openHuntingSpotEditModal(spotId = '') {
+      if (!requireAdmin()) return;
+      const existing = spotId ? (communityState.huntingSpots || []).find(s => s.id === spotId) : null;
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-start justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-base font-extrabold text-white">${existing ? '✏️ 사냥터 컷 정보 수정' : '+ 신규 사냥터 추가'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">지역</label>
+              <select id="spot-region-input" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white">
+                ${['테살리아', '자하브', '얼어붙은 테베', '타르타로스', '기타'].map(r => `<option value="${r}" ${(existing?.region || '얼어붙은 테베') === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">권장 레벨</label>
+              <input id="spot-level-input" type="number" value="${existing?.level || 65}" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-slate-400 mb-1">사냥터 이름</label>
+              <input id="spot-name-input" type="text" value="${escapeHtml(existing?.name || '')}" placeholder="예: 얼어붙은 테베 (중층)" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">최소 명중 (노랑 기준)</label>
+              <input id="spot-minacc-input" type="number" value="${existing?.minAcc || 200}" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">쾌적 명중 (초록 기준)</label>
+              <input id="spot-safeacc-input" type="number" value="${existing?.safeAcc || 230}" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">권장 방어</label>
+              <input id="spot-mindef-input" type="number" value="${existing?.minDef || 200}" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">오한 적응(텔레스마)</label>
+              <input id="spot-minchill-input" type="number" value="${existing?.minChill || 0}" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-slate-400 mb-1">주요 드랍 / 특징</label>
+              <input id="spot-drop-input" type="text" value="${escapeHtml(existing?.dropNote || '')}" placeholder="예: 온기의 텔레스마 필수 · 영웅 장비" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-300">취소</button>
+            <button type="button" onclick="saveHuntingSpotEdit('${escapeHtml(spotId)}')" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-zeus-bg text-xs font-extrabold transition">저장</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveHuntingSpotEdit(spotId) {
+      if (!requireAdmin()) return;
+      const name = (document.getElementById('spot-name-input')?.value || '').trim();
+      if (!name) { showToast('사냥터 이름을 입력해 주세요.', 'warning'); return; }
+      const spotObj = {
+        id: spotId || genId('spot'),
+        region: document.getElementById('spot-region-input')?.value || '테살리아',
+        name,
+        level: Number(document.getElementById('spot-level-input')?.value || 0),
+        minAcc: Number(document.getElementById('spot-minacc-input')?.value || 0),
+        safeAcc: Number(document.getElementById('spot-safeacc-input')?.value || 0),
+        minDef: Number(document.getElementById('spot-mindef-input')?.value || 0),
+        minChill: Number(document.getElementById('spot-minchill-input')?.value || 0),
+        dropNote: (document.getElementById('spot-drop-input')?.value || '').trim()
+      };
+      const list = communityState.huntingSpots || [];
+      const idx = list.findIndex(s => s.id === spotObj.id);
+      if (idx >= 0) list[idx] = { ...list[idx], ...spotObj };
+      else list.push({ ...spotObj, tips: [] });
+      communityState.huntingSpots = list;
+      await saveCommunityState(true);
+      closeModal();
+      showToast(`'${name}' 사냥터 컷 정보가 저장되었습니다.`, 'success');
+      renderBossTab();
+    }
+
+    function renderHuntingSpecCardHtml() {
+      const spec = getMyHuntingSpec();
+      const spots = communityState.huntingSpots || DEFAULT_HUNTING_SPOTS;
+      const regions = ['ALL', ...Array.from(new Set(spots.map(s => s.region)))];
+      const evaluated = spots.map(s => ({ spot: s, evalRes: evaluateHuntingSpotTrafficLight(s, spec) }));
+      const filtered = evaluated.filter(x => {
+        if (spec.regionFilter !== 'ALL' && x.spot.region !== spec.regionFilter) return false;
+        if (spec.onlyGreen && x.evalRes.state !== 'green') return false;
+        return true;
+      });
+      const greenCnt = evaluated.filter(x => x.evalRes.state === 'green').length;
+      const admin = isAdmin();
+
+      return `
+        <div id="boss-hunting-spec" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-cyan-500/35 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+                  <span>❄️</span> 사냥터별 명중 · 오한 적응(텔레스마) 스펙 신호등
+                </h2>
+                <span class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/35 text-[10px] font-bold text-cyan-300">내 스펙 자동 저장</span>
+                ${greenCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300">🟢 쾌적 사냥터 ${greenCnt}곳</span>` : ''}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">내 명중 · 방어 · 오한 적응 수치를 입력하면 사냥터별 쾌적 여부를 신호등으로 바로 판정합니다. (기준 컷은 운영진 수정 가능)</p>
+            </div>
+            ${admin ? `
+              <button type="button" onclick="openHuntingSpotEditModal()" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-cyan-300 shrink-0 transition">+ 사냥터 추가</button>
+            ` : ''}
+          </div>
+
+          <!-- My Spec Input Bar -->
+          <div class="p-3.5 rounded-xl bg-zeus-bg/90 border border-zeus-border grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <label class="block">
+              <span class="block text-[10px] font-bold text-slate-400 mb-1">🎯 내 명중</span>
+              <input type="number" min="0" value="${spec.acc || ''}" placeholder="예: 245" onchange="updateMyHuntingSpec('acc', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-sm font-mono font-bold text-cyan-300 focus:outline-none focus:border-cyan-400" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-bold text-slate-400 mb-1">🛡️ 내 방어</span>
+              <input type="number" min="0" value="${spec.def || ''}" placeholder="예: 220" onchange="updateMyHuntingSpec('def', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-sm font-mono font-bold text-emerald-300 focus:outline-none focus:border-emerald-400" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-bold text-slate-400 mb-1">❄️ 오한 적응 (텔레스마)</span>
+              <input type="number" min="0" value="${spec.chill || ''}" placeholder="예: 35" onchange="updateMyHuntingSpec('chill', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-sm font-mono font-bold text-sky-300 focus:outline-none focus:border-sky-400" />
+            </label>
+            <label class="block">
+              <span class="block text-[10px] font-bold text-slate-400 mb-1">⭐ 내 레벨 (참고)</span>
+              <input type="number" min="0" value="${spec.level || ''}" placeholder="예: 69" onchange="updateMyHuntingSpec('level', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-sm font-mono font-bold text-zeus-goldLight focus:outline-none focus:border-zeus-gold" />
+            </label>
+          </div>
+
+          <!-- Region & Green Filter -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${regions.map(r => `
+                <button type="button" onclick="updateMyHuntingSpec('regionFilter', '${escapeHtml(r)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${spec.regionFilter === r ? 'bg-cyan-500/20 border-cyan-400/60 text-cyan-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">
+                  ${r === 'ALL' ? '전체 지역' : escapeHtml(r)}
+                </button>
+              `).join('')}
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+              <input type="checkbox" ${spec.onlyGreen ? 'checked' : ''} onchange="updateMyHuntingSpec('onlyGreen', this.checked)" class="w-3.5 h-3.5 rounded accent-emerald-500" />
+              <span>🟢 쾌적 사냥터만 보기</span>
+            </label>
+          </div>
+
+          <!-- Spots Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${filtered.length === 0 ? `
+              <div class="col-span-full py-6 text-center text-xs text-slate-500">조건에 맞는 사냥터가 없습니다. 필터를 해제하거나 내 스펙을 조정해 보세요.</div>
+            ` : filtered.map(({ spot, evalRes }) => `
+              <div class="p-3.5 rounded-xl border ${evalRes.cls} flex flex-col justify-between gap-2.5 transition">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-1.5 py-0.5 rounded bg-zeus-elevated text-[10px] font-bold text-slate-300">${escapeHtml(spot.region)}</span>
+                        <span class="text-xs font-extrabold text-white">${escapeHtml(spot.name)}</span>
+                        <span class="text-[10px] font-mono text-slate-400">Lv.${spot.level}</span>
+                      </div>
+                      <p class="text-[10px] text-slate-400 mt-1">${escapeHtml(spot.dropNote || '')}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      ${admin ? `<button type="button" onclick="openHuntingSpotEditModal('${escapeHtml(spot.id)}')" class="p-1 rounded text-slate-400 hover:text-white hover:bg-zeus-elevated text-[10px]" title="컷 수치 수정">✏️</button>` : ''}
+                    </div>
+                  </div>
+
+                  <div class="mt-2 px-2.5 py-1.5 rounded-lg bg-zeus-card/80 border border-zeus-border/60 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="font-extrabold ${evalRes.textCls}">${evalRes.badge}</span>
+                    <span class="text-[10px] text-slate-400 truncate">${escapeHtml(evalRes.reason)}</span>
+                  </div>
+
+                  <div class="mt-2 flex flex-wrap gap-1.5 text-[10px] font-mono">
+                    <span class="px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border text-cyan-300">명중 ${spot.minAcc}~${spot.safeAcc}</span>
+                    ${spot.minDef > 0 ? `<span class="px-1.5 py-0.5 rounded bg-zeus-bg border border-zeus-border text-emerald-300">방어 ${spot.minDef}+</span>` : ''}
+                    ${spot.minChill > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-sky-200 font-bold">❄️ 오한 ${spot.minChill}+</span>` : ''}
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t border-zeus-border/50 space-y-1">
+                  ${(spot.tips || []).slice(0, 2).map(t => `
+                    <div class="text-[10px] text-slate-300 leading-snug">💡 <strong class="text-cyan-200">${escapeHtml(t.author)}:</strong> ${escapeHtml(t.text)}</div>
+                  `).join('')}
+                  <div class="flex justify-end">
+                    <button type="button" onclick="openHuntingTipModal('${escapeHtml(spot.id)}')" class="text-[10px] font-bold text-cyan-300 hover:underline">+ 길드원 체감 팁 남기기</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+
+    // =========================================================================
+    // 9-E. PNG CARD GENERATORS (주간 길드 결산 카드 & 내 캐릭터 성장 카드)
+    // =========================================================================
+    let lastGeneratedCardBlob = null;
+    let lastGeneratedCardFilename = 'zeus_card.png';
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function fitCanvasText(ctx, text, maxWidth) {
+      const str = String(text || '');
+      if (ctx.measureText(str).width <= maxWidth) return str;
+      let s = str;
+      while (s.length > 1 && ctx.measureText(s + '…').width > maxWidth) {
+        s = s.slice(0, -1);
+      }
+      return s + '…';
+    }
+
+    function buildWeeklyGuildReportCanvas(guildFilter) {
+      const scopeLabel = guildFilter === 'ALL' ? '테온 & 엘피스 전체' : `${guildFilter} 길드`;
+      const scopedMembers = (appState.members || []).filter(m => guildFilter === 'ALL' || m.guild === guildFilter);
+      const scopedRows = scopedMembers.map(m => ({
+        m,
+        st: calcMemberStats(m.id),
+        gw: calcPowerGrowth(m, uiState.overview.growthPeriod || '7d')
+      }));
+      const avgScore = (() => {
+        const valid = scopedRows.filter(r => r.st.score !== null);
+        return valid.length > 0 ? Math.round(valid.reduce((s, r) => s + r.st.score, 0) / valid.length) : 0;
+      })();
+      const avgGrowthRate = (() => {
+        const valid = scopedRows.filter(r => r.gw.hasData && r.gw.diff >= 0);
+        if (valid.length === 0) return '0.00%';
+        const avg = valid.reduce((s, r) => s + r.gw.rate, 0) / valid.length;
+        return `${avg >= 0 ? '+' : ''}${avg.toFixed(2)}%`;
+      })();
+      const mvps = typeof computeGuildMvps === 'function' ? computeGuildMvps(scopedRows) : null;
+      const topGrowth = [...scopedRows]
+        .filter(r => r.gw.hasData && r.gw.diff > 0)
+        .sort((a, b) => (b.gw.rate - a.gw.rate) || (b.gw.diff - a.gw.diff))
+        .slice(0, 5);
+      const ins = computeAttendanceInsights(guildFilter);
+
+      const W = 1080, H = 1220;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const fontFamily = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0b0e14');
+      bg.addColorStop(0.5, '#111622');
+      bg.addColorStop(1, '#090c12');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer gold frame
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+      ctx.lineWidth = 3;
+      drawRoundedRect(ctx, 24, 24, W - 48, H - 48, 28);
+      ctx.stroke();
+
+      // Top Header Banner
+      const hdrGrad = ctx.createLinearGradient(48, 48, W - 48, 170);
+      hdrGrad.addColorStop(0, 'rgba(212, 175, 55, 0.22)');
+      hdrGrad.addColorStop(1, 'rgba(30, 41, 59, 0.35)');
+      ctx.fillStyle = hdrGrad;
+      drawRoundedRect(ctx, 48, 48, W - 96, 126, 20);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#facc15';
+      ctx.font = `800 18px ${fontFamily}`;
+      ctx.fillText('ZEUS: 오만의 신 · WEEKLY GUILD REPORT', 80, 92);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 40px ${fontFamily}`;
+      ctx.fillText(`👑 ${scopeLabel} 주간 결산`, 78, 146);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `700 20px ${fontFamily}`;
+      const dateText = `${getTodayStr().replace(/-/g, '.')} 기준`;
+      const dm = ctx.measureText(dateText).width;
+      ctx.fillText(dateText, W - 80 - dm, 142);
+
+      // 4 KPI Boxes
+      const kpis = [
+        { label: '길드 인원', value: `${scopedMembers.length}명`, color: '#f8fafc' },
+        { label: '평균 참여율', value: `${avgScore}점`, color: '#34d399' },
+        { label: '평균 성장률', value: avgGrowthRate, color: '#fbbf24' },
+        { label: '집계 회차', value: `${ins.sessionCount}회`, color: '#38bdf8' }
+      ];
+      const kpiW = (W - 96 - 48) / 4;
+      kpis.forEach((k, i) => {
+        const kx = 48 + i * (kpiW + 16);
+        const ky = 196;
+        ctx.fillStyle = '#151b28';
+        drawRoundedRect(ctx, kx, ky, kpiW, 108, 16);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `700 16px ${fontFamily}`;
+        ctx.fillText(k.label, kx + 22, ky + 38);
+
+        ctx.fillStyle = k.color;
+        ctx.font = `900 34px ${fontFamily}`;
+        ctx.fillText(k.value, kx + 22, ky + 84);
+      });
+
+      // MVP Hall of Fame (5 slots)
+      ctx.fillStyle = '#fde047';
+      ctx.font = `800 24px ${fontFamily}`;
+      ctx.fillText('🏆 MVP 명예의 전당', 52, 356);
+
+      const mvpItems = mvps ? [
+        { title: '👑 개근왕', name: mvps.attendanceKing?.m?.nickname || '-', sub: mvps.attendanceKing ? `${mvps.attendanceKing.st.score}점 (${mvps.attendanceKing.st.present}/${mvps.attendanceKing.st.total})` : '미집계', accent: '#fbbf24' },
+        { title: '⚡ 폭풍성장왕', name: mvps.growthKing?.m?.nickname || '-', sub: mvps.growthKing ? `+${mvps.growthKing.gw.rate.toFixed(2)}% (+${formatNumber(mvps.growthKing.gw.diff)})` : '미집계', accent: '#34d399' },
+        { title: '🚀 순위 도약왕', name: mvps.rankClimber?.m?.nickname || '-', sub: mvps.rankClimber ? `+${mvps.rankClimber.rankGain}계단 상승` : '미집계', accent: '#38bdf8' },
+        { title: '🌟 이주의 올라운더', name: mvps.allRounder?.m?.nickname || '-', sub: mvps.allRounder ? `참여 ${mvps.allRounder.st.score}점 · +${mvps.allRounder.gw.rate.toFixed(1)}%` : '미집계', accent: '#c084fc' },
+        { title: '🌱 꾸준성장왕', name: mvps.steadyGrower?.m?.nickname || '-', sub: mvps.steadyGrower ? `${mvps.steadyGrower.steadyStreak}회 연속↑` : '미집계', accent: '#4ade80' }
+      ] : [];
+
+      mvpItems.forEach((item, i) => {
+        const row = i < 2 ? 0 : 1;
+        const cols = row === 0 ? 2 : 3;
+        const colIdx = row === 0 ? i : i - 2;
+        const cardW = (W - 96 - (cols - 1) * 16) / cols;
+        const cx = 48 + colIdx * (cardW + 16);
+        const cy = 376 + row * 124;
+
+        ctx.fillStyle = '#151b28';
+        drawRoundedRect(ctx, cx, cy, cardW, 108, 16);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = item.accent;
+        ctx.font = `800 16px ${fontFamily}`;
+        ctx.fillText(item.title, cx + 20, cy + 32);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 26px ${fontFamily}`;
+        ctx.fillText(fitCanvasText(ctx, item.name, cardW - 40), cx + 20, cy + 68);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `600 15px ${fontFamily}`;
+        ctx.fillText(fitCanvasText(ctx, item.sub, cardW - 40), cx + 20, cy + 94);
+      });
+
+      // Bottom 2 Columns: Top 5 Growth (Left) + Content Attendance Bars (Right)
+      const colY = 656;
+      const colW = (W - 96 - 20) / 2;
+      const colH = 460;
+
+      // Left: Top 5 Growth
+      ctx.fillStyle = '#151b28';
+      drawRoundedRect(ctx, 48, colY, colW, colH, 18);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = `800 22px ${fontFamily}`;
+      ctx.fillText('📈 주간 성장률 Top 5', 74, colY + 42);
+
+      if (topGrowth.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = `600 18px ${fontFamily}`;
+        ctx.fillText('성장 기록이 2건 이상 쌓이면 자동 집계됩니다.', 74, colY + 110);
+      } else {
+        topGrowth.forEach((r, idx) => {
+          const ry = colY + 72 + idx * 72;
+          ctx.fillStyle = '#0f1420';
+          drawRoundedRect(ctx, 70, ry, colW - 44, 58, 12);
+          ctx.fill();
+
+          ctx.fillStyle = idx === 0 ? '#facc15' : '#94a3b8';
+          ctx.font = `900 20px ${fontFamily}`;
+          ctx.fillText(`${idx + 1}`, 88, ry + 36);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `800 20px ${fontFamily}`;
+          ctx.fillText(fitCanvasText(ctx, r.m.nickname, 190), 120, ry + 30);
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = `600 13px ${fontFamily}`;
+          ctx.fillText(`전투력 ${formatNumber(r.m.power)}`, 120, ry + 49);
+
+          const rateStr = `+${r.gw.rate.toFixed(2)}%`;
+          ctx.fillStyle = '#34d399';
+          ctx.font = `900 20px ${fontFamily}`;
+          const rw = ctx.measureText(rateStr).width;
+          ctx.fillText(rateStr, 70 + colW - 60 - rw, ry + 30);
+
+          const diffStr = `+${formatNumber(r.gw.diff)}`;
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = `600 13px ${fontFamily}`;
+          const dw = ctx.measureText(diffStr).width;
+          ctx.fillText(diffStr, 70 + colW - 60 - dw, ry + 49);
+        });
+      }
+
+      // Right: Content Attendance Heatmap Bars
+      const rx = 48 + colW + 20;
+      ctx.fillStyle = '#151b28';
+      drawRoundedRect(ctx, rx, colY, colW, colH, 18);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = `800 22px ${fontFamily}`;
+      ctx.fillText('🔥 콘텐츠별 평균 집결률', rx + 26, colY + 42);
+
+      ins.contentHeat.forEach((c, idx) => {
+        const by = colY + 76 + idx * 72;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `700 18px ${fontFamily}`;
+        ctx.fillText(c.content, rx + 26, by + 20);
+
+        const pctStr = c.avgPct !== null ? `${c.avgPct}% (${c.count}회)` : '미집계';
+        ctx.fillStyle = c.avgPct >= 80 ? '#34d399' : c.avgPct >= 55 ? '#fbbf24' : '#94a3b8';
+        ctx.font = `800 18px ${fontFamily}`;
+        const pw = ctx.measureText(pctStr).width;
+        ctx.fillText(pctStr, rx + colW - 26 - pw, by + 20);
+
+        // Bar track
+        const barW = colW - 52;
+        ctx.fillStyle = '#0f1420';
+        drawRoundedRect(ctx, rx + 26, by + 32, barW, 16, 8);
+        ctx.fill();
+
+        const fillW = c.avgPct ? Math.max(12, Math.round((barW * Math.min(100, c.avgPct)) / 100)) : 0;
+        if (fillW > 0) {
+          ctx.fillStyle = c.avgPct >= 80 ? '#10b981' : c.avgPct >= 55 ? '#f59e0b' : '#f43f5e';
+          drawRoundedRect(ctx, rx + 26, by + 32, fillW, 16, 8);
+          ctx.fill();
+        }
+      });
+
+      // Footer
+      ctx.fillStyle = '#64748b';
+      ctx.font = `600 16px ${fontFamily}`;
+      ctx.fillText('제우스: 오만의 신 · 테온 & 엘피스 길드 대시보드 (j6093595.github.io/zeus-guild)', 52, H - 52);
+
+      return canvas;
+    }
+
+    function buildMyCharacterCardCanvas(memberId) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return null;
+      const st = calcMemberStats(m.id);
+      const gw = calcPowerGrowth(m, uiState.overview.growthPeriod || '7d');
+      const guildMembers = appState.members.filter(x => x.guild === m.guild).sort((a, b) => b.power - a.power);
+      const allMembers = [...appState.members].sort((a, b) => b.power - a.power);
+      const guildRank = guildMembers.findIndex(x => x.id === m.id) + 1;
+      const allRank = allMembers.findIndex(x => x.id === m.id) + 1;
+
+      const W = 960, H = 560;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const fontFamily = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#0b0e14');
+      bg.addColorStop(1, '#141a28');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+      ctx.lineWidth = 3;
+      drawRoundedRect(ctx, 20, 20, W - 40, H - 40, 24);
+      ctx.stroke();
+
+      // Header
+      ctx.fillStyle = '#facc15';
+      ctx.font = `800 16px ${fontFamily}`;
+      ctx.fillText('ZEUS GUILD · CHARACTER REPORT CARD', 52, 68);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 44px ${fontFamily}`;
+      ctx.fillText(m.nickname, 52, 126);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `700 20px ${fontFamily}`;
+      ctx.fillText(`Lv.${m.level}  ·  ${m.jobClass || '미지정'}  ·  ${m.guild} ${m.role}`, 52, 162);
+
+      if (st.presentStreak >= 2) {
+        const badgeText = `🔥 ${st.presentStreak}연속 출석`;
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.22)';
+        drawRoundedRect(ctx, W - 230, 82, 178, 44, 12);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.6)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#fdba74';
+        ctx.font = `800 18px ${fontFamily}`;
+        ctx.fillText(badgeText, W - 210, 111);
+      }
+
+      // 3 Metric Panels
+      const cards = [
+        { label: '현재 전투력', val: formatNumber(m.power), sub: `${m.guild} ${guildRank}위 · 전체 ${allRank}위`, color: '#fde047' },
+        { label: '참여 등급 / 점수', val: st.score !== null ? `${st.grade} · ${st.score}점` : '미집계', sub: `참여 ${st.present} / ${st.total}회`, color: '#34d399' },
+        { label: '주간 성장률', val: gw.hasData ? `${gw.rate >= 0 ? '+' : ''}${gw.rate.toFixed(2)}%` : '-', sub: gw.hasData ? `${gw.diff >= 0 ? '+' : ''}${formatNumber(gw.diff)} 변동` : '기록 축적 중', color: gw.diff >= 0 ? '#38bdf8' : '#fb7185' }
+      ];
+      const cw = (W - 104 - 32) / 3;
+      cards.forEach((c, i) => {
+        const cx = 52 + i * (cw + 16);
+        const cy = 196;
+        ctx.fillStyle = '#151c2c';
+        drawRoundedRect(ctx, cx, cy, cw, 134, 16);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `700 16px ${fontFamily}`;
+        ctx.fillText(c.label, cx + 22, cy + 36);
+
+        ctx.fillStyle = c.color;
+        ctx.font = `900 32px ${fontFamily}`;
+        ctx.fillText(fitCanvasText(ctx, c.val, cw - 44), cx + 22, cy + 84);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `600 15px ${fontFamily}`;
+        ctx.fillText(fitCanvasText(ctx, c.sub, cw - 44), cx + 22, cy + 114);
+      });
+
+      // Mini Power Trend Sparkline Box
+      const hist = (m.powerHistory || []).slice(-10);
+      ctx.fillStyle = '#151c2c';
+      drawRoundedRect(ctx, 52, 354, W - 104, 136, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = `800 16px ${fontFamily}`;
+      ctx.fillText(`📈 최근 전투력 성장 추이 (${hist.length}회 기록)`, 74, 386);
+
+      if (hist.length >= 2) {
+        const minP = Math.min(...hist.map(h => h.power));
+        const maxP = Math.max(...hist.map(h => h.power));
+        const span = Math.max(1, maxP - minP);
+        const gx0 = 84, gx1 = W - 84, gy0 = 406, gy1 = 468;
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        hist.forEach((h, i) => {
+          const px = gx0 + ((gx1 - gx0) * i) / (hist.length - 1);
+          const py = gy1 - ((h.power - minP) / span) * (gy1 - gy0);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        hist.forEach((h, i) => {
+          const px = gx0 + ((gx1 - gx0) * i) / (hist.length - 1);
+          const py = gy1 - ((h.power - minP) / span) * (gy1 - gy0);
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(px, py, 5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        ctx.fillStyle = '#64748b';
+        ctx.font = `600 15px ${fontFamily}`;
+        ctx.fillText('전투력 기록이 2건 이상 쌓이면 성장 곡선이 표시됩니다.', 74, 440);
+      }
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = `600 14px ${fontFamily}`;
+      ctx.fillText(`${getTodayStr()} · 제우스 길드 대시보드`, 52, H - 38);
+
+      return canvas;
+    }
+
+    function openCanvasPreviewModal(canvas, title, filename) {
+      if (!canvas) return;
+      const dataUrl = canvas.toDataURL('image/png');
+      lastGeneratedCardFilename = filename;
+      lastGeneratedCardBlob = null;
+      if (canvas.toBlob) {
+        canvas.toBlob(b => { lastGeneratedCardBlob = b; }, 'image/png');
+      }
+      openModal(`
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-base font-extrabold text-white">📸 ${escapeHtml(title)}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="rounded-xl overflow-hidden border border-zeus-border bg-black/50 max-h-[65vh] overflow-y-auto flex justify-center">
+            <img src="${dataUrl}" alt="${escapeHtml(title)}" class="max-w-full h-auto" />
+          </div>
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="copyLastGeneratedCardImage()" class="px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-100 transition">📋 이미지 복사 (카톡 Ctrl+V)</button>
+            <a href="${dataUrl}" download="${escapeHtml(filename)}" class="px-4 py-2 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg text-xs font-extrabold transition">💾 PNG 다운로드</a>
+          </div>
+        </div>
+      `);
+    }
+
+    async function copyLastGeneratedCardImage() {
+      try {
+        if (lastGeneratedCardBlob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': lastGeneratedCardBlob })]);
+          showToast('카드 이미지를 클립보드에 복사했습니다! 카톡방에 Ctrl+V로 바로 붙여넣으세요.', 'success');
+          return;
+        }
+        showToast('브라우저에서 이미지 복사가 제한되어 있습니다. [PNG 다운로드] 버튼을 이용해 주세요.', 'info');
+      } catch (e) {
+        showToast('이미지 복사 실패 — [PNG 다운로드] 버튼을 이용해 주세요.', 'warning');
+      }
+    }
+
+    function openWeeklyGuildReportCardModal() {
+      const gf = getEffectiveOverviewGuildFilter();
+      const canvas = buildWeeklyGuildReportCanvas(gf);
+      const fname = `zeus_weekly_${gf === 'ALL' ? 'all' : gf}_${getTodayStr().replace(/-/g, '')}.png`;
+      openCanvasPreviewModal(canvas, '주간 길드 결산 카드 (PNG)', fname);
+    }
+
+    function openMyCharacterCardModal(memberId) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      const canvas = buildMyCharacterCardCanvas(memberId);
+      const fname = `zeus_card_${m.nickname}_${getTodayStr().replace(/-/g, '')}.png`;
+      openCanvasPreviewModal(canvas, `${m.nickname} 캐릭터 리포트 카드 (PNG)`, fname);
+    }
+
+    // =========================================================================
+    // 9-F. NEWCOMER 2-WEEK SETTLEMENT TRACKER (신규 · 서버이전 합류 2주 정착 트래커)
+    // =========================================================================
+    function getRecentNewcomers(guildFilter) {
+      const todayMs = Date.parse(`${getTodayStr()}T12:00:00+09:00`);
+      const manualMap = communityState.manualNewcomers || {};
+      const welcomeMap = communityState.newcomerWelcomes || {};
+      const scopedMembers = (appState.members || []).filter(m => guildFilter === 'ALL' || m.guild === guildFilter);
+
+      // Determine guild baseline earliest powerHistory date to auto-detect recent roster additions
+      const allFirstDates = (appState.members || [])
+        .map(m => (m.powerHistory && m.powerHistory[0]?.date) || '')
+        .filter(Boolean)
+        .sort();
+      const guildBaselineDate = allFirstDates[0] || '';
+
+      const list = [];
+      scopedMembers.forEach(m => {
+        const manualDate = manualMap[m.id] || '';
+        const explicitJoin = m.joinedAt || '';
+        const firstHistDate = (m.powerHistory && m.powerHistory[0]?.date) || '';
+        const inferredJoin = (!explicitJoin && !manualDate && firstHistDate && guildBaselineDate && firstHistDate > guildBaselineDate)
+          ? firstHistDate
+          : '';
+        const joinDate = manualDate || explicitJoin || inferredJoin;
+        if (!joinDate) return;
+
+        const joinMs = Date.parse(`${joinDate.slice(0, 10)}T12:00:00+09:00`);
+        if (isNaN(joinMs)) return;
+        const daysSince = Math.max(0, Math.floor((todayMs - joinMs) / 86400000));
+        if (daysSince > 14) return;
+
+        // Calculate sessions since joinDate
+        const postJoinSessions = (appState.sessions || [])
+          .filter(s => (s.guild === m.guild) && String(s.date || '').slice(0, 10) >= joinDate.slice(0, 10))
+          .filter(s => s.records && s.records[m.id]);
+        let attended = 0;
+        postJoinSessions.forEach(s => {
+          const eff = getEffectiveRecordStatus(s.records[m.id], m.nickname, s.date, s.content);
+          if (eff === 'present' || eff === 'excused') attended++;
+        });
+        const attendRate = postJoinSessions.length > 0 ? Math.round((attended / postJoinSessions.length) * 100) : null;
+        const welcomeInfo = welcomeMap[m.id] || null;
+        list.push({
+          m,
+          joinDate: joinDate.slice(0, 10),
+          daysSince,
+          attended,
+          totalPostSess: postJoinSessions.length,
+          attendRate,
+          firstParticipated: attended > 0,
+          welcomed: Boolean(welcomeInfo),
+          welcomeInfo
+        });
+      });
+
+      list.sort((a, b) => a.daysSince - b.daysSince || b.m.power - a.m.power);
+      return list;
+    }
+
+    async function toggleNewcomerWelcome(memberId) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      const map = { ...(communityState.newcomerWelcomes || {}) };
+      if (map[memberId]) {
+        delete map[memberId];
+        showToast(`${m.nickname}님 환영 체크를 해제했습니다.`, 'info');
+      } else {
+        map[memberId] = { welcomedAt: Date.now(), welcomedBy: getCurrentActorNickname() || '길드원' };
+        showToast(`👋 ${m.nickname}님 환영 인사 완료로 체크했습니다!`, 'success');
+      }
+      communityState.newcomerWelcomes = map;
+      await saveCommunityState(true);
+      renderOverviewTab();
+    }
+
+    function openAddManualNewcomerModal() {
+      if (!requireAdmin()) return;
+      const sorted = [...appState.members].sort((a, b) => a.nickname.localeCompare(b.nickname, 'ko'));
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="flex items-start justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">🌱 신규 · 서버이전 합류 멤버 등록</h3>
+              <p class="text-xs text-slate-400 mt-0.5">2주 정착 트래커에 표시할 신규 합류 길드원을 지정합니다.</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">길드원 선택</label>
+              <select id="newcomer-member-select" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white">
+                ${sorted.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nickname)} (${escapeHtml(m.guild)} · ${formatNumber(m.power)})</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">합류 일자</label>
+              <input id="newcomer-date-input" type="date" value="${getTodayStr()}" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-300">취소</button>
+            <button type="button" onclick="saveManualNewcomer()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zeus-bg text-xs font-extrabold transition">트래커에 등록</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function saveManualNewcomer() {
+      if (!requireAdmin()) return;
+      const memberId = document.getElementById('newcomer-member-select')?.value;
+      const joinDate = document.getElementById('newcomer-date-input')?.value || getTodayStr();
+      if (!memberId) return;
+      const map = { ...(communityState.manualNewcomers || {}) };
+      map[memberId] = joinDate;
+      communityState.manualNewcomers = map;
+      await saveCommunityState(true);
+      closeModal();
+      showToast('2주 정착 트래커에 신규 합류 멤버를 등록했습니다!', 'success');
+      renderOverviewTab();
+    }
+
+    function renderNewcomerTrackerCardHtml(activeGuildFilter, guildScopeLabel) {
+      const newcomers = getRecentNewcomers(activeGuildFilter);
+      const admin = isAdmin();
+      const settledCount = newcomers.filter(n => n.firstParticipated).length;
+      return `
+        <div class="p-4 rounded-2xl bg-zeus-card border border-emerald-500/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
+                <span>🌱</span> ${escapeHtml(guildScopeLabel)} 신규 · 서버이전 합류 2주 정착 트래커
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold text-emerald-300">${newcomers.length}명</span>
+                ${newcomers.length > 0 ? `<span class="text-[10px] text-slate-400">첫 참여 완료 ${settledCount}/${newcomers.length}</span>` : ''}
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">최근 14일 이내 합류한 신규·서버이전 길드원의 첫 콘텐츠 참여와 환영 인사 현황을 추적합니다.</p>
+            </div>
+            ${admin ? `
+              <button type="button" onclick="openAddManualNewcomerModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition">+ 신규 멤버 지정</button>
+            ` : ''}
+          </div>
+
+          ${newcomers.length === 0 ? `
+            <div class="py-4 px-3 rounded-xl bg-zeus-bg/60 border border-zeus-border/60 text-center text-xs text-slate-500">
+              최근 14일 이내 합류한 신규 길드원이 없습니다. (스샷 명단 최신화로 신규 추가 시 자동 등록)
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+              ${newcomers.map(n => `
+                <div class="p-3 rounded-xl bg-zeus-bg/85 border ${n.firstParticipated ? 'border-emerald-500/35' : 'border-amber-500/35'} flex flex-col justify-between gap-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono font-extrabold text-emerald-300">🌱 D+${n.daysSince}</span>
+                        <button type="button" onclick="openMemberDetailModal('${escapeHtml(n.m.id)}')" class="text-xs font-extrabold text-white hover:text-zeus-goldLight truncate">${escapeHtml(n.m.nickname)}</button>
+                        <span class="text-[10px] text-slate-400">${escapeHtml(n.m.guild)}</span>
+                      </div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">합류 ${n.joinDate} · ${escapeHtml(n.m.jobClass || '미지정')} · ${formatNumber(n.m.power)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zeus-border/60 text-[10px]">
+                    <div>
+                      ${n.firstParticipated
+                        ? `<span class="text-emerald-300 font-bold">✅ 첫 참여 완료 (${n.attendRate}% · ${n.attended}/${n.totalPostSess})</span>`
+                        : `<span class="text-amber-300 font-bold">⏳ 첫 콘텐츠 참여 대기</span>`}
+                    </div>
+                    <button type="button" onclick="toggleNewcomerWelcome('${escapeHtml(n.m.id)}')" class="px-2 py-0.5 rounded-md border font-bold transition ${n.welcomed ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-zeus-elevated border-zeus-border text-slate-300 hover:text-white'}">
+                      ${n.welcomed ? '👋 환영 완료' : '환영 체크'}
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
     function renderBossTab() {
       const container = document.getElementById('tab-boss');
       if (!container) return;
-      container.innerHTML = renderBossTimerCardHtml();
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="scrollToGuideElement('guide-boss-timer')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-rose-500/45 text-xs font-bold text-rose-300 transition">⏱️ 실시간 보스 타이머</button>
+          <button type="button" onclick="scrollToGuideElement('boss-hunting-spec')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-cyan-500/45 text-xs font-bold text-cyan-300 transition">❄️ 사냥터 명중 · 오한 스펙 신호등</button>
+        </div>
+        ${renderBossTimerCardHtml()}
+        ${renderHuntingSpecCardHtml()}
+      `;
       if (window.lucide) lucide.createIcons();
     }
 
