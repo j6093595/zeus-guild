@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.6.6</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.7.0</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.6.6 · 12/18</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.7.0 · 12/19</button>
               </div>
             </div>
           </div>
@@ -213,6 +213,10 @@
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>에테리온 추천</span>
         </button>
+        <button data-tab="thread" onclick="switchTab('thread')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="gem" class="w-4 h-4"></i>
+          <span>실타래 가성비</span>
+        </button>
         <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>일정 · 회칙 · 불참신청</span>
@@ -242,47 +246,52 @@
     <section id="tab-swap" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-scan" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-etherion" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
+    <section id="tab-thread" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <footer class="mt-8 pt-4 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.6.6</span>
+        <span>v2.7.0</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-18 15:05 빌드</span>
+        <span class="text-slate-400">2026-12-19 16:30 빌드</span>
       </button>
     </footer>
   </main>
 
   <!-- Mobile Bottom Navigation Bar (< md) -->
   <nav id="mobile-bottom-tabs" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden bg-zeus-bg/95 backdrop-blur-md border-t border-zeus-border px-1.5 pt-1.5 shadow-2xl" aria-label="모바일 하단 메뉴">
-    <div class="grid grid-cols-7 gap-0.5 max-w-xl mx-auto">
+    <div class="grid grid-cols-8 gap-0 max-w-xl mx-auto">
       <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">종합</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">종합</span>
       </button>
       <button type="button" data-tab="boss" onclick="switchTab('boss')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">보스</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">보스</span>
       </button>
       <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">에테리온</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">에테리온</span>
+      </button>
+      <button type="button" data-tab="thread" onclick="switchTab('thread')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">실타래</span>
       </button>
       <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">일정·회칙</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">일정</span>
       </button>
       <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">스킬</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">스킬</span>
       </button>
       <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">교체</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">교체</span>
       </button>
       <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[10px] font-bold leading-none whitespace-nowrap">스샷</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">스샷</span>
       </button>
     </div>
   </nav>
@@ -2261,10 +2270,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.6.6';
-    const APP_BUILD_DATE = '2026-12-18 15:05';
+    const APP_VERSION = 'v2.7.0';
+    const APP_BUILD_DATE = '2026-12-19 16:30';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.7.0',
+        date: '2026-12-19 16:30',
+        type: '신규 기능',
+        title: '운명의 실타래 · 장신구 분해 가성비 계산기 메뉴 추가',
+        items: [
+          '고급(0~4강)·희귀 T1(0~6강)·희귀 T2(4~6강) 장신구별 운명의 흐름 분해 수량 및 기준가 동등 환산표 추가',
+          '내 서버 거래소 시세 입력 시 흐름 1개당 단가 기준 1순위 최고 가성비 매물 자동 추천 & 목표 수량 다이아 계산기 제공',
+          '4강 기준 1.5배(5강)·2배(6강) 공식, T2 +4% 추가 효율, 강화 실패 본전 구간 활용 등 핵심 수급 팁 정리'
+        ]
+      },
       {
         ver: 'v2.6.6',
         date: '2026-12-18 15:05',
@@ -3086,6 +3106,7 @@
       if (tabId === 'boss') renderBossTab();
       if (tabId === 'guide') renderGuideTab();
       if (tabId === 'etherion') renderEtherionTab();
+      if (tabId === 'thread') renderThreadTab();
       if (window.lucide) lucide.createIcons();
       if (typeof window !== 'undefined' && window.innerWidth < 768 && typeof window.scrollTo === 'function') {
         try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
@@ -13036,6 +13057,464 @@ ${eList.map(m => m.nickname).join(', ')}`,
       initCloudSync();
       window.addEventListener('paste', handleGlobalScreenshotPaste);
     });
+
+    // =========================================================================
+    // 15. FATE THREAD (운명의 실타래 · 운명의 흐름 장신구 분해 가성비 계산기)
+    // =========================================================================
+    const THREAD_STORAGE_KEY = 'zeus_thread_calc_state_v1';
+
+    // 검증된 장신구 등급·티어·강화별 [운명의 흐름] 분해 획득량
+    const THREAD_ACCESSORY_ITEMS = [
+      // 고급 (0~4강)
+      { id: 'uncommon_01', tierGroup: '고급', tierLabel: '고급', enhance: '0~1강', flows: 20, verified: true, ratioLabel: '기준' },
+      { id: 'uncommon_2',  tierGroup: '고급', tierLabel: '고급', enhance: '2강',   flows: 24, verified: true, ratioLabel: '1.2×' },
+      { id: 'uncommon_3',  tierGroup: '고급', tierLabel: '고급', enhance: '3강',   flows: 40, verified: true, ratioLabel: '2.0×' },
+      { id: 'uncommon_4',  tierGroup: '고급', tierLabel: '고급', enhance: '4강',   flows: 60, verified: true, ratioLabel: '3.0×' },
+      // 희귀 T1 (0~6강)
+      { id: 'rare_t1_01',  tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '0~1강', flows: 100, verified: true, ratioLabel: '고급×5' },
+      { id: 'rare_t1_2',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '2강',   flows: 120, verified: true, ratioLabel: '1.2×' },
+      { id: 'rare_t1_3',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '3강',   flows: 200, verified: true, ratioLabel: '2.0×' },
+      { id: 'rare_t1_4',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '4강',   flows: 300, verified: true, ratioLabel: '4강 기준' },
+      { id: 'rare_t1_5',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '5강',   flows: 450, verified: true, ratioLabel: '4강×1.5' },
+      { id: 'rare_t1_6',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '6강',   flows: 600, verified: true, ratioLabel: '4강×2.0' },
+      // 희귀 T2 (4~6강 실측 +4% 보너스)
+      { id: 'rare_t2_4',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '4강', flows: 312, verified: true, ratioLabel: 'T1+4%' },
+      { id: 'rare_t2_5',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '5강', flows: 468, verified: true, ratioLabel: '4강×1.5' },
+      { id: 'rare_t2_6',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '6강', flows: 624, verified: true, ratioLabel: '4강×2.0' }
+    ];
+
+    function getDefaultThreadState() {
+      return {
+        baseItemId: 'rare_t2_4',
+        basePrice: 120,
+        targetFlows: 1200,
+        prices: {
+          uncommon_01: 10,
+          uncommon_2: '',
+          uncommon_3: '',
+          uncommon_4: '',
+          rare_t1_01: '',
+          rare_t1_2: '',
+          rare_t1_3: '',
+          rare_t1_4: 120,
+          rare_t1_5: 175,
+          rare_t1_6: 250,
+          rare_t2_4: 120,
+          rare_t2_5: 170,
+          rare_t2_6: 235
+        }
+      };
+    }
+
+    function loadThreadCalcState() {
+      try {
+        const raw = safeLsGet(THREAD_STORAGE_KEY, '');
+        if (!raw) return getDefaultThreadState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultThreadState();
+        return {
+          baseItemId: THREAD_ACCESSORY_ITEMS.some(i => i.id === parsed.baseItemId) ? parsed.baseItemId : def.baseItemId,
+          basePrice: Math.max(1, Number(parsed.basePrice || def.basePrice)),
+          targetFlows: Math.max(20, Number(parsed.targetFlows || def.targetFlows)),
+          prices: { ...def.prices, ...(parsed.prices || {}) }
+        };
+      } catch (e) {
+        return getDefaultThreadState();
+      }
+    }
+
+    let threadCalcState = loadThreadCalcState();
+
+    function saveThreadCalcState() {
+      safeLsSet(THREAD_STORAGE_KEY, JSON.stringify(threadCalcState));
+    }
+
+    function setThreadBaseItem(itemId) {
+      threadCalcState.baseItemId = itemId;
+      // 해당 기준 매물에 이미 입력된 거래소 가격이 있으면 자동으로 기준가에 반영
+      const entered = Number(threadCalcState.prices[itemId]);
+      if (entered > 0) threadCalcState.basePrice = entered;
+      saveThreadCalcState();
+      renderThreadTab();
+    }
+
+    function setThreadBasePrice(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return;
+      threadCalcState.basePrice = n;
+      saveThreadCalcState();
+      renderThreadTab();
+    }
+
+    function applyThreadQuickBasePreset(itemId, price) {
+      threadCalcState.baseItemId = itemId;
+      threadCalcState.basePrice = price;
+      saveThreadCalcState();
+      renderThreadTab();
+    }
+
+    function setThreadMarketPrice(itemId, val) {
+      const trimmed = String(val ?? '').trim();
+      if (trimmed === '') {
+        threadCalcState.prices[itemId] = '';
+      } else {
+        const n = Number(trimmed);
+        threadCalcState.prices[itemId] = (Number.isFinite(n) && n > 0) ? n : '';
+      }
+      saveThreadCalcState();
+      renderThreadTab();
+    }
+
+    function setThreadTargetFlows(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return;
+      threadCalcState.targetFlows = Math.round(n);
+      saveThreadCalcState();
+      renderThreadTab();
+    }
+
+    function clearThreadMarketPrices() {
+      THREAD_ACCESSORY_ITEMS.forEach(item => { threadCalcState.prices[item.id] = ''; });
+      saveThreadCalcState();
+      showToast('입력한 거래소 시세를 모두 비웠습니다.', 'info');
+      renderThreadTab();
+    }
+
+    function computeThreadRecommendations() {
+      const baseItem = THREAD_ACCESSORY_ITEMS.find(i => i.id === threadCalcState.baseItemId) || THREAD_ACCESSORY_ITEMS.find(i => i.id === 'rare_t2_4');
+      const basePrice = Math.max(1, Number(threadCalcState.basePrice || 120));
+      const baseUnitCost = basePrice / baseItem.flows; // 다이아 / 흐름 1개
+
+      const tableRows = THREAD_ACCESSORY_ITEMS.map(item => {
+        const equivPrice = baseUnitCost * item.flows;
+        const marketRaw = threadCalcState.prices[item.id];
+        const marketPrice = (marketRaw !== '' && marketRaw !== null && marketRaw !== undefined && Number(marketRaw) > 0)
+          ? Number(marketRaw)
+          : null;
+        const unitCost = marketPrice ? (marketPrice / item.flows) : null;
+        const costPer100 = unitCost ? (unitCost * 100) : null;
+        const diffPctVsBase = unitCost ? (((unitCost - baseUnitCost) / baseUnitCost) * 100) : null;
+        return {
+          ...item,
+          equivPrice,
+          marketPrice,
+          unitCost,
+          costPer100,
+          diffPctVsBase
+        };
+      });
+
+      const ranked = tableRows
+        .filter(r => r.marketPrice !== null && r.unitCost !== null)
+        .sort((a, b) => a.unitCost - b.unitCost || b.flows - a.flows);
+
+      const best = ranked[0] || null;
+      const second = ranked[1] || null;
+      const targetFlows = Math.max(20, Number(threadCalcState.targetFlows || 1200));
+
+      let targetPlan = null;
+      if (best) {
+        const qtyNeeded = Math.ceil(targetFlows / best.flows);
+        const totalDiamonds = qtyNeeded * best.marketPrice;
+        const totalFlowsObtained = qtyNeeded * best.flows;
+        let savedVsSecond = 0;
+        if (second) {
+          const secondQty = Math.ceil(targetFlows / second.flows);
+          const secondTotal = secondQty * second.marketPrice;
+          savedVsSecond = Math.max(0, Math.round(secondTotal - totalDiamonds));
+        }
+        targetPlan = {
+          best,
+          second,
+          targetFlows,
+          qtyNeeded,
+          totalDiamonds,
+          totalFlowsObtained,
+          savedVsSecond
+        };
+      }
+
+      return { baseItem, basePrice, baseUnitCost, tableRows, ranked, best, second, targetPlan };
+    }
+
+    function renderThreadTab() {
+      const container = document.getElementById('tab-thread');
+      if (!container) return;
+
+      const calc = computeThreadRecommendations();
+      const groups = ['고급', '희귀 T1', '희귀 T2 (+4%)'];
+      const enhanceCols = ['0~1강', '2강', '3강', '4강', '5강', '6강'];
+      const fmtDia = v => Number.isInteger(Math.round(v * 10) / 10)
+        ? Math.round(v).toLocaleString('ko-KR')
+        : (Math.round(v * 10) / 10).toLocaleString('ko-KR');
+
+      // 4강 기준 1.5배 / 2배 빠른 암산 카드 계산
+      const ref4BasePrice = calc.baseItem.enhance === '4강'
+        ? calc.basePrice
+        : Math.round(calc.baseUnitCost * (calc.baseItem.tierLabel === '희귀 T2' ? 312 : 300));
+      const ref5Price = Math.round(ref4BasePrice * 1.5);
+      const ref6Price = Math.round(ref4BasePrice * 2);
+
+      container.innerHTML = `
+        <!-- 헤더 배너 -->
+        <div class="rounded-2xl bg-gradient-to-br from-zeus-card via-zeus-card to-amber-950/25 border border-zeus-gold/30 p-4 sm:p-6 space-y-3">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zeus-gold/15 border border-zeus-gold/40 text-zeus-goldLight text-[11px] font-bold mb-1.5">
+                🧵 운명의 실타래 · 운명의 흐름 수급 최적화
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white">실타래 최고 가성비 장신구 추천기</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                내 서버 거래소 시세를 넣으면 <strong class="text-zeus-goldLight">운명의 흐름 1개당 다이아 단가</strong>를 자동 계산해 지금 가장 저렴한 장신구를 바로 추천해 줍니다.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="px-3 py-2 rounded-xl bg-zeus-bg/90 border border-zeus-border text-xs">
+                <span class="text-slate-400">4강 기준 암산 공식</span>
+                <div class="font-mono font-extrabold text-zeus-goldLight mt-0.5">
+                  4강 ${ref4BasePrice.toLocaleString()} → 5강 <span class="text-emerald-300">${ref5Price.toLocaleString()}</span>(×1.5) · 6강 <span class="text-sky-300">${ref6Price.toLocaleString()}</span>(×2)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1순위 실시간 추천 결과 배너 -->
+        ${calc.best ? `
+          <div class="rounded-2xl bg-gradient-to-r from-emerald-950/60 via-zeus-card to-zeus-card border border-emerald-500/45 p-4 sm:p-5 space-y-3 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold">🏆 지금 거래소 1순위 추천</span>
+                  <span class="text-xs text-slate-400">입력한 ${calc.ranked.length}개 매물 비교 결과</span>
+                </div>
+                <div class="text-base sm:text-xl font-extrabold text-white">
+                  <span class="text-zeus-goldLight">${escapeHtml(calc.best.tierLabel)} ${escapeHtml(calc.best.enhance)}</span>
+                  <span class="text-emerald-300 font-mono">(${calc.best.marketPrice.toLocaleString()} 다이아 · 흐름 ${calc.best.flows}개)</span>
+                </div>
+                <p class="text-xs text-slate-300">
+                  흐름 1개당 <strong class="text-emerald-300 font-mono">${calc.best.unitCost.toFixed(3)} 다이아</strong> (100개당 <strong class="font-mono text-white">${calc.best.costPer100.toFixed(1)} 다이아</strong>)
+                  ${calc.second ? ` · 2위(${escapeHtml(calc.second.tierLabel)} ${escapeHtml(calc.second.enhance)}) 대비 <strong class="text-emerald-300">${(((calc.second.unitCost - calc.best.unitCost) / calc.second.unitCost) * 100).toFixed(1)}% 더 저렴</strong>` : ''}
+                </p>
+              </div>
+              ${calc.targetPlan ? `
+                <div class="p-3 rounded-xl bg-zeus-bg/90 border border-emerald-500/35 min-w-[240px] space-y-1.5">
+                  <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span>🎯 목표 흐름 수량</span>
+                    <div class="flex items-center gap-1">
+                      ${[600, 1200, 3000].map(q => `
+                        <button type="button" onclick="setThreadTargetFlows(${q})" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${calc.targetPlan.targetFlows === q ? 'bg-zeus-gold text-zeus-bg' : 'bg-zeus-elevated text-slate-300 hover:text-white'}">${q.toLocaleString()}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="number" min="20" step="100" value="${calc.targetPlan.targetFlows}" onchange="setThreadTargetFlows(this.value)" class="w-24 px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-xs font-mono text-white text-right focus:outline-none focus:border-zeus-gold" />
+                    <span class="text-xs text-slate-300">개 확보 시</span>
+                  </div>
+                  <div class="text-xs text-slate-200 pt-0.5">
+                    <strong class="text-zeus-goldLight">${calc.targetPlan.qtyNeeded}개 구매</strong> → 총 <strong class="text-emerald-300 font-mono text-sm">${calc.targetPlan.totalDiamonds.toLocaleString()} 다이아</strong>
+                    <div class="text-[11px] text-slate-400">실제 획득 ${calc.targetPlan.totalFlowsObtained.toLocaleString()}개${calc.targetPlan.savedVsSecond > 0 ? ` · 2위 대비 <span class="text-emerald-300 font-semibold">${calc.targetPlan.savedVsSecond.toLocaleString()} 다이아 절약</span>` : ''}</div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        ` : `
+          <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 text-xs text-slate-400">
+            아래 [내 서버 거래소 시세 비교]에 매물 가격을 1개 이상 입력하면 1순위 최고 가성비 장신구를 자동으로 추천해 줍니다.
+          </div>
+        `}
+
+        <!-- 섹션 1: 기준 매물 기반 전 구간 적정 구매 상한가 비교표 (캡처 스타일 + T2 확장) -->
+        <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-zeus-border pb-3.5">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                <span>📊 운명의 흐름 · 장신구 적정 구매가 비교표</span>
+                <span class="px-2 py-0.5 rounded bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/30 text-[10px] font-mono">1흐름 = ${calc.baseUnitCost.toFixed(3)} 다이아 기준</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                <strong class="text-slate-200">${escapeHtml(calc.baseItem.tierLabel)} ${escapeHtml(calc.baseItem.enhance)}</strong>을 <strong class="text-zeus-goldLight font-mono">${calc.basePrice.toLocaleString()}다이아</strong>에 살 때와 동일한 재료 단가입니다. 표의 숫자보다 <strong class="text-emerald-300">저렴하면 무조건 이득</strong>입니다.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="setThreadBaseItem(this.value)" class="px-2.5 py-1.5 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-white font-semibold focus:outline-none focus:border-zeus-gold">
+                ${THREAD_ACCESSORY_ITEMS.map(item => `
+                  <option value="${item.id}" ${item.id === threadCalcState.baseItemId ? 'selected' : ''}>기준: ${escapeHtml(item.tierLabel)} ${escapeHtml(item.enhance)} (흐름 ${item.flows}개)</option>
+                `).join('')}
+              </select>
+              <div class="flex items-center gap-1.5 bg-zeus-bg border border-zeus-border rounded-lg px-2.5 py-1">
+                <input type="number" min="1" step="1" value="${calc.basePrice}" onchange="setThreadBasePrice(this.value)" class="w-16 bg-transparent text-xs font-mono font-bold text-zeus-goldLight text-right focus:outline-none" />
+                <span class="text-[11px] text-slate-400">다이아</span>
+              </div>
+              <button type="button" onclick="applyThreadQuickBasePreset('uncommon_01', 10)" class="px-2 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] text-slate-300 font-semibold" title="고급 0~1강 = 10다이아 기준">고급 10다</button>
+              <button type="button" onclick="applyThreadQuickBasePreset('rare_t2_4', 120)" class="px-2 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] text-slate-300 font-semibold" title="희귀 T2 4강 = 120다이아 기준">T2 4강 120다</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-center border-collapse min-w-[640px]">
+              <thead>
+                <tr class="text-xs text-slate-400 border-b border-zeus-border">
+                  <th class="py-2.5 px-3 text-left font-bold">등급 · 티어</th>
+                  ${enhanceCols.map(col => `<th class="py-2.5 px-2 font-bold">${col}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zeus-border/60">
+                ${groups.map(groupName => {
+                  const isT2 = groupName.includes('T2');
+                  return `
+                    <tr class="bg-zeus-bg/45 hover:bg-zeus-elevated/35 transition">
+                      <td class="py-3 px-3 text-left font-extrabold text-xs sm:text-sm ${isT2 ? 'text-sky-300' : groupName === '희귀 T1' ? 'text-blue-300' : 'text-emerald-300'} whitespace-nowrap">
+                        ${escapeHtml(groupName)}
+                      </td>
+                      ${enhanceCols.map(col => {
+                        const row = calc.tableRows.find(r => r.tierGroup === groupName && r.enhance === col);
+                        if (!row) {
+                          return `<td class="py-3 px-2 text-xs text-slate-600">-</td>`;
+                        }
+                        const isBase = row.id === calc.baseItem.id;
+                        const isCheaperThanBase = row.marketPrice !== null && row.marketPrice < row.equivPrice - 0.01;
+                        return `
+                          <td class="py-3 px-2">
+                            <div class="inline-flex flex-col items-center px-2.5 py-1.5 rounded-xl ${isBase ? 'bg-zeus-gold/15 border border-zeus-gold/50' : isCheaperThanBase ? 'bg-emerald-500/10 border border-emerald-500/35' : ''}">
+                              <span class="text-base sm:text-lg font-extrabold font-mono ${isBase ? 'text-zeus-goldLight' : 'text-amber-300'}">${fmtDia(row.equivPrice)}</span>
+                              <span class="text-[11px] text-slate-400">흐름 ${row.flows}개</span>
+                              ${row.marketPrice !== null ? `
+                                <span class="mt-0.5 text-[10px] font-mono font-bold ${isCheaperThanBase ? 'text-emerald-300' : 'text-slate-400'}">시세 ${row.marketPrice.toLocaleString()}</span>
+                              ` : ''}
+                            </div>
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+            <span>※ <strong class="text-sky-300">희귀 T2</strong>는 동일 강화의 희귀 T1보다 운명의 흐름을 <strong class="text-sky-300">정확히 +4% 더 많이</strong> 줍니다 (4강 312 / 5강 468 / 6강 624개).</span>
+            <span>※ 가격 단위: 다이아</span>
+          </div>
+        </div>
+
+        <!-- 섹션 2: 내 서버 거래소 실제 시세 입력 & 실시간 가성비 순위표 -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+          <div class="xl:col-span-6 rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-white">🛒 내 서버 거래소 시세 입력</h3>
+                <p class="text-[11px] text-slate-400">거래소에 올라온 최저가만 입력하면 자동 저장·순위 비교됩니다. (비워둔 항목은 제외)</p>
+              </div>
+              <button type="button" onclick="clearThreadMarketPrices()" class="px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-rose-950/60 border border-zeus-border hover:border-rose-500/40 text-[11px] text-slate-300 hover:text-rose-200 font-semibold shrink-0">초기화</button>
+            </div>
+
+            <div class="space-y-3">
+              ${groups.map(groupName => {
+                const items = calc.tableRows.filter(r => r.tierGroup === groupName);
+                const badgeCls = groupName.includes('T2')
+                  ? 'text-sky-300 border-sky-500/35 bg-sky-500/10'
+                  : groupName === '희귀 T1'
+                    ? 'text-blue-300 border-blue-500/35 bg-blue-500/10'
+                    : 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10';
+                return `
+                  <div class="space-y-1.5">
+                    <div class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${badgeCls}">${escapeHtml(groupName)}</div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      ${items.map(item => `
+                        <label class="flex flex-col gap-1 p-2.5 rounded-xl bg-zeus-bg/85 border ${calc.best && calc.best.id === item.id ? 'border-emerald-400/70 ring-1 ring-emerald-400/30' : 'border-zeus-border'}">
+                          <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-white">${escapeHtml(item.enhance)}</span>
+                            <span class="text-slate-400 font-mono">${item.flows}개</span>
+                          </div>
+                          <div class="flex items-center gap-1">
+                            <input type="number" min="1" step="1" placeholder="적정 ${fmtDia(item.equivPrice)}" value="${item.marketPrice !== null ? item.marketPrice : ''}" onchange="setThreadMarketPrice('${item.id}', this.value)" class="w-full px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-xs font-mono font-bold text-zeus-goldLight text-right placeholder:text-slate-600 focus:outline-none focus:border-zeus-gold" />
+                            <span class="text-[10px] text-slate-500 shrink-0">다</span>
+                          </div>
+                        </label>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="xl:col-span-6 rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-5 space-y-3.5">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">🥇 실시간 가성비 순위 (흐름 1개당 단가)</h3>
+              <p class="text-[11px] text-slate-400">단가가 낮을수록 적은 다이아로 더 많은 운명의 흐름을 수급할 수 있습니다.</p>
+            </div>
+
+            ${calc.ranked.length > 0 ? `
+              <div class="space-y-2">
+                ${calc.ranked.map((r, idx) => {
+                  const pctVsBest = idx === 0 ? 0 : (((r.unitCost - calc.best.unitCost) / calc.best.unitCost) * 100);
+                  const signal = idx === 0
+                    ? { label: '🟢 최고 가성비', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' }
+                    : pctVsBest <= 5
+                      ? { label: '🟢 추천', cls: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' }
+                      : pctVsBest <= 12
+                        ? { label: '🟡 보통', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/35' }
+                        : { label: '🔴 비추천', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/35' };
+                  const rankIcon = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+                  return `
+                    <div class="p-3 rounded-xl ${idx === 0 ? 'bg-emerald-950/35 border border-emerald-500/45' : 'bg-zeus-bg/80 border border-zeus-border'} flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-sm font-extrabold w-6 text-center shrink-0">${rankIcon}</span>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(r.tierLabel)} ${escapeHtml(r.enhance)}</span>
+                            <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${signal.cls}">${signal.label}</span>
+                          </div>
+                          <div class="text-[11px] text-slate-400 font-mono">
+                            시세 ${r.marketPrice.toLocaleString()}다이아 · 흐름 ${r.flows}개 · 100개당 ${r.costPer100.toFixed(1)}다이아
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-sm font-extrabold font-mono ${idx === 0 ? 'text-emerald-300' : 'text-zeus-goldLight'}">${r.unitCost.toFixed(3)} <span class="text-[10px] font-normal text-slate-400">다/개</span></div>
+                        <div class="text-[10px] font-mono ${idx === 0 ? 'text-emerald-300 font-bold' : 'text-rose-300'}">${idx === 0 ? '최저가 기준' : `+${pctVsBest.toFixed(1)}% 비쌈`}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="p-8 text-center rounded-xl bg-zeus-bg/60 border border-dashed border-zeus-border text-xs text-slate-500">
+                왼쪽에 거래소 시세를 입력하면 실시간 가성비 순위가 표시됩니다.
+              </div>
+            `}
+          </div>
+        </div>
+
+        <!-- 섹션 3: 실타래 수급 핵심 꿀팁 -->
+        <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-white">💡 실타래 다이아 절약 핵심 꿀팁</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-zeus-bg/85 border border-zeus-gold/30 space-y-1">
+              <div class="font-extrabold text-zeus-goldLight">1️⃣ 바로 분해 금지! 강화 후 분해</div>
+              <p class="text-slate-300 leading-relaxed">강화 실패 시 파괴되어도 분해와 <strong class="text-white">동일한 실타래</strong>를 주는 구간이라면 바로 갈지 말고 강화를 도전하세요. 실패하면 본전, 성공하면 <strong class="text-emerald-300">1.5배~2배 대박</strong>입니다.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zeus-bg/85 border border-zeus-border space-y-1">
+              <div class="font-extrabold text-emerald-300">2️⃣ 4강 기준 1.5배 · 2배 암산</div>
+              <p class="text-slate-300 leading-relaxed">거래소에서 4강 최저가를 기준 삼아 <strong class="text-white">5강은 ×1.5, 6강은 ×2</strong>보다 싸면 상위 강화를 사는 게 이득입니다. (※ 5강 가격에 ×1.5가 아니라 반드시 <strong class="text-amber-300">4강 기준</strong>!)</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zeus-bg/85 border border-zeus-border space-y-1">
+              <div class="font-extrabold text-sky-300">3️⃣ 반지·귀걸이·목걸이·허리띠 T2 우선</div>
+              <p class="text-slate-300 leading-relaxed">희귀 <strong class="text-sky-300">T2</strong>는 T1보다 흐름을 <strong class="text-white">4% 더 많이</strong> 줍니다(4강 312 / 5강 468 / 6강 624). 부위 상관없이 T1·T2를 모두 검색해 같은 가격이면 T2를 구매하세요.</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-zeus-bg/85 border border-zeus-border space-y-1">
+              <div class="font-extrabold text-purple-300">4️⃣ 24시간 무중단 사이클 유지</div>
+              <p class="text-slate-300 leading-relaxed">운명의 실타래는 같은 레벨에서도 전투력이 수천 이상 벌어지는 최우선 스펙업입니다. <strong class="text-white">무한의 탑(1사이클) + 보석 제작·거래소(1사이클)</strong>로 24시간 쉬지 않고 돌리세요.</p>
+            </div>
+          </div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
   </script>
 </body>
 </html>
