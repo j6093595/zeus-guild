@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.7.0</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.7.2</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.7.0 · 12/19</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.7.2 · 12/19</button>
               </div>
             </div>
           </div>
@@ -251,9 +251,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.7.0</span>
+        <span>v2.7.2</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-19 16:30 빌드</span>
+        <span class="text-slate-400">2026-12-19 17:35 빌드</span>
       </button>
     </footer>
   </main>
@@ -1022,7 +1022,7 @@
         points: 83,
         level: 69,
         jobClass: 'ALL',
-        preset: 'power_cut',
+        preset: 'burst_evasion_growth',
         activeCircuit: 'wildness'
       },
       swap: {
@@ -2270,10 +2270,30 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.7.0';
-    const APP_BUILD_DATE = '2026-12-19 16:30';
+    const APP_VERSION = 'v2.7.2';
+    const APP_BUILD_DATE = '2026-12-19 17:35';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.7.2',
+        date: '2026-12-19 17:35',
+        type: 'UI 개선',
+        title: '실타래 가성비 계산기 구간 확장 (고급 6강 · 희귀 T2 2강~ · 희귀 최소가 50다)',
+        items: [
+          '고급 장신구 5강(흐름 90개)·6강(흐름 120개) 시세 입력 및 비교표 확장',
+          '희귀 T2 장신구 2강(125개)·3강(208개)부터 6강까지 거래소 시세 입력 지원',
+          '희귀 장신구 거래소 최소가 50다이아 하한 적용 및 안내 표시'
+        ]
+      },
+      {
+        ver: 'v2.7.1',
+        date: '2026-12-19 17:30',
+        type: 'UI 개선',
+        title: '에테리온 추천 기본 프리셋을 [🔥 극딜 + 회피 + 성장]으로 변경',
+        items: [
+          '에테리온 추천 탭 진입 시 기본 선택 프리셋이 [🔥 극딜 + 회피 + 성장]으로 자동 적용되도록 변경'
+        ]
+      },
       {
         ver: 'v2.7.0',
         date: '2026-12-19 16:30',
@@ -12359,7 +12379,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
         const manaPenalty = statName === '마나 재생' ? -0.1 : 0;
         return growth + clsTie + manaPenalty;
       }
-      const preset = ETHERION_PRESETS[presetKey] || ETHERION_PRESETS.accuracy;
+      const preset = ETHERION_PRESETS[presetKey] || ETHERION_PRESETS.burst_evasion_growth;
       const base = preset.weights[statName] || 1;
       const clsMod = (ETHERION_CLASS_MODS[jobClass] && ETHERION_CLASS_MODS[jobClass][statName]) || 0;
       const growthBonus = preset.growthBlend ? (getEtherionNodeGrowth(statName, val) * preset.growthBlend) : 0;
@@ -12535,7 +12555,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
     function buildEtherionShareText() {
       const e = uiState.etherion;
       const plan = optimizeEtherionBuild(e.points, e.level, e.preset, e.jobClass);
-      const preset = ETHERION_PRESETS[e.preset] || ETHERION_PRESETS.accuracy;
+      const preset = ETHERION_PRESETS[e.preset] || ETHERION_PRESETS.burst_evasion_growth;
       const clsLabel = e.jobClass === 'ALL' ? '공통' : e.jobClass;
       const lines = [
         `[에테리온 추천 세팅] ${preset.label} (${clsLabel} · Lv.${e.level} · ${plan.spent}/${e.points}P)`,
@@ -12694,7 +12714,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
       const e = uiState.etherion;
       const plan = optimizeEtherionBuild(e.points, e.level, e.preset, e.jobClass);
-      const activePreset = ETHERION_PRESETS[e.preset] || ETHERION_PRESETS.accuracy;
+      const activePreset = ETHERION_PRESETS[e.preset] || ETHERION_PRESETS.burst_evasion_growth;
 
       const sortedStats = Object.entries(plan.statTotals).sort((a, b) => {
         if (e.preset === 'power_cut') {
@@ -13063,24 +13083,28 @@ ${eList.map(m => m.nickname).join(', ')}`,
     // =========================================================================
     const THREAD_STORAGE_KEY = 'zeus_thread_calc_state_v1';
 
-    // 검증된 장신구 등급·티어·강화별 [운명의 흐름] 분해 획득량
+    // 검증된 장신구 등급·티어·강화별 [운명의 흐름] 분해 획득량 (희귀 거래소 최소가 50다이아)
     const THREAD_ACCESSORY_ITEMS = [
-      // 고급 (0~4강)
-      { id: 'uncommon_01', tierGroup: '고급', tierLabel: '고급', enhance: '0~1강', flows: 20, verified: true, ratioLabel: '기준' },
-      { id: 'uncommon_2',  tierGroup: '고급', tierLabel: '고급', enhance: '2강',   flows: 24, verified: true, ratioLabel: '1.2×' },
-      { id: 'uncommon_3',  tierGroup: '고급', tierLabel: '고급', enhance: '3강',   flows: 40, verified: true, ratioLabel: '2.0×' },
-      { id: 'uncommon_4',  tierGroup: '고급', tierLabel: '고급', enhance: '4강',   flows: 60, verified: true, ratioLabel: '3.0×' },
-      // 희귀 T1 (0~6강)
-      { id: 'rare_t1_01',  tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '0~1강', flows: 100, verified: true, ratioLabel: '고급×5' },
-      { id: 'rare_t1_2',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '2강',   flows: 120, verified: true, ratioLabel: '1.2×' },
-      { id: 'rare_t1_3',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '3강',   flows: 200, verified: true, ratioLabel: '2.0×' },
-      { id: 'rare_t1_4',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '4강',   flows: 300, verified: true, ratioLabel: '4강 기준' },
-      { id: 'rare_t1_5',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '5강',   flows: 450, verified: true, ratioLabel: '4강×1.5' },
-      { id: 'rare_t1_6',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '6강',   flows: 600, verified: true, ratioLabel: '4강×2.0' },
-      // 희귀 T2 (4~6강 실측 +4% 보너스)
-      { id: 'rare_t2_4',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '4강', flows: 312, verified: true, ratioLabel: 'T1+4%' },
-      { id: 'rare_t2_5',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '5강', flows: 468, verified: true, ratioLabel: '4강×1.5' },
-      { id: 'rare_t2_6',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '6강', flows: 624, verified: true, ratioLabel: '4강×2.0' }
+      // 고급 (0~6강)
+      { id: 'uncommon_01', tierGroup: '고급', tierLabel: '고급', enhance: '0~1강', flows: 20,  minPrice: 10, verified: true, ratioLabel: '기준' },
+      { id: 'uncommon_2',  tierGroup: '고급', tierLabel: '고급', enhance: '2강',   flows: 24,  minPrice: 10, verified: true, ratioLabel: '1.2×' },
+      { id: 'uncommon_3',  tierGroup: '고급', tierLabel: '고급', enhance: '3강',   flows: 40,  minPrice: 10, verified: true, ratioLabel: '2.0×' },
+      { id: 'uncommon_4',  tierGroup: '고급', tierLabel: '고급', enhance: '4강',   flows: 60,  minPrice: 10, verified: true, ratioLabel: '4강 기준' },
+      { id: 'uncommon_5',  tierGroup: '고급', tierLabel: '고급', enhance: '5강',   flows: 90,  minPrice: 10, verified: true, ratioLabel: '4강×1.5' },
+      { id: 'uncommon_6',  tierGroup: '고급', tierLabel: '고급', enhance: '6강',   flows: 120, minPrice: 10, verified: true, ratioLabel: '4강×2.0' },
+      // 희귀 T1 (0~6강 · 거래소 최소가 50다이아)
+      { id: 'rare_t1_01',  tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '0~1강', flows: 100, minPrice: 50, verified: true, ratioLabel: '최소 50다' },
+      { id: 'rare_t1_2',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '2강',   flows: 120, minPrice: 50, verified: true, ratioLabel: '1.2×' },
+      { id: 'rare_t1_3',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '3강',   flows: 200, minPrice: 50, verified: true, ratioLabel: '2.0×' },
+      { id: 'rare_t1_4',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '4강',   flows: 300, minPrice: 50, verified: true, ratioLabel: '4강 기준' },
+      { id: 'rare_t1_5',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '5강',   flows: 450, minPrice: 50, verified: true, ratioLabel: '4강×1.5' },
+      { id: 'rare_t1_6',   tierGroup: '희귀 T1', tierLabel: '희귀 T1', enhance: '6강',   flows: 600, minPrice: 50, verified: true, ratioLabel: '4강×2.0' },
+      // 희귀 T2 (2~6강 · T1 대비 +4% 보너스 · 거래소 최소가 50다이아)
+      { id: 'rare_t2_2',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '2강', flows: 125, minPrice: 50, verified: true, ratioLabel: 'T1+4%' },
+      { id: 'rare_t2_3',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '3강', flows: 208, minPrice: 50, verified: true, ratioLabel: 'T1+4%' },
+      { id: 'rare_t2_4',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '4강', flows: 312, minPrice: 50, verified: true, ratioLabel: '4강 기준' },
+      { id: 'rare_t2_5',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '5강', flows: 468, minPrice: 50, verified: true, ratioLabel: '4강×1.5' },
+      { id: 'rare_t2_6',   tierGroup: '희귀 T2 (+4%)', tierLabel: '희귀 T2', enhance: '6강', flows: 624, minPrice: 50, verified: true, ratioLabel: '4강×2.0' }
     ];
 
     function getDefaultThreadState() {
@@ -13093,12 +13117,16 @@ ${eList.map(m => m.nickname).join(', ')}`,
           uncommon_2: '',
           uncommon_3: '',
           uncommon_4: '',
-          rare_t1_01: '',
+          uncommon_5: '',
+          uncommon_6: '',
+          rare_t1_01: 50,
           rare_t1_2: '',
           rare_t1_3: '',
           rare_t1_4: 120,
           rare_t1_5: 175,
           rare_t1_6: 250,
+          rare_t2_2: '',
+          rare_t2_3: '',
           rare_t2_4: 120,
           rare_t2_5: 170,
           rare_t2_6: 235
@@ -13155,11 +13183,20 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
     function setThreadMarketPrice(itemId, val) {
       const trimmed = String(val ?? '').trim();
+      const item = THREAD_ACCESSORY_ITEMS.find(i => i.id === itemId);
+      const minP = item?.minPrice || 1;
       if (trimmed === '') {
         threadCalcState.prices[itemId] = '';
       } else {
         const n = Number(trimmed);
-        threadCalcState.prices[itemId] = (Number.isFinite(n) && n > 0) ? n : '';
+        if (!Number.isFinite(n) || n <= 0) {
+          threadCalcState.prices[itemId] = '';
+        } else if (minP >= 50 && n < minP) {
+          threadCalcState.prices[itemId] = minP;
+          showToast(`${item.tierLabel} 장신구는 거래소 최소가 ${minP}다이아부터 입력 가능합니다.`, 'warning');
+        } else {
+          threadCalcState.prices[itemId] = n;
+        }
       }
       saveThreadCalcState();
       renderThreadTab();
@@ -13394,7 +13431,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             </table>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-            <span>※ <strong class="text-sky-300">희귀 T2</strong>는 동일 강화의 희귀 T1보다 운명의 흐름을 <strong class="text-sky-300">정확히 +4% 더 많이</strong> 줍니다 (4강 312 / 5강 468 / 6강 624개).</span>
+            <span>※ <strong class="text-sky-300">희귀 T2</strong>는 T1 대비 흐름 <strong class="text-sky-300">+4%</strong> (2강 125 · 3강 208 · 4강 312 · 5강 468 · 6강 624개) · <strong class="text-blue-300">희귀 등급 거래소 최소가 50다이아</strong></span>
             <span>※ 가격 단위: 다이아</span>
           </div>
         </div>
@@ -13429,7 +13466,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                             <span class="text-slate-400 font-mono">${item.flows}개</span>
                           </div>
                           <div class="flex items-center gap-1">
-                            <input type="number" min="1" step="1" placeholder="적정 ${fmtDia(item.equivPrice)}" value="${item.marketPrice !== null ? item.marketPrice : ''}" onchange="setThreadMarketPrice('${item.id}', this.value)" class="w-full px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-xs font-mono font-bold text-zeus-goldLight text-right placeholder:text-slate-600 focus:outline-none focus:border-zeus-gold" />
+                            <input type="number" min="${item.minPrice || 1}" step="1" placeholder="${item.minPrice >= 50 && item.enhance === '0~1강' ? '최소 50 / ' : ''}적정 ${fmtDia(item.equivPrice)}" value="${item.marketPrice !== null ? item.marketPrice : ''}" onchange="setThreadMarketPrice('${item.id}', this.value)" class="w-full px-2 py-1 rounded-lg bg-zeus-card border border-zeus-border text-xs font-mono font-bold text-zeus-goldLight text-right placeholder:text-slate-600 focus:outline-none focus:border-zeus-gold" />
                             <span class="text-[10px] text-slate-500 shrink-0">다</span>
                           </div>
                         </label>
