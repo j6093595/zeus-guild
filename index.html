@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.7.2</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.7.4</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.7.2 · 12/19</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.7.4 · 12/19</button>
               </div>
             </div>
           </div>
@@ -251,9 +251,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.7.2</span>
+        <span>v2.7.4</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-19 17:35 빌드</span>
+        <span class="text-slate-400">2026-12-19 17:58 빌드</span>
       </button>
     </footer>
   </main>
@@ -986,7 +986,7 @@
         lastVisibleIds: []
       },
       scan: {
-        savePurpose: 'attendance',
+        savePurpose: 'roster_only',
         mode: 'ai',
         guild: GUILDS.THEON,
         date: getTodayStr(),
@@ -2270,10 +2270,28 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.7.2';
-    const APP_BUILD_DATE = '2026-12-19 17:35';
+    const APP_VERSION = 'v2.7.4';
+    const APP_BUILD_DATE = '2026-12-19 17:58';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.7.4',
+        date: '2026-12-19 17:58',
+        type: 'UI 개선',
+        title: '에테리온 마지막 입력 포인트·레벨·클래스 자동 기억 기능 추가',
+        items: [
+          '에테리온 추천 탭에서 마지막으로 입력한 보유 포인트(및 레벨·클래스·프리셋)를 브라우저에 자동 저장해 재접속 시 그대로 유지'
+        ]
+      },
+      {
+        ver: 'v2.7.3',
+        date: '2026-12-19 17:52',
+        type: 'UI 개선',
+        title: '스크린샷 분석 기본 등록 목적을 [명단 · 투력만 최신화]로 변경',
+        items: [
+          '스크린샷 분석 탭에서 [🔄 명단 · 투력만 최신화]를 맨 앞 버튼으로 배치하고 기본 선택 상태로 적용'
+        ]
+      },
       {
         ver: 'v2.7.2',
         date: '2026-12-19 17:35',
@@ -5474,8 +5492,8 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-bold text-slate-400">등록 목적</span>
               <div class="inline-flex flex-wrap rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-1">
-                <button type="button" onclick="setScanSavePurpose('attendance')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isRosterOnly && !isBossTimerMode ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📊 출석 체크 + 명단/투력 반영</button>
                 <button type="button" onclick="setScanSavePurpose('roster_only')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isRosterOnly ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">🔄 명단 · 투력만 최신화</button>
+                <button type="button" onclick="setScanSavePurpose('attendance')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isRosterOnly && !isBossTimerMode ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📊 출석 체크 + 명단/투력 반영</button>
                 <button type="button" onclick="setScanSavePurpose('boss_timer')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isBossTimerMode ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'}">⏱️ 보스 젠 시간표 업데이트</button>
               </div>
             </div>
@@ -12525,25 +12543,64 @@ ${eList.map(m => m.nickname).join(', ')}`,
       };
     }
 
+    const ETHERION_PREFS_STORAGE_KEY = 'zeus_etherion_prefs_v1';
+
+    function saveEtherionPrefs() {
+      try {
+        const e = uiState.etherion || {};
+        safeLsSet(ETHERION_PREFS_STORAGE_KEY, JSON.stringify({
+          points: Number(e.points),
+          level: Number(e.level),
+          jobClass: e.jobClass || 'ALL',
+          preset: e.preset || 'burst_evasion_growth'
+        }));
+      } catch (err) {}
+    }
+
+    function loadEtherionPrefs() {
+      try {
+        const raw = safeLsGet(ETHERION_PREFS_STORAGE_KEY, '');
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (Number.isFinite(Number(p.points))) {
+          uiState.etherion.points = Math.max(0, Math.min(180, parseInt(p.points, 10)));
+        }
+        if (Number.isFinite(Number(p.level))) {
+          uiState.etherion.level = Math.max(1, Math.min(99, parseInt(p.level, 10)));
+        }
+        if (p.jobClass && typeof p.jobClass === 'string') {
+          uiState.etherion.jobClass = p.jobClass;
+        }
+        if (p.preset && ETHERION_PRESETS[p.preset]) {
+          uiState.etherion.preset = p.preset;
+        }
+      } catch (err) {}
+    }
+    loadEtherionPrefs();
+
     function setEtherionPreset(preset) {
       uiState.etherion.preset = preset;
+      saveEtherionPrefs();
       renderEtherionTab();
     }
 
     function setEtherionClass(cls) {
       uiState.etherion.jobClass = cls;
+      saveEtherionPrefs();
       renderEtherionTab();
     }
 
     function setEtherionPoints(val) {
       const n = Math.max(0, Math.min(180, parseInt(val, 10) || 0));
       uiState.etherion.points = n;
+      saveEtherionPrefs();
       renderEtherionTab();
     }
 
     function setEtherionLevel(val) {
       const n = Math.max(1, Math.min(99, parseInt(val, 10) || 1));
       uiState.etherion.level = n;
+      saveEtherionPrefs();
       renderEtherionTab();
     }
 
