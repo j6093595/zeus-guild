@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.11</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.12</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.11 · 12/20</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.12 · 12/20</button>
               </div>
             </div>
           </div>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.11</span>
+        <span>v2.10.12</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-20 14:33 빌드</span>
+        <span class="text-slate-400">2026-12-20 20:13 빌드</span>
       </button>
     </footer>
   </main>
@@ -2475,10 +2475,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.11';
-    const APP_BUILD_DATE = '2026-12-20 14:33';
+    const APP_VERSION = 'v2.10.12';
+    const APP_BUILD_DATE = '2026-12-20 20:13';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.12',
+        date: '2026-12-20 20:13',
+        type: 'UI 개선',
+        title: '프로필 프롬프트 인체·손 개수(양손 2개·손가락 5개) 엄격 제한 규칙 추가',
+        items: [
+          '손이 3개로 생성되거나(턱 괴기+지팡이+무릎 손 중복) 손가락이 6개로 나오는 오류를 방지하는 STRICT ANATOMY 규칙을 원샷·클린 프롬프트 모두에 추가',
+          '한 손은 무기 파지·다른 한 손은 편안한 휴식/보조 포즈로 양손 역할을 명확히 고정하고, 카메라 쪽으로 과도하게 뻗는 원근 왜곡 손을 금지'
+        ]
+      },
       {
         ver: 'v2.10.11',
         date: '2026-12-20 14:33',
@@ -14540,7 +14550,7 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
 - Character Fidelity: Faithfully preserve the character's exact hairstyle, hair color, face vibe, armor/costume silhouette, color palette, and class weapon (${clsKo ? `${clsKo} / ${clsEn} — ` : ''}${weaponEn}), elevating all textures into intricate gold filigree embroidery, velvet, polished metal, jewels, and luminous magic effects.
 - Companion: ${petInstruction}
 - Scene & Lighting: ${theme.promptEn}. ${mood.promptEn}.
-- Hands & Gloves Consistency: Ensure both hands match consistently (either both wearing matching ornate gloves or both bare hands) with natural 5-finger anatomy and realistic weapon grip.
+- STRICT ANATOMY (EXACTLY 2 HANDS & 5 FINGERS EACH): Draw EXACTLY two arms and two hands total — assign one clear role per hand (one hand holding the weapon, the other resting naturally on the armrest/side or gently near the companion; NEVER a third arm/hand, extra chin-resting hand, or extra hand draped in lace/capes). Each hand MUST have EXACTLY five anatomically correct fingers (1 thumb + 4 fingers — NO 6 fingers, NO extra/fused/missing digits). Avoid extreme foreshortened hands thrust directly toward the camera. Keep both hands consistently matched (either both wearing matching gloves or both bare hands).
 - Framing & Composition: ${aspectText}. Center the character's upper body/face clearly in the upper-middle area. Keep the top-left corner and bottom-center edge slightly darker and uncluttered so a guild banner and ornate nameplate can be cleanly overlaid later.${extra}
 - STRICT RULE: Do NOT render any text, letters, logos, Korean characters, banners, or watermarks anywhere in the image. Pure clean illustration only.`;
       }
@@ -14554,7 +14564,7 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
 - Couture Full-Gold Embroidery Upgrade: Use Image 1 as design inspiration for hairstyle, hair color, outfit colors, signature ornaments, and class weapon (${clsKo ? `${clsKo} / ${clsEn} — ` : ''}${weaponEn}). Do NOT leave any plain smooth white/solid cloth areas — lavishly cover fabrics with dense intricate baroque gold filigree embroidery, delicate hanging gold chains, jeweled clasps, plush fur/velvet/lace trims, and brilliant metallic specular reflections.
 - Companion: ${petInstruction}
 - Scene & Foreground Depth: ${theme.promptEn}. ${mood.promptEn}.
-- Hands & Gloves Consistency: Ensure both hands match consistently (either both wearing matching ornate royal gloves or both bare hands — never mix one gloved hand and one bare hand) with natural 5-finger anatomy and realistic weapon grip.
+- STRICT ANATOMY (EXACTLY 2 HANDS & 5 FINGERS EACH — NO EXTRA LIMBS): Draw EXACTLY two arms and two hands total — clearly attach both arms to the shoulders and give each hand ONE distinct role (one hand holding the weapon naturally, the other resting calmly on the throne armrest/hip/side; NEVER draw a third arm/hand, NEVER combine chin-resting + weapon-holding + lap-resting hands, and NEVER hide extra hands inside heavy capes, lace, or gold drapery). Each visible hand MUST have EXACTLY five natural fingers (1 thumb + 4 fingers — strictly NO 6 fingers, NO extra/fused/deformed digits). Do NOT thrust an oversized foreshortened hand directly toward the camera lens. Keep both hands consistently matched (either both wearing matching ornate royal gloves or both bare hands — never mix one gloved and one bare hand).
 - Framing: ${aspectText}, extreme cinematic HDR f/1.2 depth of field.${extra}
 - Top-Left Guild Banner (Compact & Sleek): Hang a SMALL, refined royal obsidian-black pennant banner tucked neatly into the top-left corner (about 16–18% width — NOT large or dominating) from a slim sculpted gleaming gold rod with fine hanging gold tassels. Render a glowing radiant golden 8-point compass star emblem with soft lens flare and crisp glowing gold serif text "${guildEn}" above "- GUILD -".
 - Bottom-Center Luminous Black-&-Gold Crest Nameplate: Place a BOLD, eye-catching pure-obsidian-black inner panel framed by blazing glowing molten-gold sculpted filigree vines, sharp luminous gold feathered wings, sparkling diamond flares, and a gleaming jeweled royal crown on top at the bottom center. Render large radiant 3D metallic-gold Korean text "${nick}" with crisp inner glow prominently in the center, a sleek glowing gold-trimmed ribbon reading ONLY "${clsEn}" (English uppercase letters only) right beneath it, and "${role} · ${guildUpper} GUILD" cleanly on the bottom ribbon. Zero spelling errors or garbled characters.`;
