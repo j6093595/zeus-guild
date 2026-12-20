@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.13</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.14</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.13 · 12/20</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.14 · 12/20</button>
               </div>
             </div>
           </div>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.13</span>
+        <span>v2.10.14</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-20 20:58 빌드</span>
+        <span class="text-slate-400">2026-12-20 21:30 빌드</span>
       </button>
     </footer>
   </main>
@@ -2475,10 +2475,19 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.13';
-    const APP_BUILD_DATE = '2026-12-20 20:58';
+    const APP_VERSION = 'v2.10.14';
+    const APP_BUILD_DATE = '2026-12-20 21:30';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.14',
+        date: '2026-12-20 21:30',
+        type: 'UI 개선',
+        title: '제5조 분배 규정에 [스킬 비전: 1,000 다이아 자율 입찰] 추가',
+        items: [
+          '길드 회칙 제5조(분배 규정) 카드, 회칙 전문 복사 텍스트, 길드레이드 스킬 분배 상단 요약 배너에 스킬 비전 1,000 다이아 자율 입찰 항목을 일괄 반영'
+        ]
+      },
       {
         ver: 'v2.10.13',
         date: '2026-12-20 20:58',
@@ -8985,7 +8994,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       container.innerHTML = `
         <div class="px-4 py-2.5 rounded-xl bg-zeus-gold/10 border border-zeus-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <span class="text-slate-200">
-            <strong class="text-zeus-goldLight">📜 제5조 분배 규정</strong> · 레이드 종료 직후 진행 · 아이템 자율 입찰(<strong class="text-white">1,000 다이아~</strong>) · 스킬북 고투력 순(<strong class="text-white">1,000 다이아 고정</strong>) · <span class="text-indigo-300">수령 후 메인 캐변 시 변경 클래스 최후순위</span> · <span class="text-amber-300">캐릭터 귀속</span>
+            <strong class="text-zeus-goldLight">📜 제5조 분배 규정</strong> · 레이드 종료 직후 진행 · 아이템 자율 입찰(<strong class="text-white">1,000 다이아~</strong>) · 스킬북 고투력 순(<strong class="text-white">1,000 다이아 고정</strong>) · 스킬 비전(<strong class="text-white">1,000 다이아 자율 입찰</strong>) · <span class="text-indigo-300">수령 후 메인 캐변 시 변경 클래스 최후순위</span> · <span class="text-amber-300">캐릭터 귀속</span>
           </span>
           <button type="button" onclick="openGuideCharter('charter-art5')" class="text-[11px] font-bold text-zeus-goldLight hover:underline whitespace-nowrap self-start sm:self-auto">회칙 전문 보기 →</button>
         </div>
@@ -10079,6 +10088,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
 • 분배 가격:
   # 아이템 : 착용 가능한 클래스 기준 자율 입찰 경쟁 (시작가 1,000 다이아부터)
   # 스킬 : 동일 클래스 고투력 순서 (스킬북 1,000 다이아 고정 입찰)
+  # 스킬 비전 : 1,000 다이아 자율 입찰
 • 캐릭터 변경 시: 스킬북 수령한 사람이 메인 캐릭터 변경 시, 변경 클래스 가장 후 순위로 변경
 • 분배 주의사항: 분배받은 모든 아이템은 '캐릭터 귀속' 처리되며, 추후 재판매가 불가합니다. 실제 착용 및 본인 캐릭터의 스펙업을 목적으로 하는 경우에만 입찰에 참여해 주시기 바랍니다.
 
@@ -12468,7 +12478,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             <div id="charter-art5" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2.5 text-xs">
               <h3 class="text-sm font-extrabold text-zeus-goldLight">제5조 (레이드 아이템 분배 및 정산 규정)</h3>
               <p class="text-slate-300"><strong class="text-white">분배 일시:</strong> 레이드 끝나고 바로 분배 진행 (상황 및 운영 여건에 따라 일정이 변동될 수 있습니다.)</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div class="p-3 rounded-xl bg-zeus-card border border-zeus-border">
                   <div class="font-bold text-white"># 아이템 분배</div>
                   <div class="text-slate-300 mt-1">착용 가능한 클래스 기준 <strong class="text-zeus-goldLight">자율 입찰 경쟁</strong></div>
@@ -12478,6 +12488,11 @@ ${eList.map(m => m.nickname).join(', ')}`,
                   <div class="font-bold text-white"># 스킬북 분배</div>
                   <div class="text-slate-300 mt-1">동일 클래스 <strong class="text-emerald-300">고투력 순서</strong></div>
                   <div class="text-[11px] text-slate-400 mt-0.5 font-mono">가격: 1,000 다이아 고정 입찰</div>
+                </div>
+                <div class="p-3 rounded-xl bg-zeus-card border border-zeus-border">
+                  <div class="font-bold text-white"># 스킬 비전 분배</div>
+                  <div class="text-slate-300 mt-1">전 길원 대상 <strong class="text-sky-300">자율 입찰</strong></div>
+                  <div class="text-[11px] text-slate-400 mt-0.5 font-mono">가격: 1,000 다이아 자율 입찰</div>
                 </div>
               </div>
               <p class="p-2.5 rounded-lg bg-indigo-950/40 border border-indigo-400/35 text-indigo-200 text-[11px]">
