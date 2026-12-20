@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.10</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.11</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.10 · 12/20</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.11 · 12/20</button>
               </div>
             </div>
           </div>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.10</span>
+        <span>v2.10.11</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-20 12:39 빌드</span>
+        <span class="text-slate-400">2026-12-20 14:33 빌드</span>
       </button>
     </footer>
   </main>
@@ -2178,9 +2178,90 @@
       }
     }
 
-    async function saveProfileAlbumState(silent = false) {
+    function getProfileAlbumKey(item) {
+      const guild = item?.guild === '엘피스' ? '엘피스' : '테온';
+      return `${guild}::${String(item?.nickname || '').trim().toLowerCase()}`;
+    }
+
+    function mergeProfileAlbumStates(remoteState, localState, options = {}) {
+      const deletedSet = new Set(Array.isArray(options.deletedKeys) ? options.deletedKeys : []);
+      const likeOverride = options.likeOverride || null;
+      const map = new Map();
+      const applyList = (raw, isLocal) => {
+        const list = normalizeProfileAlbumState(raw).profiles || [];
+        for (const item of list) {
+          const key = getProfileAlbumKey(item);
+          if (!key || deletedSet.has(key)) continue;
+          if (!map.has(key)) {
+            map.set(key, { ...item });
+            continue;
+          }
+          const prev = map.get(key);
+          const prevTs = Number(prev.updatedAt) || 0;
+          const nextTs = Number(item.updatedAt) || 0;
+          if (nextTs > prevTs || (nextTs === prevTs && isLocal)) {
+            map.set(key, { ...item, likes: Math.max(Number(prev.likes) || 0, Number(item.likes) || 0) });
+          } else {
+            map.set(key, { ...prev, likes: Math.max(Number(prev.likes) || 0, Number(item.likes) || 0) });
+          }
+        }
+      };
+      applyList(remoteState, false);
+      applyList(localState, true);
+      if (likeOverride && likeOverride.key && map.has(likeOverride.key)) {
+        const target = map.get(likeOverride.key);
+        map.set(likeOverride.key, { ...target, likes: Math.max(0, Number(likeOverride.likes) || 0) });
+      }
+      return normalizeProfileAlbumState({ profiles: Array.from(map.values()) });
+    }
+
+    async function fetchRemoteProfileAlbumForMerge() {
+      if (cloudSync.ready && cloudSync.db && cloudSync.firestore && typeof cloudSync.firestore.getDoc === 'function') {
+        try {
+          const albumDocRef = cloudSync.firestore.doc(cloudSync.db, 'zeus_guild', 'profile_album');
+          const snap = await withPromiseTimeout(cloudSync.firestore.getDoc(albumDocRef), 4500, 'timeout');
+          if (snap && snap.exists() && snap.data()?.payload) {
+            return normalizeProfileAlbumState(JSON.parse(snap.data().payload));
+          }
+          return { profiles: [] };
+        } catch (err) {
+          console.warn('SDK profile_album merge read fallback -> REST:', err);
+        }
+      }
+      try {
+        const restDoc = await getCloudDocViaRest('profile_album');
+        if (restDoc && restDoc.exists && restDoc.data?.payload) {
+          return normalizeProfileAlbumState(JSON.parse(restDoc.data.payload));
+        }
+        return { profiles: [] };
+      } catch (err2) {
+        console.warn('REST profile_album merge read failed:', err2);
+        return null;
+      }
+    }
+
+    async function saveProfileAlbumState(silent = false, options = {}) {
+      // 로컬 선저장
+      safeLsSet(STORAGE_KEYS.PROFILE_ALBUM, JSON.stringify(profileAlbumState));
+
+      // 클라우드 최신 상태와 자동 병합 (동시 등록·수정 덮어쓰기 방지)
+      const remoteState = await fetchRemoteProfileAlbumForMerge();
+      if (remoteState) {
+        const prevCount = (profileAlbumState.profiles || []).length;
+        profileAlbumState = mergeProfileAlbumStates(remoteState, profileAlbumState, options);
+        safeLsSet(STORAGE_KEYS.PROFILE_ALBUM, JSON.stringify(profileAlbumState));
+        if ((profileAlbumState.profiles || []).length !== prevCount && uiState.activeTab === 'profile') {
+          renderProfileTab();
+        }
+      }
+
       const payloadStr = JSON.stringify(profileAlbumState);
-      safeLsSet(STORAGE_KEYS.PROFILE_ALBUM, payloadStr);
+      if (getProfileAlbumPayloadBytes(profileAlbumState) > 900 * 1024) {
+        if (!silent) {
+          showToast('클라우드 병합 용량(900KB)을 초과했습니다. 기존 오래된 프로필 정리 후 다시 시도해 주세요.', 'warning');
+        }
+        return false;
+      }
       const body = {
         payload: payloadStr,
         updatedAt: Date.now(),
@@ -2201,7 +2282,7 @@
       } catch (err2) {
         console.error('Cloud profile_album save error:', err2);
         if (!silent) {
-          showToast('이 브라우저에 저장되었습니다. (클라우드 공유 실패 — 용량 또는 네트워크를 확인해 주세요)', 'warning');
+          showToast('이 브라우저에 저장되었습니다. (클라우드 공유 실패 — DB 권한 또는 네트워크를 확인해 주세요)', 'warning');
         }
         return false;
       }
@@ -2394,10 +2475,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.10';
-    const APP_BUILD_DATE = '2026-12-20 12:39';
+    const APP_VERSION = 'v2.10.11';
+    const APP_BUILD_DATE = '2026-12-20 14:33';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.11',
+        date: '2026-12-20 14:33',
+        type: '버그 수정',
+        title: '프로필 앨범 클라우드 자동 병합 저장(동시 등록·수정 덮어쓰기 방지) 추가',
+        items: [
+          '프로필 등록·수정·삭제·좋아요 저장 직전에 최신 서버 앨범을 먼저 불러와 자동 병합한 뒤 저장하도록 개선',
+          '두 명 이상이 동시에 올리거나 권한 복구 직후에도 서로의 프로필이 덮어씌워지지 않고 모두 보존되며, 삭제·좋아요 취소도 정확히 반영'
+        ]
+      },
       {
         ver: 'v2.10.10',
         date: '2026-12-20 12:39',
@@ -15479,7 +15570,7 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
       }
       safeLsSet(STORAGE_KEYS.PROFILE_LIKES, JSON.stringify(myProfileLikesMap));
       renderProfileTab();
-      await saveProfileAlbumState(true);
+      await saveProfileAlbumState(true, { likeOverride: { key: getProfileAlbumKey(p), likes: p.likes } });
     }
 
     function openProfileAlbumDetailModal(profileId) {
@@ -15541,9 +15632,10 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
         confirmText: '삭제하기',
         danger: true,
         onConfirm: async () => {
+          const deletedKey = getProfileAlbumKey(p);
           profileAlbumState.profiles = (profileAlbumState.profiles || []).filter(x => x.id !== profileId);
           renderProfileTab();
-          await saveProfileAlbumState(false);
+          await saveProfileAlbumState(false, { deletedKeys: [deletedKey] });
           showToast(`${p.nickname} 프로필을 앨범에서 삭제했습니다.`, 'info');
         }
       });
