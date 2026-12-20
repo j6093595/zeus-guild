@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.9</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.10</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.9 · 12/20</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.10 · 12/20</button>
               </div>
             </div>
           </div>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.9</span>
+        <span>v2.10.10</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-20 12:25 빌드</span>
+        <span class="text-slate-400">2026-12-20 12:39 빌드</span>
       </button>
     </footer>
   </main>
@@ -2394,10 +2394,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.9';
-    const APP_BUILD_DATE = '2026-12-20 12:25';
+    const APP_VERSION = 'v2.10.10';
+    const APP_BUILD_DATE = '2026-12-20 12:39';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.10',
+        date: '2026-12-20 12:39',
+        type: 'UI 개선',
+        title: '프로필 제작소 [메인 캐릭터 + 펫 사진 필수 첨부] 강조 배너 추가',
+        items: [
+          '프롬프트 복사·Gemini/ChatGPT 열기 버튼 바로 아래에 눈에 잘 띄는 앰버·로즈 강조 박스로 메인 캐릭터 + 펫 사진 필수 첨부 안내를 추가',
+          '단독(펫 없음) 선택 시 자동으로 [메인 캐릭터 사진 필수]로 문구가 바뀌고, 3단계 꿀팁 1번 문구도 함께 강조 처리'
+        ]
+      },
       {
         ver: 'v2.10.9',
         date: '2026-12-20 12:25',
@@ -15947,6 +15957,15 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
                   </a>
                 </div>
                 <p class="text-[11px] text-slate-400">💡 <strong class="text-sky-300">Gemini 앱</strong>: 원화 충실 · 깔끔한 한글 정확도 / <strong class="text-emerald-300">ChatGPT</strong>: 초화려 · 영화 포스터 화보 느낌</p>
+
+                <div class="p-3 sm:p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/60 flex items-start sm:items-center gap-2.5 shadow-sm">
+                  <span class="text-lg leading-none shrink-0">📸</span>
+                  <div class="text-xs sm:text-[13px] leading-snug text-amber-100">
+                    <span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-rose-500/90 text-white text-[10px] font-black align-middle">필수</span>
+                    <strong class="font-extrabold text-amber-200">${s.petMode !== 'none' ? '메인 캐릭터 사진 + 펫 사진 필수 첨부!' : '메인 캐릭터 사진 필수 첨부!'}</strong>
+                    <span class="block sm:inline text-[11px] text-amber-100/90 mt-0.5 sm:mt-0 sm:ml-1">프롬프트만 붙여넣지 말고 꼭 스샷을 함께 올려주세요.</span>
+                  </div>
+                </div>
 
                 <div class="p-3.5 rounded-xl bg-zeus-bg/80 border border-zeus-border text-xs text-slate-300 space-y-1 leading-relaxed">
                   <div class="font-extrabold text-zeus-goldLight">💡 가장 예쁘게 만드는 3단계 꿀팁</div>
