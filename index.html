@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.7.4</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.9</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.7.4 · 12/19</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.9 · 12/20</button>
               </div>
             </div>
           </div>
@@ -217,6 +217,10 @@
           <i data-lucide="gem" class="w-4 h-4"></i>
           <span>실타래 가성비</span>
         </button>
+        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+          <i data-lucide="palette" class="w-4 h-4"></i>
+          <span>프로필 제작소</span>
+        </button>
         <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>일정 · 회칙 · 불참신청</span>
@@ -247,49 +251,54 @@
     <section id="tab-scan" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-etherion" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-thread" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
+    <section id="tab-profile" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <footer class="mt-8 pt-4 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.7.4</span>
+        <span>v2.10.9</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-19 17:58 빌드</span>
+        <span class="text-slate-400">2026-12-20 12:25 빌드</span>
       </button>
     </footer>
   </main>
 
   <!-- Mobile Bottom Navigation Bar (< md) -->
   <nav id="mobile-bottom-tabs" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden bg-zeus-bg/95 backdrop-blur-md border-t border-zeus-border px-1.5 pt-1.5 shadow-2xl" aria-label="모바일 하단 메뉴">
-    <div class="grid grid-cols-8 gap-0 max-w-xl mx-auto">
-      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+    <div class="flex items-center justify-between gap-0.5 max-w-xl mx-auto overflow-x-auto no-scrollbar">
+      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
         <span class="text-[9px] font-bold leading-none whitespace-nowrap">종합</span>
       </button>
-      <button type="button" data-tab="boss" onclick="switchTab('boss')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="boss" onclick="switchTab('boss')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
         <span class="text-[9px] font-bold leading-none whitespace-nowrap">보스</span>
       </button>
-      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">에테리온</span>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">에테</span>
       </button>
-      <button type="button" data-tab="thread" onclick="switchTab('thread')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="thread" onclick="switchTab('thread')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
         <span class="text-[9px] font-bold leading-none whitespace-nowrap">실타래</span>
       </button>
-      <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="profile" onclick="switchTab('profile')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
+        <span class="text-[9px] font-bold leading-none whitespace-nowrap">프로필</span>
+      </button>
+      <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
         <span class="text-[9px] font-bold leading-none whitespace-nowrap">일정</span>
       </button>
-      <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
         <span class="text-[9px] font-bold leading-none whitespace-nowrap">스킬</span>
       </button>
-      <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
         <span class="text-[9px] font-bold leading-none whitespace-nowrap">교체</span>
       </button>
-      <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
+      <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
         <span class="text-[9px] font-bold leading-none whitespace-nowrap">스샷</span>
       </button>
@@ -312,6 +321,8 @@
       SESSION_ADMIN: 'zeus_admin_session',
       MY_MEMBER_ID: 'zeus_guild_my_member_id_v1',
       COMMUNITY: 'zeus_guild_community_state_v1',
+      PROFILE_ALBUM: 'zeus_guild_profile_album_v1',
+      PROFILE_LIKES: 'zeus_guild_profile_likes_v1',
       MY_CHEERS: 'zeus_guild_my_cheers_v1',
       CLIENT_TOKEN: 'zeus_guild_client_token_v1',
       FONT_SCALE: 'zeus_guild_font_scale_v1'
@@ -421,7 +432,8 @@
       { label: '수정', date: '2026년 11월 01일', note: '성물 방어전 추가' },
       { label: '수정', date: '2026년 11월 04일', note: '항아리 시간 변경' },
       { label: '수정', date: '2026년 11월 28일', note: '레이드분배 변경 및 제전 시간변경 등' },
-      { label: '수정', date: '2026년 12월 04일', note: '엘피스 길드콘텐츠 시간 변경' }
+      { label: '수정', date: '2026년 12월 04일', note: '엘피스 길드콘텐츠 시간 변경' },
+      { label: '수정', date: '2026년 12월 20일', note: '쟁 관련 운영 방침(중립 원칙·선공 허용/금지 기준) 추가' }
     ];
 
     function getGeminiApiKey() {
@@ -967,6 +979,8 @@
       makeSeedBoss('boss_giant_hand', 70, '거인의 세번째 손', '자하브 · 유적지 폐허', 720, 11, 29)
     ];
     let communityState = { absences: [], cheers: {}, bossTimers: DEFAULT_BOSS_TIMERS.map(b => ({ ...b })) };
+    let profileAlbumState = { profiles: [] };
+    let myProfileLikesMap = {};
     let bossAlertNotifiedKeys = new Set();
     let myCheersMap = {};
     let myPinnedMemberId = '';
@@ -1148,6 +1162,7 @@
         const stateDocRef = fsMod.doc(db, 'zeus_guild', 'main_state');
         const authDocRef = fsMod.doc(db, 'zeus_guild', 'auth_config');
         const communityDocRef = fsMod.doc(db, 'zeus_guild', 'community_state');
+        const albumDocRef = fsMod.doc(db, 'zeus_guild', 'profile_album');
 
         // 1) 길드 메인 데이터 실시간 구독
         fsMod.onSnapshot(stateDocRef, async (snap) => {
@@ -1230,6 +1245,25 @@
           }
         }, (err) => {
           console.error('Firestore community snapshot error:', err);
+        });
+
+        // 4) 길드 프로필 앨범 전용 문서 실시간 구독 (1MB 한도 분리 보호)
+        fsMod.onSnapshot(albumDocRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.payload) {
+              try {
+                const parsed = JSON.parse(data.payload);
+                profileAlbumState = normalizeProfileAlbumState(parsed);
+                safeLsSet(STORAGE_KEYS.PROFILE_ALBUM, JSON.stringify(profileAlbumState));
+                if (uiState.activeTab === 'profile') renderProfileTab();
+              } catch (e) {
+                console.error('Cloud profile_album parse error:', e);
+              }
+            }
+          }
+        }, (err) => {
+          console.error('Firestore profile_album snapshot error:', err);
         });
       } catch (err) {
         console.error('Cloud init failed:', err);
@@ -1329,9 +1363,10 @@
 
     async function fetchCloudStateViaRest(silent = false) {
       try {
-        const [stDoc, cmDoc] = await Promise.all([
+        const [stDoc, cmDoc, alDoc] = await Promise.all([
           getCloudDocViaRest('main_state'),
-          getCloudDocViaRest('community_state').catch(() => null)
+          getCloudDocViaRest('community_state').catch(() => null),
+          getCloudDocViaRest('profile_album').catch(() => null)
         ]);
         if (!stDoc.exists || !stDoc.data?.payload) return false;
         appState = normalizeState(JSON.parse(stDoc.data.payload));
@@ -1342,6 +1377,10 @@
         if (cmDoc && cmDoc.exists && cmDoc.data?.payload) {
           communityState = normalizeCommunityState(JSON.parse(cmDoc.data.payload));
           safeLsSet(STORAGE_KEYS.COMMUNITY, JSON.stringify(communityState));
+        }
+        if (alDoc && alDoc.exists && alDoc.data?.payload) {
+          profileAlbumState = normalizeProfileAlbumState(JSON.parse(alDoc.data.payload));
+          safeLsSet(STORAGE_KEYS.PROFILE_ALBUM, JSON.stringify(profileAlbumState));
         }
         const tCnt = appState.members.filter(m => m.guild === GUILDS.THEON).length;
         const eCnt = appState.members.filter(m => m.guild === GUILDS.ELPIS).length;
@@ -1791,10 +1830,11 @@
         const fs = cloudSync.firestore;
         const readFn = fs && (typeof fs.getDocFromServer === 'function' ? fs.getDocFromServer : fs.getDoc);
         if (cloudSync.ready && cloudSync.db && readFn) {
-          const [stSnap, cmSnap] = await withPromiseTimeout(
+          const [stSnap, cmSnap, alSnap] = await withPromiseTimeout(
             Promise.all([
               readFn(fs.doc(cloudSync.db, 'zeus_guild', 'main_state')),
-              readFn(fs.doc(cloudSync.db, 'zeus_guild', 'community_state')).catch(() => null)
+              readFn(fs.doc(cloudSync.db, 'zeus_guild', 'community_state')).catch(() => null),
+              readFn(fs.doc(cloudSync.db, 'zeus_guild', 'profile_album')).catch(() => null)
             ]),
             6000,
             'timeout',
@@ -1809,6 +1849,10 @@
             if (cmSnap && cmSnap.exists() && cmSnap.data()?.payload) {
               communityState = normalizeCommunityState(JSON.parse(cmSnap.data().payload));
               safeLsSet(STORAGE_KEYS.COMMUNITY, JSON.stringify(communityState));
+            }
+            if (alSnap && alSnap.exists() && alSnap.data()?.payload) {
+              profileAlbumState = normalizeProfileAlbumState(JSON.parse(alSnap.data().payload));
+              safeLsSet(STORAGE_KEYS.PROFILE_ALBUM, JSON.stringify(profileAlbumState));
             }
             const tCnt = appState.members.filter(m => m.guild === GUILDS.THEON).length;
             const eCnt = appState.members.filter(m => m.guild === GUILDS.ELPIS).length;
@@ -2081,6 +2125,86 @@
         myCheersMap = {};
       }
       myPinnedMemberId = String(safeLsGet(STORAGE_KEYS.MY_MEMBER_ID, '') || '').trim();
+      try {
+        const rawAl = safeLsGet(STORAGE_KEYS.PROFILE_ALBUM, '');
+        if (rawAl) profileAlbumState = normalizeProfileAlbumState(JSON.parse(rawAl));
+      } catch (e) {
+        profileAlbumState = { profiles: [] };
+      }
+      try {
+        const rawLk = safeLsGet(STORAGE_KEYS.PROFILE_LIKES, '');
+        if (rawLk) myProfileLikesMap = JSON.parse(rawLk) || {};
+      } catch (e) {
+        myProfileLikesMap = {};
+      }
+    }
+
+    function normalizeProfileAlbumState(raw) {
+      const list = Array.isArray(raw?.profiles) ? raw.profiles : [];
+      const seen = new Set();
+      const profiles = [];
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const nick = String(item.nickname || '').trim();
+        const guild = item.guild === '엘피스' ? '엘피스' : '테온';
+        if (!nick || !item.imgDataUrl || typeof item.imgDataUrl !== 'string') continue;
+        const key = `${guild}::${nick.toLowerCase()}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        profiles.push({
+          id: String(item.id || `prof_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+          guild,
+          nickname: nick.slice(0, 20),
+          jobClass: CLASSES.includes(item.jobClass) ? item.jobClass : '미지정',
+          roleLabel: String(item.roleLabel || `${guild} 길드 길원`).trim().slice(0, 24),
+          bio: String(item.bio || '').trim().slice(0, 120),
+          activeTime: String(item.activeTime || '').trim().slice(0, 32),
+          tags: Array.isArray(item.tags) ? item.tags.map(t => String(t).trim()).filter(Boolean).slice(0, 4) : [],
+          aspect: item.aspect === '3:4' ? '3:4' : '1:1',
+          imgDataUrl: item.imgDataUrl,
+          likes: Math.max(0, Number(item.likes) || 0),
+          updatedAt: Number(item.updatedAt) || Date.now()
+        });
+      }
+      profiles.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return { profiles };
+    }
+
+    function getProfileAlbumPayloadBytes(stateObj = profileAlbumState) {
+      try {
+        return new Blob([JSON.stringify(stateObj)]).size;
+      } catch (e) {
+        return JSON.stringify(stateObj).length;
+      }
+    }
+
+    async function saveProfileAlbumState(silent = false) {
+      const payloadStr = JSON.stringify(profileAlbumState);
+      safeLsSet(STORAGE_KEYS.PROFILE_ALBUM, payloadStr);
+      const body = {
+        payload: payloadStr,
+        updatedAt: Date.now(),
+        clientId: cloudSync.clientId
+      };
+      if (cloudSync.ready && cloudSync.db && cloudSync.firestore) {
+        try {
+          const albumDocRef = cloudSync.firestore.doc(cloudSync.db, 'zeus_guild', 'profile_album');
+          await withPromiseTimeout(cloudSync.firestore.setDoc(albumDocRef, body), 8000, 'timeout');
+          return true;
+        } catch (err) {
+          console.warn('SDK profile_album save fallback -> REST:', err);
+        }
+      }
+      try {
+        await pushCloudDocViaRest('profile_album', body);
+        return true;
+      } catch (err2) {
+        console.error('Cloud profile_album save error:', err2);
+        if (!silent) {
+          showToast('이 브라우저에 저장되었습니다. (클라우드 공유 실패 — 용량 또는 네트워크를 확인해 주세요)', 'warning');
+        }
+        return false;
+      }
     }
 
     async function saveCommunityState(silent = false) {
@@ -2270,10 +2394,235 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.7.4';
-    const APP_BUILD_DATE = '2026-12-19 17:58';
+    const APP_VERSION = 'v2.10.9';
+    const APP_BUILD_DATE = '2026-12-20 12:25';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.9',
+        date: '2026-12-20 12:25',
+        type: 'UI 개선',
+        title: '프로필 제작소 [실시간 완성 미리보기] 패널 제거 · 단일 컬럼 간소화',
+        items: [
+          'AI 원샷 프롬프트 전용으로 단순화됨에 따라 쓰지 않는 빈 [실시간 완성 미리보기] 캔버스 영역과 벡터 PNG 다운로드 버튼을 제거',
+          '전체 입력·프롬프트 영역을 넓은 단일 컬럼으로 재배치하고, 하단에 [길드 프로필 앨범에 등록하기] 버튼만 깔끔하게 유지'
+        ]
+      },
+      {
+        ver: 'v2.10.8',
+        date: '2026-12-20 12:22',
+        type: 'UI 개선',
+        title: '프로필 제작소 [완성 이미지 합성 · 등록] 제거 · 원샷 프롬프트 단일화',
+        items: [
+          '제작 방식 선택 바([원샷 프롬프트] / [완성 이미지 합성 · 등록])를 제거하고 원샷 프롬프트 전용 화면으로 간소화',
+          '기존 저장된 모드 값과 관계없이 항상 원샷 프롬프트 화면으로 열리도록 기본값을 고정'
+        ]
+      },
+      {
+        ver: 'v2.10.7',
+        date: '2026-12-20 12:19',
+        type: 'UI 개선',
+        title: '프로필 제작소 [만든 이미지에 명판 씌우기] 버튼 제거 및 AI별 추천 안내 추가',
+        items: [
+          '원샷 프롬프트로 배너·명판까지 한 번에 완성됨에 따라 중복된 [만든 이미지에 명판 씌우기] 버튼을 제거',
+          'Gemini 앱(원화 충실·깔끔한 한글) / ChatGPT(초화려·화보 스타일) 특성 한 줄 안내를 추가해 길원들이 취향에 맞게 선택할 수 있도록 개선'
+        ]
+      },
+      {
+        ver: 'v2.10.6',
+        date: '2026-12-20 12:09',
+        type: '기능 추가',
+        title: '프로필 제작소 분위기(무드) 3종 토글 · 손/장갑 통일 · 펫 표정 자연화',
+        items: [
+          '배경 테마 선택 하단에 [왕실 다크(기본) · 화사한 귀족 화보 · 차가운 사파이어 딥다크] 분위기 3종 토글을 추가하고 localStorage에 자동 저장',
+          '양손 장갑/맨손 통일 및 자연스러운 손가락·그립 지시와 펫 표정 다양화 문구를 프롬프트에 반영',
+          '탑승/기승 선택 시 소형 펫이 거대 탈것으로 커지는 안내 문구를 추가하고 하단 빌드 시각 표기를 최신화'
+        ]
+      },
+      {
+        ver: 'v2.10.5',
+        date: '2026-12-20 11:39',
+        type: 'UI 개선',
+        title: '프로필 프롬프트 로우앵글 HDR 역광 · 풀 골드 자수 · 배너/명판 황금 비율 최적화',
+        items: [
+          '정면 대칭 구도를 탈피해 로우앵글 3/4 대각선 구도와 강한 황금 역광(HDR 키아로스쿠로)을 적용해 입체감·화려함 극대화',
+          '민무늬 의상 영역까지 정교한 금장 자수·체인·보석 브로치로 업그레이드하고, 좌상단 배너 축소·하단 블랙&골드 명판 발광 대비를 강화'
+        ]
+      },
+      {
+        ver: 'v2.10.4',
+        date: '2026-12-20 11:34',
+        type: 'UI 개선',
+        title: '프로필 프롬프트 반실사 글로시 시네마틱 렌더링 · 무테두리 · 광채 명판 고도화',
+        items: [
+          '2D 만화·웹툰풍 외곽선(라인아트)을 금지하고, 아웃라인 없는 반실사 글로시 시네마틱 CG 화풍(도자기 피부 광택·실크 머릿결·날카로운 보석/금속 반사·깊은 배경 보케)으로 전환',
+          '좌상단 길드 배너를 컴팩트하고 입체감 있는 골드 림라이트 형식으로, 하단 명판을 어두운 옵시디언 글래스 & 3D 입체 금장 광채 스타일로 개선'
+        ]
+      },
+      {
+        ver: 'v2.10.3',
+        date: '2026-12-20 11:29',
+        type: 'UI 개선',
+        title: '인게임 3D 복붙 느낌 제거 · 일러스트 재해석(리페인트) 프롬프트 전면 개편',
+        items: [
+          '스샷의 뻣뻣한 3D 모델 포즈·질감을 그대로 복사하지 않도록 금지 지시 추가',
+          '고급 한국 웹소설·RPG 스플래시 일러스트 화풍으로 표정·머릿결·동적 포즈·꽉 찬 클로즈업 구도·강렬한 골드 블룸 광채를 전면 재해석하도록 프롬프트 개선'
+        ]
+      },
+      {
+        ver: 'v2.10.2',
+        date: '2026-12-20 11:23',
+        type: 'UI 개선',
+        title: '전 테마(5종) 고대비 화려함·전경 보케 강화 및 길드 배너 디테일 업그레이드',
+        items: [
+          '성스러운 대성당·고대 신전·달빛 고딕·설원 귀족 4개 테마에도 딥 톤 고대비 조명, 강렬한 보케, 전경 빛 입자와 장식 소품을 보강',
+          '좌상단 길드 배너를 바로크 양각 금장 테두리·광채 나침반 별·금빛 장식 술이 돋보이는 입체 고급형으로 프롬프트 강화'
+        ]
+      },
+      {
+        ver: 'v2.10.1',
+        date: '2026-12-20 11:18',
+        type: 'UI 개선',
+        title: '프로필 제작소 프롬프트 고화질·고대비 왕실 화풍 업그레이드',
+        items: [
+          '사파이어 스테인드글라스, 황금 샹들리에 보케, 고대 서적·모래시계·혼천의 소품, 고대비 조명과 화려한 금속 광택을 모든 테마 프롬프트에 강화 반영',
+          '물 빠진 베이지 톤을 방지하고 캐릭터 피부·눈매·의상 질감과 황금 명판 광채가 또렷하게 나오도록 구도·조명 키워드 고도화'
+        ]
+      },
+      {
+        ver: 'v2.10.0',
+        date: '2026-12-20 11:08',
+        type: 'UI 개선',
+        title: '프로필 제작소 정리: [AI 바로 생성] 제거 및 [텍스트 포함 원샷] 기본 적용',
+        items: [
+          '무료 API 키에서 이미지 생성이 제한(limit: 0)되는 [⚡ AI 바로 생성] 메뉴를 제거하고 [📋 프롬프트 생성기]와 [🖼️ 완성 이미지 업로드] 2단 구성으로 간소화',
+          'Gemini 앱·ChatGPT에서 길드 배너와 황금 명판까지 고퀄리티로 한 번에 생성할 수 있도록 [텍스트 포함 원샷] 프롬프트를 기본 선택 상태로 변경',
+          '원샷 프롬프트 내 영문 직업 표기·오타 방지 문구 다듬기'
+        ]
+      },
+      {
+        ver: 'v2.9.10',
+        date: '2026-12-20 10:21',
+        type: 'UI 개선',
+        title: '프로필 제작소 배경 테마 설명의 길드원 닉네임 예시 문구 제거',
+        items: [
+          '배경 테마 카드 설명에서 특정 길드원 닉네임 예시 문구를 모두 제거'
+        ]
+      },
+      {
+        ver: 'v2.9.9',
+        date: '2026-12-20 10:14',
+        type: '버그 수정',
+        title: '보스 타이머 [사념 남은 시간] 모든 상태 상시 표시 수정',
+        items: [
+          '젠 대기 중(upcoming/soon) 상태에서도 사념 정보 줄이 숨겨지지 않도록 수정',
+          '직전 젠(또는 현재 젠) 후 3시간 이내라면 [👻 사념 유지 중 · OO:OO:OO 남음]을 실시간 표시하고, 3시간이 지났으면 [👻 사념 종료 · 다음 사념 시각]으로 안내'
+        ]
+      },
+      {
+        ver: 'v2.9.8',
+        date: '2026-12-20 10:11',
+        type: 'UI 개선',
+        title: '보스 타이머에 [보스 사념 3시간 남은 시간] 실시간 표시 추가',
+        items: [
+          '보스 젠 완료 후 3시간 동안 유지되는 보스 사념의 남은 시간을 1초마다 실시간 표시 (3시간 경과 시 사념 종료 안내)',
+          '톡방 시간표 복사 텍스트에도 현재 활성 중인 사념 남은 시간 포함'
+        ]
+      },
+      {
+        ver: 'v2.9.7',
+        date: '2026-12-20 10:08',
+        type: 'UI 개선',
+        title: '보스 타이머 1주기 경과 시 다음 젠 카운트다운 자동 롤오버 적용',
+        items: [
+          '젠 완료 후 보스별 리스폰 주기(12시간 보스는 12시간, 8시간 보스는 8시간)가 지나면 대기가 아닌 다음 주기로 자동 전환해 남은 시간을 계속 카운트다운하도록 개선',
+          '자동 전환된 타이머 카드 하단에 [주기 자동 계산] 안내 표시'
+        ]
+      },
+      {
+        ver: 'v2.9.6',
+        date: '2026-12-20 10:06',
+        type: 'UI 개선',
+        title: '보스 타이머 주기 경과 시 자동 리셋 적용 (12시간·8시간 기준)',
+        items: [
+          '다음 젠 예정 시각 이후 보스별 리스폰 주기(12시간 보스는 12시간, 8시간 보스는 8시간)가 지나면 타이머가 자동으로 [컷 기록 대기 중]으로 리셋되도록 개선',
+          '오래된 기록이 [젠 완료 (185시간 경과)]처럼 누적 표시되지 않고 톡방 시간표 복사 목록에서도 자동 제외'
+        ]
+      },
+      {
+        ver: 'v2.9.5',
+        date: '2026-12-20 10:00',
+        type: 'UI 개선',
+        title: '보스 타이머 수정 메뉴 운영진 전용 이동 및 회칙 배지 문구 정리',
+        items: [
+          '회칙 마지막 조항(운영진 구성 및 상시 모집)의 [항상 최하단 고정] 배지 문구 삭제 (자동 최하단 배치는 그대로 유지)',
+          '[보스 타이머] 탭에서 스샷 일괄 업데이트·보스 추가·수정·삭제·시각 수정 버튼을 모두 숨겨 깔끔한 조회 전용 화면으로 변경',
+          '보스 개별 추가·수정·삭제·시각 수정 기능을 운영진 전용 [스크린샷 분석 & 출석 → 보스 타이머] 메뉴로 이동'
+        ]
+      },
+      {
+        ver: 'v2.9.4',
+        date: '2026-12-20 09:57',
+        type: 'UI 개선',
+        title: '회칙 제6조(쟁 관련 운영 방침)·제7조(운영진 모집) 순서 교체 및 최하단 고정 구조 적용',
+        items: [
+          '쟁 관련 운영 방침을 제6조로 올리고, 운영진 구성 및 상시 모집 조항을 제7조(최하단)로 이동',
+          '추후 신규 회칙이 추가되어도 운영진 모집 조항이 항상 마지막 조항 번호로 최하단에 자동 배치되도록 주석·구조 정리'
+        ]
+      },
+      {
+        ver: 'v2.9.3',
+        date: '2026-12-20 09:54',
+        type: 'UI 개선',
+        title: '회칙 제7조 (쟁 관련 운영 방침) 문구 정리',
+        items: [
+          '쟁 관련 운영 방침 본문의 [테온 길드 쟁 관련 운영 방침 공지] 대괄호 문구 및 하단 감사합니다 문구 삭제'
+        ]
+      },
+      {
+        ver: 'v2.9.2',
+        date: '2026-12-20 09:49',
+        type: 'UI 개선',
+        title: '테온 공식 회칙 및 운영 규정에 [제7조 쟁 관련 운영 방침] 추가',
+        items: [
+          '쟁 중립 기본 원칙, 선공 허용 기준(길드 단위 적대 · 개인 단위 경계), 일반 유저 선공 금지 주의 사항을 회칙 본문과 전문 복사 텍스트에 반영',
+          '회칙 개정 이력에 2026년 12월 20일 추가 기록'
+        ]
+      },
+      {
+        ver: 'v2.9.1',
+        date: '2026-12-20 09:44',
+        type: 'UI 개선',
+        title: '프로필 제작소 · 명예의 전당 내 호칭 표기를 [길원]으로 통일',
+        items: [
+          '프로필 제작소 기본 직책, 빠른 선택 칩, 프롬프트, 명예의 전당 배지 등 모든 표기를 [길원]으로 일괄 통일'
+        ]
+      },
+      {
+        ver: 'v2.9.0',
+        date: '2026-12-20 09:42',
+        type: '신규 기능',
+        title: '테온 · 엘피스 길드 프로필 앨범 & 명예의 전당 추가 (프로필 제작소 확장)',
+        items: [
+          '[🎨 프로필 제작소] 안에 [🏛️ 길드 앨범 · 명예의 전당]과 [✨ 새 프로필 만들기] 2단 뷰 구현',
+          '프로필 제작소에서 만든 이미지나 기존 완성 프로필을 초경량 자동 압축(~22KB)해 길드 공용 앨범에 원클릭 등록 (전용 클라우드 문서 분리 동기화)',
+          '명예의 전당 자동 집계: 주간 성장 MVP · 출석 최우수 길원 · 신규/서버이전 합류 환영 길원 · 앨범 인기 Top 1 하이라이트 카드 제공',
+          '한마디 · 주력 접속 시간대 · 관심 태그 표시, 길드별/인기순/전투력순 정렬, 고화질 확대 보기, 좋아요 응원 및 운영진 관리 기능 지원'
+        ]
+      },
+      {
+        ver: 'v2.8.0',
+        date: '2026-12-19 23:45',
+        type: '신규 기능',
+        title: '길드원 전용 [🎨 프로필 제작소] 메뉴 추가 (AI 생성 + 황금 명판·배너 합성기)',
+        items: [
+          '인게임 캐릭터·펫 스크린샷으로 테온·엘피스 통일 화풍 프로필을 만드는 [프로필 제작소] 탭 신설',
+          '모드 1(AI 바로 생성): Gemini 이미지 생성 API 연동 + 한글 깨짐 0% 황금 명판·길드 배너 자동 합성',
+          '모드 2(무료 프롬프트 생성기): Gemini 앱·ChatGPT에 바로 붙여넣을 수 있는 테온·엘피스 공식 화풍 프롬프트 원클릭 복사',
+          '모드 3(황금 명판·배너 프레임 합성기): 외부에서 만든 이미지에 좌상단 길드 배너와 하단 왕관·날개 명판을 즉시 합성해 PNG 저장·카톡 복사',
+          '등록 길드원 원클릭 자동 입력, 5종 테마 프리셋, 4종 명판 스타일, 마지막 설정 브라우저 자동 기억 지원'
+        ]
+      },
       {
         ver: 'v2.7.4',
         date: '2026-12-19 17:58',
@@ -3145,6 +3494,7 @@
       if (tabId === 'guide') renderGuideTab();
       if (tabId === 'etherion') renderEtherionTab();
       if (tabId === 'thread') renderThreadTab();
+      if (tabId === 'profile') renderProfileTab();
       if (window.lucide) lucide.createIcons();
       if (typeof window !== 'undefined' && window.innerWidth < 768 && typeof window.scrollTo === 'function') {
         try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
@@ -5842,8 +6192,36 @@
       const rows = s.bossScanRows || [];
       const now = Date.now();
       const apiKeyReady = Boolean(getGeminiApiKey());
+      const adminBossList = (communityState.bossTimers || []);
       return `
         <div class="space-y-4">
+          <!-- 운영진 전용 개별 보스 시간표 관리 -->
+          <div class="p-4 rounded-2xl bg-zeus-bg/85 border border-rose-500/30 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white">⏱️ 보스 시간표 개별 관리 <span class="text-[10px] font-bold text-rose-300">(운영진 전용)</span></h4>
+                <p class="text-[11px] text-slate-400 mt-0.5">보스 추가·수정·삭제 및 컷 시각 개별 조정은 이곳에서만 가능합니다.</p>
+              </div>
+              <button type="button" onclick="openBossTimerEditModal()" class="px-3 py-1.5 rounded-lg bg-zeus-gold/20 hover:bg-zeus-gold/30 border border-zeus-gold/45 text-[11px] font-extrabold text-zeus-goldLight transition">+ 보스 추가</button>
+            </div>
+            ${adminBossList.length > 0 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${adminBossList.map(b => `
+                  <div class="p-2.5 rounded-xl bg-zeus-card border border-zeus-border flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-white truncate">${escapeHtml(b.name)}</div>
+                      <div class="text-[10px] font-mono text-slate-400">${b.nextSpawnAt ? `다음 젠 ${formatCompactCloudTime(b.nextSpawnAt)}` : '시간 미설정'}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="openBossCutTimeModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-md bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[10px] font-bold text-slate-200" title="시각 수정">🕒</button>
+                      <button type="button" onclick="openBossTimerEditModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-md bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[10px] font-bold text-slate-200" title="보스 정보 수정">✏️</button>
+                      <button type="button" onclick="confirmDeleteBossTimer('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-md bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/35 text-[10px] font-bold text-rose-300" title="보스 삭제">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="text-xs text-slate-500">등록된 보스가 없습니다. [+ 보스 추가]를 눌러 등록하세요.</div>`}
+          </div>
           ${!apiKeyReady ? `
             <div class="p-3.5 rounded-xl bg-amber-950/30 border border-amber-500/40 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input id="scan-boss-gemini-key" type="password" placeholder="Gemini API 키 입력 (스샷 자동 분석용 · 내 브라우저에만 저장)" class="flex-1 px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
@@ -9583,11 +9961,21 @@ ${eList.map(m => m.nickname).join(', ')}`,
 • 캐릭터 변경 시: 스킬북 수령한 사람이 메인 캐릭터 변경 시, 변경 클래스 가장 후 순위로 변경
 • 분배 주의사항: 분배받은 모든 아이템은 '캐릭터 귀속' 처리되며, 추후 재판매가 불가합니다. 실제 착용 및 본인 캐릭터의 스펙업을 목적으로 하는 경우에만 입찰에 참여해 주시기 바랍니다.
 
-제6조 (운영진 구성 및 상시 모집)
+제6조 (쟁 관련 운영 방침)
+테온은 쟁에서 '중립'을 유지하는 것을 기본 원칙으로 합니다.
+
+1. 선공 허용 기준 (적대 및 경계 대상)
+• 길드 단위 적대: 길드를 달고 막피를 하거나, 테온 길드원을 저격하는 길드는 운영진 확인 후 즉시 '적대' 등록 및 선공 가능합니다.
+• 개인 단위 경계: 무길드 상태로 막피를 진행하는 유저는 제보(닉네임 공유)해 주시면 '길드 경계' 등록 후 선공 가능합니다.
+
+2. 주의 사항 (선공 금지)
+위 적대 길드 및 길드 경계 등록 인원을 제외한 일반 유저를 먼저 공격하는 행위는 금지합니다. 명분 없는 무차별 공격은 지양해 주시기 바랍니다.
+
+테온은 그동안 원치 않게 많은 쟁을 치러왔지만, 단 한 번도 명분 없는 막피 행위를 한 적은 없습니다. 우리 스스로가 언제 어디서든 당당할 수 있도록, 품격 있고 매너 있는 플레이를 부탁드립니다.
+
+제7조 (운영진 구성 및 상시 모집)
 • 열린 운영: 테온 길드는 소수에게 편중되지 않고, 뜻을 함께하는 길드원 여러분과 함께 만들어가는 열린 운영을 지향합니다.
 • 운영진 상시 모집: 길드 운영 및 관리에 적극적으로 참여하여 기여하고자 하시는 길드원께서는 언제든지 길드장에게 편하게 개인 톡으로 문의해 주시기 바랍니다.
-
-감사합니다.
 
 제정 : 2026년 10월 10일
 수정 : 2026년 10월 20일
@@ -9595,7 +9983,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
 수정 : 2026년 11월 01일 성물 방어전 추가
 수정 : 2026년 11월 04일 항아리 시간 변경
 수정 : 2026년 11월 28일 레이드분배 변경 및 제전 시간변경 등
-수정 : 2026년 12월 04일 엘피스 길드콘텐츠 시간 변경`;
+수정 : 2026년 12월 04일 엘피스 길드콘텐츠 시간 변경
+수정 : 2026년 12월 20일 쟁 관련 운영 방침(중립 원칙·선공 허용/금지 기준) 추가`;
     }
 
     function copyFullCharter() {
@@ -9926,15 +10315,35 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const list = (communityState.bossTimers || []).map(b => {
         const respawnMs = Math.max(10, Number(b.respawnMin || 240)) * 60000;
         const hasCut = Number(b.lastCutAt || 0) > 0;
-        const nextSpawnAt = hasCut ? (Number(b.lastCutAt) + respawnMs) : 0;
-        const remainMs = hasCut ? (nextSpawnAt - now) : null;
+        let nextSpawnAt = hasCut ? (Number(b.lastCutAt) + respawnMs) : 0;
+        let remainMs = hasCut ? (nextSpawnAt - now) : null;
+        let isAutoRolled = false;
         let state = 'idle'; // idle | upcoming | soon | spawned
         if (hasCut) {
+          // 젠 완료 후 1주기(12시간 보스는 12시간, 8시간 보스는 8시간 등)가 지나면 다음 주기로 자동 롤오버해 카운트다운 재시작
+          if (remainMs <= -respawnMs) {
+            const elapsedAfterSpawn = now - nextSpawnAt;
+            const cyclesToAdd = Math.floor(elapsedAfterSpawn / respawnMs) + 1;
+            nextSpawnAt += cyclesToAdd * respawnMs;
+            remainMs = nextSpawnAt - now;
+            isAutoRolled = true;
+          }
           if (remainMs <= 0) state = 'spawned';
           else if (remainMs <= 15 * 60000) state = 'soon';
           else state = 'upcoming';
         }
-        return { ...b, hasCut, nextSpawnAt, remainMs, state };
+        const BOSS_ECHO_DURATION_MS = 3 * 3600000;
+        // 젠 완료 상태면 현재 nextSpawnAt 기준, 아직 젠 대기 중이면 직전 젠(nextSpawnAt - respawnMs) 기준으로도 사념 3시간 활성 여부 판별
+        let refSpawnAt = 0;
+        if (hasCut) {
+          refSpawnAt = state === 'spawned' ? nextSpawnAt : (nextSpawnAt - respawnMs);
+        }
+        const elapsedSinceRefSpawn = refSpawnAt > 0 ? (now - refSpawnAt) : Infinity;
+        const echoActive = hasCut && elapsedSinceRefSpawn >= 0 && elapsedSinceRefSpawn < BOSS_ECHO_DURATION_MS;
+        const echoRemainMs = echoActive ? (BOSS_ECHO_DURATION_MS - elapsedSinceRefSpawn) : 0;
+        const nextEchoStartAt = state === 'spawned' ? (nextSpawnAt + respawnMs) : nextSpawnAt;
+        const nextEchoEndAt = nextEchoStartAt + BOSS_ECHO_DURATION_MS;
+        return { ...b, hasCut, isAutoRolled, nextSpawnAt, remainMs, state, echoActive, echoRemainMs, nextEchoStartAt, nextEchoEndAt };
       });
       // Sort: soon -> upcoming (soonest first) -> spawned (most recently spawned) -> idle
       const rank = { soon: 0, upcoming: 1, spawned: 2, idle: 3 };
@@ -9963,7 +10372,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 <span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 text-[10px] font-bold text-rose-300">길드 실시간 동기화</span>
                 ${soonCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-extrabold text-amber-200 animate-pulse">🔥 젠 임박 ${soonCount}</span>` : ''}
               </div>
-              <p class="text-[11px] text-slate-400 mt-0.5"><strong class="text-rose-300">[📸 스샷 일괄 업데이트]</strong> 또는 <strong class="text-slate-200">[🕒 시각 수정]</strong>으로 다음 젠 시각과 카운트다운을 전 길드원 화면에 실시간 공유합니다.</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">전 길드원 화면에 실시간 동기화되는 보스 다음 젠 시각과 카운트다운입니다.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="toggleBossAlertSetting()" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${alertOn ? 'bg-amber-500/20 border-amber-400/50 text-amber-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}" title="보스 젠 5분 전 브라우저/화면 알림">
@@ -9971,12 +10380,6 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </button>
               <button type="button" onclick="copyBossScheduleText()" class="px-2.5 py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-[11px] font-extrabold text-zeus-goldLight transition">
                 📋 톡방 시간표 복사
-              </button>
-              <button type="button" onclick="openBossScreenshotUpdater()" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/45 text-[11px] font-extrabold text-rose-200 transition">
-                📸 스샷 일괄 업데이트
-              </button>
-              <button type="button" onclick="openBossTimerEditModal()" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
-                + 보스 추가
               </button>
             </div>
           </div>
@@ -9988,7 +10391,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             ${bosses.length === 0 ? `
-              <div class="col-span-full py-6 text-center text-xs text-slate-500">등록된 보스가 없습니다. [+ 보스 추가]로 추가해 보세요.</div>
+              <div class="col-span-full py-6 text-center text-xs text-slate-500">현재 등록된 보스 시간표가 없습니다.</div>
             ` : bosses.map(b => {
               const borderCls = b.state === 'soon'
                 ? 'border-amber-400/65 bg-amber-950/20'
@@ -10015,26 +10418,30 @@ ${eList.map(m => m.nickname).join(', ')}`,
                       </div>
                       <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(b.zone || '지역 미지정')}${b.note ? ` · ${escapeHtml(b.note)}` : ''}</div>
                     </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" onclick="openBossTimerEditModal('${escapeHtml(b.id)}')" class="p-1 rounded text-slate-400 hover:text-white hover:bg-zeus-elevated" title="보스 정보 수정">✏️</button>
-                      <button type="button" onclick="confirmDeleteBossTimer('${escapeHtml(b.id)}')" class="p-1 rounded text-slate-500 hover:text-rose-300 hover:bg-rose-950/40" title="보스 삭제">✕</button>
-                    </div>
+
                   </div>
 
-                  <div class="px-2.5 py-2 rounded-lg bg-zeus-card/80 border border-zeus-border/60 flex items-center justify-between gap-2 text-xs font-mono">
-                    <div data-boss-countdown="${escapeHtml(b.id)}">${statusHtml}</div>
-                    <div class="text-right text-[11px] text-slate-300 shrink-0">
-                      ${b.hasCut ? `다음 젠 <strong class="text-zeus-goldLight">${formatCompactCloudTime(b.nextSpawnAt)}</strong>` : '<span class="text-slate-500">예정 미정</span>'}
+                  <div class="px-2.5 py-2 rounded-lg bg-zeus-card/80 border border-zeus-border/60 space-y-1.5 text-xs font-mono">
+                    <div class="flex items-center justify-between gap-2">
+                      <div data-boss-countdown="${escapeHtml(b.id)}">${statusHtml}</div>
+                      <div class="text-right text-[11px] text-slate-300 shrink-0">
+                        ${b.hasCut ? `다음 젠 <strong class="text-zeus-goldLight">${formatCompactCloudTime(b.nextSpawnAt)}</strong>` : '<span class="text-slate-500">예정 미정</span>'}
+                      </div>
+                    </div>
+                    <div data-boss-echo="${escapeHtml(b.id)}" class="${b.hasCut ? '' : 'hidden'} flex items-center justify-between gap-2 text-[11px] pt-1 border-t border-zeus-border/50">
+                      ${b.hasCut
+                        ? (b.echoActive
+                          ? `<span class="text-purple-300 font-bold">👻 사념 유지 중</span><span class="text-purple-200 font-extrabold">${formatDurationHMS(b.echoRemainMs)} 남음</span>`
+                          : `<span class="text-slate-400">👻 사념 종료</span><span class="text-slate-500">다음 사념 ${formatCompactCloudTime(b.nextEchoStartAt)} ~ ${String(new Date(b.nextEchoEndAt).getHours()).padStart(2,'0')}:${String(new Date(b.nextEchoEndAt).getMinutes()).padStart(2,'0')}</span>`)
+                        : ''}
                     </div>
                   </div>
 
                   <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="text-[10px] text-slate-500 truncate">
-                      ${b.hasCut ? `최근 컷: ${formatCompactCloudTime(b.lastCutAt)}${b.lastCutBy ? ` (${escapeHtml(b.lastCutBy)})` : ''}` : '아직 기록된 컷 시각이 없습니다'}
+                      ${b.hasCut ? (b.isAutoRolled ? `최근 컷: ${formatCompactCloudTime(b.lastCutAt)} · <span class="text-sky-300 font-semibold">주기 자동 계산</span>` : `최근 컷: ${formatCompactCloudTime(b.lastCutAt)}${b.lastCutBy ? ` (${escapeHtml(b.lastCutBy)})` : ''}`) : '아직 기록된 컷 시각이 없습니다'}
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="openBossCutTimeModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] text-slate-200 font-semibold transition">🕒 시각 수정</button>
-                    </div>
+
                   </div>
                 </div>
               `;
@@ -10211,7 +10618,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
         active.forEach(b => {
           const z = b.zone ? ` (${b.zone})` : '';
           if (b.state === 'spawned') {
-            lines.push(`• ${b.name}${z}: ⚡ 젠 완료 (${formatCompactCloudTime(b.nextSpawnAt)})`);
+            const echoTxt = b.echoActive ? ` · 👻 사념 ${formatDurationHMS(b.echoRemainMs)} 남음` : ' · 사념 종료';
+            lines.push(`• ${b.name}${z}: ⚡ 젠 완료 (${formatCompactCloudTime(b.nextSpawnAt)})${echoTxt}`);
           } else {
             lines.push(`• ${b.name}${z}: ${formatCompactCloudTime(b.nextSpawnAt)} 예정 (${formatDurationHMS(b.remainMs)} 남음)`);
           }
@@ -10236,6 +10644,20 @@ ${eList.map(m => m.nickname).join(', ')}`,
           if (b.state === 'soon') el.innerHTML = `<span class="text-amber-300 font-extrabold">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`;
           else if (b.state === 'upcoming') el.innerHTML = `<span class="text-emerald-300 font-extrabold">${formatDurationHMS(b.remainMs)} 남음</span>`;
           else if (b.state === 'spawned') el.innerHTML = `<span class="text-rose-300 font-extrabold">⚡ 젠 완료 (${formatDurationHMS(-b.remainMs)} 경과)</span>`;
+          else el.innerHTML = `<span class="text-slate-500">컷 기록 대기 중</span>`;
+        }
+        const echoEl = document.querySelector(`[data-boss-echo="${b.id}"]`);
+        if (echoEl) {
+          if (b.hasCut) {
+            echoEl.classList.remove('hidden');
+            const endDt = new Date(b.nextEchoEndAt);
+            const endHM = `${String(endDt.getHours()).padStart(2,'0')}:${String(endDt.getMinutes()).padStart(2,'0')}`;
+            echoEl.innerHTML = b.echoActive
+              ? `<span class="text-purple-300 font-bold">👻 사념 유지 중</span><span class="text-purple-200 font-extrabold">${formatDurationHMS(b.echoRemainMs)} 남음</span>`
+              : `<span class="text-slate-400">👻 사념 종료</span><span class="text-slate-500">다음 사념 ${formatCompactCloudTime(b.nextEchoStartAt)} ~ ${endHM}</span>`;
+          } else {
+            echoEl.classList.add('hidden');
+          }
         }
         if (alertOn && b.hasCut && b.remainMs > 0 && b.remainMs <= 5 * 60000) {
           const key = `${b.id}_${b.nextSpawnAt}`;
@@ -11945,14 +12367,38 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </p>
             </div>
 
-            <!-- 제6조 -->
-            <div id="charter-art6" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-sm">
-              <h3 class="text-sm font-extrabold text-zeus-goldLight">제6조 (운영진 구성 및 상시 모집)</h3>
+            <!-- 제6조: 쟁 관련 운영 방침 -->
+            <div id="charter-art6" class="p-4 rounded-xl bg-zeus-bg/85 border border-amber-500/35 space-y-3 text-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-zeus-goldLight">제6조 (쟁 관련 운영 방침)</h3>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold">중립 기본 원칙</span>
+              </div>
+              <p class="text-slate-200 leading-relaxed">
+                테온은 쟁에서 <strong class="text-emerald-300">'중립'</strong>을 유지하는 것을 기본 원칙으로 합니다.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                <div class="p-3 rounded-xl bg-zeus-card border border-rose-500/30 space-y-1.5">
+                  <div class="font-extrabold text-rose-300">1. 선공 허용 기준 (적대 및 경계 대상)</div>
+                  <p class="text-slate-300 leading-relaxed"><strong class="text-white">길드 단위 적대:</strong> 길드를 달고 막피를 하거나, 테온 길드원을 저격하는 길드는 운영진 확인 후 즉시 <strong class="text-rose-200">'적대'</strong> 등록 및 선공 가능합니다.</p>
+                  <p class="text-slate-300 leading-relaxed"><strong class="text-white">개인 단위 경계:</strong> 무길드 상태로 막피를 진행하는 유저는 제보(닉네임 공유)해 주시면 <strong class="text-amber-200">'길드 경계'</strong> 등록 후 선공 가능합니다.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-zeus-card border border-amber-500/30 space-y-1.5">
+                  <div class="font-extrabold text-amber-300">2. 주의 사항 (선공 금지)</div>
+                  <p class="text-slate-300 leading-relaxed">위 적대 길드 및 길드 경계 등록 인원을 제외한 <strong class="text-white">일반 유저를 먼저 공격하는 행위는 금지</strong>합니다. 명분 없는 무차별 공격은 지양해 주시기 바랍니다.</p>
+                </div>
+              </div>
+              <p class="p-3 rounded-lg bg-zeus-card/80 border border-zeus-border text-slate-200 text-xs sm:text-sm leading-relaxed">
+                테온은 그동안 원치 않게 많은 쟁을 치러왔지만, 단 한 번도 명분 없는 막피 행위를 한 적은 없습니다. 우리 스스로가 언제 어디서든 당당할 수 있도록, 품격 있고 매너 있는 플레이를 부탁드립니다.
+              </p>
+            </div>
+
+            <!-- [고정 최하단 조항] 신규 회칙은 반드시 이 블록 위에 추가하고, 아래 조항은 항상 마지막 번호로 유지합니다. -->
+            <div id="charter-art-recruit" data-charter-pinned-last="true" class="p-4 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2 text-sm">
+              <h3 id="charter-art-recruit-title" class="text-sm font-extrabold text-zeus-goldLight">제7조 (운영진 구성 및 상시 모집)</h3>
               <ul class="space-y-1.5 text-slate-300">
                 <li><strong class="text-white">• 열린 운영:</strong> 테온 길드는 소수에게 편중되지 않고, 뜻을 함께하는 길드원 여러분과 함께 만들어가는 열린 운영을 지향합니다.</li>
                 <li><strong class="text-white">• 운영진 상시 모집:</strong> 길드 운영 및 관리에 적극적으로 참여하여 기여하고자 하시는 길드원께서는 언제든지 길드장에게 편하게 개인 톡으로 문의해 주시기 바랍니다.</li>
               </ul>
-              <p class="text-slate-400 pt-1">감사합니다.</p>
             </div>
 
             <!-- 제정 및 수정 이력 -->
@@ -11972,6 +12418,18 @@ ${eList.map(m => m.nickname).join(', ')}`,
         </div>
         ${renderVersionHistoryBoardHtml()}
       `;
+      // 신규 회칙이 추가되더라도 운영진 구성 및 상시 모집 조항을 항상 최하단(개정 이력 바로 위) 및 마지막 번호로 자동 유지
+      (function ensureCharterRecruitLast() {
+        const recruitEl = document.getElementById('charter-art-recruit');
+        const revEl = document.getElementById('charter-rev');
+        if (recruitEl && revEl && revEl.parentElement) {
+          revEl.parentElement.insertBefore(recruitEl, revEl);
+          const allArts = [...revEl.parentElement.querySelectorAll('[id^="charter-art"]')].filter(el => el !== recruitEl);
+          const nextNum = allArts.length + 1;
+          const titleEl = document.getElementById('charter-art-recruit-title');
+          if (titleEl) titleEl.textContent = `제${nextNum}조 (운영진 구성 및 상시 모집)`;
+        }
+      })();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -13606,6 +14064,1989 @@ ${eList.map(m => m.nickname).join(', ')}`,
           </div>
         </div>
       `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 17. TAB 9: GUILD PROFILE STUDIO (길드원 프로필 제작소)
+    // =========================================================================
+    const PROFILE_STUDIO_STORAGE_KEY = 'zeus_profile_studio_prefs_v1';
+
+    const PROFILE_CLASS_ENGLISH = {
+      '나이트': 'KNIGHT',
+      '버서커': 'BERSERKER',
+      '어쌔신': 'ASSASSIN',
+      '레인저': 'RANGER',
+      '엘리멘탈리스트': 'ELEMENTALIST',
+      '오라클': 'ORACLE',
+      '블레스드': 'BLESSED',
+      '아티산': 'ARTISAN',
+      '미지정': 'ADVENTURER'
+    };
+
+    const PROFILE_CLASS_WEAPON_EN = {
+      '나이트': 'ornate sword and royal tower shield',
+      '버서커': 'massive dark-gold greatsword and heavy gauntlets',
+      '어쌔신': 'twin crimson-glowing curved daggers',
+      '레인저': 'ornate golden-trimmed longbow and feathered arrows in quiver',
+      '엘리멘탈리스트': 'jeweled arcane magic staff crackling with violet-blue energy',
+      '오라클': 'luminous celestial orb and mystic rune bracelets',
+      '블레스드': 'radiant golden holy cross staff with angelic wing ornaments',
+      '아티산': 'runic warhammer and glowing alchemical arcane gauntlet',
+      '미지정': 'ornate dark fantasy weapon'
+    };
+
+    const PROFILE_MOODS = [
+      {
+        id: 'royal_dark',
+        label: '👑 왕실 다크 (기본)',
+        desc: '깊은 칠흑 그림자와 뜨거운 황금 역광 대비',
+        promptEn: 'Color Mood & Lighting: royal dark luxury HDR — deep velvety obsidian shadows contrasted with blazing molten amber-gold backlight and rich jewel accents'
+      },
+      {
+        id: 'radiant_noble',
+        label: '✨ 화사한 귀족 화보',
+        desc: '투명하고 밝은 샴페인 골드·로즈 피부 톤',
+        promptEn: 'Color Mood & Lighting: radiant noble beauty editorial — airy luminous champagne-gold glow, glowing porcelain peach skin tone, sparkling pearlescent highlights, and soft ethereal golden halo bloom'
+      },
+      {
+        id: 'sapphire_deep',
+        label: '❄️ 차가운 사파이어 딥다크',
+        desc: '신비로운 청보라·아이스 블루 광채와 은금장',
+        promptEn: 'Color Mood & Lighting: cool sapphire deep-dark fantasy — dramatic electric sapphire-blue and icy silver rim lighting contrasting against dark midnight velvet shadows and subtle gold filigree highlights'
+      }
+    ];
+
+    const PROFILE_THEMES = [
+      {
+        id: 'royal_throne',
+        label: '👑 왕실 대성당 · 왕좌',
+        short: '왕실 왕좌',
+        desc: '고딕 스테인드글라스, 샹들리에, 서재와 호화로운 황금 왕좌 착석',
+        badgeCls: 'text-amber-300 border-amber-500/40 bg-amber-500/10',
+        promptEn: 'seated closely and regally on an opulent dark-leather throne with gleaming sculpted gold edges inside a deeply saturated royal Gothic cathedral library filled with glowing deep sapphire-blue stained glass windows, blazing golden chandeliers creating rich circular bokeh lights, antique gold-embossed leather books, a glowing brass hourglass, and a radiant spinning violet-gold celestial astrolabe in the foreground corners; warm amber candlelight, sparkling gold dust particles, and dramatic jewel-toned rim lighting (NOT muted, dusty, or beige)',
+        bgColors: ['#1b1226', '#100c18', '#08070d']
+      },
+      {
+        id: 'holy_cathedral',
+        label: '✨ 성스러운 대성당 · 마법',
+        short: '대성당 마법',
+        desc: '웅장한 대성당 홀, 스테인드글라스 빛과 보라·푸른 마력 오라 스탠딩',
+        badgeCls: 'text-purple-300 border-purple-500/40 bg-purple-500/10',
+        promptEn: 'inside a deeply saturated royal Gothic cathedral hall illuminated by glowing jewel-toned sapphire and violet stained glass windows, blazing golden chandeliers creating rich circular bokeh lights, floating arcane starlight ribbons and golden sparks swirling dramatically around the character, ornate carved marble pillars and glowing candles in the foreground corners, intense dark-vs-gold chiaroscuro rim lighting (NOT bright, flat, or washed-out)',
+        bgColors: ['#1e1033', '#120a24', '#080610']
+      },
+      {
+        id: 'battlefield_epic',
+        label: '⚔️ 고대 신전 · 에픽 액션',
+        short: '신전 액션',
+        desc: '고대 신전 아치, 폭포·황혼 하늘, 역동적 전투/기승 포즈',
+        badgeCls: 'text-orange-300 border-orange-500/40 bg-orange-500/10',
+        promptEn: 'epic cinematic pose amidst towering ancient dark-gold temple arches overlooking a glowing waterfall and fortress under a deeply saturated crimson-and-gold sunset sky, blazing embers, swirling golden energy trails, dramatic lens flares, rich foreground floating petals and sparkling bokeh depth of field (NOT pale or washed-out)',
+        bgColors: ['#24160e', '#150e16', '#09070c']
+      },
+      {
+        id: 'moonlit_assassin',
+        label: '🌙 달빛 고딕 폐허 · 다크',
+        short: '달빛 다크',
+        desc: '거대한 보름달, 고딕 폐허 성채, 붉은/보라 검기와 시크한 분위기',
+        badgeCls: 'text-rose-300 border-rose-500/40 bg-rose-500/10',
+        promptEn: 'commanding dramatic pose atop dark Gothic cathedral ruins before a massive luminous silver-violet full moon, glowing crimson and amethyst magic trails, drifting glowing embers and floating dark rose petals, intense moonlight rim-lighting against deep velvety obsidian shadows, sharp foreground stone depth and bokeh sparks',
+        bgColors: ['#1f0c18', '#110a16', '#07060b']
+      },
+      {
+        id: 'winter_nobility',
+        label: '❄️ 설원 귀족 · 서리 성채',
+        short: '서리 귀족',
+        desc: '눈꽃 보석 장식, 사파이어 블루 크리스탈, 백금·황금 왕실 아우라',
+        badgeCls: 'text-sky-300 border-sky-500/40 bg-sky-500/10',
+        promptEn: 'inside a deeply saturated midnight-sapphire Gothic winter palace (NOT bright white or pale grey), towering dark-blue glowing stained glass windows, blazing golden-and-crystal chandeliers producing rich warm circular bokeh against icy deep shadows, shimmering golden snowflakes and diamond frost sparkles floating across the foreground, ornate gilded frost-kissed velvet throne/balustrade edges and radiant warm-gold vs sapphire-blue chiaroscuro rim lighting',
+        bgColors: ['#0d1c33', '#0a1222', '#060912']
+      }
+    ];
+
+    const PROFILE_PLATE_STYLES = {
+      royal_gold: {
+        label: '왕실 골드 (기본)',
+        accent: '#f5c451',
+        accentLight: '#fff3c4',
+        accentDark: '#9e6b16',
+        glow: 'rgba(245, 196, 81, 0.55)',
+        gem: '#d92638',
+        plateTop: 'rgba(18, 14, 10, 0.92)',
+        plateBot: 'rgba(8, 7, 10, 0.96)'
+      },
+      arcane_purple: {
+        label: '퍼플 아케인',
+        accent: '#d8a6ff',
+        accentLight: '#fff0ff',
+        accentDark: '#7c3aed',
+        glow: 'rgba(168, 85, 247, 0.6)',
+        gem: '#a855f7',
+        plateTop: 'rgba(22, 11, 38, 0.92)',
+        plateBot: 'rgba(10, 6, 20, 0.96)'
+      },
+      crimson_dark: {
+        label: '크림슨 다크',
+        accent: '#e2e8f0',
+        accentLight: '#ffffff',
+        accentDark: '#7f1d1d',
+        glow: 'rgba(225, 29, 72, 0.58)',
+        gem: '#e11d48',
+        plateTop: 'rgba(24, 10, 14, 0.93)',
+        plateBot: 'rgba(9, 6, 8, 0.97)'
+      },
+      frost_sapphire: {
+        label: '프로스트 사파이어',
+        accent: '#7dd3fc',
+        accentLight: '#f0f9ff',
+        accentDark: '#1d4ed8',
+        glow: 'rgba(56, 189, 248, 0.55)',
+        gem: '#2563eb',
+        plateTop: 'rgba(10, 20, 38, 0.92)',
+        plateBot: 'rgba(6, 10, 22, 0.96)'
+      }
+    };
+
+    const PROFILE_IMAGE_MODELS = [
+      'gemini-2.5-flash-image',
+      'gemini-2.0-flash-exp-image-generation',
+      'gemini-3-pro-image-preview'
+    ];
+
+    function getDefaultProfileStudioState() {
+      const saved = (() => {
+        try { return JSON.parse(localStorage.getItem(PROFILE_STUDIO_STORAGE_KEY) || '{}') || {}; }
+        catch { return {}; }
+      })();
+      return {
+        mode: 'prompt', // 원샷 프롬프트 전용
+        guild: saved.guild || '테온',
+        nickname: saved.nickname || '',
+        jobClass: saved.jobClass || '레인저',
+        roleLabel: (saved.roleLabel ? String(saved.roleLabel).replace(/혈원/g, '길원') : '테온 길드 길원'),
+        themeId: saved.themeId || 'royal_throne',
+        moodId: saved.moodId || 'royal_dark',
+        aspect: saved.aspect || '1:1', // '1:1' | '3:4'
+        petMode: saved.petMode || 'beside', // 'beside' | 'mount' | 'none'
+        customDetail: saved.customDetail || '',
+        // Frame / Overlay options
+        showBanner: saved.showBanner !== false,
+        showNameplate: saved.showNameplate !== false,
+        showEnglishClass: saved.showEnglishClass !== false,
+        plateStyle: saved.plateStyle || 'royal_gold',
+        cropY: typeof saved.cropY === 'number' ? saved.cropY : 50,
+        vignette: typeof saved.vignette === 'number' ? saved.vignette : 45,
+        nameScale: typeof saved.nameScale === 'number' ? saved.nameScale : 100,
+        // Ephemeral media state (not persisted to localStorage)
+        charImgDataUrl: '',
+        charImgName: '',
+        petImgDataUrl: '',
+        petImgName: '',
+        baseArtDataUrl: '', // AI generated or user uploaded artwork for frame
+        baseArtSourceLabel: '',
+        isGenerating: false,
+        genStatus: '',
+        genError: '',
+        usedModel: '',
+        promptType: 'with_text', // 'with_text' | 'no_text'
+        // Sub-view & Album filter state
+        subView: 'auto', // 'auto' | 'album' | 'studio'
+        albumGuild: 'ALL', // 'ALL' | '테온' | '엘피스'
+        albumSort: 'recent', // 'recent' | 'likes' | 'power' | 'name'
+        albumSearch: ''
+      };
+    }
+
+    let profileStudioState = getDefaultProfileStudioState();
+    let profileBaseImageObj = null;
+    let profileLastBlob = null;
+
+    function saveProfileStudioPrefs() {
+      try {
+        const s = profileStudioState;
+        localStorage.setItem(PROFILE_STUDIO_STORAGE_KEY, JSON.stringify({
+          mode: s.mode,
+          guild: s.guild,
+          nickname: s.nickname,
+          jobClass: s.jobClass,
+          roleLabel: s.roleLabel,
+          themeId: s.themeId,
+          moodId: s.moodId,
+          aspect: s.aspect,
+          petMode: s.petMode,
+          customDetail: s.customDetail,
+          showBanner: s.showBanner,
+          showNameplate: s.showNameplate,
+          showEnglishClass: s.showEnglishClass,
+          plateStyle: s.plateStyle,
+          cropY: s.cropY,
+          vignette: s.vignette,
+          nameScale: s.nameScale
+        }));
+      } catch (e) {}
+    }
+
+    function setProfileField(key, val, rerender = true) {
+      profileStudioState[key] = val;
+      if (key === 'guild') {
+        if (val === '테온' && profileStudioState.roleLabel === '엘피스 길드 길원') {
+          profileStudioState.roleLabel = '테온 길드 길원';
+        } else if (val === '엘피스' && profileStudioState.roleLabel === '테온 길드 길원') {
+          profileStudioState.roleLabel = '엘피스 길드 길원';
+        }
+      }
+      saveProfileStudioPrefs();
+      if (rerender) {
+        renderProfileTab();
+      } else {
+        drawProfilePreviewCanvas();
+        updateProfilePromptPreviewDom();
+      }
+    }
+
+    function selectProfileMemberPreset(memberId) {
+      if (!memberId) return;
+      const m = (appState.members || []).find(x => x.id === memberId);
+      if (!m) return;
+      profileStudioState.guild = m.guild === '엘피스' ? '엘피스' : '테온';
+      profileStudioState.nickname = m.nickname || '';
+      profileStudioState.jobClass = m.jobClass && CLASSES.includes(m.jobClass) ? m.jobClass : '미지정';
+      if (m.role === '길드장') profileStudioState.roleLabel = '길드장';
+      else if (m.role === '부길드장') profileStudioState.roleLabel = '부길드장';
+      else profileStudioState.roleLabel = `${profileStudioState.guild} 길드 길원`;
+      saveProfileStudioPrefs();
+      showToast(`${m.nickname} (${profileStudioState.guild} · ${profileStudioState.jobClass}) 정보를 불러왔습니다.`, 'success');
+      renderProfileTab();
+    }
+
+    function compressImageFileToDataUrl(file, maxEdge = 1280, quality = 0.88) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('이미지 디코딩에 실패했습니다.'));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (Math.max(w, h) > maxEdge) {
+              const scale = maxEdge / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProfileImageUpload(slot, fileList) {
+      const file = fileList && fileList[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('이미지 파일(PNG, JPG, WEBP)만 업로드할 수 있습니다.', 'warning');
+        return;
+      }
+      try {
+        const maxEdge = slot === 'frame' ? 1600 : 1024;
+        const dataUrl = await compressImageFileToDataUrl(file, maxEdge, 0.9);
+        if (slot === 'char') {
+          profileStudioState.charImgDataUrl = dataUrl;
+          profileStudioState.charImgName = file.name || 'character.png';
+          showToast('캐릭터 스크린샷을 등록했습니다.', 'success');
+        } else if (slot === 'pet') {
+          profileStudioState.petImgDataUrl = dataUrl;
+          profileStudioState.petImgName = file.name || 'pet.png';
+          if (profileStudioState.petMode === 'none') profileStudioState.petMode = 'beside';
+          showToast('펫·탈것 스크린샷을 등록했습니다.', 'success');
+        } else if (slot === 'frame') {
+          setProfileBaseArt(dataUrl, `업로드: ${file.name || 'image.png'}`);
+          showToast('배경 일러스트를 불러와 황금 명판을 합성했습니다!', 'success');
+        }
+        renderProfileTab();
+      } catch (e) {
+        showToast(`이미지 처리 실패: ${e.message || e}`, 'error');
+      }
+    }
+
+    function setProfileBaseArt(dataUrl, sourceLabel) {
+      profileStudioState.baseArtDataUrl = dataUrl;
+      profileStudioState.baseArtSourceLabel = sourceLabel || '';
+      if (!dataUrl) {
+        profileBaseImageObj = null;
+        drawProfilePreviewCanvas();
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        profileBaseImageObj = img;
+        drawProfilePreviewCanvas();
+      };
+      img.src = dataUrl;
+    }
+
+    function clearProfileUpload(slot) {
+      if (slot === 'char') {
+        profileStudioState.charImgDataUrl = '';
+        profileStudioState.charImgName = '';
+      } else if (slot === 'pet') {
+        profileStudioState.petImgDataUrl = '';
+        profileStudioState.petImgName = '';
+      } else if (slot === 'frame') {
+        setProfileBaseArt('', '');
+      }
+      renderProfileTab();
+    }
+
+    function buildProfileStudioPrompt(includeText = false) {
+      const s = profileStudioState;
+      const theme = PROFILE_THEMES.find(t => t.id === s.themeId) || PROFILE_THEMES[0];
+      const mood = PROFILE_MOODS.find(m => m.id === s.moodId) || PROFILE_MOODS[0];
+      const guildEn = s.guild === '엘피스' ? 'Elpis' : 'Theon';
+      const guildUpper = guildEn.toUpperCase();
+      const clsKo = s.jobClass && s.jobClass !== '미지정' ? s.jobClass : '';
+      const clsEn = PROFILE_CLASS_ENGLISH[s.jobClass] || 'ADVENTURER';
+      const weaponEn = PROFILE_CLASS_WEAPON_EN[s.jobClass] || 'ornate dark fantasy weapon';
+      const nick = (s.nickname || '닉네임').trim();
+      const role = (s.roleLabel || `${s.guild} 길드 길원`).trim();
+      const aspectText = s.aspect === '3:4' ? 'vertical 3:4 portrait aspect ratio' : 'square 1:1 profile portrait aspect ratio';
+
+      let petInstruction = '';
+      if (s.petMode === 'mount') {
+        petInstruction = 'The character is riding atop or heroically perched with the companion beast/mount from the second reference image, adorned with matching dark-gold royal barding and glowing accents.';
+      } else if (s.petMode === 'beside') {
+        petInstruction = 'Place the companion pet/creature from the second reference image naturally beside the character (resting gracefully on the throne armrest, shoulder, or standing proudly at their side) with rich realistic fur/scales, matching royal gold accessories, and a relaxed natural mood-appropriate pose/expression (dignified, softly curious, or gently alert — NOT a stiff open-mouthed copy).';
+      } else {
+        petInstruction = 'Solo character portrait focusing fully on the character, costume craftsmanship, and weapon aura.';
+      }
+
+      const extra = s.customDetail && s.customDetail.trim()
+        ? `\nAdditional custom details: ${s.customDetail.trim()}.`
+        : '';
+
+      if (!includeText) {
+        return `[Korean High-End Dark Fantasy MMORPG Guild Portrait — Clean Artwork Only]
+Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'none' ? ' and companion pet/mount screenshot (Image 2)' : ''} into an ultra-detailed, semi-realistic Korean MMORPG masterwork illustration (style of Lineage/Odin/Zeus dark royal fantasy).
+
+- Character Fidelity: Faithfully preserve the character's exact hairstyle, hair color, face vibe, armor/costume silhouette, color palette, and class weapon (${clsKo ? `${clsKo} / ${clsEn} — ` : ''}${weaponEn}), elevating all textures into intricate gold filigree embroidery, velvet, polished metal, jewels, and luminous magic effects.
+- Companion: ${petInstruction}
+- Scene & Lighting: ${theme.promptEn}. ${mood.promptEn}.
+- Hands & Gloves Consistency: Ensure both hands match consistently (either both wearing matching ornate gloves or both bare hands) with natural 5-finger anatomy and realistic weapon grip.
+- Framing & Composition: ${aspectText}. Center the character's upper body/face clearly in the upper-middle area. Keep the top-left corner and bottom-center edge slightly darker and uncluttered so a guild banner and ornate nameplate can be cleanly overlaid later.${extra}
+- STRICT RULE: Do NOT render any text, letters, logos, Korean characters, banners, or watermarks anywhere in the image. Pure clean illustration only.`;
+      }
+
+      return `[${guildEn} Guild Official Luxury Dark-Fantasy MMORPG Portrait — All-in-One]
+Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'none' ? ' and companion pet/mount screenshot (Image 2)' : ''} into an ultra-glamorous, dazzlingly ornate, high-contrast Korean dark-fantasy MMORPG masterwork splash portrait matching our unified ${guildEn} Guild royal luxury aesthetic.
+
+- CRITICAL ART DIRECTION (NO 2D COMIC OUTLINES & NO STIFF 3D SCREENSHOT COPY): Do NOT draw dark ink/comic line-art outlines, flat cel/matte anime shading, or copy-paste the stiff 3D model pose from Image 1. Completely RE-RENDER as an ultra-luxury, LINELESS semi-realistic 2.5D/3D cinematic Korean dark-fantasy CG masterwork portrait (photorealistic lighting meets idealized Korean RPG beauty — luminous porcelain skin with soft subsurface scattering, glassy detailed eyes with glowing catchlights, dewy glossy lips, ultra-fine individual silky hair strands catching warm golden rim light, and dynamic charismatic posture leaning gracefully with tilted head and poised hands).
+- Dramatic Low-Angle Diagonal Power Shot & Creamy Bokeh: Shoot from a charismatic slight LOW-ANGLE 3/4 diagonal perspective (NOT a flat straight-on symmetrical centered pose). Fill 100% of the frame edge-to-edge with tight dramatic framing, and melt the background completely into rich dreamy f/1.2 circular golden chandelier & jewel-blue stained-glass bokeh lights.
+- Extreme HDR Chiaroscuro & Blazing Golden Backlight: NO even flat studio fill light. Use explosive blazing warm amber-gold backlight/rim light glowing right behind the character's hair and shoulders, creating radiant golden bloom, deep velvety pitch-black shadows, saturated electric sapphire-blue/gold color contrast, sparkling lens flares, and glowing bokeh embers drifting across foreground props.
+- Couture Full-Gold Embroidery Upgrade: Use Image 1 as design inspiration for hairstyle, hair color, outfit colors, signature ornaments, and class weapon (${clsKo ? `${clsKo} / ${clsEn} — ` : ''}${weaponEn}). Do NOT leave any plain smooth white/solid cloth areas — lavishly cover fabrics with dense intricate baroque gold filigree embroidery, delicate hanging gold chains, jeweled clasps, plush fur/velvet/lace trims, and brilliant metallic specular reflections.
+- Companion: ${petInstruction}
+- Scene & Foreground Depth: ${theme.promptEn}. ${mood.promptEn}.
+- Hands & Gloves Consistency: Ensure both hands match consistently (either both wearing matching ornate royal gloves or both bare hands — never mix one gloved hand and one bare hand) with natural 5-finger anatomy and realistic weapon grip.
+- Framing: ${aspectText}, extreme cinematic HDR f/1.2 depth of field.${extra}
+- Top-Left Guild Banner (Compact & Sleek): Hang a SMALL, refined royal obsidian-black pennant banner tucked neatly into the top-left corner (about 16–18% width — NOT large or dominating) from a slim sculpted gleaming gold rod with fine hanging gold tassels. Render a glowing radiant golden 8-point compass star emblem with soft lens flare and crisp glowing gold serif text "${guildEn}" above "- GUILD -".
+- Bottom-Center Luminous Black-&-Gold Crest Nameplate: Place a BOLD, eye-catching pure-obsidian-black inner panel framed by blazing glowing molten-gold sculpted filigree vines, sharp luminous gold feathered wings, sparkling diamond flares, and a gleaming jeweled royal crown on top at the bottom center. Render large radiant 3D metallic-gold Korean text "${nick}" with crisp inner glow prominently in the center, a sleek glowing gold-trimmed ribbon reading ONLY "${clsEn}" (English uppercase letters only) right beneath it, and "${role} · ${guildUpper} GUILD" cleanly on the bottom ribbon. Zero spelling errors or garbled characters.`;
+    }
+
+    function updateProfilePromptPreviewDom() {
+      const box = document.getElementById('profile-prompt-textarea');
+      if (box) {
+        box.value = buildProfileStudioPrompt(profileStudioState.promptType === 'with_text');
+      }
+    }
+
+    async function copyProfilePrompt(includeText) {
+      const txt = buildProfileStudioPrompt(includeText);
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast(includeText ? '완제품 프롬프트를 복사했습니다! Gemini/ChatGPT에 스샷과 함께 붙여넣으세요.' : '노텍스트 일러스트 프롬프트를 복사했습니다! 생성 후 [명판 합성기]에 올리면 한글이 완벽합니다.', 'success');
+      } catch (e) {
+        const ta = document.getElementById('profile-prompt-textarea');
+        if (ta) { ta.select(); document.execCommand('copy'); }
+        showToast('프롬프트를 복사했습니다!', 'success');
+      }
+    }
+
+    function saveInlineProfileGeminiKey() {
+      const inp = document.getElementById('profile-inline-api-key');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) {
+        showToast('Gemini API 키를 입력해 주세요.', 'warning');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, val);
+      showToast('Gemini API 키를 내 브라우저에 저장했습니다!', 'success');
+      renderProfileTab();
+    }
+
+    async function generateProfileImageWithGemini() {
+      const s = profileStudioState;
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) {
+        showToast('먼저 Gemini API 키를 입력하거나, 키 없이 무료로 쓸 수 있는 [무료 프롬프트] 모드를 이용해 주세요.', 'warning');
+        return;
+      }
+      if (!s.charImgDataUrl) {
+        showToast('먼저 인게임 캐릭터 스크린샷을 1장 이상 올려주세요.', 'warning');
+        return;
+      }
+
+      s.isGenerating = true;
+      s.genError = '';
+      s.genStatus = '이미지 생성 모델 연결 중...';
+      renderProfileTab();
+
+      const promptText = buildProfileStudioPrompt(false);
+      const parts = [{ text: promptText }];
+
+      const pushImgPart = (dataUrl) => {
+        const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl || '');
+        if (m) {
+          parts.push({ inlineData: { mimeType: m[1], data: m[2] } });
+        }
+      };
+      pushImgPart(s.charImgDataUrl);
+      if (s.petImgDataUrl && s.petMode !== 'none') pushImgPart(s.petImgDataUrl);
+
+      let lastErr = '';
+      let generatedDataUrl = '';
+      let succeededModel = '';
+
+      for (let i = 0; i < PROFILE_IMAGE_MODELS.length; i++) {
+        const model = PROFILE_IMAGE_MODELS[i];
+        s.genStatus = `AI 일러스트 생성 중... (${model}, 15~35초 소요)`;
+        const statusEl = document.getElementById('profile-gen-status-text');
+        if (statusEl) statusEl.textContent = s.genStatus;
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const body = {
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              responseModalities: ['TEXT', 'IMAGE']
+            }
+          };
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const msg = data?.error?.message || `HTTP ${res.status}`;
+            lastErr = `${model}: ${msg}`;
+            continue;
+          }
+          const candParts = data?.candidates?.[0]?.content?.parts || [];
+          const imgPart = candParts.find(p => p.inlineData && p.inlineData.data);
+          if (imgPart) {
+            const mime = imgPart.inlineData.mimeType || 'image/png';
+            generatedDataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
+            succeededModel = model;
+            break;
+          } else {
+            lastErr = `${model}: 응답에 이미지가 포함되지 않았습니다.`;
+          }
+        } catch (err) {
+          lastErr = `${model}: ${err.message || err}`;
+        }
+      }
+
+      s.isGenerating = false;
+      if (generatedDataUrl) {
+        s.usedModel = succeededModel;
+        s.genStatus = `생성 완료 (${succeededModel})`;
+        s.genError = '';
+        setProfileBaseArt(generatedDataUrl, `AI 생성 (${succeededModel})`);
+        showToast('AI 프로필 일러스트 생성 및 황금 명판 합성이 완료되었습니다!', 'success');
+      } else {
+        s.genError = `이미지 생성 API 호출에 실패했습니다. (원인: ${lastErr || '알 수 없는 오류'})\n※ 무료 Gemini API 키는 이미지 생성 한도가 제한될 수 있습니다. 이 경우 [📋 무료 프롬프트] 탭에서 복사해 Gemini 앱에서 생성한 뒤 [🖼️ 명판 합성기]에 올리면 무료로 똑같이 완성할 수 있습니다.`;
+        showToast('AI 이미지 생성 실패 — 무료 프롬프트 + 명판 합성기 모드를 활용해 보세요.', 'warning');
+      }
+      renderProfileTab();
+    }
+
+    // -------------------------------------------------------------------------
+    // HTML5 CANVAS: THEON / ELPIS ROYAL BANNER & GOLDEN NAMEPLATE COMPOSER
+    // -------------------------------------------------------------------------
+    function drawCompassStar(ctx, cx, cy, outerR, innerR, color1, color2) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      // 4 diagonal small rays
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI / 4) * i + Math.PI / 4;
+        const r = i % 2 === 0 ? outerR * 0.62 : innerR * 0.6;
+        const x = Math.cos(ang) * r;
+        const y = Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color2;
+      ctx.fill();
+
+      // 4 cardinal long rays
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI / 4) * i;
+        const r = i % 2 === 0 ? outerR : innerR;
+        const x = Math.cos(ang) * r;
+        const y = Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(-outerR, -outerR, outerR, outerR);
+      grad.addColorStop(0, color1);
+      grad.addColorStop(0.5, '#fff6d6');
+      grad.addColorStop(1, color2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Center ring
+      ctx.beginPath();
+      ctx.arc(0, 0, innerR * 0.72, 0, Math.PI * 2);
+      ctx.strokeStyle = color1;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawRoyalCrown(ctx, cx, cy, scale, pal) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+
+      const grad = ctx.createLinearGradient(-44, -36, 44, 14);
+      grad.addColorStop(0, pal.accentDark);
+      grad.addColorStop(0.35, pal.accent);
+      grad.addColorStop(0.5, pal.accentLight);
+      grad.addColorStop(0.7, pal.accent);
+      grad.addColorStop(1, pal.accentDark);
+
+      ctx.shadowColor = pal.glow;
+      ctx.shadowBlur = 14;
+
+      ctx.beginPath();
+      ctx.moveTo(-36, 10);
+      ctx.lineTo(-42, -16);
+      ctx.lineTo(-20, -4);
+      ctx.lineTo(0, -30);
+      ctx.lineTo(20, -4);
+      ctx.lineTo(42, -16);
+      ctx.lineTo(36, 10);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = pal.accentLight;
+      ctx.stroke();
+
+      // Crown pearls at tips
+      [[-42, -18], [0, -33], [42, -18]].forEach(([px, py]) => {
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = pal.accentLight;
+        ctx.fill();
+      });
+
+      // Crown base band
+      ctx.beginPath();
+      ctx.roundRect(-36, 8, 72, 8, 4);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Center ruby/sapphire gem
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(6, -2);
+      ctx.lineTo(0, 6);
+      ctx.lineTo(-6, -2);
+      ctx.closePath();
+      ctx.fillStyle = pal.gem;
+      ctx.fill();
+      ctx.strokeStyle = pal.accentLight;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawGoldenWing(ctx, cx, cy, dir, scale, pal) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(dir * scale, scale);
+
+      const grad = ctx.createLinearGradient(0, -40, 120, 40);
+      grad.addColorStop(0, pal.accentDark);
+      grad.addColorStop(0.4, pal.accent);
+      grad.addColorStop(0.65, pal.accentLight);
+      grad.addColorStop(1, pal.accentDark);
+
+      ctx.shadowColor = pal.glow;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = pal.accentLight;
+      ctx.lineWidth = 1.1;
+
+      // 5 layered feathers sweeping upward & outward
+      const feathers = [
+        { len: 108, y0: -6, yTip: -54, w: 12 },
+        { len: 96,  y0: 4,  yTip: -30, w: 11 },
+        { len: 82,  y0: 14, yTip: -8,  w: 10 },
+        { len: 66,  y0: 22, yTip: 12,  w: 9 },
+        { len: 48,  y0: 28, yTip: 28,  w: 8 }
+      ];
+      feathers.forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(0, f.y0);
+        ctx.quadraticCurveTo(f.len * 0.55, f.y0 - 6, f.len, f.yTip);
+        ctx.quadraticCurveTo(f.len * 0.55, f.y0 + f.w, 0, f.y0 + f.w * 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    function drawGuildTopLeftBanner(ctx, W, H, guildName, pal) {
+      const s = W / 1024;
+      const bx = 42 * s;
+      const by = 28 * s;
+      const bw = 188 * s;
+      const bh = 236 * s;
+      const tipY = by + bh;
+      const midX = bx + bw / 2;
+
+      ctx.save();
+
+      // Top hanging crossbar (gold rod)
+      const rodGrad = ctx.createLinearGradient(bx - 16 * s, by, bx + bw + 16 * s, by);
+      rodGrad.addColorStop(0, '#7c5310');
+      rodGrad.addColorStop(0.5, '#ffe79c');
+      rodGrad.addColorStop(1, '#7c5310');
+      ctx.fillStyle = rodGrad;
+      ctx.beginPath();
+      ctx.roundRect(bx - 18 * s, by - 6 * s, bw + 36 * s, 10 * s, 5 * s);
+      ctx.fill();
+
+      // Rod finials & tassels
+      [bx - 18 * s, bx + bw + 18 * s].forEach(tx => {
+        ctx.beginPath();
+        ctx.arc(tx, by - 1 * s, 7 * s, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffe79c';
+        ctx.fill();
+        // Tassel cord
+        ctx.strokeStyle = '#d4a33b';
+        ctx.lineWidth = 2.5 * s;
+        ctx.beginPath();
+        ctx.moveTo(tx, by + 6 * s);
+        ctx.lineTo(tx, by + 46 * s);
+        ctx.stroke();
+        // Tassel bulb
+        ctx.fillStyle = '#f5c451';
+        ctx.beginPath();
+        ctx.ellipse(tx, by + 56 * s, 6 * s, 12 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Pennant dark velvet body
+      ctx.shadowColor = 'rgba(0,0,0,0.75)';
+      ctx.shadowBlur = 22 * s;
+      ctx.shadowOffsetY = 8 * s;
+
+      const bodyGrad = ctx.createLinearGradient(bx, by, bx + bw, tipY);
+      bodyGrad.addColorStop(0, '#131629');
+      bodyGrad.addColorStop(0.5, '#0b0d18');
+      bodyGrad.addColorStop(1, '#191426');
+
+      ctx.beginPath();
+      ctx.moveTo(bx, by + 4 * s);
+      ctx.lineTo(bx + bw, by + 4 * s);
+      ctx.lineTo(bx + bw, tipY - 46 * s);
+      ctx.lineTo(midX, tipY);
+      ctx.lineTo(bx, tipY - 46 * s);
+      ctx.closePath();
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+
+      // Outer gold border
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      const borderGrad = ctx.createLinearGradient(bx, by, bx + bw, tipY);
+      borderGrad.addColorStop(0, '#f8d677');
+      borderGrad.addColorStop(0.5, '#a8741a');
+      borderGrad.addColorStop(1, '#fff0b3');
+      ctx.lineWidth = 4 * s;
+      ctx.strokeStyle = borderGrad;
+      ctx.stroke();
+
+      // Inner hairline gold frame
+      ctx.beginPath();
+      ctx.moveTo(bx + 10 * s, by + 13 * s);
+      ctx.lineTo(bx + bw - 10 * s, by + 13 * s);
+      ctx.lineTo(bx + bw - 10 * s, tipY - 51 * s);
+      ctx.lineTo(midX, tipY - 12 * s);
+      ctx.lineTo(bx + 10 * s, tipY - 51 * s);
+      ctx.closePath();
+      ctx.lineWidth = 1.4 * s;
+      ctx.strokeStyle = 'rgba(248, 214, 119, 0.55)';
+      ctx.stroke();
+
+      // Compass star emblem
+      drawCompassStar(ctx, midX, by + 62 * s, 32 * s, 9 * s, '#ffeaa0', '#b8821e');
+
+      // Guild Name ("Theon" or "Elpis")
+      const mainText = guildName === '엘피스' ? 'Elpis' : 'Theon';
+      const txtGrad = ctx.createLinearGradient(midX, by + 102 * s, midX, by + 148 * s);
+      txtGrad.addColorStop(0, '#fff7d6');
+      txtGrad.addColorStop(0.55, '#f2c14e');
+      txtGrad.addColorStop(1, '#9f6d18');
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 ${Math.round(42 * s)}px Georgia, "Times New Roman", serif`;
+      ctx.fillStyle = txtGrad;
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 6 * s;
+      ctx.fillText(mainText, midX, by + 125 * s);
+
+      // "— GUILD —"
+      ctx.font = `700 ${Math.round(16 * s)}px "Inter", Georgia, serif`;
+      ctx.fillStyle = '#e7c46b';
+      ctx.fillText('— GUILD —', midX, by + 157 * s);
+
+      // Bottom diamond ornament
+      ctx.shadowBlur = 8 * s;
+      ctx.shadowColor = pal.glow;
+      ctx.beginPath();
+      ctx.moveTo(midX, by + 178 * s);
+      ctx.lineTo(midX + 9 * s, by + 190 * s);
+      ctx.lineTo(midX, by + 202 * s);
+      ctx.lineTo(midX - 9 * s, by + 190 * s);
+      ctx.closePath();
+      ctx.fillStyle = pal.accent;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawBottomNameplate(ctx, W, H, sState, pal) {
+      const s = W / 1024;
+      const cx = W / 2;
+      const plateW = 470 * s;
+      const plateH = 126 * s;
+      const plateY = H - 226 * s;
+      const plateCenterY = plateY + plateH / 2;
+      const nick = (sState.nickname || '길드원').trim();
+      const clsKo = sState.jobClass && sState.jobClass !== '미지정' ? sState.jobClass : '';
+      const clsEn = PROFILE_CLASS_ENGLISH[sState.jobClass] || '';
+      const role = (sState.roleLabel || `${sState.guild} 길드 길원`).trim();
+      const guildUpper = sState.guild === '엘피스' ? 'ELPIS GUILD' : 'THEON GUILD';
+
+      ctx.save();
+
+      // Ambient glow behind nameplate
+      const backGlow = ctx.createRadialGradient(cx, plateCenterY + 20 * s, 20 * s, cx, plateCenterY + 20 * s, 320 * s);
+      backGlow.addColorStop(0, pal.glow);
+      backGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = backGlow;
+      ctx.fillRect(cx - 340 * s, plateY - 80 * s, 680 * s, 310 * s);
+
+      // Left & Right Golden Wings
+      drawGoldenWing(ctx, cx - plateW * 0.44, plateCenterY + 18 * s, -1, 1.05 * s, pal);
+      drawGoldenWing(ctx, cx + plateW * 0.44, plateCenterY + 18 * s, 1, 1.05 * s, pal);
+
+      // Main Shield / Oval Plate
+      const px = cx - plateW / 2;
+      const plateGrad = ctx.createLinearGradient(cx, plateY, cx, plateY + plateH);
+      plateGrad.addColorStop(0, pal.plateTop);
+      plateGrad.addColorStop(1, pal.plateBot);
+
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 24 * s;
+      ctx.beginPath();
+      ctx.roundRect(px, plateY, plateW, plateH, 58 * s);
+      ctx.fillStyle = plateGrad;
+      ctx.fill();
+
+      // Double gold rim
+      ctx.shadowBlur = 10 * s;
+      ctx.shadowColor = pal.glow;
+      const rimGrad = ctx.createLinearGradient(px, plateY, px + plateW, plateY + plateH);
+      rimGrad.addColorStop(0, pal.accentDark);
+      rimGrad.addColorStop(0.25, pal.accentLight);
+      rimGrad.addColorStop(0.5, pal.accent);
+      rimGrad.addColorStop(0.75, pal.accentLight);
+      rimGrad.addColorStop(1, pal.accentDark);
+      ctx.lineWidth = 4.5 * s;
+      ctx.strokeStyle = rimGrad;
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.roundRect(px + 9 * s, plateY + 9 * s, plateW - 18 * s, plateH - 18 * s, 49 * s);
+      ctx.lineWidth = 1.4 * s;
+      ctx.strokeStyle = 'rgba(255, 240, 196, 0.45)';
+      ctx.stroke();
+
+      // Royal Crown on top center of plate
+      drawRoyalCrown(ctx, cx, plateY - 6 * s, 1.12 * s, pal);
+
+      // Metallic Gold Nickname Text
+      const scaleFactor = (Number(sState.nameScale) || 100) / 100;
+      let baseFontSize = nick.length <= 3 ? 76 : nick.length <= 5 ? 64 : nick.length <= 7 ? 54 : 44;
+      baseFontSize = Math.round(baseFontSize * scaleFactor * s);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `900 ${baseFontSize}px "Noto Sans KR", "Malgun Gothic", sans-serif`;
+
+      // Auto-shrink if still wider than plate
+      while (ctx.measureText(nick).width > plateW - 64 * s && baseFontSize > 24 * s) {
+        baseFontSize -= 2;
+        ctx.font = `900 ${baseFontSize}px "Noto Sans KR", "Malgun Gothic", sans-serif`;
+      }
+
+      // Drop shadow & bevel stroke
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = 12 * s;
+      ctx.shadowOffsetY = 5 * s;
+      ctx.lineWidth = 5 * s;
+      ctx.strokeStyle = '#1b1206';
+      ctx.strokeText(nick, cx, plateCenterY + 3 * s);
+      ctx.restore();
+
+      const nickGrad = ctx.createLinearGradient(cx, plateCenterY - baseFontSize * 0.5, cx, plateCenterY + baseFontSize * 0.5);
+      nickGrad.addColorStop(0, '#ffffff');
+      nickGrad.addColorStop(0.28, pal.accentLight);
+      nickGrad.addColorStop(0.62, pal.accent);
+      nickGrad.addColorStop(1, pal.accentDark);
+      ctx.fillStyle = nickGrad;
+      ctx.fillText(nick, cx, plateCenterY + 3 * s);
+
+      // Sub-ribbon 1: Class badge
+      const subY1 = plateY + plateH + 22 * s;
+      const classLine = clsKo
+        ? (sState.showEnglishClass && clsEn ? `✦ 직업 ${clsKo} · ${clsEn} ✦` : `✦ 직업 ${clsKo} ✦`)
+        : `✦ ${guildUpper} ✦`;
+
+      const subW = Math.min(W - 120 * s, Math.max(300 * s, ctx.measureText(classLine).width * 0.58 + 110 * s));
+      ctx.beginPath();
+      ctx.roundRect(cx - subW / 2, subY1 - 19 * s, subW, 38 * s, 19 * s);
+      ctx.fillStyle = 'rgba(10, 10, 16, 0.88)';
+      ctx.fill();
+      ctx.lineWidth = 2 * s;
+      ctx.strokeStyle = pal.accent;
+      ctx.stroke();
+
+      ctx.font = `800 ${Math.round(21 * s)}px "Noto Sans KR", sans-serif`;
+      ctx.fillStyle = pal.accentLight;
+      ctx.fillText(classLine, cx, subY1 + 1 * s);
+
+      // Sub-ribbon 2: Role & Guild title
+      const subY2 = subY1 + 42 * s;
+      const footerLine = role ? `${role}  ·  ${guildUpper}` : guildUpper;
+      ctx.font = `700 ${Math.round(18 * s)}px "Noto Sans KR", "Inter", serif`;
+      ctx.shadowColor = 'rgba(0,0,0,0.95)';
+      ctx.shadowBlur = 8 * s;
+      ctx.fillStyle = pal.accent;
+      ctx.fillText(`❖  ${footerLine}  ❖`, cx, subY2);
+
+      // Bottom center jewel accent
+      ctx.beginPath();
+      ctx.moveTo(cx, subY2 + 18 * s);
+      ctx.lineTo(cx + 8 * s, subY2 + 27 * s);
+      ctx.lineTo(cx, subY2 + 36 * s);
+      ctx.lineTo(cx - 8 * s, subY2 + 27 * s);
+      ctx.closePath();
+      ctx.fillStyle = pal.gem;
+      ctx.fill();
+      ctx.lineWidth = 1.5 * s;
+      ctx.strokeStyle = pal.accentLight;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function buildProfileStudioCanvas() {
+      const s = profileStudioState;
+      const W = s.aspect === '3:4' ? 960 : 1024;
+      const H = s.aspect === '3:4' ? 1280 : 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const theme = PROFILE_THEMES.find(t => t.id === s.themeId) || PROFILE_THEMES[0];
+      const pal = PROFILE_PLATE_STYLES[s.plateStyle] || PROFILE_PLATE_STYLES.royal_gold;
+
+      // 1. Background / Artwork
+      if (profileBaseImageObj && profileBaseImageObj.complete && profileBaseImageObj.naturalWidth > 0) {
+        const iw = profileBaseImageObj.naturalWidth;
+        const ih = profileBaseImageObj.naturalHeight;
+        const scale = Math.max(W / iw, H / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (W - dw) / 2;
+        const maxOffsetY = H - dh; // negative or 0
+        const dy = maxOffsetY * ((Number(s.cropY) || 50) / 100);
+        ctx.drawImage(profileBaseImageObj, dx, dy, dw, dh);
+      } else {
+        // Stylized placeholder preview backdrop when no artwork is loaded yet
+        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.35, W * 0.05, W * 0.5, H * 0.5, W * 0.85);
+        bgGrad.addColorStop(0, theme.bgColors[0]);
+        bgGrad.addColorStop(0.55, theme.bgColors[1]);
+        bgGrad.addColorStop(1, theme.bgColors[2]);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle Gothic arch lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 196, 81, 0.14)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(W / 2, H * 0.45, W * 0.34, Math.PI, 0);
+        ctx.lineTo(W * 0.84, H);
+        ctx.moveTo(W * 0.16, H * 0.45);
+        ctx.lineTo(W * 0.16, H);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255, 240, 196, 0.65)';
+        ctx.font = '700 28px "Noto Sans KR", sans-serif';
+        ctx.fillText('배경 일러스트 미리보기 영역', W / 2, H * 0.44);
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+        ctx.font = '500 20px "Noto Sans KR", sans-serif';
+        ctx.fillText('AI 생성 또는 외부에서 만든 이미지를 올리면 여기에 합성됩니다', W / 2, H * 0.49);
+        ctx.restore();
+      }
+
+      // 2. Cinematic Vignette & Bottom Readability Gradient
+      const vigStrength = Math.max(0, Math.min(100, Number(s.vignette) || 0)) / 100;
+      if (vigStrength > 0) {
+        const vig = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.25, W / 2, H / 2, W * 0.78);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, `rgba(4,4,10,${(0.65 * vigStrength).toFixed(2)})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      if (s.showNameplate) {
+        const botFade = ctx.createLinearGradient(0, H * 0.64, 0, H);
+        botFade.addColorStop(0, 'rgba(5,5,12,0)');
+        botFade.addColorStop(0.55, 'rgba(5,5,12,0.52)');
+        botFade.addColorStop(1, 'rgba(5,5,12,0.88)');
+        ctx.fillStyle = botFade;
+        ctx.fillRect(0, H * 0.64, W, H * 0.36);
+      }
+
+      // 3. Outer thin gold frame
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 196, 81, 0.32)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(10, 10, W - 20, H - 20);
+      ctx.restore();
+
+      // 4. Top-left Guild Banner
+      if (s.showBanner) {
+        drawGuildTopLeftBanner(ctx, W, H, s.guild, pal);
+      }
+
+      // 5. Bottom Royal Nameplate
+      if (s.showNameplate) {
+        drawBottomNameplate(ctx, W, H, s, pal);
+      }
+
+      return canvas;
+    }
+
+    function drawProfilePreviewCanvas() {
+      const target = document.getElementById('profile-studio-canvas');
+      if (!target) return;
+      const rendered = buildProfileStudioCanvas();
+      target.width = rendered.width;
+      target.height = rendered.height;
+      const ctx = target.getContext('2d');
+      ctx.clearRect(0, 0, target.width, target.height);
+      ctx.drawImage(rendered, 0, 0);
+      if (rendered.toBlob) {
+        rendered.toBlob(b => { profileLastBlob = b; }, 'image/png');
+      }
+    }
+
+    function downloadProfileStudioPng() {
+      const canvas = buildProfileStudioCanvas();
+      const nick = (profileStudioState.nickname || 'guild_profile').replace(/[\\/:*?"<>|\s]+/g, '_');
+      const guildTag = profileStudioState.guild === '엘피스' ? 'Elpis' : 'Theon';
+      const filename = `${guildTag}_${nick}_profile.png`;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`${filename} 파일로 고화질 PNG를 저장했습니다!`, 'success');
+    }
+
+    async function copyProfileStudioImage() {
+      try {
+        const canvas = buildProfileStudioCanvas();
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (blob && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('프로필 이미지를 클립보드에 복사했습니다! 카톡방에 Ctrl+V로 바로 붙여넣으세요.', 'success');
+          return;
+        }
+        showToast('브라우저에서 이미지 복사가 제한되어 있습니다. [PNG 다운로드]를 이용해 주세요.', 'info');
+      } catch (e) {
+        showToast('클립보드 복사 실패 — [PNG 다운로드] 버튼을 이용해 주세요.', 'warning');
+      }
+    }
+
+
+    const PROFILE_ACTIVE_TIME_PRESETS = [
+      '평일 저녁 20~24시',
+      '출퇴근 · 모바일 상시',
+      '주말 집중 접속',
+      '새벽반 (00~04시)',
+      '길드 콘텐츠 시간 필참'
+    ];
+
+    const PROFILE_TAG_PRESETS = [
+      '길드레이드', '보스사냥', '점령·공성전', '자사·성장', '소통환영', '신규합류', '아티산·제작'
+    ];
+
+    function getEffectiveProfileSubView() {
+      if (profileStudioState.subView === 'album' || profileStudioState.subView === 'studio') {
+        return profileStudioState.subView;
+      }
+      return (profileAlbumState.profiles || []).length > 0 ? 'album' : 'studio';
+    }
+
+    function setProfileSubView(view) {
+      profileStudioState.subView = view;
+      renderProfileTab();
+    }
+
+    function compressCanvasForAlbum(sourceCanvas, maxBytes = 24000) {
+      const targetW = sourceCanvas.width >= sourceCanvas.height ? 384 : 336;
+      const targetH = Math.round((sourceCanvas.height / sourceCanvas.width) * targetW);
+      const c = document.createElement('canvas');
+      c.width = targetW;
+      c.height = targetH;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(sourceCanvas, 0, 0, targetW, targetH);
+
+      const qualities = [0.80, 0.68, 0.56, 0.45, 0.36];
+      let best = '';
+      for (const q of qualities) {
+        const dataUrl = c.toDataURL('image/jpeg', q);
+        best = dataUrl;
+        if (dataUrl.length <= maxBytes * 1.35) break;
+      }
+      return best;
+    }
+
+    function compressRawDataUrlForAlbum(dataUrl, aspect = '1:1') {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('이미지 압축에 실패했습니다.'));
+        img.onload = () => {
+          const w = aspect === '3:4' ? 336 : 384;
+          const h = aspect === '3:4' ? 448 : 384;
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+          const dw = img.naturalWidth * scale;
+          const dh = img.naturalHeight * scale;
+          ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          resolve(compressCanvasForAlbum(c));
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    function findMemberByGuildAndNick(guild, nickname) {
+      const nKey = String(nickname || '').trim().toLowerCase();
+      if (!nKey) return null;
+      return (appState.members || []).find(m =>
+        m.guild === guild && String(m.nickname || '').trim().toLowerCase() === nKey
+      ) || (appState.members || []).find(m =>
+        String(m.nickname || '').trim().toLowerCase() === nKey
+      ) || null;
+    }
+
+    function computeHallOfFameHighlights() {
+      const members = appState.members || [];
+      const albums = profileAlbumState.profiles || [];
+      const findAlbum = (guild, nick) => albums.find(p => p.guild === guild && p.nickname.toLowerCase() === String(nick || '').toLowerCase()) || null;
+
+      // 1) 주간 성장 MVP (최근 전투력 증가량 최대)
+      let growthMvp = null;
+      let bestDelta = 0;
+      for (const m of members) {
+        const hist = Array.isArray(m.powerHistory) ? m.powerHistory : [];
+        if (hist.length >= 2) {
+          const delta = (Number(hist[hist.length - 1].power) || 0) - (Number(hist[0].power) || 0);
+          if (delta > bestDelta) {
+            bestDelta = delta;
+            growthMvp = { member: m, metric: `+${delta.toLocaleString('ko-KR')}`, album: findAlbum(m.guild, m.nickname) };
+          }
+        }
+      }
+
+      // 2) 출석 최우수 길원
+      let attendMvp = null;
+      let bestScore = -1;
+      for (const m of members) {
+        if (typeof calcMemberStats === 'function') {
+          const st = calcMemberStats(m);
+          if (st && st.total >= 2 && st.score > bestScore) {
+            bestScore = st.score;
+            attendMvp = { member: m, metric: `${st.score}점 (${st.rate}%)`, album: findAlbum(m.guild, m.nickname) };
+          }
+        }
+      }
+
+      // 3) 최근 합류 · 서버이전 환영 길원
+      let newcomerPick = null;
+      if (typeof getRecentNewcomers === 'function') {
+        const list = getRecentNewcomers('ALL') || [];
+        if (list.length > 0) {
+          const n = list[0];
+          const nick = String(n.member?.nickname || n.nickname || n.name || '').trim();
+          const guild = n.member?.guild || n.guild || '테온';
+          const jobClass = n.member?.jobClass || n.jobClass || '미지정';
+          if (nick) {
+            const m = { guild, nickname: nick, jobClass };
+            newcomerPick = { member: m, metric: `D+${Number(n.daysSince ?? n.days ?? 0)}일 합류`, album: findAlbum(guild, nick), count: list.length };
+          }
+        }
+      }
+
+      // 4) 앨범 인기 프로필 Top 1
+      let topLiked = null;
+      if (albums.length > 0) {
+        const sorted = [...albums].sort((a, b) => (b.likes || 0) - (a.likes || 0) || (b.updatedAt || 0) - (a.updatedAt || 0));
+        const top = sorted[0];
+        topLiked = { profile: top, metric: `❤️ ${top.likes || 0}명 응원` };
+      }
+
+      return { growthMvp, attendMvp, newcomerPick, topLiked };
+    }
+
+    let pendingAlbumModalImgDataUrl = '';
+
+    function openRegisterProfileAlbumModal(fromCanvas = true, existingProfileId = '') {
+      const s = profileStudioState;
+      const existing = existingProfileId
+        ? (profileAlbumState.profiles || []).find(p => p.id === existingProfileId)
+        : (profileAlbumState.profiles || []).find(p => p.guild === s.guild && p.nickname.toLowerCase() === String(s.nickname || '').trim().toLowerCase());
+
+      if (fromCanvas) {
+        const canvas = buildProfileStudioCanvas();
+        pendingAlbumModalImgDataUrl = compressCanvasForAlbum(canvas);
+      } else if (existing) {
+        pendingAlbumModalImgDataUrl = existing.imgDataUrl;
+      } else {
+        pendingAlbumModalImgDataUrl = '';
+      }
+
+      const guildVal = existing ? existing.guild : s.guild;
+      const nickVal = existing ? existing.nickname : s.nickname;
+      const classVal = existing ? existing.jobClass : s.jobClass;
+      const roleVal = existing ? existing.roleLabel : s.roleLabel;
+      const bioVal = existing ? existing.bio : '';
+      const activeTimeVal = existing ? existing.activeTime : PROFILE_ACTIVE_TIME_PRESETS[0];
+      const selectedTags = existing ? (existing.tags || []) : ['길드레이드', '소통환영'];
+
+      openModal(`
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">🏛️ 길드 프로필 앨범에 등록</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">테온·엘피스 길드원 모두가 볼 수 있는 명예의 전당 앨범에 게시됩니다.</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+            <div class="sm:col-span-5 space-y-2">
+              <div id="album-modal-img-wrap" class="rounded-xl overflow-hidden border border-zeus-gold/40 bg-black/60 aspect-square flex items-center justify-center">
+                ${pendingAlbumModalImgDataUrl
+                  ? `<img src="${pendingAlbumModalImgDataUrl}" alt="등록 미리보기" class="w-full h-full object-cover" />`
+                  : `<span class="text-xs text-slate-500 px-3 text-center">이미지를 선택해 주세요</span>`
+                }
+              </div>
+              <label class="block w-full py-2 px-3 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-center text-[11px] font-bold text-zeus-goldLight cursor-pointer transition">
+                📂 다른 완성 이미지 직접 올리기
+                <input type="file" accept="image/*" class="hidden" onchange="handleAlbumModalDirectUpload(this.files)" />
+              </label>
+            </div>
+
+            <div class="sm:col-span-7 space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">소속 길드</label>
+                  <select id="album-reg-guild" class="w-full px-2.5 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white font-bold">
+                    <option value="테온" ${guildVal === '테온' ? 'selected' : ''}>👑 테온</option>
+                    <option value="엘피스" ${guildVal === '엘피스' ? 'selected' : ''}>🛡️ 엘피스</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">닉네임 *</label>
+                  <input id="album-reg-nick" type="text" value="${escapeHtml(nickVal)}" maxlength="16" placeholder="인게임 닉네임" class="w-full px-2.5 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white font-bold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">직업</label>
+                  <select id="album-reg-class" class="w-full px-2.5 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white font-bold">
+                    ${CLASSES.map(c => `<option value="${escapeHtml(c)}" ${classVal === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">직책 / 호칭</label>
+                  <input id="album-reg-role" type="text" value="${escapeHtml(roleVal)}" maxlength="20" placeholder="예: 테온 길드 길원" class="w-full px-2.5 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white font-bold" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">길드원에게 한마디 (자기소개)</label>
+                <input id="album-reg-bio" type="text" value="${escapeHtml(bioVal)}" maxlength="80" placeholder="예: 평일 저녁 보스 같이 돌아요! 소통 환영합니다 :)" class="w-full px-2.5 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">주력 접속 시간대</label>
+                <input id="album-reg-time" type="text" value="${escapeHtml(activeTimeVal)}" maxlength="28" placeholder="예: 평일 저녁 20~24시" class="w-full px-2.5 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                  ${PROFILE_ACTIVE_TIME_PRESETS.map(p => `<button type="button" onclick="document.getElementById('album-reg-time').value='${p}'" class="px-2 py-0.5 rounded bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-[10px] text-slate-300">${p}</button>`).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">관심 태그 (최대 3개 클릭)</label>
+                <div id="album-reg-tags-wrap" class="flex flex-wrap gap-1.5">
+                  ${PROFILE_TAG_PRESETS.map(tag => {
+                    const active = selectedTags.includes(tag);
+                    return `<button type="button" data-album-tag="${tag}" onclick="toggleAlbumTagChip(this)" class="px-2.5 py-1 rounded-full border text-[11px] font-bold transition ${active ? 'bg-zeus-gold/20 border-zeus-gold text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-400'}">#${tag}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-zeus-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-300">취소</button>
+            <button type="button" onclick="submitRegisterProfileAlbum()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg text-xs font-extrabold shadow">
+              🏛️ 앨범에 등록하기
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleAlbumTagChip(btn) {
+      const wrap = document.getElementById('album-reg-tags-wrap');
+      if (!wrap) return;
+      const isSelected = btn.classList.contains('border-zeus-gold');
+      if (isSelected) {
+        btn.classList.remove('bg-zeus-gold/20', 'border-zeus-gold', 'text-zeus-goldLight');
+        btn.classList.add('bg-zeus-bg', 'border-zeus-border', 'text-slate-400');
+      } else {
+        const count = wrap.querySelectorAll('.border-zeus-gold').length;
+        if (count >= 3) {
+          showToast('관심 태그는 최대 3개까지 선택할 수 있습니다.', 'info');
+          return;
+        }
+        btn.classList.remove('bg-zeus-bg', 'border-zeus-border', 'text-slate-400');
+        btn.classList.add('bg-zeus-gold/20', 'border-zeus-gold', 'text-zeus-goldLight');
+      }
+    }
+
+    async function handleAlbumModalDirectUpload(fileList) {
+      const file = fileList && fileList[0];
+      if (!file) return;
+      try {
+        const raw = await compressImageFileToDataUrl(file, 768, 0.88);
+        pendingAlbumModalImgDataUrl = await compressRawDataUrlForAlbum(raw, profileStudioState.aspect);
+        const wrap = document.getElementById('album-modal-img-wrap');
+        if (wrap) {
+          wrap.innerHTML = `<img src="${pendingAlbumModalImgDataUrl}" alt="등록 미리보기" class="w-full h-full object-cover" />`;
+        }
+        showToast('이미지를 앨범용 초경량 화질로 최적화했습니다.', 'success');
+      } catch (e) {
+        showToast(`이미지 처리 실패: ${e.message || e}`, 'error');
+      }
+    }
+
+    async function submitRegisterProfileAlbum() {
+      const guild = document.getElementById('album-reg-guild')?.value === '엘피스' ? '엘피스' : '테온';
+      const nickname = String(document.getElementById('album-reg-nick')?.value || '').trim();
+      const jobClass = document.getElementById('album-reg-class')?.value || '미지정';
+      const roleLabel = String(document.getElementById('album-reg-role')?.value || `${guild} 길드 길원`).trim();
+      const bio = String(document.getElementById('album-reg-bio')?.value || '').trim();
+      const activeTime = String(document.getElementById('album-reg-time')?.value || '').trim();
+      const tagBtns = document.querySelectorAll('#album-reg-tags-wrap .border-zeus-gold');
+      const tags = [...tagBtns].map(b => b.dataset.albumTag).filter(Boolean).slice(0, 3);
+
+      if (!nickname) {
+        showToast('캐릭터 닉네임을 입력해 주세요.', 'warning');
+        return;
+      }
+      if (!pendingAlbumModalImgDataUrl) {
+        showToast('등록할 프로필 이미지를 먼저 선택하거나 생성해 주세요.', 'warning');
+        return;
+      }
+
+      const list = [...(profileAlbumState.profiles || [])];
+      const idx = list.findIndex(p => p.guild === guild && p.nickname.toLowerCase() === nickname.toLowerCase());
+      const prevLikes = idx >= 0 ? (Number(list[idx].likes) || 0) : 0;
+      const entry = {
+        id: idx >= 0 ? list[idx].id : `prof_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        guild,
+        nickname,
+        jobClass,
+        roleLabel,
+        bio,
+        activeTime,
+        tags,
+        aspect: profileStudioState.aspect === '3:4' ? '3:4' : '1:1',
+        imgDataUrl: pendingAlbumModalImgDataUrl,
+        likes: prevLikes,
+        updatedAt: Date.now()
+      };
+
+      if (idx >= 0) list[idx] = entry;
+      else list.unshift(entry);
+
+      const candidateState = normalizeProfileAlbumState({ profiles: list });
+      const bytes = getProfileAlbumPayloadBytes(candidateState);
+      if (bytes > 920000) {
+        showToast('앨범 클라우드 용량(900KB)이 가득 찼습니다. 운영진에게 오래된 프로필 정리를 요청해 주세요.', 'warning');
+        return;
+      }
+
+      profileAlbumState = candidateState;
+      closeModal();
+      profileStudioState.subView = 'album';
+      renderProfileTab();
+      const ok = await saveProfileAlbumState(false);
+      if (ok) {
+        showToast(`[${guild}] ${nickname} 프로필을 길드 앨범에 등록했습니다!`, 'success');
+      }
+    }
+
+    async function toggleProfileAlbumLike(profileId) {
+      const p = (profileAlbumState.profiles || []).find(x => x.id === profileId);
+      if (!p) return;
+      const already = Boolean(myProfileLikesMap[profileId]);
+      if (already) {
+        p.likes = Math.max(0, (Number(p.likes) || 0) - 1);
+        delete myProfileLikesMap[profileId];
+      } else {
+        p.likes = (Number(p.likes) || 0) + 1;
+        myProfileLikesMap[profileId] = Date.now();
+        showToast(`${p.nickname} 님의 프로필에 좋아요를 눌렀습니다!`, 'success');
+      }
+      safeLsSet(STORAGE_KEYS.PROFILE_LIKES, JSON.stringify(myProfileLikesMap));
+      renderProfileTab();
+      await saveProfileAlbumState(true);
+    }
+
+    function openProfileAlbumDetailModal(profileId) {
+      const p = (profileAlbumState.profiles || []).find(x => x.id === profileId);
+      if (!p) return;
+      const member = findMemberByGuildAndNick(p.guild, p.nickname);
+      const powerText = member && member.power ? `${Number(member.power).toLocaleString('ko-KR')}` : '';
+      const liked = Boolean(myProfileLikesMap[p.id]);
+      const clsMeta = CLASS_META[p.jobClass] || { cls: 'bg-slate-700/40 text-slate-300 border-slate-600' };
+
+      openModal(`
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${p.guild === '테온' ? 'bg-zeus-gold/20 text-zeus-goldLight border border-zeus-gold/40' : 'bg-sky-500/20 text-sky-300 border border-sky-400/40'}">${escapeHtml(p.guild)}</span>
+              <h3 class="text-lg font-extrabold text-white">${escapeHtml(p.nickname)}</h3>
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${clsMeta.cls}">${escapeHtml(p.jobClass)}</span>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-zeus-gold/30 bg-black/70 flex justify-center max-h-[60vh]">
+            <img src="${p.imgDataUrl}" alt="${escapeHtml(p.nickname)}" class="max-h-[60vh] w-auto object-contain" />
+          </div>
+
+          <div class="rounded-xl bg-zeus-bg/85 border border-zeus-border p-3.5 space-y-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-extrabold text-zeus-goldLight">${escapeHtml(p.roleLabel || `${p.guild} 길드 길원`)}</span>
+              ${powerText ? `<span class="font-mono font-bold text-emerald-300">⚔️ 전투력 ${powerText}</span>` : ''}
+            </div>
+            ${p.bio ? `<p class="text-slate-200 leading-relaxed">"${escapeHtml(p.bio)}"</p>` : ''}
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+              ${p.activeTime ? `<span>🕒 ${escapeHtml(p.activeTime)}</span>` : ''}
+              ${(p.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full bg-zeus-card border border-zeus-border text-slate-300">#${escapeHtml(t)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="toggleProfileAlbumLike('${escapeHtml(p.id)}'); closeModal();" class="px-4 py-2 rounded-xl border text-xs font-extrabold transition ${liked ? 'bg-rose-500/20 border-rose-400 text-rose-200' : 'bg-zeus-elevated border-zeus-border text-slate-200 hover:border-rose-400/50'}">
+              ${liked ? '❤️ 응원 완료' : '🤍 좋아요 응원'} (${p.likes || 0})
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openRegisterProfileAlbumModal(false, '${escapeHtml(p.id)}')" class="px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200">✏️ 수정</button>
+              <a href="${p.imgDataUrl}" download="${escapeHtml(p.guild)}_${escapeHtml(p.nickname)}_profile.jpg" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg text-xs font-extrabold">💾 저장</a>
+              ${isAdmin() ? `<button type="button" onclick="confirmDeleteProfileAlbumItem('${escapeHtml(p.id)}')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-bold text-rose-300">🗑️ 삭제</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmDeleteProfileAlbumItem(profileId) {
+      if (!requireAdmin('프로필 앨범 항목 삭제')) return;
+      const p = (profileAlbumState.profiles || []).find(x => x.id === profileId);
+      if (!p) return;
+      openConfirmModal({
+        title: '길드 프로필 앨범 삭제',
+        message: `[${p.guild}] ${p.nickname} 님의 프로필 카드를 앨범에서 삭제할까요?`,
+        confirmText: '삭제하기',
+        danger: true,
+        onConfirm: async () => {
+          profileAlbumState.profiles = (profileAlbumState.profiles || []).filter(x => x.id !== profileId);
+          renderProfileTab();
+          await saveProfileAlbumState(false);
+          showToast(`${p.nickname} 프로필을 앨범에서 삭제했습니다.`, 'info');
+        }
+      });
+    }
+
+    function jumpToRegisterMemberProfile(guild, nickname, jobClass) {
+      profileStudioState.guild = guild === '엘피스' ? '엘피스' : '테온';
+      profileStudioState.nickname = nickname || '';
+      profileStudioState.jobClass = CLASSES.includes(jobClass) ? jobClass : '미지정';
+      profileStudioState.subView = 'studio';
+      saveProfileStudioPrefs();
+      renderProfileTab();
+      showToast(`${nickname} 님 정보로 제작소를 열었습니다. 이미지를 올리거나 생성해 등록해 보세요!`, 'info');
+    }
+
+    function renderProfileAlbumViewHtml() {
+      const s = profileStudioState;
+      const allProfiles = profileAlbumState.profiles || [];
+      const hof = computeHallOfFameHighlights();
+      const usedKb = Math.round(getProfileAlbumPayloadBytes() / 1024);
+      const pctUsed = Math.min(100, Math.round((usedKb / 900) * 100));
+
+      // Filter & sort
+      const q = String(s.albumSearch || '').trim().toLowerCase();
+      let filtered = allProfiles.filter(p => {
+        if (s.albumGuild !== 'ALL' && p.guild !== s.albumGuild) return false;
+        if (q) {
+          const hay = `${p.nickname} ${p.jobClass} ${p.roleLabel} ${p.bio} ${(p.tags || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered = [...filtered].sort((a, b) => {
+        if (s.albumSort === 'likes') return (b.likes || 0) - (a.likes || 0) || (b.updatedAt || 0) - (a.updatedAt || 0);
+        if (s.albumSort === 'power') {
+          const pa = Number(findMemberByGuildAndNick(a.guild, a.nickname)?.power || 0);
+          const pb = Number(findMemberByGuildAndNick(b.guild, b.nickname)?.power || 0);
+          return pb - pa || (b.updatedAt || 0) - (a.updatedAt || 0);
+        }
+        if (s.albumSort === 'name') return a.nickname.localeCompare(b.nickname, 'ko');
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      const hofCard = (icon, title, badgeCls, item, isAlbumOnly = false) => {
+        if (!item) {
+          return `
+            <div class="rounded-xl bg-zeus-bg/75 border border-zeus-border p-3.5 flex items-center gap-3 opacity-75">
+              <div class="w-12 h-12 rounded-xl bg-zeus-card border border-zeus-border flex items-center justify-center text-xl shrink-0">${icon}</div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-extrabold ${badgeCls}">${title}</div>
+                <div class="text-xs text-slate-500 mt-0.5">데이터 집계 대기 중</div>
+              </div>
+            </div>
+          `;
+        }
+        const nick = isAlbumOnly ? item.profile.nickname : item.member.nickname;
+        const guild = isAlbumOnly ? item.profile.guild : item.member.guild;
+        const job = isAlbumOnly ? item.profile.jobClass : (item.member.jobClass || '미지정');
+        const album = isAlbumOnly ? item.profile : item.album;
+        return `
+          <div class="rounded-xl bg-zeus-bg/85 border border-zeus-gold/25 hover:border-zeus-gold/60 p-3 flex items-center gap-3 transition cursor-pointer"
+            onclick="${album ? `openProfileAlbumDetailModal('${escapeHtml(album.id)}')` : `jumpToRegisterMemberProfile('${escapeHtml(guild)}','${escapeHtml(nick)}','${escapeHtml(job)}')`}">
+            <div class="w-14 h-14 rounded-xl overflow-hidden border border-zeus-gold/40 bg-zeus-card flex items-center justify-center shrink-0">
+              ${album
+                ? `<img src="${album.imgDataUrl}" alt="${escapeHtml(nick)}" class="w-full h-full object-cover" />`
+                : `<span class="text-2xl">${icon}</span>`
+              }
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-[10px] font-extrabold ${badgeCls} truncate">${icon} ${title}</div>
+              <div class="text-sm font-extrabold text-white truncate mt-0.5">${escapeHtml(nick)} <span class="text-[10px] font-normal text-slate-400">· ${escapeHtml(guild)}</span></div>
+              <div class="text-[11px] font-mono text-zeus-goldLight font-bold mt-0.5">${escapeHtml(item.metric)}</div>
+              ${!album ? `<div class="text-[10px] text-sky-300 mt-0.5">✨ 클릭해 프로필 등록</div>` : ''}
+            </div>
+          </div>
+        `;
+      };
+
+      const theonCnt = allProfiles.filter(p => p.guild === '테온').length;
+      const elpisCnt = allProfiles.filter(p => p.guild === '엘피스').length;
+
+      return `
+        <!-- 명예의 전당 하이라이트 -->
+        <div class="rounded-2xl bg-gradient-to-br from-zeus-card via-zeus-card to-amber-950/20 border border-zeus-gold/30 p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                <span>🏆 테온 · 엘피스 명예의 전당</span>
+                <span class="px-2 py-0.5 rounded-full bg-zeus-gold/15 border border-zeus-gold/40 text-zeus-goldLight text-[10px] font-bold">실시간 길드 현황 연동</span>
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">주간 성장·출석 우수 길원과 최근 합류한 신규 길드원을 한눈에 만나보세요.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openRegisterProfileAlbumModal(false)" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg font-extrabold text-xs shadow transition hover:brightness-110">
+                ➕ 내 프로필 바로 올리기
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            ${hofCard('🚀', '주간 성장 MVP', 'text-emerald-300', hof.growthMvp, false)}
+            ${hofCard('👑', '출석 최우수 길원', 'text-amber-300', hof.attendMvp, false)}
+            ${hofCard('🌱', '신규 · 이전 합류 환영', 'text-sky-300', hof.newcomerPick, false)}
+            ${hofCard('❤️', '앨범 인기 Top 1', 'text-rose-300', hof.topLiked, true)}
+          </div>
+        </div>
+
+        <!-- 앨범 필터 & 검색 바 -->
+        <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${[
+                { k: 'ALL', l: `전체 (${allProfiles.length})` },
+                { k: '테온', l: `👑 테온 (${theonCnt})` },
+                { k: '엘피스', l: `🛡️ 엘피스 (${elpisCnt})` }
+              ].map(opt => `
+                <button type="button" onclick="setProfileField('albumGuild','${opt.k}')" class="px-3 py-1.5 rounded-lg border text-xs font-extrabold transition ${s.albumGuild === opt.k ? 'bg-zeus-gold/20 border-zeus-gold text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">${opt.l}</button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" value="${escapeHtml(s.albumSearch)}" oninput="profileStudioState.albumSearch=this.value; renderProfileTab();" placeholder="닉네임 · 직업 · 한마디 검색..."
+                class="px-3 py-1.5 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-white placeholder-slate-500 focus:border-zeus-gold focus:outline-none w-44 sm:w-52" />
+              <select onchange="setProfileField('albumSort', this.value)" class="px-2.5 py-1.5 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-slate-200 font-bold">
+                <option value="recent" ${s.albumSort === 'recent' ? 'selected' : ''}>🕒 최신 등록순</option>
+                <option value="likes" ${s.albumSort === 'likes' ? 'selected' : ''}>❤️ 인기순</option>
+                <option value="power" ${s.albumSort === 'power' ? 'selected' : ''}>⚔️ 전투력순</option>
+                <option value="name" ${s.albumSort === 'name' ? 'selected' : ''}>🔤 가나다순</option>
+              </select>
+              <span class="px-2 py-1 rounded-lg bg-zeus-bg border border-zeus-border text-[10px] font-mono text-slate-400" title="클라우드 프로필 앨범 저장 용량">
+                💾 ${usedKb}KB / 900KB (${pctUsed}%)
+              </span>
+            </div>
+          </div>
+
+          ${filtered.length > 0 ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${filtered.map(p => {
+                const member = findMemberByGuildAndNick(p.guild, p.nickname);
+                const clsMeta = CLASS_META[p.jobClass] || { cls: 'bg-slate-700/40 text-slate-300 border-slate-600' };
+                const liked = Boolean(myProfileLikesMap[p.id]);
+                const isNewcomer = Boolean(hof.newcomerPick && String(hof.newcomerPick.member?.nickname || '').toLowerCase() === String(p.nickname || '').toLowerCase());
+                const isGrowthMvp = Boolean(hof.growthMvp && String(hof.growthMvp.member?.nickname || '').toLowerCase() === String(p.nickname || '').toLowerCase());
+                return `
+                  <div class="group rounded-2xl bg-zeus-bg/90 border border-zeus-border hover:border-zeus-gold/60 overflow-hidden shadow-lg transition flex flex-col">
+                    <!-- 프로필 이미지 -->
+                    <div class="relative aspect-square bg-black/70 overflow-hidden cursor-pointer" onclick="openProfileAlbumDetailModal('${escapeHtml(p.id)}')">
+                      <img src="${p.imgDataUrl}" alt="${escapeHtml(p.nickname)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" />
+                      <div class="absolute top-2 right-2 flex flex-col items-end gap-1">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold backdrop-blur-md ${p.guild === '테온' ? 'bg-amber-950/80 text-zeus-goldLight border border-zeus-gold/50' : 'bg-sky-950/80 text-sky-300 border border-sky-400/50'}">${escapeHtml(p.guild)}</span>
+                        ${isGrowthMvp ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-950/85 text-emerald-300 border border-emerald-400/50 backdrop-blur-md">🚀 성장 MVP</span>` : ''}
+                        ${isNewcomer ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-950/85 text-sky-200 border border-sky-400/50 backdrop-blur-md">🌱 신규 합류</span>` : ''}
+                      </div>
+                    </div>
+
+                    <!-- 카드 정보 -->
+                    <div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-1.5">
+                          <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-sm font-extrabold text-white truncate">${escapeHtml(p.nickname)}</span>
+                            <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${clsMeta.cls}">${escapeHtml(p.jobClass)}</span>
+                          </div>
+                          ${member && member.power ? `<span class="text-[11px] font-mono font-bold text-emerald-300 shrink-0">${Number(member.power).toLocaleString('ko-KR')}</span>` : ''}
+                        </div>
+                        <div class="text-[11px] font-bold text-zeus-goldLight/90">${escapeHtml(p.roleLabel)}</div>
+                        ${p.bio ? `<p class="text-xs text-slate-300 leading-snug line-clamp-2">"${escapeHtml(p.bio)}"</p>` : ''}
+                        ${p.activeTime ? `<div class="text-[11px] text-slate-400">🕒 ${escapeHtml(p.activeTime)}</div>` : ''}
+                        ${(p.tags || []).length > 0 ? `
+                          <div class="flex flex-wrap gap-1 pt-0.5">
+                            ${p.tags.map(t => `<span class="px-1.5 py-0.5 rounded bg-zeus-card border border-zeus-border text-[10px] text-slate-300">#${escapeHtml(t)}</span>`).join('')}
+                          </div>
+                        ` : ''}
+                      </div>
+
+                      <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-zeus-border/60">
+                        <button type="button" onclick="toggleProfileAlbumLike('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${liked ? 'bg-rose-500/20 border-rose-400 text-rose-200' : 'bg-zeus-card border-zeus-border text-slate-300 hover:border-rose-400/50'}">
+                          ${liked ? '❤️' : '🤍'} ${p.likes || 0}
+                        </button>
+                        <div class="flex items-center gap-1">
+                          <button type="button" onclick="openProfileAlbumDetailModal('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-200">크게 보기</button>
+                          <button type="button" onclick="openRegisterProfileAlbumModal(false, '${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-300">수정</button>
+                          ${isAdmin() ? `<button type="button" onclick="confirmDeleteProfileAlbumItem('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-[11px] font-bold text-rose-300">삭제</button>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="py-12 px-4 text-center rounded-xl bg-zeus-bg/60 border border-dashed border-zeus-border space-y-3">
+              <div class="text-3xl">🏛️</div>
+              <div class="text-sm font-extrabold text-white">
+                ${allProfiles.length === 0 ? '아직 등록된 길드원 프로필이 없습니다!' : '검색 조건에 맞는 프로필이 없습니다.'}
+              </div>
+              <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+                ${allProfiles.length === 0
+                  ? '이미 만들어 둔 테온·엘피스 프로필 이미지를 바로 올리거나, [✨ 새 프로필 만들기]에서 황금 명판을 입혀 첫 번째 주인공이 되어보세요!'
+                  : '필터나 검색어를 바꿔서 다시 확인해 보세요.'}
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button type="button" onclick="openRegisterProfileAlbumModal(false)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg font-extrabold text-xs">
+                  ➕ 완성 이미지 바로 올리기
+                </button>
+                <button type="button" onclick="setProfileSubView('studio')" class="px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-white font-bold text-xs">
+                  ✨ 새 프로필 만들기
+                </button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderProfileTab() {
+      const container = document.getElementById('tab-profile');
+      if (!container) return;
+
+      const s = profileStudioState;
+      const apiKeyReady = Boolean(getGeminiApiKey());
+      const sortedMembers = [...(appState.members || [])].sort((a, b) => {
+        if (a.guild !== b.guild) return a.guild === '테온' ? -1 : 1;
+        return (a.nickname || '').localeCompare(b.nickname || '', 'ko');
+      });
+      const promptValue = buildProfileStudioPrompt(s.promptType === 'with_text');
+      const activeSubView = getEffectiveProfileSubView();
+      const albumCount = (profileAlbumState.profiles || []).length;
+
+      container.innerHTML = `
+        <!-- 상단 헤더 -->
+        <div class="rounded-2xl bg-gradient-to-br from-zeus-card via-zeus-card to-purple-950/30 border border-zeus-gold/30 p-4 sm:p-6 shadow-xl space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-zeus-gold/15 border border-zeus-gold/40 text-zeus-goldLight text-[11px] font-extrabold">🎨 길드 공식 스타일</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/40 text-purple-300 text-[11px] font-bold">프로필 앨범 · 명예의 전당</span>
+              </div>
+              <h2 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">테온 · 엘피스 길드 프로필 앨범 & 제작소</h2>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                길드원들의 <strong class="text-zeus-goldLight">명예의 전당 프로필 앨범</strong>을 구경하고, 나만의 다크 판타지 왕실 프로필을 만들어 바로 등록해 보세요.
+              </p>
+            </div>
+            <!-- 2대 메인 뷰 스위처 (앨범 vs 제작소) -->
+            <div class="flex flex-wrap gap-1.5 bg-zeus-bg/90 p-1.5 rounded-xl border border-zeus-gold/30 shrink-0">
+              <button type="button" onclick="setProfileSubView('album')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition ${activeSubView === 'album' ? 'bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg shadow' : 'text-slate-300 hover:text-white hover:bg-zeus-elevated'}">
+                🏛️ 길드 앨범 · 명예의 전당 (${albumCount})
+              </button>
+              <button type="button" onclick="setProfileSubView('studio')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition ${activeSubView === 'studio' ? 'bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg shadow' : 'text-slate-300 hover:text-white hover:bg-zeus-elevated'}">
+                ✨ 새 프로필 만들기
+              </button>
+            </div>
+          </div>
+
+          ${activeSubView === 'studio' ? `
+          ` : ''}
+        </div>
+
+        ${activeSubView === 'album' ? renderProfileAlbumViewHtml() : `
+        <!-- 메인 2열 작업 공간 -->
+        <div class="max-w-4xl mx-auto space-y-4">
+
+          <!-- 단일 컬럼: 원샷 프롬프트 제작 도구 -->
+          <div class="space-y-4">
+
+            <!-- 1. 캐릭터 기본 정보 카드 -->
+            <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-zeus-gold/20 text-zeus-goldLight flex items-center justify-center text-xs font-black">1</span>
+                  길드원 기본 정보
+                </h3>
+                ${sortedMembers.length > 0 ? `
+                  <select onchange="selectProfileMemberPreset(this.value)" class="px-3 py-1.5 rounded-lg bg-zeus-bg border border-zeus-border text-xs text-slate-200 focus:border-zeus-gold focus:outline-none">
+                    <option value="">✨ 등록 길드원에서 자동 채우기...</option>
+                    ${sortedMembers.map(m => `<option value="${escapeHtml(m.id)}">[${escapeHtml(m.guild)}] ${escapeHtml(m.nickname)} (${escapeHtml(m.jobClass || '미지정')})</option>`).join('')}
+                  </select>
+                ` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- 길드 선택 -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">소속 길드 (좌상단 배너)</label>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="setProfileField('guild','테온')" class="py-2 rounded-xl border text-xs font-extrabold transition ${s.guild === '테온' ? 'bg-zeus-gold/20 border-zeus-gold text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">
+                      👑 Theon (테온)
+                    </button>
+                    <button type="button" onclick="setProfileField('guild','엘피스')" class="py-2 rounded-xl border text-xs font-extrabold transition ${s.guild === '엘피스' ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">
+                      🛡️ Elpis (엘피스)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 닉네임 -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">캐릭터 닉네임 (하단 황금 명판)</label>
+                  <input type="text" value="${escapeHtml(s.nickname)}" oninput="setProfileField('nickname', this.value, false)" placeholder="예: 아츄니, 몽남자, 힛걸" maxlength="14"
+                    class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm font-bold text-white placeholder-slate-500 focus:border-zeus-gold focus:outline-none" />
+                </div>
+
+                <!-- 직업 (8종 클래스) -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">직업 (클래스)</label>
+                  <select onchange="setProfileField('jobClass', this.value)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs sm:text-sm font-bold text-white focus:border-zeus-gold focus:outline-none">
+                    ${CLASSES.map(c => `<option value="${escapeHtml(c)}" ${s.jobClass === c ? 'selected' : ''}>${escapeHtml(c)} ${PROFILE_CLASS_ENGLISH[c] ? `(${PROFILE_CLASS_ENGLISH[c]})` : ''}</option>`).join('')}
+                  </select>
+                </div>
+
+                <!-- 직책 / 부제 -->
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">직책 / 하단 리본 문구</label>
+                  <input type="text" value="${escapeHtml(s.roleLabel)}" oninput="setProfileField('roleLabel', this.value, false)" placeholder="예: 테온 길드 길원, 부길드장, 길드장" maxlength="20"
+                    class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs sm:text-sm font-bold text-white placeholder-slate-500 focus:border-zeus-gold focus:outline-none" />
+                  <div class="flex flex-wrap gap-1 mt-1.5">
+                    ${[`${s.guild} 길드 길원`, '길드장', '부길드장', '핵심 정예'].map(chip => `
+                      <button type="button" onclick="setProfileField('roleLabel','${chip}')" class="px-2 py-0.5 rounded-md bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-[10px] text-slate-300 transition">${chip}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. 화풍 & 테마 선택 (AI / 프롬프트 모드에서 표시) -->
+            ${s.mode !== 'frame' ? `
+              <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-5 space-y-4">
+                <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-zeus-gold/20 text-zeus-goldLight flex items-center justify-center text-xs font-black">2</span>
+                  배경 테마 · 펫 배치 선택
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  ${PROFILE_THEMES.map(t => `
+                    <button type="button" onclick="setProfileField('themeId','${t.id}')" class="text-left p-3 rounded-xl border transition ${s.themeId === t.id ? 'bg-zeus-gold/15 border-zeus-gold ring-1 ring-zeus-gold/50' : 'bg-zeus-bg/80 border-zeus-border hover:border-slate-600'}">
+                      <div class="text-xs font-extrabold ${s.themeId === t.id ? 'text-zeus-goldLight' : 'text-white'}">${t.label}</div>
+                      <div class="text-[11px] text-slate-400 mt-1 leading-snug">${t.desc}</div>
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">펫 · 탈것 배치 방식</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${[
+                        { k: 'beside', l: '🐾 옆/어깨' },
+                        { k: 'mount', l: '🦁 탑승/기승' },
+                        { k: 'none', l: '👤 단독' }
+                      ].map(opt => `
+                        <button type="button" onclick="setProfileField('petMode','${opt.k}')" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition ${s.petMode === opt.k ? 'bg-purple-500/20 border-purple-400 text-purple-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">${opt.l}</button>
+                      `).join('')}
+                    </div>
+                    ${s.petMode === 'mount' ? `<p class="text-[10px] text-amber-300/90 mt-1">※ 소형 펫도 거대 탈것 크기로 표현됩니다. 원래 크기를 원하시면 [옆/어깨]를 선택하세요.</p>` : ''}
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">이미지 비율</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button" onclick="setProfileField('aspect','1:1')" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition ${s.aspect === '1:1' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">⬛ 1:1 프사 추천</button>
+                      <button type="button" onclick="setProfileField('aspect','3:4')" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition ${s.aspect === '3:4' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">📱 3:4 세로 포스터</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-1">
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1.5">조명 · 분위기 (무드 선택)</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${PROFILE_MOODS.map(m => `
+                      <button type="button" onclick="setProfileField('moodId','${m.id}')" class="text-left px-3 py-2 rounded-xl border transition ${s.moodId === m.id ? 'bg-sky-500/15 border-sky-400 ring-1 ring-sky-400/40' : 'bg-zeus-bg/80 border-zeus-border hover:border-slate-600'}">
+                        <div class="text-[11px] font-extrabold ${s.moodId === m.id ? 'text-sky-200' : 'text-white'}">${m.label}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${m.desc}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">추가 디테일 요청 (선택)</label>
+                  <input type="text" value="${escapeHtml(s.customDetail)}" oninput="setProfileField('customDetail', this.value, false)" placeholder="예: 검은 고양이에게 빨간 리본 달아주기, 보라색 마력 오라 강조, 찻잔 트레이 들기"
+                    class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white placeholder-slate-500 focus:border-zeus-gold focus:outline-none" />
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- 3. 모드별 실행 영역 -->
+            ${s.mode !== 'frame' ? `
+              <!-- 모드 B: 무료 프롬프트 자동 생성기 -->
+              <div class="rounded-2xl bg-zeus-card border border-purple-500/30 p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs font-black">3</span>
+                    테온 · 엘피스 통일 화풍 프롬프트 (무료)
+                  </h3>
+                  <div class="inline-flex rounded-lg bg-zeus-bg border border-zeus-border p-0.5 text-[11px]">
+                    <button type="button" onclick="setProfileField('promptType','with_text')" class="px-2.5 py-1 rounded-md font-bold transition ${s.promptType === 'with_text' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">텍스트 포함 원샷 (추천)</button>
+                    <button type="button" onclick="setProfileField('promptType','no_text')" class="px-2.5 py-1 rounded-md font-bold transition ${s.promptType === 'no_text' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">노텍스트 원본</button>
+                  </div>
+                </div>
+
+                <textarea id="profile-prompt-textarea" rows="9" readonly class="w-full p-3 rounded-xl bg-zeus-bg border border-zeus-border text-xs font-mono text-slate-200 leading-relaxed focus:outline-none">${escapeHtml(promptValue)}</textarea>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="copyProfilePrompt(${s.promptType === 'with_text' ? 'true' : 'false'})" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-gradient-to-r from-zeus-gold to-zeus-goldDark text-zeus-bg font-extrabold text-xs transition">
+                    📋 프롬프트 복사하기
+                  </button>
+                  <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-sky-300 transition">
+                    ✨ Gemini 열기 ↗
+                  </a>
+                  <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-emerald-300 transition">
+                    🤖 ChatGPT 열기 ↗
+                  </a>
+                </div>
+                <p class="text-[11px] text-slate-400">💡 <strong class="text-sky-300">Gemini 앱</strong>: 원화 충실 · 깔끔한 한글 정확도 / <strong class="text-emerald-300">ChatGPT</strong>: 초화려 · 영화 포스터 화보 느낌</p>
+
+                <div class="p-3.5 rounded-xl bg-zeus-bg/80 border border-zeus-border text-xs text-slate-300 space-y-1 leading-relaxed">
+                  <div class="font-extrabold text-zeus-goldLight">💡 가장 예쁘게 만드는 3단계 꿀팁</div>
+                  <div>1. 위 <strong class="text-white">[텍스트 포함 원샷]</strong> 프롬프트를 복사한 뒤 Gemini 앱·ChatGPT에 <strong class="text-white">캐릭터 스샷 + 펫 스샷</strong>과 함께 붙여넣으세요.</div>
+                  <div>2. 일러스트와 같은 화풍의 <strong class="text-zeus-goldLight">테온·엘피스 길드 배너 + 황금 왕관 명판</strong>까지 한 번에 완성됩니다.</div>
+                  <div>3. 완성된 이미지를 저장해 <strong class="text-purple-300">[🏛️ 길드 앨범 · 명예의 전당]</strong> 상단의 <strong class="text-white">[➕ 내 프로필 바로 올리기]</strong>로 공유해 보세요!</div>
+                  <div class="text-amber-200/90 pt-0.5">※ 꿀팁: 마음에 드는 기존 길드 프로필 1장을 <strong class="text-white">3번째 참고 사진</strong>으로 같이 첨부하시면 화려함과 배너 통일감이 훨씬 일정하게 나옵니다.</div>
+                </div>
+              </div>
+            ` : `
+              <!-- 모드 C: 외부 이미지 업로드 + 명판/배너 커스터마이저 -->
+              <div class="rounded-2xl bg-zeus-card border border-emerald-500/30 p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-black">2</span>
+                    배경 일러스트 업로드 & 명판 미세조정
+                  </h3>
+                  ${s.baseArtDataUrl ? `<button type="button" onclick="clearProfileUpload('frame')" class="text-xs text-rose-400 hover:text-rose-300 font-bold">이미지 비우기</button>` : ''}
+                </div>
+
+                <label class="flex flex-col items-center justify-center py-6 px-4 rounded-xl bg-zeus-bg/90 hover:bg-zeus-elevated/60 border border-dashed border-zeus-gold/40 cursor-pointer transition text-center">
+                  <i data-lucide="image-plus" class="w-8 h-8 text-zeus-goldLight mb-1.5"></i>
+                  <span class="text-sm font-extrabold text-white">${s.baseArtDataUrl ? '다른 배경 일러스트로 교체하기' : '여기를 눌러 프로필 일러스트 업로드'}</span>
+                  <span class="text-[11px] text-slate-400 mt-1">Gemini · ChatGPT · 인게임 스샷 어떤 이미지든 즉시 길드 프레임 합성</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleProfileImageUpload('frame', this.files)" />
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">이미지 비율</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button" onclick="setProfileField('aspect','1:1')" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition ${s.aspect === '1:1' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">⬛ 1:1 정사각형</button>
+                      <button type="button" onclick="setProfileField('aspect','3:4')" class="py-1.5 px-2 rounded-lg border text-[11px] font-bold transition ${s.aspect === '3:4' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">📱 3:4 세로형</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-400 mb-1">프레임 표시 옵션</label>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="setProfileField('showBanner', ${!s.showBanner})" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${s.showBanner ? 'bg-zeus-gold/20 border-zeus-gold text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-500'}">🚩 길드 배너</button>
+                      <button type="button" onclick="setProfileField('showNameplate', ${!s.showNameplate})" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${s.showNameplate ? 'bg-zeus-gold/20 border-zeus-gold text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-500'}">👑 황금 명판</button>
+                      <button type="button" onclick="setProfileField('showEnglishClass', ${!s.showEnglishClass})" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${s.showEnglishClass ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-zeus-bg border-zeus-border text-slate-500'}">EN 영문직업</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `}
+
+            <!-- 4. 명판 디자인 & 미세조정 (모든 모드 공통 하단) -->
+            <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="text-xs sm:text-sm font-extrabold text-white">🎨 명판 컬러 · 프레임 미세조정</h3>
+                <div class="flex flex-wrap gap-1.5">
+                  ${Object.entries(PROFILE_PLATE_STYLES).map(([k, v]) => `
+                    <button type="button" onclick="setProfileField('plateStyle','${k}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${s.plateStyle === k ? 'bg-zeus-gold/20 border-zeus-gold text-zeus-goldLight' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}">${v.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-2.5 rounded-xl bg-zeus-bg/80 border border-zeus-border">
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                    <span>닉네임 글자 크기</span>
+                    <span class="font-mono text-zeus-goldLight">${s.nameScale}%</span>
+                  </div>
+                  <input type="range" min="75" max="125" value="${s.nameScale}" oninput="setProfileField('nameScale', Number(this.value), false); this.previousElementSibling.lastElementChild.textContent = this.value + '%';" class="w-full accent-amber-400" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zeus-bg/80 border border-zeus-border">
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                    <span>이미지 상하 크롭</span>
+                    <span class="font-mono text-zeus-goldLight">${s.cropY}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="${s.cropY}" oninput="setProfileField('cropY', Number(this.value), false); this.previousElementSibling.lastElementChild.textContent = this.value + '%';" class="w-full accent-amber-400" />
+                </div>
+                <div class="p-2.5 rounded-xl bg-zeus-bg/80 border border-zeus-border">
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                    <span>가장자리 비네팅</span>
+                    <span class="font-mono text-zeus-goldLight">${s.vignette}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="${s.vignette}" oninput="setProfileField('vignette', Number(this.value), false); this.previousElementSibling.lastElementChild.textContent = this.value + '%';" class="w-full accent-amber-400" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 완성 이미지 길드 앨범 등록 안내 -->
+          <div class="rounded-2xl bg-zeus-card/90 border border-purple-400/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-slate-300 leading-relaxed">
+              <div class="font-extrabold text-purple-200">🏛️ 완성한 프로필, 길드 앨범에 자랑해 보세요!</div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Gemini 앱·ChatGPT에서 만든 이미지를 선택해 명예의 전당·길드 앨범에 바로 올릴 수 있습니다.</p>
+            </div>
+            <button type="button" onclick="openRegisterProfileAlbumModal(false)" class="shrink-0 py-2.5 px-4 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-purple-100 font-extrabold text-xs transition">
+              🏛️ 길드 프로필 앨범에 등록하기
+            </button>
+          </div>
+
+        </div>
+        `}
+      `;
+
+      // 원샷 프롬프트 전용 모드: 캔버스 미리보기 미사용
       if (window.lucide) lucide.createIcons();
     }
 
