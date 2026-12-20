@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.14</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.15</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.14 · 12/20</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.15 · 12/20</button>
               </div>
             </div>
           </div>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.14</span>
+        <span>v2.10.15</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-20 21:30 빌드</span>
+        <span class="text-slate-400">2026-12-20 21:44 빌드</span>
       </button>
     </footer>
   </main>
@@ -2475,10 +2475,19 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.14';
-    const APP_BUILD_DATE = '2026-12-20 21:30';
+    const APP_VERSION = 'v2.10.15';
+    const APP_BUILD_DATE = '2026-12-20 21:44';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.15',
+        date: '2026-12-20 21:44',
+        type: 'UI 개선',
+        title: '불참신청 카드 [운영진 확인] 배지 및 [확인 체크] 버튼 제거',
+        items: [
+          '불참신청 항목의 [✓ 운영진 확인] 배지와 운영진용 [확인 체크 / 확인됨] 버튼을 제거해 [취소] 버튼만 깔끔하게 유지'
+        ]
+      },
       {
         ver: 'v2.10.14',
         date: '2026-12-20 21:30',
@@ -12209,13 +12218,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 <span class="font-mono text-slate-300">${escapeHtml(a.date)}</span>
                 <span class="px-1.5 py-0.5 rounded bg-zeus-elevated text-slate-200 text-[10px] font-semibold">${escapeHtml(a.content)}</span>
                 ${stBadge}
-                ${a.acknowledged ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">✓ 운영진 확인</span>' : ''}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${adminMode ? `
-                <button type="button" onclick="toggleAbsenceAck('${a.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${a.acknowledged ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-zeus-elevated hover:bg-slate-700 text-slate-200 border-zeus-border'}">${a.acknowledged ? '확인됨' : '확인 체크'}</button>
-              ` : ''}
               ${(adminMode || isMine) ? `
                 <button type="button" onclick="confirmDeleteAbsence('${a.id}')" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-[11px] font-semibold">취소</button>
               ` : ''}
