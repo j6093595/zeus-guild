@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.12</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.13</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.12 · 12/20</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.13 · 12/20</button>
               </div>
             </div>
           </div>
@@ -200,40 +200,40 @@
       </div>
 
       <!-- Main Navigation Tabs (Desktop/Tablet) -->
-      <nav class="hidden md:flex gap-1.5 overflow-x-auto pb-2.5 pt-1 no-scrollbar" id="main-tabs">
-        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+      <nav class="hidden md:flex flex-wrap gap-1.5 pb-2.5 pt-1" id="main-tabs">
+        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>종합 현황 & 참여율</span>
         </button>
-        <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="timer" class="w-4 h-4"></i>
           <span>보스 타이머</span>
         </button>
-        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span>에테리온 추천</span>
         </button>
-        <button data-tab="thread" onclick="switchTab('thread')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="thread" onclick="switchTab('thread')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="gem" class="w-4 h-4"></i>
           <span>실타래 가성비</span>
         </button>
-        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="palette" class="w-4 h-4"></i>
           <span>프로필 제작소</span>
         </button>
-        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="book-open" class="w-4 h-4"></i>
           <span>일정 · 회칙 · 불참신청</span>
         </button>
-        <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="swords" class="w-4 h-4"></i>
           <span>길드레이드 스킬 분배</span>
         </button>
-        <button data-tab="swap" onclick="switchTab('swap')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="swap" onclick="switchTab('swap')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
           <span>테온 ↔ 엘피스 교체 센터</span>
         </button>
-        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl border border-transparent text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
+        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
           <i data-lucide="camera" class="w-4 h-4"></i>
           <span>스크린샷 분석 & 출석</span>
         </button>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.12</span>
+        <span>v2.10.13</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-20 20:13 빌드</span>
+        <span class="text-slate-400">2026-12-20 20:58 빌드</span>
       </button>
     </footer>
   </main>
@@ -2475,10 +2475,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.12';
-    const APP_BUILD_DATE = '2026-12-20 20:13';
+    const APP_VERSION = 'v2.10.13';
+    const APP_BUILD_DATE = '2026-12-20 20:58';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.13',
+        date: '2026-12-20 20:58',
+        type: 'UI 개선',
+        title: '상단 메뉴 전체 표시(줄바꿈 허용) · [스크린샷 분석 & 출석] 잘림 해결',
+        items: [
+          '글자 크기 [크게/특대]나 좁은 화면에서 오른쪽 끝 [스크린샷 분석 & 출석] 메뉴가 숨겨지던 overflow-x-auto no-scrollbar를 flex-wrap으로 변경',
+          '데스크톱 탭 여백을 슬림하게 조정해 9개 전체 메뉴가 한눈에 깔끔하게 보이도록 개선'
+        ]
+      },
       {
         ver: 'v2.10.12',
         date: '2026-12-20 20:13',
