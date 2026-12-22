@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.18</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.19</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.18 · 12/22</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.19 · 12/22</button>
               </div>
             </div>
           </div>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.18</span>
+        <span>v2.10.19</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-22 20:00 빌드</span>
+        <span class="text-slate-400">2026-12-22 20:13 빌드</span>
       </button>
     </footer>
   </main>
@@ -1074,7 +1074,7 @@
       },
       guide: {
         section: 'all',
-        scheduleGuild: GUILDS.THEON,
+        scheduleGuild: 'ALL',
         absenceGuildFilter: 'ALL',
         absenceShowPast: false,
         linkCategory: 'ALL'
@@ -2476,10 +2476,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.18';
-    const APP_BUILD_DATE = '2026-12-22 20:00';
+    const APP_VERSION = 'v2.10.19';
+    const APP_BUILD_DATE = '2026-12-22 20:13';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.19',
+        date: '2026-12-22 20:13',
+        type: 'UI 개선',
+        title: '주간 공식 길드 콘텐츠 시간표 기본 보기 [전체]로 변경 및 버튼 맨 앞 배치',
+        items: [
+          '주간 공식 길드 콘텐츠 시간표의 기본 필터를 테온 → 전체(ALL)로 변경해 테온·엘피스·공통 일정을 한눈에 볼 수 있도록 개선',
+          '필터 버튼 순서도 [전체 · 테온 · 엘피스] 순으로 재배치하고 개정일 안내를 2026-12-22로 최신화'
+        ]
+      },
       {
         ver: 'v2.10.18',
         date: '2026-12-22 20:00',
@@ -12313,13 +12323,13 @@ ${eList.map(m => m.nickname).join(', ')}`,
               <h2 class="text-base font-extrabold text-white flex items-center gap-2">
                 <i data-lucide="calendar-days" class="w-5 h-5 text-zeus-gold"></i> 주간 공식 길드 콘텐츠 시간표
               </h2>
-              <p class="text-xs text-slate-400 mt-0.5">제4조 기준 · 2026-12-04 개정 반영 · 오늘 요일이 자동으로 강조됩니다.</p>
+              <p class="text-xs text-slate-400 mt-0.5">제4조 기준 · 2026-12-22 개정 반영 · 오늘 요일이 자동으로 강조됩니다.</p>
             </div>
             <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border self-start sm:self-auto">
               ${[
+                { id: 'ALL', label: '전체' },
                 { id: GUILDS.THEON, label: '테온' },
-                { id: GUILDS.ELPIS, label: '엘피스' },
-                { id: 'ALL', label: '전체' }
+                { id: GUILDS.ELPIS, label: '엘피스' }
               ].map(f => `
                 <button type="button" onclick="setGuideFilter('scheduleGuild', '${f.id}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${g.scheduleGuild === f.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${f.label}</button>
               `).join('')}
