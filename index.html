@@ -169,11 +169,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.15</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.18</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.15 · 12/20</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.18 · 12/22</button>
               </div>
             </div>
           </div>
@@ -256,9 +256,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.15</span>
+        <span>v2.10.18</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-20 21:44 빌드</span>
+        <span class="text-slate-400">2026-12-22 20:00 빌드</span>
       </button>
     </footer>
   </main>
@@ -411,15 +411,15 @@
     const CHEER_EMOJIS = ['👏', '🔥', '🎉'];
 
     const OFFICIAL_WEEKLY_SCHEDULE = [
+      { dayIdx: 1, day: '월요일', guild: '엘피스', time: '20:00', timeNote: '1차', title: '성물 방어전', content: '성물방어전', optional: false, chain: '월요일 성물 방어전 → 길드레이드 순차 진행 (없는 콘텐츠 제외)' },
+      { dayIdx: 1, day: '월요일', guild: '엘피스', time: '20:00', timeNote: '2차(연계)', title: '길드레이드', content: '길드레이드', optional: false },
       { dayIdx: 1, day: '월요일', guild: '공통', time: '21:00', timeNote: '정기 보스', title: '침공 보스', content: '침공 보스', optional: false },
       { dayIdx: 1, day: '월요일', guild: '테온', time: '21:00', timeNote: '침공 이후', title: '성물 방어전', content: '성물방어전', optional: false },
-      { dayIdx: 2, day: '화요일', guild: '엘피스', time: '21:00', timeNote: '', title: '성물 방어전', content: '성물방어전', optional: false },
       { dayIdx: 3, day: '수요일', guild: '테온', time: '21:00', timeNote: '기본 정기', title: '항아리 보스', content: '항아리 보스', optional: false },
       { dayIdx: 4, day: '목요일', guild: '공통', time: '21:00', timeNote: '정기 보스', title: '침공 보스', content: '침공 보스', optional: false },
-      { dayIdx: 4, day: '목요일', guild: '엘피스', time: '21:00', timeNote: '', title: '항아리 보스', content: '항아리 보스', optional: false },
+      { dayIdx: 5, day: '금요일', guild: '엘피스', time: '20:30', timeNote: '', title: '항아리 보스', content: '항아리 보스', optional: false },
       { dayIdx: 5, day: '금요일', guild: '테온', time: '21:00', timeNote: '요청 시 추가', title: '항아리 보스', content: '항아리 보스', optional: true },
-      { dayIdx: 6, day: '토요일', guild: '엘피스', time: '21:00', timeNote: '1차', title: '아카디아 제전', content: '아카디아 제전', optional: false, chain: '토요일 제전 → 레이드 순차 진행 (없는 콘텐츠 제외)' },
-      { dayIdx: 6, day: '토요일', guild: '엘피스', time: '21:00', timeNote: '2차(연계)', title: '길드레이드', content: '길드레이드', optional: false },
+      { dayIdx: 6, day: '토요일', guild: '엘피스', time: '20:00', timeNote: '', title: '아카디아 제전', content: '아카디아 제전', optional: false },
       { dayIdx: 0, day: '일요일', guild: '테온', time: '20:00', timeNote: '1차', title: '점령전', content: '점령전', optional: false, chain: '일요일 점령전 → 제전 → 레이드 순차 진행 (없는 콘텐츠 제외)' },
       { dayIdx: 0, day: '일요일', guild: '테온', time: '21:00', timeNote: '2차(연계)', title: '아카디아 제전', content: '아카디아 제전', optional: false },
       { dayIdx: 0, day: '일요일', guild: '테온', time: '21:00', timeNote: '3차(연계)', title: '길드레이드', content: '길드레이드', optional: false }
@@ -433,7 +433,8 @@
       { label: '수정', date: '2026년 11월 04일', note: '항아리 시간 변경' },
       { label: '수정', date: '2026년 11월 28일', note: '레이드분배 변경 및 제전 시간변경 등' },
       { label: '수정', date: '2026년 12월 04일', note: '엘피스 길드콘텐츠 시간 변경' },
-      { label: '수정', date: '2026년 12월 20일', note: '쟁 관련 운영 방침(중립 원칙·선공 허용/금지 기준) 추가' }
+      { label: '수정', date: '2026년 12월 20일', note: '쟁 관련 운영 방침(중립 원칙·선공 허용/금지 기준) 추가' },
+      { label: '수정', date: '2026년 12월 22일', note: '엘피스 길드콘텐츠 시간 변경' }
     ];
 
     function getGeminiApiKey() {
@@ -2475,10 +2476,37 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.15';
-    const APP_BUILD_DATE = '2026-12-20 21:44';
+    const APP_VERSION = 'v2.10.18';
+    const APP_BUILD_DATE = '2026-12-22 20:00';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.18',
+        date: '2026-12-22 20:00',
+        type: '일정 변경',
+        title: '엘피스 토요일 아카디아 제전 시간 변경 (19:30 → 20:00)',
+        items: [
+          '엘피스 토요일 아카디아 제전 시작 시각을 20:00으로 주간 캘린더·길드 회칙·전문 복사 텍스트에 일괄 반영'
+        ]
+      },
+      {
+        ver: 'v2.10.17',
+        date: '2026-12-22 19:56',
+        type: '일정 변경',
+        title: '엘피스 월요일 진행 순서 수정 (성물 방어전 → 길드레이드)',
+        items: [
+          '엘피스 월요일 20:00 연계 순서를 [성물 방어전 → 길드레이드]로 주간 캘린더·길드 회칙·전문 복사 텍스트에 일괄 반영'
+        ]
+      },
+      {
+        ver: 'v2.10.16',
+        date: '2026-12-22 19:54',
+        type: '일정 변경',
+        title: '엘피스 길드 주간 정기 콘텐츠 일정 변경 반영 (월 20:00 / 금 20:30 / 토 19:30)',
+        items: [
+          '엘피스 길드 일정을 월요일 20:00(길드레이드·성물 방어전), 금요일 20:30(항아리 보스), 토요일 19:30(아카디아 제전)으로 주간 캘린더·길드 회칙·전문 복사 텍스트·개정 이력에 일괄 반영'
+        ]
+      },
       {
         ver: 'v2.10.15',
         date: '2026-12-20 21:44',
@@ -10082,11 +10110,11 @@ ${eList.map(m => m.nickname).join(', ')}`,
 ※ 일요일 점령전 >> 제전 >> 레이드 순서로 바로 진행하며 없는 콘텐츠는 제외함.
 
 [엘피스 길드 주간 정기 콘텐츠 일정]
-1. 화요일 21:00 : 성물 방어전
-2. 목요일 21:00 : 항아리 보스
-3. 토요일 21:00 : 아카디아 제전
-4. 토요일 21:00 : 길드레이드
-※ 토요일 제전 >> 레이드 순서로 바로 진행하며 없는 콘텐츠는 제외함.
+1. 월요일 20:00 : 성물 방어전
+2. 월요일 20:00 : 길드레이드
+3. 금요일 20:30 : 항아리 보스
+4. 토요일 20:00 : 아카디아 제전
+※ 월요일 성물 방어전 >> 길드레이드 순서로 바로 진행하며 없는 콘텐츠는 제외함.
 
 • 항아리 보스는 기본 수요일 21시에 진행하나 추가 진행 요청하실 경우 가능한 인원만 모여서 금요일 21시 추가 진행 가능
 • 개인적인 생업이나 부득이한 사정으로 참여가 어려운 경우, 사전에 길드장 또는 운영진에게 미리 공유해 주시기 바랍니다.
@@ -10124,7 +10152,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
 수정 : 2026년 11월 04일 항아리 시간 변경
 수정 : 2026년 11월 28일 레이드분배 변경 및 제전 시간변경 등
 수정 : 2026년 12월 04일 엘피스 길드콘텐츠 시간 변경
-수정 : 2026년 12월 20일 쟁 관련 운영 방침(중립 원칙·선공 허용/금지 기준) 추가`;
+수정 : 2026년 12월 20일 쟁 관련 운영 방침(중립 원칙·선공 허용/금지 기준) 추가
+수정 : 2026년 12월 22일 엘피스 길드콘텐츠 시간 변경`;
     }
 
     function copyFullCharter() {
@@ -12304,7 +12333,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               <strong class="text-zeus-goldLight">테온 일요일 연계:</strong> 점령전(20:00) → 제전(21:00) → 레이드(21:00) 순차 진행 (없는 콘텐츠 제외)
             </div>
             <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
-              <strong class="text-indigo-300">엘피스 토요일 연계:</strong> 아카디아 제전(21:00) → 길드레이드(21:00) 순차 진행 (없는 콘텐츠 제외)
+              <strong class="text-indigo-300">엘피스 월요일 연계:</strong> 성물 방어전(20:00) → 길드레이드(20:00) 순차 진행 (없는 콘텐츠 제외)
             </div>
             <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
               <strong class="text-emerald-300">필드보스 우선:</strong> 미룰 수 없는 길드 콘텐츠 외에 시간이 겹치면 필드보스 먼저 진행
@@ -12464,12 +12493,12 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 <div class="p-3.5 rounded-xl bg-zeus-card border border-indigo-500/30 space-y-1.5">
                   <div class="font-extrabold text-indigo-300">엘피스 길드 주간 정기 콘텐츠 일정</div>
                   <ol class="list-decimal list-inside space-y-1 text-slate-200 font-mono text-[11px]">
-                    <li>화요일 : 21:00 — 성물 방어전</li>
-                    <li>목요일 : 21:00 — 항아리 보스</li>
-                    <li>토요일 : 21:00 — 아카디아 제전</li>
-                    <li>토요일 : 21:00 — 길드레이드</li>
+                    <li>월요일 : 20:00 — 성물 방어전</li>
+                    <li>월요일 : 20:00 — 길드레이드</li>
+                    <li>금요일 : 20:30 — 항아리 보스</li>
+                    <li>토요일 : 20:00 — 아카디아 제전</li>
                   </ol>
-                  <p class="text-[11px] text-slate-400 pt-1">토요일 제전 &gt;&gt; 레이드 순서로 바로 진행하며 없는 콘텐츠는 제외함.</p>
+                  <p class="text-[11px] text-slate-400 pt-1">월요일 성물 방어전 &gt;&gt; 길드레이드 순서로 바로 진행하며 없는 콘텐츠는 제외함.</p>
                 </div>
               </div>
               <ul class="space-y-1 text-slate-300">
