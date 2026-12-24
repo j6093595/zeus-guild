@@ -36,8 +36,21 @@
     };
   </script>
   <style>
+    :root {
+      color-scheme: dark;
+      --zeus-bg: #0d1118;
+      --zeus-surface: #151b26;
+      --zeus-card: #171d29;
+      --zeus-elevated: #1f2736;
+      --zeus-border: #2a3447;
+      --zeus-border-strong: #39465f;
+      --zeus-gold: #d4af37;
+      --zeus-gold-light: #f3d576;
+      --zeus-gold-glow: rgba(212, 175, 55, 0.22);
+    }
     html {
       font-size: 17.5px;
+      scroll-behavior: smooth;
     }
     html[data-font-scale="normal"] {
       font-size: 16px;
@@ -52,9 +65,203 @@
       overflow-x: hidden;
       -webkit-text-size-adjust: 100%;
     }
+    body {
+      background-color: #0d1118;
+      background-image:
+        radial-gradient(ellipse 80% 420px at 50% -120px, rgba(212, 175, 55, 0.085), transparent 70%),
+        radial-gradient(ellipse 55% 360px at 100% 0%, rgba(99, 102, 241, 0.05), transparent 65%);
+      background-attachment: fixed;
+      color: #e6ecf5;
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      line-height: 1.58;
+      -webkit-tap-highlight-color: rgba(212, 175, 55, 0.16);
+    }
+    h1, h2, h3, h4 {
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+    }
+    .font-mono,
+    [data-boss-countdown],
+    [data-boss-echo],
+    #announcement-countdown {
+      font-variant-numeric: tabular-nums;
+    }
+    /* 인터랙티브 터치 & 키보드 포커스 피드백 */
+    button, a, select, input[type="checkbox"], input[type="radio"], input[type="range"] {
+      touch-action: manipulation;
+    }
+    button:not(:disabled),
+    a[href] {
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+    button:not(:disabled):active {
+      transform: scale(0.97);
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid rgba(243, 213, 118, 0.72);
+      outline-offset: 2px;
+    }
+    /* 다크 카드 계층감 (미세한 상단 하이라이트 + 부드러운 입체 그림자) */
+    main .bg-zeus-card {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 8px 24px -16px rgba(0, 0, 0, 0.72);
+    }
+    .zeus-header {
+      background: linear-gradient(180deg, rgba(13, 17, 24, 0.96) 0%, rgba(15, 20, 29, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.85);
+    }
+    /* 탭 전환 및 모달 애니메이션 */
+    @keyframes tabPanelFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .tab-panel:not(.hidden) {
+      animation: tabPanelFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalCardIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    #modal-backdrop:not(.hidden) {
+      animation: modalBackdropIn 0.16s ease-out;
+    }
+    #modal-backdrop:not(.hidden) #modal-content {
+      animation: modalCardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 24px 60px -16px rgba(0, 0, 0, 0.88);
+    }
+    /* 슬라이더 커스텀 디자인 (에테리온/기준점수 모바일 조작감 향상) */
+    input[type="range"] {
+      height: 6px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #f3d576;
+      border: 2px solid #0d1118;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #f3d576;
+      border: 2px solid #0d1118;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    /* 가로 스크롤 테이블/칩 영역 터치 부드러움 및 스크롤 힌트 */
     .overflow-x-auto {
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
     }
+    .mobile-chip-scroll {
+      mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+    }
+    @media (min-width: 640px) {
+      .mobile-chip-scroll {
+        mask-image: none;
+        -webkit-mask-image: none;
+      }
+    }
+    /* 데스크톱 상단 탭 내비게이션 정돈 */
+    .desktop-nav-shell {
+      position: relative;
+    }
+    .desktop-tab-btn {
+      position: relative;
+      min-height: 36px;
+    }
+    .desktop-tab-btn:hover {
+      background: rgba(31, 39, 54, 0.85);
+      border-color: rgba(57, 70, 95, 0.7);
+    }
+    .tab-active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.08) 100%);
+      border-color: rgba(212, 175, 55, 0.78) !important;
+      color: #f8e296 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 185, 0.16),
+        0 4px 14px -8px rgba(212, 175, 55, 0.65);
+    }
+    .desktop-tab-btn.tab-active::after {
+      content: '';
+      position: absolute;
+      left: 22%;
+      right: 22%;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #f3d576, transparent);
+    }
+    /* 모바일 하단 내비게이션 바 (터치 영역·가독성·활성 바) */
+    .mobile-bottom-nav {
+      background: linear-gradient(180deg, rgba(16, 21, 30, 0.96) 0%, rgba(11, 15, 22, 0.98) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 28px -12px rgba(0, 0, 0, 0.85);
+    }
+    .mobile-bottom-scroll {
+      scroll-snap-type: x proximity;
+      padding-inline: 2px;
+    }
+    .mobile-tab-btn {
+      position: relative;
+      scroll-snap-align: center;
+      min-width: 50px;
+      min-height: 50px;
+      border-radius: 12px;
+    }
+    .mobile-tab-btn.tab-active {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.08) 100%);
+      border-color: rgba(212, 175, 55, 0.5) !important;
+      color: #f8e296 !important;
+      box-shadow: 0 4px 14px -8px rgba(212, 175, 55, 0.6);
+    }
+    .mobile-tab-btn.tab-active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 26%;
+      right: 26%;
+      height: 2.5px;
+      border-radius: 0 0 999px 999px;
+      background: #f3d576;
+    }
+    .mobile-tab-btn span {
+      font-size: 0.66rem !important;
+      line-height: 1.05 !important;
+      letter-spacing: -0.02em;
+    }
+    /* 모바일 전용 가독성 & 터치 타깃 최적화 */
     @media (max-width: 639px) {
       html,
       html[data-font-scale="large"] {
@@ -66,24 +273,49 @@
       html[data-font-scale="xlarge"] {
         font-size: 17.5px;
       }
-      .text-slate-500 {
-        color: #94a3b8;
+      body {
+        background-attachment: scroll;
       }
-      button, a, select, input[type="checkbox"], input[type="radio"] {
-        touch-action: manipulation;
+      .text-slate-500 {
+        color: #9aa8be;
+      }
+      .text-slate-600 {
+        color: #7c8ca3;
+      }
+      main input[type="text"],
+      main input[type="number"],
+      main input[type="date"],
+      main input[type="search"],
+      main select,
+      #modal-content input[type="text"],
+      #modal-content input[type="number"],
+      #modal-content input[type="date"],
+      #modal-content input[type="password"],
+      #modal-content select {
+        min-height: 40px;
+      }
+      #modal-backdrop {
+        padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom)) !important;
+      }
+      #modal-content {
+        border-radius: 1.25rem 1.25rem 1rem 1rem !important;
+        max-height: 90dvh !important;
       }
       #modal-content > div,
       #modal-content > form {
-        padding: 1rem !important;
+        padding: 1.05rem !important;
       }
-    }
-    .mobile-bottom-nav {
-      padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
-    }
-    .mobile-tab-btn.tab-active {
-      background: rgba(212, 175, 55, 0.14);
-      border-color: rgba(212, 175, 55, 0.45) !important;
-      color: #f3d576 !important;
+      #modal-content button[onclick="closeModal()"] {
+        min-width: 34px;
+        min-height: 34px;
+      }
+      .mobile-scroll-shadow {
+        position: relative;
+      }
+      .scroll-top-btn {
+        bottom: calc(4.85rem + env(safe-area-inset-bottom));
+        right: 0.85rem;
+      }
     }
     /* 아주 작은 px 고정 라벨과 보조 텍스트 가독성 향상 */
     html .text-\[9px\] {
@@ -96,43 +328,74 @@
     }
     html .text-\[11px\] {
       font-size: 0.79rem !important;
-      line-height: 1.2rem !important;
+      line-height: 1.22rem !important;
     }
     html .text-xs {
       font-size: 0.82rem !important;
-      line-height: 1.26rem !important;
+      line-height: 1.28rem !important;
     }
     html[data-font-scale="normal"] .text-xs {
       font-size: 0.76rem !important;
-      line-height: 1.14rem !important;
+      line-height: 1.16rem !important;
     }
-    body {
-      background-color: #0f131a;
-      color: #e2e8f0;
-      font-family: 'Noto Sans KR', 'Inter', sans-serif;
-      line-height: 1.55;
+    /* 플로팅 맨 위로 버튼 */
+    .scroll-top-btn {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 35;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(23, 29, 41, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      color: #f3d576;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px) scale(0.92);
+      transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .scroll-top-btn.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .scroll-top-btn:hover {
+      background: rgba(212, 175, 55, 0.18);
+      border-color: rgba(243, 213, 118, 0.85);
+    }
+    @media (max-width: 767px) {
+      .scroll-top-btn {
+        bottom: calc(4.9rem + env(safe-area-inset-bottom));
+        right: 0.85rem;
+        width: 42px;
+        height: 42px;
+      }
     }
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #0f131a;
+      background: #0d1118;
     }
     ::-webkit-scrollbar-thumb {
-      background: #283142;
-      border-radius: 4px;
+      background: #2b3548;
+      border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
       background: #d4af37;
     }
     .gold-glow {
-      box-shadow: 0 0 18px rgba(212, 175, 55, 0.16);
-    }
-    .tab-active {
-      background: linear-gradient(180deg, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.05) 100%);
-      border-color: #d4af37 !important;
-      color: #f3d576 !important;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 240, 185, 0.08),
+        0 0 22px rgba(212, 175, 55, 0.14);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -140,6 +403,17 @@
     .no-scrollbar {
       -ms-overflow-style: none;
       scrollbar-width: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .tab-panel:not(.hidden),
+      #modal-backdrop:not(.hidden),
+      #modal-backdrop:not(.hidden) #modal-content {
+        animation: none !important;
+      }
+      button:not(:disabled):active {
+        transform: none !important;
+      }
     }
   </style>
 </head>
@@ -156,24 +430,24 @@
   </div>
 
   <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 bg-zeus-bg/95 backdrop-blur-md border-b border-zeus-border">
+  <header class="zeus-header sticky top-0 z-40 border-b border-zeus-border/90">
     <div class="max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between py-2 sm:py-3 gap-1.5 sm:gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between py-2.5 sm:py-3 gap-2 sm:gap-3">
         <!-- Brand -->
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-zeus-gold to-zeus-goldDark flex items-center justify-center shadow-lg gold-glow shrink-0">
-              <i data-lucide="crown" class="w-4 h-4 sm:w-6 sm:h-6 text-zeus-bg"></i>
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-zeus-goldLight via-zeus-gold to-zeus-goldDark flex items-center justify-center shadow-lg gold-glow shrink-0">
+              <i data-lucide="crown" class="w-5 h-5 sm:w-6 sm:h-6 text-zeus-bg"></i>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
-                <span class="px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.19</button>
+                <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.21</button>
               </div>
-              <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+              <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-1.5 py-0.2 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.19 · 12/22</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.21 · 12/24</button>
               </div>
             </div>
           </div>
@@ -185,14 +459,14 @@
         <!-- Sync Status & Auth Controls -->
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
           <div class="flex items-center gap-1.5">
-            <div id="font-scale-controls" class="inline-flex items-center rounded-lg bg-zeus-card border border-zeus-border p-0.5 text-[10px] sm:text-[11px]" title="글자 크기 조절 (내 브라우저 저장)">
-              <button type="button" data-font-btn="normal" onclick="setFontScale('normal')" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md font-bold text-slate-400 hover:text-white transition">보통</button>
-              <button type="button" data-font-btn="large" onclick="setFontScale('large')" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md font-bold bg-zeus-gold text-zeus-bg transition">크게</button>
-              <button type="button" data-font-btn="xlarge" onclick="setFontScale('xlarge')" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md font-bold text-slate-400 hover:text-white transition">특대</button>
+            <div id="font-scale-controls" class="inline-flex items-center rounded-xl bg-zeus-card border border-zeus-border p-0.5 text-[10px] sm:text-[11px]" title="글자 크기 조절 (내 브라우저 저장)">
+              <button type="button" data-font-btn="normal" onclick="setFontScale('normal')" class="min-h-[30px] sm:min-h-[32px] px-2 sm:px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition">보통</button>
+              <button type="button" data-font-btn="large" onclick="setFontScale('large')" class="min-h-[30px] sm:min-h-[32px] px-2 sm:px-2.5 py-1 rounded-lg font-bold bg-zeus-gold text-zeus-bg transition">크게</button>
+              <button type="button" data-font-btn="xlarge" onclick="setFontScale('xlarge')" class="min-h-[30px] sm:min-h-[32px] px-2 sm:px-2.5 py-1 rounded-lg font-bold text-slate-400 hover:text-white transition">특대</button>
             </div>
-            <button type="button" id="sync-status" onclick="refreshCloudStateNow()" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] sm:text-xs text-slate-300 transition cursor-pointer" title="클릭하여 클라우드 최신 데이터 다시 불러오기">
+            <button type="button" id="sync-status" onclick="refreshCloudStateNow()" class="min-h-[34px] sm:min-h-[36px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] sm:text-xs text-slate-200 transition cursor-pointer" title="클릭하여 클라우드 최신 데이터 다시 불러오기">
               <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-              <span id="sync-text" class="max-w-[92px] sm:max-w-none truncate">연결 대기</span>
+              <span id="sync-text" class="max-w-[92px] sm:max-w-none truncate font-medium">연결 대기</span>
             </button>
           </div>
           <div id="header-auth-controls" class="flex flex-wrap items-center gap-1.5 sm:gap-2"></div>
@@ -200,41 +474,41 @@
       </div>
 
       <!-- Main Navigation Tabs (Desktop/Tablet) -->
-      <nav class="hidden md:flex flex-wrap gap-1.5 pb-2.5 pt-1" id="main-tabs">
-        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      <nav class="desktop-nav-shell hidden md:flex flex-wrap gap-1.5 pb-2.5 pt-1 border-t border-zeus-border/50" id="main-tabs" aria-label="메인 메뉴">
+        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
           <span>종합 현황 & 참여율</span>
         </button>
-        <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="timer" class="w-4 h-4"></i>
+        <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
           <span>보스 타이머</span>
         </button>
-        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
           <span>에테리온 추천</span>
         </button>
-        <button data-tab="thread" onclick="switchTab('thread')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="gem" class="w-4 h-4"></i>
+        <button data-tab="thread" onclick="switchTab('thread')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
           <span>실타래 가성비</span>
         </button>
-        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="palette" class="w-4 h-4"></i>
+        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
           <span>프로필 제작소</span>
         </button>
-        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
+        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
           <span>일정 · 회칙 · 불참신청</span>
         </button>
-        <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="swords" class="w-4 h-4"></i>
+        <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
           <span>길드레이드 스킬 분배</span>
         </button>
-        <button data-tab="swap" onclick="switchTab('swap')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+        <button data-tab="swap" onclick="switchTab('swap')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
           <span>테온 ↔ 엘피스 교체 센터</span>
         </button>
-        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white hover:bg-zeus-card">
-          <i data-lucide="camera" class="w-4 h-4"></i>
+        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
           <span>스크린샷 분석 & 출석</span>
         </button>
       </nav>
@@ -242,7 +516,7 @@
   </header>
 
   <!-- Main Content Area -->
-  <main class="max-w-[1520px] mx-auto px-2.5 sm:px-6 lg:px-8 py-3.5 sm:py-6 pb-24 md:pb-8">
+  <main class="max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 md:pb-10">
     <section id="tab-overview" class="tab-panel space-y-4 sm:space-y-6"></section>
     <section id="tab-boss" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-guide" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
@@ -252,55 +526,60 @@
     <section id="tab-etherion" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-thread" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-profile" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
-    <footer class="mt-8 pt-4 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+    <footer class="mt-10 pt-4 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-slate-400">
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
-      <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zeus-card/80 hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white font-mono transition">
+      <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.19</span>
+        <span>v2.10.21</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-22 20:13 빌드</span>
+        <span class="text-slate-400">2026-12-24 16:29 빌드</span>
       </button>
     </footer>
   </main>
 
+  <!-- Floating Scroll To Top Button -->
+  <button type="button" id="scroll-top-btn" class="scroll-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="맨 위로 이동" title="맨 위로 이동">
+    <i data-lucide="chevron-up" class="w-5 h-5"></i>
+  </button>
+
   <!-- Mobile Bottom Navigation Bar (< md) -->
-  <nav id="mobile-bottom-tabs" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden bg-zeus-bg/95 backdrop-blur-md border-t border-zeus-border px-1.5 pt-1.5 shadow-2xl" aria-label="모바일 하단 메뉴">
-    <div class="flex items-center justify-between gap-0.5 max-w-xl mx-auto overflow-x-auto no-scrollbar">
-      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">종합</span>
+  <nav id="mobile-bottom-tabs" class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-zeus-border/90 px-1.5 pt-1.5" aria-label="모바일 하단 메뉴">
+    <div class="mobile-bottom-scroll mobile-chip-scroll flex items-center gap-1 max-w-xl mx-auto overflow-x-auto no-scrollbar">
+      <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="layout-dashboard" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">종합</span>
       </button>
-      <button type="button" data-tab="boss" onclick="switchTab('boss')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">보스</span>
+      <button type="button" data-tab="boss" onclick="switchTab('boss')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="timer" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">보스</span>
       </button>
-      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">에테</span>
+      <button type="button" data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="sparkles" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">에테</span>
       </button>
-      <button type="button" data-tab="thread" onclick="switchTab('thread')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">실타래</span>
+      <button type="button" data-tab="thread" onclick="switchTab('thread')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="gem" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">실타래</span>
       </button>
-      <button type="button" data-tab="profile" onclick="switchTab('profile')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">프로필</span>
+      <button type="button" data-tab="profile" onclick="switchTab('profile')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="palette" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">프로필</span>
       </button>
-      <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">일정</span>
+      <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="book-open" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">일정</span>
       </button>
-      <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">스킬</span>
+      <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="swords" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">스킬</span>
       </button>
-      <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">교체</span>
+      <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="arrow-left-right" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">교체</span>
       </button>
-      <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn flex-1 min-w-[40px] flex flex-col items-center justify-center gap-0.5 py-1.5 px-0.5 rounded-xl border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
-        <span class="text-[9px] font-bold leading-none whitespace-nowrap">스샷</span>
+      <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="camera" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">스샷</span>
       </button>
     </div>
   </nav>
@@ -2456,14 +2735,14 @@
       window.__pendingConfirmAction = onConfirm;
       openModal(`
         <div class="p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3 gap-2">
             <h3 class="text-lg font-bold text-white">${escapeHtml(title)}</h3>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-zeus-bg/80 hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-center text-slate-400 hover:text-white transition shrink-0" aria-label="닫기"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <p class="text-sm text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(message)}</p>
           <div class="flex justify-end gap-2 pt-2">
-            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 text-slate-200 text-sm font-semibold">취소</button>
-            <button onclick="executePendingConfirm()" class="px-4 py-2 rounded-xl text-sm font-bold ${btnCls}">${escapeHtml(confirmText)}</button>
+            <button type="button" onclick="closeModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 text-sm font-semibold">취소</button>
+            <button type="button" onclick="executePendingConfirm()" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold ${btnCls}">${escapeHtml(confirmText)}</button>
           </div>
         </div>
       `, 'max-w-md');
@@ -2476,10 +2755,34 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.19';
-    const APP_BUILD_DATE = '2026-12-22 20:13';
+    const APP_VERSION = 'v2.10.21';
+    const APP_BUILD_DATE = '2026-12-24 16:29';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.21',
+        date: '2026-12-24 16:29',
+        type: 'UI 개선',
+        title: '웹·모바일 전반 세부 디자인 다듬기 & 터치 편의성(탭·버튼·폼·하단 바) 업그레이드',
+        items: [
+          '배경 은은한 골드 앰비언트 깊이감과 다크 카드 상단 하이라이트·그림자 계층을 정돈하고, 숫자·카운트다운에 고정폭 숫자(tabular-nums)를 적용해 흔들림을 제거',
+          '전체 버튼·카드에 즉각적인 눌림 피드백(active scale)과 키보드 포커스 링(focus-visible), 탭·모달 부드러운 전환 애니메이션, 커스텀 골드 슬라이더를 추가',
+          '모바일 하단 9개 탭 도크의 터치 높이·아이콘·라벨 가독성을 키우고, 탭 선택 시 해당 버튼이 화면 중앙으로 자동 스크롤되도록 개선',
+          '상단 헤더·글자 크기·동기화·관리자 버튼과 주요 탭(종합 현황·보스 타이머·일정/불참·프로필·에테리온·실타래) 필터/액션 버튼의 모바일 터치 영역을 확대',
+          '긴 목록 탐색용 우하단 플로팅 [맨 위로 이동] 버튼을 추가하고, 데스크톱 버전 배지 Tailwind 오타(py-0.2 → py-0.5)를 수정'
+        ]
+      },
+      {
+        ver: 'v2.10.20',
+        date: '2026-12-24 09:44',
+        type: '기능 추가',
+        title: '종합 현황 [주간 폭풍 성장왕 TOP 3] & [연속 개근 스트릭 배지] 보드 추가',
+        items: [
+          '종합 현황 상단 MVP 명예의 전당 바로 아래에 전투력 상승폭(+Δ) 기준 [폭풍 성장왕 TOP 3]와 [연속 개근 스트릭 명단] 2열 하이라이트 보드를 추가',
+          '연속 참여 배지를 3단계(🔥 2~4연속 · 🏅 5~9연속 개근 · 👑 10연속↑ 개근)로 업그레이드해 명단·내 캐릭터 리포트·상세 모달 전체에 자동 반영',
+          '내 캐릭터를 고정한 경우 내 성장 순위 및 다음 개근 배지까지 남은 회차를 바로 확인할 수 있도록 표시'
+        ]
+      },
       {
         ver: 'v2.10.19',
         date: '2026-12-22 20:13',
@@ -3141,20 +3444,20 @@
       if (!el) return;
       if (isAdmin()) {
         el.innerHTML = `
-          <span class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-zeus-gold/15 border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight items-center gap-1.5">
+          <span class="hidden sm:inline-flex min-h-[36px] px-3 py-1.5 rounded-xl bg-zeus-gold/15 border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight items-center gap-1.5">
             <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${escapeHtml(currentAdmin.name)}
           </span>
-          <button onclick="openSecurityModal()" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] sm:text-xs font-semibold text-slate-200 transition" title="계정/보안 및 API 키 관리">
+          <button type="button" onclick="openSecurityModal()" class="min-h-[34px] sm:min-h-[36px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] sm:text-xs font-semibold text-slate-200 transition" title="계정/보안 및 API 키 관리">
             <i data-lucide="settings" class="w-3.5 h-3.5"></i> <span class="sm:hidden">설정</span><span class="hidden sm:inline">계정/보안 관리</span>
           </button>
-          <button onclick="logoutAdmin()" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-[11px] sm:text-xs font-semibold text-rose-200 transition">
+          <button type="button" onclick="logoutAdmin()" class="min-h-[34px] sm:min-h-[36px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-[11px] sm:text-xs font-semibold text-rose-200 transition">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i> 로그아웃
           </button>
         `;
       } else {
         el.innerHTML = `
-          <span class="hidden sm:inline px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-slate-400">열람 전용</span>
-          <button onclick="openAdminLoginModal()" class="flex items-center gap-1 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] sm:text-xs font-extrabold transition">
+          <span class="hidden sm:inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-xl bg-zeus-card border border-zeus-border text-xs text-slate-400">열람 전용</span>
+          <button type="button" onclick="openAdminLoginModal()" class="min-h-[34px] sm:min-h-[36px] flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] sm:text-xs font-extrabold shadow-sm transition">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i> 관리자
           </button>
         `;
@@ -3554,10 +3857,15 @@
     function renderStreakBadge(streak, compact = false) {
       const n = Number(streak || 0);
       if (n < 2) return '';
-      const cls = n >= 5
-        ? 'bg-zeus-gold/20 text-zeus-goldLight border-zeus-gold/50'
-        : 'bg-orange-500/15 text-orange-300 border-orange-500/40';
-      const label = compact ? `🔥${n}` : `🔥 ${n}연속`;
+      let cls = 'bg-orange-500/15 text-orange-300 border-orange-500/40';
+      let label = compact ? `🔥${n}` : `🔥 ${n}연속`;
+      if (n >= 10) {
+        cls = 'bg-gradient-to-r from-amber-500/25 to-purple-500/25 text-amber-200 border-amber-400/60 shadow-sm';
+        label = compact ? `👑${n}` : `👑 ${n}연속 개근`;
+      } else if (n >= 5) {
+        cls = 'bg-zeus-gold/20 text-zeus-goldLight border-zeus-gold/50';
+        label = compact ? `🏅${n}` : `🏅 ${n}연속 개근`;
+      }
       return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold border whitespace-nowrap ${cls}" title="최근 ${n}회 연속 직접 참여">${label}</span>`;
     }
 
@@ -3656,9 +3964,14 @@
         if (btn.dataset.tab === tabId) {
           btn.classList.add('tab-active');
           btn.classList.remove('text-slate-400');
+          btn.setAttribute('aria-current', 'page');
+          if (btn.classList.contains('mobile-tab-btn') && typeof btn.scrollIntoView === 'function') {
+            try { btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+          }
         } else {
           btn.classList.remove('tab-active');
           btn.classList.add('text-slate-400');
+          btn.removeAttribute('aria-current');
         }
       });
 
@@ -3676,6 +3989,18 @@
       if (typeof window !== 'undefined' && window.innerWidth < 768 && typeof window.scrollTo === 'function') {
         try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
       }
+      updateScrollTopBtnVisibility();
+    }
+
+    function updateScrollTopBtnVisibility() {
+      const btn = document.getElementById('scroll-top-btn');
+      if (!btn || typeof window === 'undefined') return;
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (y > 420) btn.classList.add('is-visible');
+      else btn.classList.remove('is-visible');
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('scroll', updateScrollTopBtnVisibility, { passive: true });
     }
 
     function renderAll() {
@@ -4040,11 +4365,11 @@
                 <span>AI <strong class="text-amber-400">${st.ai}</strong></span>
                 <span>미접속 <strong class="text-rose-400">${st.offline}</strong></span>
               </div>
-              <div class="inline-flex items-center gap-1 shrink-0">
-                <button type="button" onclick="openMemberDetailModal('${m.id}')" class="px-2 py-1 rounded-lg bg-zeus-elevated text-slate-200 text-[11px] font-semibold">상세</button>
+              <div class="inline-flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openMemberDetailModal('${m.id}')" class="min-h-[34px] px-3 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-100 text-[11px] font-bold">상세</button>
                 ${adminMode ? `
-                  <button type="button" onclick="openEditMemberModal('${m.id}')" class="p-1.5 rounded-lg bg-zeus-elevated text-slate-300" title="정보 수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" onclick="confirmDeleteMember('${m.id}')" class="p-1.5 rounded-lg bg-rose-950/60 text-rose-300" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="openEditMemberModal('${m.id}')" class="w-[34px] h-[34px] rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 flex items-center justify-center" title="정보 수정" aria-label="정보 수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="confirmDeleteMember('${m.id}')" class="w-[34px] h-[34px] rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-rose-300 flex items-center justify-center" title="삭제" aria-label="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                 ` : ''}
               </div>
             </div>
@@ -4190,27 +4515,27 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openMyCharacterCardModal('${pinnedMember.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/45 text-[11px] font-extrabold text-indigo-200 transition" title="내 캐릭터 성장·출석 카드를 PNG 이미지로 저장">📸 내 카드 저장</button>
-              <button type="button" onclick="openMemberDetailModal('${pinnedMember.id}')" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">내 이력</button>
-              <button type="button" onclick="openAbsenceRequestModal({ guild: '${escapeHtml(pinnedMember.guild)}', nickname: '${escapeHtml(pinnedMember.nickname)}' })" class="px-2.5 py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-[11px] font-bold text-zeus-goldLight transition">📩 불참 신청</button>
-              <button type="button" onclick="openPinCharacterModal()" class="px-2.5 py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-[11px] text-slate-300 transition">변경</button>
-              <button type="button" onclick="clearPinnedCharacter()" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-300" title="고정 해제">✕</button>
+              <button type="button" onclick="openMyCharacterCardModal('${pinnedMember.id}')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/45 text-[11px] font-extrabold text-indigo-200 transition" title="내 캐릭터 성장·출석 카드를 PNG 이미지로 저장">📸 내 카드 저장</button>
+              <button type="button" onclick="openMemberDetailModal('${pinnedMember.id}')" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">내 이력</button>
+              <button type="button" onclick="openAbsenceRequestModal({ guild: '${escapeHtml(pinnedMember.guild)}', nickname: '${escapeHtml(pinnedMember.nickname)}' })" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-[11px] font-bold text-zeus-goldLight transition">📩 불참 신청</button>
+              <button type="button" onclick="openPinCharacterModal()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-[11px] text-slate-300 transition">변경</button>
+              <button type="button" onclick="clearPinnedCharacter()" class="w-9 h-9 rounded-xl bg-zeus-bg/70 hover:bg-rose-950/60 border border-zeus-border/70 text-slate-400 hover:text-rose-300 flex items-center justify-center transition" title="고정 해제" aria-label="고정 해제">✕</button>
             </div>
           </div>
         `;
       } else {
         myCardHtml = `
-          <div class="px-4 py-2.5 rounded-2xl bg-zeus-card/80 border border-zeus-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="px-4 py-3 rounded-2xl bg-zeus-card/90 border border-zeus-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="flex items-center gap-2 text-xs text-slate-300">
               <i data-lucide="pin" class="w-3.5 h-3.5 text-indigo-300 shrink-0"></i>
               <span>내 캐릭터를 고정하면 <strong class="text-white">내 참여 점수 · 연속 출석 · 스킬 분배 순번</strong>을 맨 위에서 바로 볼 수 있어요.</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <select onchange="if(this.value) pinMyCharacter(this.value)" aria-label="내 캐릭터 고정 선택" class="px-2.5 py-1.5 rounded-lg bg-zeus-bg border border-indigo-400/40 text-xs text-slate-100 focus:outline-none focus:border-zeus-gold">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select onchange="if(this.value) pinMyCharacter(this.value)" aria-label="내 캐릭터 고정 선택" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-zeus-bg border border-indigo-400/40 text-xs text-slate-100 focus:outline-none focus:border-zeus-gold">
                 <option value="">⭐ 내 캐릭터 선택...</option>
                 ${sortedAllMembers.map(m => `<option value="${m.id}">[${escapeHtml(m.guild)}] ${escapeHtml(m.nickname)} (${escapeHtml(CLASS_META[normalizeClass(m.jobClass)].short)})</option>`).join('')}
               </select>
-              <button type="button" onclick="openAbsenceRequestModal()" class="px-2.5 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📩 불참 신청</button>
+              <button type="button" onclick="openAbsenceRequestModal()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📩 불참 신청</button>
             </div>
           </div>
         `;
@@ -4220,13 +4545,13 @@
         if (!member) return '';
         const wk = getCurrentWeekKey();
         return `
-          <div class="flex items-center gap-1 pt-2 mt-2 border-t border-white/5" onclick="event.stopPropagation()">
-            <span class="text-[10px] text-slate-500 mr-0.5">응원</span>
+          <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-white/5" onclick="event.stopPropagation()">
+            <span class="text-[10px] text-slate-400 mr-0.5">응원</span>
             ${CHEER_EMOJIS.map(em => {
               const key = `${wk}_${slot}_${member.id}_${em}`;
               const cnt = Number(communityState.cheers?.[key] || 0);
               const mine = Boolean(myCheersMap[key]);
-              return `<button type="button" onclick="event.stopPropagation(); toggleMvpCheer('${slot}', '${member.id}', '${em}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono border transition ${mine ? 'bg-zeus-gold/25 border-zeus-gold text-zeus-goldLight scale-[1.03]' : 'bg-zeus-bg/70 border-zeus-border/80 text-slate-300 hover:border-slate-500'}" title="${escapeHtml(member.nickname)}님에게 ${em} 응원">${em}<span>${cnt}</span></button>`;
+              return `<button type="button" onclick="event.stopPropagation(); toggleMvpCheer('${slot}', '${member.id}', '${em}')" class="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full text-[11px] font-mono border transition ${mine ? 'bg-zeus-gold/25 border-zeus-gold text-zeus-goldLight shadow-sm' : 'bg-zeus-bg/80 border-zeus-border text-slate-200 hover:border-slate-500 hover:bg-zeus-elevated'}" title="${escapeHtml(member.nickname)}님에게 ${em} 응원">${em}<span>${cnt}</span></button>`;
             }).join('')}
           </div>
         `;
@@ -4677,6 +5002,126 @@
           return;
         }
       }
+      // (C) 주간/월간 폭풍 성장왕 TOP 3 (순수 전투력 상승폭 +Δ) & 연속 개근 스트릭 보드
+      const growthDeltaRanked = guildScopedRows
+        .filter(x => x.gw.hasData && x.gw.diff > 0)
+        .sort((a, b) => (b.gw.diff - a.gw.diff) || (b.gw.rate - a.gw.rate) || (b.m.power - a.m.power));
+      const growthTop3 = growthDeltaRanked.slice(0, 3);
+      const myGrowthRankIdx = pinnedMember ? growthDeltaRanked.findIndex(x => x.m.id === pinnedMember.id) : -1;
+      const myGrowthRankRow = myGrowthRankIdx >= 0 ? growthDeltaRanked[myGrowthRankIdx] : null;
+
+      const streakRanked = guildScopedRows
+        .filter(x => x.st.presentStreak >= 2)
+        .sort((a, b) => (b.st.presentStreak - a.st.presentStreak) || ((b.st.score ?? -1) - (a.st.score ?? -1)) || (b.m.power - a.m.power));
+      const streak10Cnt = streakRanked.filter(x => x.st.presentStreak >= 10).length;
+      const streak5Cnt = streakRanked.filter(x => x.st.presentStreak >= 5 && x.st.presentStreak < 10).length;
+      const streak2Cnt = streakRanked.filter(x => x.st.presentStreak >= 2 && x.st.presentStreak < 5).length;
+      const streakTopList = streakRanked.slice(0, 8);
+      const myStreakVal = pinnedMember ? (calcMemberStats(pinnedMember.id).presentStreak || 0) : 0;
+      const myStreakNextGoal = myStreakVal >= 10
+        ? `👑 ${myStreakVal}연속 최상위 개근 유지 중!`
+        : myStreakVal >= 5
+          ? `🏅 ${myStreakVal}연속 개근 · 👑 10연속까지 ${10 - myStreakVal}회`
+          : `🔥 ${myStreakVal}연속 · 🏅 5연속 개근까지 ${Math.max(1, 5 - myStreakVal)}회`;
+
+      const medals = ['🥇', '🥈', '🥉'];
+      const weeklyHighlightsHtml = `
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <!-- 폭풍 성장왕 TOP 3 (+Δ 투력 상승폭) -->
+          <div class="rounded-2xl bg-zeus-card border border-emerald-500/30 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base leading-none">🚀</span>
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate">${escapeHtml(guildScopeLabel)} ${period === 'monthly' ? '월간' : '주간'} 폭풍 성장왕 TOP 3</h3>
+                  <p class="text-[11px] text-slate-400">전투력 순수 상승폭(+Δ) 기준 · 클릭해 성장 그래프 보기</p>
+                </div>
+              </div>
+              ${myGrowthRankRow ? `
+                <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-extrabold text-emerald-200 whitespace-nowrap">
+                  내 순위 ${myGrowthRankIdx + 1}위 (+${formatNumber(myGrowthRankRow.gw.diff)})
+                </span>
+              ` : ''}
+            </div>
+
+            ${growthTop3.length === 0 ? `
+              <div class="p-4 rounded-xl bg-zeus-bg/70 border border-zeus-border/60 text-center text-xs text-slate-400">
+                전투력 기록이 2회 이상 누적되면 폭풍 성장왕 TOP 3가 자동 집계됩니다.
+              </div>
+            ` : `
+              <div class="space-y-2">
+                ${growthTop3.map((x, idx) => `
+                  <button type="button" onclick="openPowerTrendModal('${x.m.id}')" class="w-full text-left px-3 py-2.5 rounded-xl bg-zeus-bg/85 hover:bg-zeus-elevated/80 border ${idx === 0 ? 'border-emerald-400/45 ring-1 ring-emerald-400/20' : 'border-zeus-border/80'} transition flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-base shrink-0">${medals[idx] || (idx + 1)}</span>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(x.m.nickname)}</span>
+                          ${activeGuildFilter === 'ALL' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.m.guild === GUILDS.ELPIS ? 'bg-indigo-500/20 text-indigo-300' : 'bg-zeus-gold/15 text-zeus-goldLight'}">${escapeHtml(x.m.guild)}</span>` : ''}
+                          ${renderClassBadge(x.m.jobClass, true)}
+                          ${renderStreakBadge(x.st.presentStreak, true)}
+                        </div>
+                        <div class="text-[11px] text-slate-400 mt-0.5 font-mono">
+                          현재 ${formatNumber(x.m.power)} <span class="text-slate-500">(${formatNumber(x.gw.basePower)} → ${formatNumber(x.m.power)})</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="text-xs sm:text-sm font-extrabold text-emerald-300 font-mono">+${formatNumber(x.gw.diff)}</div>
+                      <div class="text-[10px] font-bold text-emerald-400/80 font-mono">+${x.gw.rate.toFixed(2)}%</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 연속 개근 스트릭 보드 -->
+          <div class="rounded-2xl bg-zeus-card border border-amber-500/30 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base leading-none">🏅</span>
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-extrabold text-zeus-goldLight truncate">${escapeHtml(guildScopeLabel)} 연속 개근 스트릭</h3>
+                  <p class="text-[11px] text-slate-400">최근 길드 콘텐츠 연속 직접 참여 기록</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 text-[10px] font-extrabold">
+                <span class="px-1.5 py-0.5 rounded bg-purple-500/15 border border-amber-400/40 text-amber-200">👑10+ ${streak10Cnt}명</span>
+                <span class="px-1.5 py-0.5 rounded bg-zeus-gold/15 border border-zeus-gold/40 text-zeus-goldLight">🏅5+ ${streak5Cnt}명</span>
+                <span class="px-1.5 py-0.5 rounded bg-orange-500/15 border border-orange-500/35 text-orange-300">🔥2+ ${streak2Cnt}명</span>
+              </div>
+            </div>
+
+            ${streakTopList.length === 0 ? `
+              <div class="p-4 rounded-xl bg-zeus-bg/70 border border-zeus-border/60 text-center text-xs text-slate-400">
+                2회 이상 연속 참여 기록이 쌓이면 개근 스트릭 명단이 표시됩니다.
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${streakTopList.map((x, idx) => `
+                  <button type="button" onclick="openMemberDetailModal('${x.m.id}')" class="text-left px-2.5 py-2 rounded-xl bg-zeus-bg/85 hover:bg-zeus-elevated/80 border border-zeus-border/80 transition flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="text-[11px] font-mono font-bold text-slate-500 w-4 text-center shrink-0">${idx + 1}</span>
+                      <span class="text-xs font-extrabold text-white truncate">${escapeHtml(x.m.nickname)}</span>
+                      ${activeGuildFilter === 'ALL' ? `<span class="text-[10px] font-bold ${x.m.guild === GUILDS.ELPIS ? 'text-indigo-300' : 'text-zeus-goldLight'} shrink-0">${x.m.guild === GUILDS.ELPIS ? '엘' : '테'}</span>` : ''}
+                    </div>
+                    <div class="shrink-0">${renderStreakBadge(x.st.presentStreak, false)}</div>
+                  </button>
+                `).join('')}
+              </div>
+            `}
+
+            ${pinnedMember ? `
+              <div class="px-3 py-1.5 rounded-xl bg-zeus-bg/70 border border-zeus-border/70 flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-slate-400 truncate">내 캐릭터(<strong class="text-white">${escapeHtml(pinnedMember.nickname)}</strong>)</span>
+                <span class="font-bold text-amber-200 whitespace-nowrap">${myStreakNextGoal}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
       container.innerHTML = `
         ${announcementBannerHtml}
         ${myCardHtml}
@@ -4695,75 +5140,77 @@
               else if (latestPowerDate) parts.push(`투력 ${latestPowerDate.slice(5)}`);
               if (lastAttendanceUpdatedAt > 0) parts.push(`출석 ${formatCompactCloudTime(lastAttendanceUpdatedAt)}`);
               else if (latestSessionDate) parts.push(`출석 ${latestSessionDate.slice(5)}`);
-              return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zeus-bg/90 border border-zeus-border/80 text-[10px] font-mono font-normal text-slate-300" title="${ts > 0 ? `최신 서버 업데이트: ${formatCloudTime(ts)}` : '서버 동기화 대기 중'}">🕒 업데이트 <strong id="overview-last-updated-text" class="text-zeus-goldLight">${ts > 0 ? formatCompactCloudTime(ts) : '동기화 중'}</strong>${parts.length > 0 ? ` <span class="text-slate-400">(${parts.join(' · ')})</span>` : ''}</span>`;
+              return `<span class="inline-flex flex-wrap items-center gap-x-1 gap-y-0.5 px-2.5 py-1 rounded-lg bg-zeus-bg/90 border border-zeus-border/80 text-[10px] font-mono font-normal text-slate-300 break-keep" title="${ts > 0 ? `최신 서버 업데이트: ${formatCloudTime(ts)}` : '서버 동기화 대기 중'}"><span class="whitespace-nowrap">🕒 업데이트</span> <strong id="overview-last-updated-text" class="text-zeus-goldLight whitespace-nowrap">${ts > 0 ? formatCompactCloudTime(ts) : '동기화 중'}</strong>${parts.length > 0 ? `<span class="text-slate-400 whitespace-nowrap">(${parts.join(' · ')})</span>` : ''}</span>`;
             })()}
           </div>
-          <div class="grid grid-cols-3 sm:inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border w-full sm:w-auto">
+          <div class="grid grid-cols-3 sm:inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border w-full sm:w-auto gap-1 sm:gap-0.5">
             ${guildFilterOptions.map(g => `
-              <button type="button" onclick="setOverviewFilter('guildFilter', '${g.id}')" class="px-2 sm:px-3 py-1.5 rounded-lg text-xs font-extrabold transition text-center whitespace-nowrap ${activeGuildFilter === g.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${g.label} <span class="text-[10px] font-mono ${activeGuildFilter === g.id ? 'text-zeus-bg/80' : 'text-slate-500'}">(${g.count})</span></button>
+              <button type="button" onclick="setOverviewFilter('guildFilter', '${g.id}')" class="min-h-[38px] sm:min-h-[36px] px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-center whitespace-nowrap ${activeGuildFilter === g.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white hover:bg-zeus-elevated/60'}">${g.label} <span class="text-[10px] font-mono ${activeGuildFilter === g.id ? 'text-zeus-bg/80' : 'text-slate-500'}">(${g.count})</span></button>
             `).join('')}
           </div>
         </div>
 
         <!-- KPI Cards (2x2 on mobile, 4-col on desktop) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-          <div class="p-3 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border min-w-0">
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-zeus-gold/35 transition min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">길드 인원</span>
               <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zeus-gold shrink-0"></i>
             </div>
             <div class="flex items-baseline gap-1.5 flex-wrap">
-              <span class="text-xl sm:text-2xl font-extrabold text-white">${kpiGuildCount}명</span>
+              <span class="text-xl sm:text-2xl font-extrabold text-white font-mono">${kpiGuildCount}명</span>
               <span class="text-[10px] sm:text-xs text-slate-400">${kpiGuildTag}</span>
             </div>
             <div class="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">${kpiGuildSubHtml}</div>
           </div>
 
-          <div class="p-3 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border min-w-0">
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-emerald-500/35 transition min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">${escapeHtml(guildScopeLabel)} 평균 참여율</span>
               <i data-lucide="activity" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0"></i>
             </div>
             <div class="flex items-baseline gap-1.5 flex-wrap">
-              <span class="text-xl sm:text-2xl font-extrabold text-emerald-400">${avgScore}점</span>
+              <span class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono">${avgScore}점</span>
               <span class="text-[10px] sm:text-xs text-slate-400">/ 100</span>
             </div>
             <div class="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">집계 <strong class="text-white">${scopedSessions.length}회</strong> <span class="hidden sm:inline">(${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'})</span></div>
           </div>
 
-          <div class="p-3 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border min-w-0">
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-amber-500/35 transition min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">${escapeHtml(guildScopeLabel)} 참여 등급</span>
               <i data-lucide="award" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0"></i>
             </div>
-            <div class="flex flex-wrap items-center gap-1 sm:gap-2 mt-1">
-              <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-extrabold">상 ${highCnt}</span>
-              <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-extrabold">중 ${midCnt}</span>
-              <span class="px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-extrabold">하 ${lowCnt}</span>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
+              <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-extrabold font-mono">상 ${highCnt}</span>
+              <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-extrabold font-mono">중 ${midCnt}</span>
+              <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-extrabold font-mono">하 ${lowCnt}</span>
             </div>
-            <div class="text-[10px] sm:text-[11px] text-slate-500 mt-1.5 truncate">상 80↑ · 중 ${appState.settings.threshold}↑</div>
+            <div class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 truncate">상 80↑ · 중 ${appState.settings.threshold}↑</div>
           </div>
 
-          <div class="p-3 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border min-w-0">
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-zeus-gold/35 transition min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">${escapeHtml(guildScopeLabel)} 상승률</span>
               <div class="inline-flex rounded-lg bg-zeus-bg p-0.5 border border-zeus-border shrink-0">
-                <button onclick="setPowerPeriod('weekly')" class="px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold transition ${period === 'weekly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">주</button>
-                <button onclick="setPowerPeriod('monthly')" class="px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold transition ${period === 'monthly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">월</button>
+                <button type="button" onclick="setPowerPeriod('weekly')" class="min-w-[28px] min-h-[26px] px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold transition ${period === 'weekly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">주</button>
+                <button type="button" onclick="setPowerPeriod('monthly')" class="min-w-[28px] min-h-[26px] px-2 py-0.5 rounded-md text-[10px] sm:text-[11px] font-bold transition ${period === 'monthly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">월</button>
               </div>
             </div>
             <div class="flex items-baseline gap-1.5">
-              <span class="text-xl sm:text-2xl font-extrabold truncate ${avgGrowthRate === null ? 'text-slate-400' : Number(avgGrowthRate) >= 0 ? 'text-zeus-goldLight' : 'text-rose-400'}">
+              <span class="text-xl sm:text-2xl font-extrabold font-mono truncate ${avgGrowthRate === null ? 'text-slate-400' : Number(avgGrowthRate) >= 0 ? 'text-zeus-goldLight' : 'text-rose-400'}">
                 ${avgGrowthRate === null ? '대기 중' : `${Number(avgGrowthRate) > 0 ? '+' : ''}${avgGrowthRate}%`}
               </span>
             </div>
-            <div class="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">
+            <div class="text-[11px] sm:text-xs text-slate-400 mt-1 truncate font-mono">
               ${avgGrowthRate === null ? '기록 2건↑ 누적 시' : `${avgGrowthDiff >= 0 ? '+' : ''}${formatNumber(avgGrowthDiff)}`}
             </div>
           </div>
         </div>
 
         ${mvpPodiumHtml}
+
+        ${weeklyHighlightsHtml}
 
         <!-- Left Growth Sidebar (Top 10 / 정체 10) + Right Main Table -->
         <div class="grid grid-cols-1 lg:grid-cols-[292px_minmax(0,1fr)] xl:grid-cols-[324px_minmax(0,1fr)] gap-5 items-start">
@@ -10553,65 +11000,65 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </div>
               <p class="text-[11px] text-slate-400 mt-0.5">전 길드원 화면에 실시간 동기화되는 보스 다음 젠 시각과 카운트다운입니다.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="toggleBossAlertSetting()" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${alertOn ? 'bg-amber-500/20 border-amber-400/50 text-amber-200' : 'bg-zeus-bg border-zeus-border text-slate-400 hover:text-white'}" title="보스 젠 5분 전 브라우저/화면 알림">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="toggleBossAlertSetting()" class="min-h-[38px] px-3.5 py-2 rounded-xl border text-[11px] sm:text-xs font-bold transition ${alertOn ? 'bg-amber-500/20 border-amber-400/50 text-amber-200 shadow-sm' : 'bg-zeus-bg border-zeus-border text-slate-300 hover:text-white hover:bg-zeus-elevated'}" title="보스 젠 5분 전 브라우저/화면 알림">
                 ${alertOn ? '🔔 5분 전 알림 ON' : '🔕 5분 전 알림 OFF'}
               </button>
-              <button type="button" onclick="copyBossScheduleText()" class="px-2.5 py-1.5 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/40 text-[11px] font-extrabold text-zeus-goldLight transition">
+              <button type="button" onclick="copyBossScheduleText()" class="min-h-[38px] px-3.5 py-2 rounded-xl bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/45 text-[11px] sm:text-xs font-extrabold text-zeus-goldLight transition">
                 📋 톡방 시간표 복사
               </button>
             </div>
           </div>
 
-          <div class="px-3 py-2 rounded-xl bg-zeus-bg/80 border border-zeus-border/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-            <span>📌 <strong class="text-slate-200">고정 출현:</strong> 심연의 틈(매일 12·19·23시) · 침공 보스(월·목 21시) · 메데이아(화 21시) · 키메라(토 21시)</span>
-            <span class="text-emerald-300/90">💡 필드 보스 처치 후 보스 사념 1타로 영혼 파편 획득 가능</span>
+          <div class="px-3.5 py-2.5 rounded-xl bg-zeus-bg/85 border border-zeus-border/75 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <span>📌 <strong class="text-white">고정 출현:</strong> 심연의 틈(매일 12·19·23시) · 침공 보스(월·목 21시) · 메데이아(화 21시) · 키메라(토 21시)</span>
+            <span class="text-emerald-300/95">💡 필드 보스 처치 후 보스 사념 1타로 영혼 파편 획득 가능</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             ${bosses.length === 0 ? `
               <div class="col-span-full py-6 text-center text-xs text-slate-500">현재 등록된 보스 시간표가 없습니다.</div>
             ` : bosses.map(b => {
               const borderCls = b.state === 'soon'
-                ? 'border-amber-400/65 bg-amber-950/20'
+                ? 'border-amber-400/70 bg-amber-950/25 shadow-[0_0_20px_-10px_rgba(251,191,36,0.45)]'
                 : b.state === 'spawned'
-                  ? 'border-rose-400/55 bg-rose-950/20'
+                  ? 'border-rose-400/60 bg-rose-950/20'
                   : b.state === 'upcoming'
-                    ? 'border-emerald-500/35 bg-zeus-bg/90'
-                    : 'border-zeus-border bg-zeus-bg/70';
+                    ? 'border-emerald-500/35 bg-zeus-bg/90 hover:border-emerald-400/55'
+                    : 'border-zeus-border bg-zeus-bg/75';
               const statusHtml = b.state === 'soon'
-                ? `<span class="text-amber-300 font-extrabold">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`
+                ? `<span class="text-amber-300 font-extrabold text-sm sm:text-base whitespace-nowrap">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`
                 : b.state === 'upcoming'
-                  ? `<span class="text-emerald-300 font-extrabold">${formatDurationHMS(b.remainMs)} 남음</span>`
+                  ? `<span class="text-emerald-300 font-extrabold text-sm sm:text-base whitespace-nowrap">${formatDurationHMS(b.remainMs)} 남음</span>`
                   : b.state === 'spawned'
-                    ? `<span class="text-rose-300 font-extrabold">⚡ 젠 완료 (${formatDurationHMS(-b.remainMs)} 경과)</span>`
-                    : `<span class="text-slate-500">컷 기록 대기 중</span>`;
+                    ? `<span class="text-rose-300 font-extrabold text-sm sm:text-base whitespace-nowrap">⚡ 젠 완료 (${formatDurationHMS(-b.remainMs)} 경과)</span>`
+                    : `<span class="text-slate-400 text-xs sm:text-sm whitespace-nowrap">컷 기록 대기 중</span>`;
               return `
-                <div class="p-3.5 rounded-xl border ${borderCls} flex flex-col justify-between gap-2.5 transition">
+                <div class="p-4 rounded-2xl border ${borderCls} flex flex-col justify-between gap-3 transition">
                   <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                       <div class="flex items-center gap-1.5 flex-wrap">
                         ${b.level ? `<span class="text-[10px] font-mono font-bold text-slate-400">Lv.${b.level}</span>` : ''}
-                        <span class="text-sm font-extrabold text-white">${escapeHtml(b.name)}</span>
-                        <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${b.respawnMin >= 720 ? 'bg-violet-500/15 border-violet-500/40 text-violet-300' : 'bg-sky-500/15 border-sky-500/40 text-sky-300'}">${formatRespawnLabel(b.respawnMin)}</span>
+                        <span class="text-sm sm:text-base font-extrabold text-white">${escapeHtml(b.name)}</span>
+                        <span class="px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold ${b.respawnMin >= 720 ? 'bg-violet-500/15 border-violet-500/40 text-violet-300' : 'bg-sky-500/15 border-sky-500/40 text-sky-300'}">${formatRespawnLabel(b.respawnMin)}</span>
                       </div>
-                      <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(b.zone || '지역 미지정')}${b.note ? ` · ${escapeHtml(b.note)}` : ''}</div>
+                      <div class="text-[11px] text-slate-400 mt-1">${escapeHtml(b.zone || '지역 미지정')}${b.note ? ` · ${escapeHtml(b.note)}` : ''}</div>
                     </div>
 
                   </div>
 
-                  <div class="px-2.5 py-2 rounded-lg bg-zeus-card/80 border border-zeus-border/60 space-y-1.5 text-xs font-mono">
-                    <div class="flex items-center justify-between gap-2">
+                  <div class="px-3 py-2.5 rounded-xl bg-zeus-card/90 border border-zeus-border/70 space-y-1.5 text-xs font-mono">
+                    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                       <div data-boss-countdown="${escapeHtml(b.id)}">${statusHtml}</div>
-                      <div class="text-right text-[11px] text-slate-300 shrink-0">
+                      <div class="text-right text-[11px] text-slate-300 whitespace-nowrap shrink-0">
                         ${b.hasCut ? `다음 젠 <strong class="text-zeus-goldLight">${formatCompactCloudTime(b.nextSpawnAt)}</strong>` : '<span class="text-slate-500">예정 미정</span>'}
                       </div>
                     </div>
-                    <div data-boss-echo="${escapeHtml(b.id)}" class="${b.hasCut ? '' : 'hidden'} flex items-center justify-between gap-2 text-[11px] pt-1 border-t border-zeus-border/50">
+                    <div data-boss-echo="${escapeHtml(b.id)}" class="${b.hasCut ? '' : 'hidden'} flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] pt-1.5 border-t border-zeus-border/55">
                       ${b.hasCut
                         ? (b.echoActive
-                          ? `<span class="text-purple-300 font-bold">👻 사념 유지 중</span><span class="text-purple-200 font-extrabold">${formatDurationHMS(b.echoRemainMs)} 남음</span>`
-                          : `<span class="text-slate-400">👻 사념 종료</span><span class="text-slate-500">다음 사념 ${formatCompactCloudTime(b.nextEchoStartAt)} ~ ${String(new Date(b.nextEchoEndAt).getHours()).padStart(2,'0')}:${String(new Date(b.nextEchoEndAt).getMinutes()).padStart(2,'0')}</span>`)
+                          ? `<span class="text-purple-300 font-bold whitespace-nowrap">👻 사념 유지 중</span><span class="text-purple-200 font-extrabold whitespace-nowrap">${formatDurationHMS(b.echoRemainMs)} 남음</span>`
+                          : `<span class="text-slate-400 whitespace-nowrap">👻 사념 종료</span><span class="text-slate-400 whitespace-nowrap">다음 사념 ${formatCompactCloudTime(b.nextEchoStartAt)} ~ ${String(new Date(b.nextEchoEndAt).getHours()).padStart(2,'0')}:${String(new Date(b.nextEchoEndAt).getMinutes()).padStart(2,'0')}</span>`)
                         : ''}
                     </div>
                   </div>
@@ -10820,10 +11267,10 @@ ${eList.map(m => m.nickname).join(', ')}`,
       bosses.forEach(b => {
         const el = document.querySelector(`[data-boss-countdown="${b.id}"]`);
         if (el) {
-          if (b.state === 'soon') el.innerHTML = `<span class="text-amber-300 font-extrabold">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`;
-          else if (b.state === 'upcoming') el.innerHTML = `<span class="text-emerald-300 font-extrabold">${formatDurationHMS(b.remainMs)} 남음</span>`;
-          else if (b.state === 'spawned') el.innerHTML = `<span class="text-rose-300 font-extrabold">⚡ 젠 완료 (${formatDurationHMS(-b.remainMs)} 경과)</span>`;
-          else el.innerHTML = `<span class="text-slate-500">컷 기록 대기 중</span>`;
+          if (b.state === 'soon') el.innerHTML = `<span class="text-amber-300 font-extrabold text-sm sm:text-base whitespace-nowrap">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`;
+          else if (b.state === 'upcoming') el.innerHTML = `<span class="text-emerald-300 font-extrabold text-sm sm:text-base whitespace-nowrap">${formatDurationHMS(b.remainMs)} 남음</span>`;
+          else if (b.state === 'spawned') el.innerHTML = `<span class="text-rose-300 font-extrabold text-sm sm:text-base whitespace-nowrap">⚡ 젠 완료 (${formatDurationHMS(-b.remainMs)} 경과)</span>`;
+          else el.innerHTML = `<span class="text-slate-400 text-xs sm:text-sm whitespace-nowrap">컷 기록 대기 중</span>`;
         }
         const echoEl = document.querySelector(`[data-boss-echo="${b.id}"]`);
         if (echoEl) {
@@ -10832,8 +11279,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
             const endDt = new Date(b.nextEchoEndAt);
             const endHM = `${String(endDt.getHours()).padStart(2,'0')}:${String(endDt.getMinutes()).padStart(2,'0')}`;
             echoEl.innerHTML = b.echoActive
-              ? `<span class="text-purple-300 font-bold">👻 사념 유지 중</span><span class="text-purple-200 font-extrabold">${formatDurationHMS(b.echoRemainMs)} 남음</span>`
-              : `<span class="text-slate-400">👻 사념 종료</span><span class="text-slate-500">다음 사념 ${formatCompactCloudTime(b.nextEchoStartAt)} ~ ${endHM}</span>`;
+              ? `<span class="text-purple-300 font-bold whitespace-nowrap">👻 사념 유지 중</span><span class="text-purple-200 font-extrabold whitespace-nowrap">${formatDurationHMS(b.echoRemainMs)} 남음</span>`
+              : `<span class="text-slate-400 whitespace-nowrap">👻 사념 종료</span><span class="text-slate-400 whitespace-nowrap">다음 사념 ${formatCompactCloudTime(b.nextEchoStartAt)} ~ ${endHM}</span>`;
           } else {
             echoEl.classList.add('hidden');
           }
@@ -12212,8 +12659,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
                     <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
                     ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
                     ${(it.content === '항아리 보스' || it.content === '침공 보스')
-                      ? '<div class="w-full mt-1 py-0.5 rounded bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-500 text-center">자율 · 체크 제외</div>'
-                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1 py-0.5 rounded bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/70 text-[10px] text-slate-400 hover:text-zeus-goldLight transition">불참 공유</button>`}
+                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
+                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
                   </div>
                 `;
               }).join('')}
@@ -12248,7 +12695,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           ? 'bg-zeus-gold/15 text-zeus-goldLight'
           : 'bg-indigo-500/15 text-indigo-300';
         return `
-          <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isPast ? 'bg-zeus-bg/40 border-zeus-border/50 opacity-70' : a.acknowledged ? 'bg-emerald-950/15 border-emerald-500/30' : 'bg-zeus-bg border-zeus-border'}">
+          <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isPast ? 'bg-zeus-bg/40 border-zeus-border/50 opacity-70' : a.acknowledged ? 'bg-emerald-950/15 border-emerald-500/30' : 'bg-zeus-bg border-zeus-border'}">
             <div class="space-y-1 min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap text-xs">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${gBadge}">${escapeHtml(a.guild)}</span>
@@ -12261,7 +12708,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${(adminMode || isMine) ? `
-                <button type="button" onclick="confirmDeleteAbsence('${a.id}')" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300 text-[11px] font-semibold">취소</button>
+                <button type="button" onclick="confirmDeleteAbsence('${a.id}')" class="min-h-[34px] px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-rose-200 text-[11px] font-bold">취소</button>
               ` : ''}
             </div>
           </div>
@@ -12290,8 +12737,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${catStyle[l.category] || catStyle['도구']}">${escapeHtml(l.category)}</span>
                   ${adminMode ? `
                     <div class="flex items-center gap-1">
-                      <button type="button" onclick="openUsefulLinkModal('${escapeHtml(l.id)}')" class="p-1 text-slate-400 hover:text-white" title="수정"><i data-lucide="pencil" class="w-3 h-3"></i></button>
-                      <button type="button" onclick="confirmDeleteUsefulLink('${escapeHtml(l.id)}')" class="p-1 text-rose-400 hover:text-rose-300" title="삭제"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                      <button type="button" onclick="openUsefulLinkModal('${escapeHtml(l.id)}')" class="w-8 h-8 rounded-lg hover:bg-zeus-elevated flex items-center justify-center text-slate-400 hover:text-white" title="수정" aria-label="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" onclick="confirmDeleteUsefulLink('${escapeHtml(l.id)}')" class="w-8 h-8 rounded-lg hover:bg-rose-950/60 flex items-center justify-center text-rose-400 hover:text-rose-300" title="삭제" aria-label="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
                   ` : ''}
                 </div>
@@ -12309,15 +12756,15 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
       container.innerHTML = `
         <!-- Quick Section Jump Bar -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📅 주간 시간표</button>
-          <button type="button" onclick="scrollToGuideElement('guide-absence')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">📩 사전 불참 신청 (${upcomingCount})</button>
-          <button type="button" onclick="scrollToGuideElement('guide-links')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 transition">🔗 유용한 외부 링크 (${allLinks.length})</button>
-          <button type="button" onclick="scrollToGuideElement('guide-charter')" class="px-3 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight transition">📜 공식 회칙 및 운영 규정</button>
+        <div class="mobile-chip-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">📅 주간 시간표</button>
+          <button type="button" onclick="scrollToGuideElement('guide-absence')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">📩 사전 불참 신청 (${upcomingCount})</button>
+          <button type="button" onclick="scrollToGuideElement('guide-links')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">🔗 유용한 외부 링크 (${allLinks.length})</button>
+          <button type="button" onclick="scrollToGuideElement('guide-charter')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📜 공식 회칙 및 운영 규정</button>
         </div>
 
         <!-- 1. 주간 공식 길드 콘텐츠 시간표 -->
-        <div id="guide-schedule" class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+        <div id="guide-schedule" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-extrabold text-white flex items-center gap-2">
@@ -12325,13 +12772,13 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </h2>
               <p class="text-xs text-slate-400 mt-0.5">제4조 기준 · 2026-12-22 개정 반영 · 오늘 요일이 자동으로 강조됩니다.</p>
             </div>
-            <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border self-start sm:self-auto">
+            <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border self-start sm:self-auto gap-0.5">
               ${[
                 { id: 'ALL', label: '전체' },
                 { id: GUILDS.THEON, label: '테온' },
                 { id: GUILDS.ELPIS, label: '엘피스' }
               ].map(f => `
-                <button type="button" onclick="setGuideFilter('scheduleGuild', '${f.id}')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${g.scheduleGuild === f.id ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">${f.label}</button>
+                <button type="button" onclick="setGuideFilter('scheduleGuild', '${f.id}')" class="min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${g.scheduleGuild === f.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${f.label}</button>
               `).join('')}
             </div>
           </div>
@@ -12428,12 +12875,12 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 본 회칙은 테온 길드의 체계적인 운영과 구성원 상호 간의 원활한 소통 및 권익 보호를 목적으로 제정된 공식 규정입니다. 모든 길드원은 본 회칙을 숙지하고 준수하여 주시기 바랍니다.
               </p>
             </div>
-            <button type="button" onclick="copyFullCharter()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight shrink-0 self-start transition">
+            <button type="button" onclick="copyFullCharter()" class="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight shrink-0 self-start transition">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> 회칙 전문 복사
             </button>
           </div>
 
-          <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <div class="mobile-chip-scroll flex flex-nowrap sm:flex-wrap gap-1.5 text-[11px] overflow-x-auto no-scrollbar pb-0.5">
             ${[
               ['charter-art1', '제1조 상징'],
               ['charter-art2', '제2조 조직'],
@@ -12443,7 +12890,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               ['charter-art6', '제6조 운영진'],
               ['charter-rev', '개정 이력']
             ].map(([id, label]) => `
-              <button type="button" onclick="scrollToGuideElement('${id}')" class="px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-zeus-goldLight font-semibold transition">${label}</button>
+              <button type="button" onclick="scrollToGuideElement('${id}')" class="shrink-0 min-h-[34px] px-3 py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-zeus-goldLight font-semibold whitespace-nowrap transition">${label}</button>
             `).join('')}
           </div>
 
@@ -13453,9 +13900,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 </div>
               </div>
               <input type="range" min="0" max="180" value="${e.points}" oninput="setEtherionPoints(this.value)" class="w-full accent-zeus-gold cursor-pointer" />
-              <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <div class="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5 pt-1">
                 ${[40, 60, 83, 100, 120, 180].map(p => `
-                  <button type="button" onclick="setEtherionPoints(${p})" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${e.points === p ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-card text-slate-400 border-zeus-border hover:text-white'}">${p}P</button>
+                  <button type="button" onclick="setEtherionPoints(${p})" class="min-h-[36px] sm:min-h-[34px] px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold font-mono border text-center transition ${e.points === p ? 'bg-zeus-gold text-zeus-bg border-zeus-gold shadow-sm' : 'bg-zeus-card text-slate-300 border-zeus-border hover:text-white hover:border-slate-500'}">${p}P</button>
                 `).join('')}
               </div>
             </div>
@@ -14033,9 +14480,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 <div class="p-3 rounded-xl bg-zeus-bg/90 border border-emerald-500/35 min-w-[240px] space-y-1.5">
                   <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
                     <span>🎯 목표 흐름 수량</span>
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-1.5">
                       ${[600, 1200, 3000].map(q => `
-                        <button type="button" onclick="setThreadTargetFlows(${q})" class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${calc.targetPlan.targetFlows === q ? 'bg-zeus-gold text-zeus-bg' : 'bg-zeus-elevated text-slate-300 hover:text-white'}">${q.toLocaleString()}</button>
+                        <button type="button" onclick="setThreadTargetFlows(${q})" class="min-h-[30px] px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold border transition ${calc.targetPlan.targetFlows === q ? 'bg-zeus-gold text-zeus-bg border-zeus-gold' : 'bg-zeus-elevated border-zeus-border text-slate-200 hover:text-white'}">${q.toLocaleString()}</button>
                       `).join('')}
                     </div>
                   </div>
@@ -15891,14 +16338,14 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
                         ` : ''}
                       </div>
 
-                      <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-zeus-border/60">
-                        <button type="button" onclick="toggleProfileAlbumLike('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold transition ${liked ? 'bg-rose-500/20 border-rose-400 text-rose-200' : 'bg-zeus-card border-zeus-border text-slate-300 hover:border-rose-400/50'}">
+                      <div class="flex items-center justify-between gap-1.5 pt-2.5 border-t border-zeus-border/60">
+                        <button type="button" onclick="toggleProfileAlbumLike('${escapeHtml(p.id)}')" class="min-h-[34px] px-3 py-1.5 rounded-xl border text-[11px] font-extrabold font-mono transition ${liked ? 'bg-rose-500/20 border-rose-400 text-rose-200' : 'bg-zeus-card border-zeus-border text-slate-200 hover:border-rose-400/50'}">
                           ${liked ? '❤️' : '🤍'} ${p.likes || 0}
                         </button>
-                        <div class="flex items-center gap-1">
-                          <button type="button" onclick="openProfileAlbumDetailModal('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-200">크게 보기</button>
-                          <button type="button" onclick="openRegisterProfileAlbumModal(false, '${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-300">수정</button>
-                          ${isAdmin() ? `<button type="button" onclick="confirmDeleteProfileAlbumItem('${escapeHtml(p.id)}')" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-[11px] font-bold text-rose-300">삭제</button>` : ''}
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" onclick="openProfileAlbumDetailModal('${escapeHtml(p.id)}')" class="min-h-[34px] px-2.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-200">크게 보기</button>
+                          <button type="button" onclick="openRegisterProfileAlbumModal(false, '${escapeHtml(p.id)}')" class="min-h-[34px] px-2.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-300">수정</button>
+                          ${isAdmin() ? `<button type="button" onclick="confirmDeleteProfileAlbumItem('${escapeHtml(p.id)}')" class="min-h-[34px] px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-[11px] font-bold text-rose-300">삭제</button>` : ''}
                         </div>
                       </div>
                     </div>
