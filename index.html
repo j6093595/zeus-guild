@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.21</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.22</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.21 · 12/24</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.22 · 12/25</button>
               </div>
             </div>
           </div>
@@ -530,9 +530,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.21</span>
+        <span>v2.10.22</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-24 16:29 빌드</span>
+        <span class="text-slate-400">2026-12-25 10:47 빌드</span>
       </button>
     </footer>
   </main>
@@ -1025,6 +1025,153 @@
       return { attend, attendTies, rate, rankJump, allrounder, steady };
     }
 
+    // =========================================================================
+    // PATCH BASELINE MARKERS & NICKNAME ALIAS HELPERS
+    // =========================================================================
+    const PATCH_BASELINES = [
+      {
+        id: 'patch_2026_12_23',
+        date: '2026-12-23',
+        shortLabel: '12/23 패치',
+        title: '12/23(수) 막기 피해 저항·증폭 성장도 반영 비율 상향',
+        detail: '실제 능력치는 동일하며 전투력/성장도 표기 수치만 상향 반영되었습니다. 해당 날짜를 걸친 상승폭은 패치 보정분이 포함될 수 있습니다.',
+        color: '#38bdf8'
+      }
+    ];
+
+    function getGrowthSpanPatchMarkers(baseDate, latestDate) {
+      const b = String(baseDate || '').slice(0, 10);
+      const l = String(latestDate || '').slice(0, 10);
+      if (!b || !l || b >= l) return [];
+      return PATCH_BASELINES.filter(p => b < p.date && p.date <= l);
+    }
+
+    function getChartPatchMarkers(pts) {
+      if (!Array.isArray(pts) || pts.length < 2) return [];
+      const first = String(pts[0]?.date || '').slice(0, 10);
+      const last = String(pts[pts.length - 1]?.date || '').slice(0, 10);
+      if (!first || !last || first >= last) return [];
+      return PATCH_BASELINES.filter(p => first <= p.date && p.date <= last);
+    }
+
+    function renderPatchSpanBadge(baseDate, latestDate, compact = true) {
+      const markers = getGrowthSpanPatchMarkers(baseDate, latestDate);
+      if (markers.length === 0) return '';
+      const tip = markers.map(m => `${m.title} — ${m.detail}`).join('\n');
+      const label = markers.length === 1
+        ? (compact ? `${markers[0].shortLabel} 포함` : `⚖️ ${markers[0].shortLabel} 구간 포함`)
+        : `⚖️ 패치 ${markers.length}건 포함`;
+      return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/40 text-sky-300 text-[10px] font-bold whitespace-nowrap" title="${escapeHtml(tip)}">${escapeHtml(label)}</span>`;
+    }
+
+    function normalizeNickKey(str) {
+      return String(str || '').trim().toLowerCase();
+    }
+
+    function normalizeMemberNickFields(member) {
+      if (!member || typeof member !== 'object') return member;
+      const curKey = normalizeNickKey(member.nickname);
+      const seen = new Set();
+      const rawPrev = Array.isArray(member.previousNicknames) ? member.previousNicknames : [];
+      const cleanPrev = [];
+      rawPrev.forEach(item => {
+        const val = String(item || '').trim();
+        const k = normalizeNickKey(val);
+        if (!val || !k || k === curKey || seen.has(k)) return;
+        seen.add(k);
+        cleanPrev.push(val);
+      });
+      member.previousNicknames = cleanPrev.slice(0, 20);
+
+      const rawHist = Array.isArray(member.nickHistory) ? member.nickHistory : [];
+      member.nickHistory = rawHist
+        .filter(h => h && String(h.from || '').trim() && String(h.to || '').trim())
+        .map(h => ({
+          from: String(h.from).trim(),
+          to: String(h.to).trim(),
+          date: String(h.date || '').slice(0, 10)
+        }))
+        .slice(0, 30);
+      return member;
+    }
+
+    function getMemberAliasKeys(member) {
+      if (!member || !Array.isArray(member.previousNicknames)) return [];
+      const curKey = normalizeNickKey(member.nickname);
+      const keys = [];
+      const seen = new Set();
+      member.previousNicknames.forEach(alias => {
+        const k = normalizeNickKey(alias);
+        if (!k || k === curKey || seen.has(k)) return;
+        seen.add(k);
+        keys.push(k);
+      });
+      return keys;
+    }
+
+    function memberMatchesNickname(member, rawNick) {
+      const k = normalizeNickKey(rawNick);
+      if (!member || !k) return false;
+      if (normalizeNickKey(member.nickname) === k) return true;
+      return getMemberAliasKeys(member).includes(k);
+    }
+
+    function findMemberByNickOrAlias(rawNick, preferredGuild = '') {
+      const k = normalizeNickKey(rawNick);
+      if (!k) return null;
+      const members = appState.members || [];
+      if (preferredGuild) {
+        const exactSameGuild = members.find(m => m.guild === preferredGuild && normalizeNickKey(m.nickname) === k);
+        if (exactSameGuild) return { member: exactSameGuild, matchedVia: 'current', matchedAlias: '' };
+      }
+      const exactAny = members.find(m => normalizeNickKey(m.nickname) === k);
+      if (exactAny) return { member: exactAny, matchedVia: 'current', matchedAlias: '' };
+
+      if (preferredGuild) {
+        const aliasSameGuild = members.find(m => m.guild === preferredGuild && getMemberAliasKeys(m).includes(k));
+        if (aliasSameGuild) {
+          const matchedAlias = aliasSameGuild.previousNicknames.find(a => normalizeNickKey(a) === k) || rawNick;
+          return { member: aliasSameGuild, matchedVia: 'alias', matchedAlias };
+        }
+      }
+      const aliasAny = members.find(m => getMemberAliasKeys(m).includes(k));
+      if (aliasAny) {
+        const matchedAlias = aliasAny.previousNicknames.find(a => normalizeNickKey(a) === k) || rawNick;
+        return { member: aliasAny, matchedVia: 'alias', matchedAlias };
+      }
+      return null;
+    }
+
+    function addMemberNicknameAlias(member, oldNick, newNick = '', dateStr = getTodayStr()) {
+      if (!member || typeof member !== 'object') return false;
+      normalizeMemberNickFields(member);
+      const from = String(oldNick || '').trim();
+      const to = String(newNick || member.nickname || '').trim();
+      const fromKey = normalizeNickKey(from);
+      const curKey = normalizeNickKey(member.nickname);
+      if (!from || !fromKey) return false;
+      if (fromKey !== curKey) {
+        const exists = member.previousNicknames.some(a => normalizeNickKey(a) === fromKey);
+        if (!exists) member.previousNicknames.unshift(from);
+      }
+      member.previousNicknames = member.previousNicknames.filter(a => normalizeNickKey(a) !== normalizeNickKey(to || member.nickname));
+      if (to && fromKey !== normalizeNickKey(to)) {
+        const top = member.nickHistory[0];
+        const cleanDate = String(dateStr || getTodayStr()).slice(0, 10);
+        if (!(top && normalizeNickKey(top.from) === fromKey && normalizeNickKey(top.to) === normalizeNickKey(to) && top.date === cleanDate)) {
+          member.nickHistory.unshift({ from, to, date: cleanDate });
+        }
+      }
+      normalizeMemberNickFields(member);
+      return true;
+    }
+
+    function renderNickAliasBadge(member) {
+      if (!member || !Array.isArray(member.previousNicknames) || member.previousNicknames.length === 0) return '';
+      const tip = `이전 닉네임: ${member.previousNicknames.join(', ')}`;
+      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[10px] font-bold whitespace-nowrap" title="${escapeHtml(tip)}">구닉 ${member.previousNicknames.length}</span>`;
+    }
+
     function calcPowerGrowth(member, period = 'weekly') {
       ensureMemberPowerHistory(member);
       const hist = member.powerHistory || [];
@@ -1171,6 +1318,7 @@
         }
 
         ensureMemberPowerHistory(clone, earliestSessionDate);
+        normalizeMemberNickFields(clone);
         return clone;
       });
 
@@ -2597,10 +2745,17 @@
     }
 
     function getAbsenceForMemberOnDate(nickname, dateStr, contentName) {
-      const nickKey = String(nickname || '').trim().toLowerCase();
+      const nickKey = normalizeNickKey(nickname);
       const d = String(dateStr || '').slice(0, 10);
+      if (!nickKey || !d) return null;
+      const matchKeys = new Set([nickKey]);
+      const found = findMemberByNickOrAlias(nickname);
+      if (found?.member) {
+        matchKeys.add(normalizeNickKey(found.member.nickname));
+        getMemberAliasKeys(found.member).forEach(k => matchKeys.add(k));
+      }
       return (communityState.absences || []).find(a =>
-        a.nickname.trim().toLowerCase() === nickKey &&
+        matchKeys.has(normalizeNickKey(a.nickname)) &&
         a.date === d &&
         (!contentName || a.content === contentName || a.content === '기타')
       ) || null;
@@ -2755,10 +2910,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.21';
-    const APP_BUILD_DATE = '2026-12-24 16:29';
+    const APP_VERSION = 'v2.10.22';
+    const APP_BUILD_DATE = '2026-12-25 10:47';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.22',
+        date: '2026-12-25 10:47',
+        type: '기능 추가',
+        title: '닉네임 변경 이력(별칭 매핑) & 12/23 패치 기준선 안내 마커 추가',
+        items: [
+          '길원 정보에 이전 닉네임(previousNicknames)과 변경 이력(nickHistory)을 추가하고, 기존 데이터와 100% 하위 호환되도록 normalizeState() 자동 정규화를 적용',
+          '스샷/JSON 분석 시 이전 닉네임 별칭을 우선 자동 매칭하고, 미등록 닉변 인원은 검토 표의 [⇄ 닉변 연결...]로 기존 길원과 원클릭 연결해 출석·전투력·스킬 이력을 그대로 유지(자동 정리 삭제 방지)',
+          '길원 수정 모달에서 이전 닉네임(별칭)을 직접 편집할 수 있으며, 닉네임 변경 시 기존 닉네임을 자동 보관하고 명단·상세 모달·종합 검색·사전 불참 매칭·프로필 앨범에 일괄 반영',
+          '12/23(수) 막기 피해 저항·증폭 성장도 반영 비율 상향 패치 기준선 마커(PATCH_BASELINES)를 폭풍 성장왕 TOP 3, MVP 폭풍성장왕 카드, 개인 전투력 추이 그래프(SVG 점선 + 범례 + 주간/월간·이력 행 배지)에 표시'
+        ]
+      },
       {
         ver: 'v2.10.21',
         date: '2026-12-24 16:29',
@@ -4217,6 +4384,7 @@
         const q = uiState.overview.search.trim().toLowerCase();
         rows = rows.filter(x =>
           x.m.nickname.toLowerCase().includes(q) ||
+          (Array.isArray(x.m.previousNicknames) && x.m.previousNicknames.some(alias => String(alias).toLowerCase().includes(q))) ||
           normalizeClass(x.m.jobClass).toLowerCase().includes(q) ||
           x.m.role.toLowerCase().includes(q)
         );
@@ -4270,11 +4438,12 @@
             ` : ''}
             <td class="px-4 py-3 text-xs text-slate-500 font-mono">${idx + 1}</td>
             <td class="px-4 py-3">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <button onclick="openMemberDetailModal('${m.id}')" class="font-bold text-white hover:text-zeus-goldLight transition text-left">${escapeHtml(m.nickname)}</button>
                 <span class="text-[11px] text-slate-400">Lv.${m.level}</span>
                 ${m.role === '길드장' ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-zeus-gold/20 text-zeus-goldLight">길드장</span>' : ''}
                 ${m.role === '부길드장' ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-500/20 text-indigo-300">부길마</span>' : ''}
+                ${renderNickAliasBadge(m)}
                 ${renderStreakBadge(st.presentStreak, false)}
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(m.guild)}</div>
@@ -4345,6 +4514,7 @@
                     <span class="text-[11px] text-slate-400">Lv.${m.level}</span>
                     ${m.role === '길드장' ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-zeus-gold/20 text-zeus-goldLight">길드장</span>' : ''}
                     ${m.role === '부길드장' ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-500/20 text-indigo-300">부길마</span>' : ''}
+                    ${renderNickAliasBadge(m)}
                     ${renderStreakBadge(st.presentStreak, true)}
                   </div>
                   <div class="flex items-center gap-2 mt-1 flex-wrap">
@@ -4629,8 +4799,9 @@
             <!-- 폭풍성장왕 -->
             <div ${mvpRate ? `onclick="openPowerTrendModal('${mvpRate.m.id}')"` : ''} class="${mvpRate ? 'cursor-pointer hover:border-emerald-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-emerald-500/15 via-zeus-elevated/60 to-zeus-bg border border-emerald-500/35 transition flex flex-col justify-between">
               <div>
-                <div class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
-                  <span>⚡ 폭풍성장왕</span><span class="text-slate-400 font-medium">· 상승률 1위</span>
+                <div class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 flex-wrap break-keep">
+                  <span class="whitespace-nowrap">⚡ 폭풍성장왕</span><span class="text-slate-400 font-medium whitespace-nowrap">· 상승률 1위</span>
+                  ${mvpRate ? renderPatchSpanBadge(mvpRate.gw.baseDate, mvpRate.gw.latestDate, true) : ''}
                 </div>
                 <div class="flex items-center justify-between gap-3 mt-1.5">
                   <div class="min-w-0">
@@ -5024,6 +5195,13 @@
           ? `🏅 ${myStreakVal}연속 개근 · 👑 10연속까지 ${10 - myStreakVal}회`
           : `🔥 ${myStreakVal}연속 · 🏅 5연속 개근까지 ${Math.max(1, 5 - myStreakVal)}회`;
 
+      const top3PatchMarkerMap = new Map();
+      growthTop3.forEach(x => {
+        getGrowthSpanPatchMarkers(x.gw.baseDate, x.gw.latestDate).forEach(pm => {
+          top3PatchMarkerMap.set(pm.id, pm);
+        });
+      });
+      const top3PatchMarkers = Array.from(top3PatchMarkerMap.values());
       const medals = ['🥇', '🥈', '🥉'];
       const weeklyHighlightsHtml = `
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -5044,6 +5222,14 @@
               ` : ''}
             </div>
 
+            ${top3PatchMarkers.length > 0 ? `
+              <div class="px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/35 text-[11px] text-sky-200 leading-snug space-y-0.5">
+                ${top3PatchMarkers.map(pm => `
+                  <div>⚖️ <strong class="text-sky-100">${escapeHtml(pm.title)}</strong> <span class="text-sky-200/85">· ${escapeHtml(pm.detail)}</span></div>
+                `).join('')}
+              </div>
+            ` : ''}
+
             ${growthTop3.length === 0 ? `
               <div class="p-4 rounded-xl bg-zeus-bg/70 border border-zeus-border/60 text-center text-xs text-slate-400">
                 전투력 기록이 2회 이상 누적되면 폭풍 성장왕 TOP 3가 자동 집계됩니다.
@@ -5060,6 +5246,7 @@
                           ${activeGuildFilter === 'ALL' ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.m.guild === GUILDS.ELPIS ? 'bg-indigo-500/20 text-indigo-300' : 'bg-zeus-gold/15 text-zeus-goldLight'}">${escapeHtml(x.m.guild)}</span>` : ''}
                           ${renderClassBadge(x.m.jobClass, true)}
                           ${renderStreakBadge(x.st.presentStreak, true)}
+                          ${renderPatchSpanBadge(x.gw.baseDate, x.gw.latestDate, true)}
                         </div>
                         <div class="text-[11px] text-slate-400 mt-0.5 font-mono">
                           현재 ${formatNumber(x.m.power)} <span class="text-slate-500">(${formatNumber(x.gw.basePower)} → ${formatNumber(x.m.power)})</span>
@@ -5641,6 +5828,24 @@
           `;
         }).join('');
 
+      const nickAliases = Array.isArray(m.previousNicknames) ? m.previousNicknames : [];
+      const nickHist = Array.isArray(m.nickHistory) ? m.nickHistory : [];
+      const nickAliasBannerHtml = (nickAliases.length > 0 || nickHist.length > 0) ? `
+        <div class="px-3.5 py-2.5 rounded-xl bg-sky-500/10 border border-sky-400/30 space-y-1.5 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-bold text-sky-300">🔁 이전 닉네임 (별칭):</span>
+            ${nickAliases.length > 0
+              ? nickAliases.map(a => `<span class="px-2 py-0.5 rounded-md bg-zeus-bg border border-sky-400/35 text-sky-100 font-semibold">${escapeHtml(a)}</span>`).join('')
+              : '<span class="text-slate-400">없음</span>'}
+          </div>
+          ${nickHist.length > 0 ? `
+            <div class="text-[11px] text-slate-300 flex flex-wrap gap-x-3 gap-y-0.5">
+              ${nickHist.slice(0, 5).map(h => `<span class="font-mono text-slate-400">${escapeHtml(h.date || '-')}: <span class="text-slate-200">${escapeHtml(h.from)}</span> → <span class="text-zeus-goldLight">${escapeHtml(h.to)}</span></span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      ` : '';
+
       openModal(`
         <div class="p-6 space-y-5">
           <div class="flex items-start justify-between border-b border-zeus-border pb-4">
@@ -5651,11 +5856,14 @@
                 ${renderClassBadge(m.jobClass)}
                 ${renderGradeBadge(st)}
                 ${renderStreakBadge(st.presentStreak, false)}
+                ${renderNickAliasBadge(m)}
               </div>
               <p class="text-xs text-slate-400 mt-1">${escapeHtml(m.guild)} · ${escapeHtml(m.role)} · 전투력 <strong class="text-zeus-goldLight">${formatNumber(m.power)}</strong>${st.bestStreak >= 2 ? ` · 최고 연속 출석 <strong class="text-orange-300">${st.bestStreak}회</strong>` : ''}${st.excused > 0 ? ` · 사전불참 참여인정 <strong class="text-sky-300">${st.excused}회</strong>` : ''}</p>
             </div>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-zeus-bg/80 hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-center text-slate-400 hover:text-white shrink-0" aria-label="닫기"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
+
+          ${nickAliasBannerHtml}
 
           <div>
             <h4 class="text-xs font-bold text-slate-400 uppercase mb-2.5">5대 길드 콘텐츠별 참여 현황</h4>
@@ -5709,7 +5917,8 @@
         if (filtered.length >= 2) pts = filtered;
       }
 
-      const svgW = 540, svgH = 180, padL = 56, padR = 20, padT = 20, padB = 30;
+      const chartPatchMarkers = getChartPatchMarkers(pts);
+      const svgW = 540, svgH = 192, padL = 56, padR = 20, padT = 28, padB = 30;
       let chartSvg = '';
       if (pts.length >= 2) {
         const powers = pts.map(p => p.power);
@@ -5729,8 +5938,39 @@
           coords.map(c => `L ${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ') +
           ` L ${coords[coords.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
 
+        const patchLinesSvg = chartPatchMarkers.map(pm => {
+          let px = null;
+          const exactIdx = pts.findIndex(pt => pt.date === pm.date);
+          if (exactIdx >= 0) {
+            px = coords[exactIdx].x;
+          } else {
+            const pmMs = Date.parse(`${pm.date}T00:00:00Z`);
+            for (let i = 0; i < pts.length - 1; i++) {
+              if (pts[i].date < pm.date && pm.date < pts[i + 1].date) {
+                const aMs = Date.parse(`${pts[i].date}T00:00:00Z`);
+                const bMs = Date.parse(`${pts[i + 1].date}T00:00:00Z`);
+                const ratio = (bMs > aMs && !Number.isNaN(pmMs)) ? (pmMs - aMs) / (bMs - aMs) : 0.5;
+                px = coords[i].x + (coords[i + 1].x - coords[i].x) * Math.max(0.08, Math.min(0.92, ratio));
+                break;
+              }
+            }
+          }
+          if (px === null) return '';
+          const anchor = px > svgW - padR - 58 ? 'end' : px < padL + 58 ? 'start' : 'middle';
+          const textX = anchor === 'end' ? px - 4 : anchor === 'start' ? px + 4 : px;
+          return `
+            <g>
+              <line x1="${px.toFixed(1)}" y1="${padT - 2}" x2="${px.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="${pm.color}" stroke-width="1.5" stroke-dasharray="4,3" stroke-opacity="0.85">
+                <title>${escapeHtml(pm.title)} — ${escapeHtml(pm.detail)}</title>
+              </line>
+              <circle cx="${px.toFixed(1)}" cy="${padT - 2}" r="2.8" fill="${pm.color}" />
+              <text x="${textX.toFixed(1)}" y="${padT - 9}" text-anchor="${anchor}" fill="${pm.color}" font-size="9.5" font-weight="700">⚖️ ${escapeHtml(pm.shortLabel)}</text>
+            </g>
+          `;
+        }).join('');
+
         chartSvg = `
-          <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-44">
+          <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-48">
             <defs>
               <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#d4af37" stop-opacity="0.35" />
@@ -5739,6 +5979,7 @@
             </defs>
             <line x1="${padL}" y1="${padT}" x2="${svgW - padR}" y2="${padT}" stroke="#283142" stroke-dasharray="3,3" />
             <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#283142" />
+            ${patchLinesSvg}
             <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${formatNumber(maxP)}</text>
             <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${formatNumber(minP)}</text>
             <path d="${areaPath}" fill="url(#goldArea)" />
@@ -5756,12 +5997,26 @@
         chartSvg = `<div class="h-36 flex items-center justify-center text-xs text-slate-500">날짜별 투력 기록이 2건 이상 쌓이면 추이 그래프가 표시됩니다.</div>`;
       }
 
+      const patchLegendHtml = chartPatchMarkers.length > 0 ? `
+        <div class="mt-2.5 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-400/35 text-[11px] text-sky-200 space-y-1">
+          ${chartPatchMarkers.map(pm => `
+            <div>⚖️ <strong class="text-sky-100">${escapeHtml(pm.title)}</strong> <span class="text-sky-200/85">(${escapeHtml(pm.date)}) · ${escapeHtml(pm.detail)}</span></div>
+          `).join('')}
+        </div>
+      ` : '';
+
       const histList = [...m.powerHistory].reverse().map((h, idx, arr) => {
         const prev = arr[idx + 1];
         const diff = prev ? h.power - prev.power : 0;
+        const crossedBadges = prev ? renderPatchSpanBadge(prev.date, h.date, true) : '';
         return `
           <tr class="border-t border-zeus-border/60 text-xs">
-            <td class="py-2 px-3 text-slate-300 font-mono">${escapeHtml(h.date)}</td>
+            <td class="py-2 px-3 text-slate-300 font-mono">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span>${escapeHtml(h.date)}</span>
+                ${crossedBadges}
+              </div>
+            </td>
             <td class="py-2 px-3 font-mono font-bold text-zeus-goldLight">${formatNumber(h.power)}</td>
             <td class="py-2 px-3 font-mono ${diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-500'}">
               ${prev ? `${diff > 0 ? '+' : ''}${formatNumber(diff)}` : '-'}
@@ -5787,19 +6042,25 @@
               </h3>
               <p class="text-xs text-slate-400 mt-0.5">현재 전투력: <strong class="text-zeus-goldLight">${formatNumber(m.power)}</strong></p>
             </div>
-            <button onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-zeus-bg/80 hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-center text-slate-400 hover:text-white shrink-0" aria-label="닫기"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border">
-              <div class="text-xs text-slate-400">주간 (7일) 상승</div>
-              <div class="text-lg font-extrabold mt-1 ${weekly.hasData && weekly.diff >= 0 ? 'text-emerald-400' : 'text-slate-300'}">
+              <div class="text-xs text-slate-400 flex items-center justify-between gap-1 flex-wrap">
+                <span>주간 (7일) 상승</span>
+                ${weekly.hasData ? renderPatchSpanBadge(weekly.baseDate, weekly.latestDate, true) : ''}
+              </div>
+              <div class="text-lg font-extrabold font-mono mt-1 ${weekly.hasData && weekly.diff >= 0 ? 'text-emerald-400' : 'text-slate-300'}">
                 ${weekly.hasData ? `${weekly.diff > 0 ? '+' : ''}${formatNumber(weekly.diff)} (${weekly.rate > 0 ? '+' : ''}${weekly.rate}%)` : '기록 부족'}
               </div>
             </div>
             <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border">
-              <div class="text-xs text-slate-400">월간 (30일) 상승</div>
-              <div class="text-lg font-extrabold mt-1 ${monthly.hasData && monthly.diff >= 0 ? 'text-zeus-goldLight' : 'text-slate-300'}">
+              <div class="text-xs text-slate-400 flex items-center justify-between gap-1 flex-wrap">
+                <span>월간 (30일) 상승</span>
+                ${monthly.hasData ? renderPatchSpanBadge(monthly.baseDate, monthly.latestDate, true) : ''}
+              </div>
+              <div class="text-lg font-extrabold font-mono mt-1 ${monthly.hasData && monthly.diff >= 0 ? 'text-zeus-goldLight' : 'text-slate-300'}">
                 ${monthly.hasData ? `${monthly.diff > 0 ? '+' : ''}${formatNumber(monthly.diff)} (${monthly.rate > 0 ? '+' : ''}${monthly.rate}%)` : '기록 부족'}
               </div>
             </div>
@@ -5819,6 +6080,7 @@
               </div>
             </div>
             ${chartSvg}
+            ${patchLegendHtml}
           </div>
 
           ${isAdmin() ? `
@@ -5972,11 +6234,14 @@
       if (!requireAdmin()) return;
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
+      normalizeMemberNickFields(m);
+      const prevAliasesVal = (m.previousNicknames || []).join(', ');
+      const nickHist = m.nickHistory || [];
       openModal(`
         <form onsubmit="submitEditMember(event, '${m.id}')" class="p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-zeus-border pb-3">
             <h3 class="text-lg font-bold text-white">길드원 정보 수정</h3>
-            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-zeus-bg/80 hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-center text-slate-400 hover:text-white shrink-0" aria-label="닫기"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -6010,6 +6275,19 @@
               <label class="block text-xs text-slate-400 mb-1">전투력</label>
               <input id="edit-power" type="number" min="0" required value="${m.power}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white" />
             </div>
+            <div class="sm:col-span-2 p-3 rounded-xl bg-sky-500/10 border border-sky-400/30 space-y-2">
+              <label class="block text-xs font-bold text-sky-300">🔁 이전 닉네임 (별칭 · 쉼표로 구분)</label>
+              <input id="edit-aliases" type="text" value="${escapeHtml(prevAliasesVal)}" placeholder="예: 구닉네임1, 구닉네임2 (스샷 분석 시 동일 인물로 자동 매칭)" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+              <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input id="edit-save-old-nick" type="checkbox" checked class="w-3.5 h-3.5 accent-sky-400" />
+                <span>닉네임을 변경하면 기존 닉네임을 별칭·변경 이력에 자동 저장</span>
+              </label>
+              ${nickHist.length > 0 ? `
+                <div class="pt-1 flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-300">
+                  ${nickHist.slice(0, 4).map(h => `<span class="px-2 py-0.5 rounded bg-zeus-bg border border-zeus-border">${escapeHtml(h.date || '-')}: ${escapeHtml(h.from)} → ${escapeHtml(h.to)}</span>`).join('')}
+                </div>
+              ` : ''}
+            </div>
           </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-slate-200 text-sm font-semibold">취소</button>
@@ -6024,7 +6302,32 @@
       if (!requireAdmin()) return;
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
-      m.nickname = (document.getElementById('edit-nick')?.value || m.nickname).trim();
+      const oldNick = m.nickname;
+      const newNick = (document.getElementById('edit-nick')?.value || m.nickname).trim();
+      const saveOld = Boolean(document.getElementById('edit-save-old-nick')?.checked);
+      const aliasesRaw = document.getElementById('edit-aliases')?.value || '';
+
+      if (normalizeNickKey(newNick) !== normalizeNickKey(oldNick)) {
+        const dup = appState.members.find(x => x.id !== memberId && normalizeNickKey(x.nickname) === normalizeNickKey(newNick));
+        if (dup) {
+          showToast(`이미 명단에 있는 닉네임입니다: ${dup.nickname} (${dup.guild})`, 'warning');
+          return;
+        }
+      }
+
+      m.nickname = newNick;
+      m.previousNicknames = aliasesRaw.split(',').map(v => v.trim()).filter(Boolean);
+      normalizeMemberNickFields(m);
+      if (saveOld && normalizeNickKey(oldNick) !== normalizeNickKey(newNick)) {
+        addMemberNicknameAlias(m, oldNick, newNick, getTodayStr());
+        appState.swapHistory.unshift({
+          id: genId('log'),
+          date: getTodayStr(),
+          type: 'rename',
+          summary: `[닉네임 변경] ${m.guild} ${oldNick} → ${newNick}`
+        });
+      }
+
       m.guild = document.getElementById('edit-guild')?.value || m.guild;
       m.jobClass = normalizeClass(document.getElementById('edit-class')?.value || m.jobClass);
       m.classVerified = m.jobClass !== '미지정';
@@ -6300,8 +6603,13 @@
       const isParsedMode = s.mode === 'ai' || s.mode === 'json';
       const targetGuildMembers = appState.members.filter(m => m.guild === s.guild);
       const scannedNickSet = new Set(s.parsedRows.map(r => r.nickname.trim().toLowerCase()));
+      const scannedMatchedIdSet = new Set(s.parsedRows.map(r => r.matchedMemberId).filter(Boolean));
       const missingMembers = isParsedMode && s.parsedRows.length > 0
-        ? targetGuildMembers.filter(m => !scannedNickSet.has(m.nickname.trim().toLowerCase()))
+        ? targetGuildMembers.filter(m =>
+            !scannedMatchedIdSet.has(m.id) &&
+            !scannedNickSet.has(normalizeNickKey(m.nickname)) &&
+            !getMemberAliasKeys(m).some(ak => scannedNickSet.has(ak))
+          )
         : [];
 
       const activeRows = isParsedMode ? s.parsedRows : s.manualRows;
@@ -6341,7 +6649,7 @@
                     `;
                   }).join('')}
                 </div>
-                <p class="text-[11px] text-slate-500">※ 캡처가 잘려 누락된 인원은 닉네임을 클릭하면 이번 저장에서 삭제되지 않고 유지됩니다.</p>
+                <p class="text-[11px] text-slate-500">※ 캡처가 잘려 누락된 인원은 닉네임을 클릭하면 유지되며, 캐릭터명 변경자는 아래 [⇄ 닉변 연결]로 기존 이력을 이어 붙일 수 있습니다.</p>
               ` : ''}
             </div>
           ` : ''}
@@ -6385,11 +6693,17 @@
                       <td class="px-3 py-2 font-bold text-white">
                         <div class="flex flex-wrap items-center gap-1.5">
                           <input type="text" list="scan-existing-members-list" value="${escapeHtml(row.nickname)}" onchange="updateScanRowNickname(${idx}, this.value)" title="클릭해서 닉네임 직접 수정 가능" class="w-32 sm:w-36 px-2 py-1 rounded-lg bg-transparent hover:bg-zeus-bg/80 focus:bg-zeus-bg border border-transparent hover:border-zeus-border focus:border-zeus-gold text-xs font-bold text-white focus:outline-none transition" />
+                          ${row.pendingRenameMemberId ? `<button type="button" onclick="revertScanRowRename(${idx})" class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-bold hover:bg-emerald-500/30 transition" title="저장 시 기존 길원(${escapeHtml(row.renameFromNick || '')})의 닉네임을 새 닉네임(${escapeHtml(row.nickname)})으로 변경하고 이전 이력을 그대로 이어 붙입니다. 클릭 시 해제">⇄ 닉변(${escapeHtml(row.renameFromNick || '')} → ${escapeHtml(row.nickname)}) ↺</button>` : ''}
+                          ${row.aliasMatchedFrom ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/45 text-sky-200 text-[10px] font-bold" title="이전 닉네임 별칭(${escapeHtml(row.aliasMatchedFrom)})으로 기존 길원(${escapeHtml(row.nickname)})에 자동 매칭됨">🔁 별칭(${escapeHtml(row.aliasMatchedFrom)})</span>` : ''}
                           ${row.ocrFixedFrom ? `<button type="button" onclick="revertScanRowOcrFix(${idx})" class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[10px] font-semibold hover:bg-amber-500/30 transition" title="AI 오인식(${escapeHtml(row.ocrFixedFrom)})을 기존 길드원으로 자동 보정했습니다. 클릭 시 원문으로 되돌립니다.">✨ 보정(${escapeHtml(row.ocrFixedFrom)}) ↺</button>` : ''}
                           ${!row.matchedMemberId ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px]">신규</span>' : ''}
                           ${!row.matchedMemberId && missingMembers.length > 0 ? `
-                            <select onchange="if(this.value) updateScanRowNickname(${idx}, this.value)" class="px-1.5 py-0.5 rounded-md bg-zeus-bg border border-amber-500/40 text-[10px] text-amber-200 focus:outline-none" title="미포함 기존 길드원으로 바로 매칭">
-                              <option value="">기존 인원 매칭...</option>
+                            <select onchange="if(this.value) linkScanRowAsRename(${idx}, this.value)" class="px-1.5 py-0.5 rounded-md bg-zeus-bg border border-sky-400/45 text-[10px] text-sky-200 focus:outline-none" title="캐릭터명을 변경한 기존 길원과 연결 (출석·투력 이력 유지 + 이전 닉네임 별칭 자동 등록)">
+                              <option value="">⇄ 닉변 연결...</option>
+                              ${missingMembers.map(mm => `<option value="${escapeHtml(mm.id)}">${escapeHtml(mm.nickname)} → ${escapeHtml(row.nickname)}</option>`).join('')}
+                            </select>
+                            <select onchange="if(this.value) updateScanRowNickname(${idx}, this.value)" class="px-1.5 py-0.5 rounded-md bg-zeus-bg border border-amber-500/40 text-[10px] text-amber-200 focus:outline-none" title="오타 보정: 기존 닉네임으로 덮어쓰기">
+                              <option value="">오타 매칭...</option>
                               ${missingMembers.map(mm => `<option value="${escapeHtml(mm.nickname)}">${escapeHtml(mm.nickname)}</option>`).join('')}
                             </select>
                           ` : ''}
@@ -6410,7 +6724,9 @@
                         ${isRosterOnly
                           ? (!row.matchedMemberId
                               ? '<span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-bold">신규 추가</span>'
-                              : '<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold">정보·투력 갱신</span>')
+                              : row.pendingRenameMemberId
+                                ? '<span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold">닉변·투력 갱신</span>'
+                                : '<span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-bold">정보·투력 갱신</span>')
                           : `<button type="button" onclick="cycleScanRowStatus(${idx})" class="px-2.5 py-1 rounded-lg border font-bold transition ${stBtn}">${stText}</button>`
                         }
                       </td>
@@ -8275,20 +8591,26 @@ ${CLASS_ICON_PROMPT_GUIDE}
       const candidates = [];
       (appState.members || []).forEach(m => {
         if (usedMemberIds.has(m.id)) return;
-        const mNick = m.nickname.trim().toLowerCase();
-        if (mNick.length < 2) return;
-        const charDist = levenshteinDistance(clean, mNick);
-        const jamoDist = levenshteinDistance(cleanJamo, decomposeHangulForFuzzy(mNick));
-        const isMatch = jamoDist <= 1 || (clean.length >= 3 && mNick.length >= 3 && charDist <= 1);
-        if (isMatch) {
-          const sameGuildBonus = m.guild === targetGuild ? 0 : 10;
-          candidates.push({ member: m, score: sameGuildBonus + jamoDist * 2 + charDist });
-        }
+        const namesToCheck = [m.nickname, ...(Array.isArray(m.previousNicknames) ? m.previousNicknames : [])];
+        namesToCheck.forEach((candidateName, nameIdx) => {
+          const mNick = String(candidateName || '').trim().toLowerCase();
+          if (mNick.length < 2) return;
+          const charDist = levenshteinDistance(clean, mNick);
+          const jamoDist = levenshteinDistance(cleanJamo, decomposeHangulForFuzzy(mNick));
+          const isMatch = jamoDist <= 1 || (clean.length >= 3 && mNick.length >= 3 && charDist <= 1);
+          if (isMatch) {
+            const sameGuildBonus = m.guild === targetGuild ? 0 : 10;
+            const aliasPenalty = nameIdx === 0 ? 0 : 1;
+            candidates.push({ member: m, score: sameGuildBonus + aliasPenalty + jamoDist * 2 + charDist });
+          }
+        });
       });
 
       if (candidates.length === 0) return null;
       candidates.sort((a, b) => a.score - b.score);
-      if (candidates.length > 1 && candidates[0].score === candidates[1].score) return null;
+      const topMemberId = candidates[0].member.id;
+      const runnerUp = candidates.find(c => c.member.id !== topMemberId);
+      if (runnerUp && runnerUp.score === candidates[0].score) return null;
       return candidates[0].member;
     }
 
@@ -8298,22 +8620,23 @@ ${CLASS_ICON_PROMPT_GUIDE}
       const scanGuild = ctx.guild ?? uiState.scan?.guild ?? GUILDS.THEON;
       const dedup = new Map();
 
-      // 1차 패스: 정확히 일치하는 기존 길드원 ID 확보 (오타 보정이 정상 인원을 뺏지 않도록 보호)
+      // 1차 패스: 정확히 일치하거나 이전 닉네임(별칭)과 일치하는 기존 길원 ID 확보
       const claimedMemberIds = new Set();
       (items || []).forEach(item => {
         if (!item || typeof item !== 'object') return;
         const nick = String(item.nickname ?? item.name ?? item['닉네임'] ?? '').trim();
         if (!nick) return;
-        const exact = appState.members.find(m => m.nickname.trim().toLowerCase() === nick.toLowerCase());
-        if (exact) claimedMemberIds.add(exact.id);
+        const match = findMemberByNickOrAlias(nick, scanGuild);
+        if (match?.member) claimedMemberIds.add(match.member.id);
       });
 
       (items || []).forEach(item => {
         if (!item || typeof item !== 'object') return;
         const nick = String(item.nickname ?? item.name ?? item['닉네임'] ?? '').trim();
         if (!nick) return;
-        const rawKey = nick.toLowerCase();
-        let existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === rawKey);
+        const exactMatch = findMemberByNickOrAlias(nick, scanGuild);
+        let existingMember = exactMatch ? exactMatch.member : null;
+        let aliasMatchedFrom = exactMatch?.matchedVia === 'alias' ? nick : null;
         let ocrFixedFrom = null;
 
         if (!existingMember) {
@@ -8364,7 +8687,10 @@ ${CLASS_ICON_PROMPT_GUIDE}
 
         dedup.set(dedupKey, {
           nickname: resolvedNick,
+          aliasMatchedFrom,
           ocrFixedFrom,
+          pendingRenameMemberId: null,
+          renameFromNick: null,
           level: Number(rawLevel) || existingMember?.level || 1,
           power: Math.round(Number(rawPower)) || existingMember?.power || 0,
           role: ROLES.includes(rawRole) ? rawRole : (existingMember?.role || '길드원'),
@@ -8590,9 +8916,13 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         renderScanTab();
         return;
       }
-      const existingMember = appState.members.find(m => m.nickname.trim().toLowerCase() === trimmed.toLowerCase());
+      const match = findMemberByNickOrAlias(trimmed, s.guild);
+      const existingMember = match ? match.member : null;
       row.nickname = existingMember ? existingMember.nickname : trimmed;
       row.matchedMemberId = existingMember ? existingMember.id : null;
+      row.aliasMatchedFrom = match?.matchedVia === 'alias' ? trimmed : null;
+      row.pendingRenameMemberId = null;
+      row.renameFromNick = null;
       row.ocrFixedFrom = null;
       if (existingMember && normalizeClass(existingMember.jobClass) !== '미지정') {
         row.jobClass = normalizeClass(existingMember.jobClass);
@@ -8604,6 +8934,47 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       renderScanTab();
     }
 
+    function linkScanRowAsRename(idx, memberId) {
+      const s = uiState.scan;
+      const rows = (s.mode === 'ai' || s.mode === 'json') ? s.parsedRows : s.manualRows;
+      const row = rows[idx];
+      const target = (appState.members || []).find(m => m.id === memberId);
+      if (!row || !target) return;
+      // 같은 기존 길원이 다른 행에 중복 연결되지 않도록 보호
+      rows.forEach((other, oIdx) => {
+        if (oIdx !== idx && other.pendingRenameMemberId === target.id) {
+          other.pendingRenameMemberId = null;
+          other.renameFromNick = null;
+          other.matchedMemberId = null;
+        }
+      });
+      row.matchedMemberId = target.id;
+      row.pendingRenameMemberId = target.id;
+      row.renameFromNick = target.nickname;
+      row.aliasMatchedFrom = null;
+      row.ocrFixedFrom = null;
+      if (normalizeClass(target.jobClass) !== '미지정') {
+        row.jobClass = normalizeClass(target.jobClass);
+        row.classSource = 'kept';
+      }
+      if (s.savePurpose !== 'roster_only' && row.status !== 'present' && row.status !== 'excused' && s.date && getAbsenceForMemberOnDate(target.nickname, s.date, s.content)) {
+        row.status = 'excused';
+      }
+      showToast(`${target.nickname} → ${row.nickname} 닉네임 변경으로 연결했습니다. 저장 시 기존 이력이 이어집니다.`, 'info');
+      renderScanTab();
+    }
+
+    function revertScanRowRename(idx) {
+      const s = uiState.scan;
+      const rows = (s.mode === 'ai' || s.mode === 'json') ? s.parsedRows : s.manualRows;
+      const row = rows[idx];
+      if (!row || !row.pendingRenameMemberId) return;
+      row.pendingRenameMemberId = null;
+      row.renameFromNick = null;
+      row.matchedMemberId = null;
+      renderScanTab();
+    }
+
     function revertScanRowOcrFix(idx) {
       const s = uiState.scan;
       const rows = (s.mode === 'ai' || s.mode === 'json') ? s.parsedRows : s.manualRows;
@@ -8612,6 +8983,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const orig = row.ocrFixedFrom;
       row.nickname = orig;
       row.matchedMemberId = null;
+      row.aliasMatchedFrom = null;
+      row.pendingRenameMemberId = null;
+      row.renameFromNick = null;
       row.ocrFixedFrom = null;
       renderScanTab();
     }
@@ -8651,20 +9025,36 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
 
       const records = {};
       const scannedNickSet = new Set();
+      const matchedMemberIdSet = new Set();
       let addedCount = 0;
       let updatedCount = 0;
+      let renamedCount = 0;
       const addedIds = [];
       const updatedIds = [];
 
       rows.forEach(row => {
-        const key = row.nickname.trim().toLowerCase();
+        const cleanRowNick = String(row.nickname || '').trim();
+        const key = normalizeNickKey(cleanRowNick);
+        if (!key) return;
         scannedNickSet.add(key);
-        let member = appState.members.find(m => m.nickname.trim().toLowerCase() === key);
+
+        let member = null;
+        if (row.pendingRenameMemberId) {
+          member = appState.members.find(m => m.id === row.pendingRenameMemberId) || null;
+        }
+        if (!member && row.matchedMemberId) {
+          member = appState.members.find(m => m.id === row.matchedMemberId) || null;
+        }
+        if (!member) {
+          const aliasMatch = findMemberByNickOrAlias(cleanRowNick, s.guild);
+          member = aliasMatch ? aliasMatch.member : null;
+        }
+
         if (!member) {
           addedCount++;
           member = {
             id: genId('m'),
-            nickname: row.nickname.trim(),
+            nickname: cleanRowNick,
             guild: s.guild,
             level: Number(row.level || 1),
             role: ROLES.includes(row.role) ? row.role : '길드원',
@@ -8673,7 +9063,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             classVerified: normalizeClass(row.jobClass) !== '미지정',
             contribCur: 0,
             contribTotal: 0,
-            powerHistory: [{ date: s.date, power: Number(row.power || 0) }]
+            powerHistory: [{ date: s.date, power: Number(row.power || 0) }],
+            previousNicknames: [],
+            nickHistory: []
           };
           member.joinedAt = s.date || getTodayStr();
           appState.members.push(member);
@@ -8681,6 +9073,22 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         } else {
           updatedCount++;
           updatedIds.push(member.id);
+          if (row.pendingRenameMemberId && normalizeNickKey(member.nickname) !== key) {
+            const oldNick = member.nickname;
+            const nickTaken = appState.members.some(other => other.id !== member.id && normalizeNickKey(other.nickname) === key);
+            if (!nickTaken) {
+              scannedNickSet.add(normalizeNickKey(oldNick));
+              member.nickname = cleanRowNick;
+              addMemberNicknameAlias(member, oldNick, cleanRowNick, s.date || getTodayStr());
+              renamedCount++;
+              appState.swapHistory.unshift({
+                id: genId('log'),
+                date: s.date || getTodayStr(),
+                type: 'rename',
+                summary: `[닉네임 변경] ${s.guild} ${oldNick} → ${cleanRowNick} (스샷 연동)`
+              });
+            }
+          }
           member.guild = s.guild;
           member.level = Number(row.level || member.level);
           member.role = ROLES.includes(row.role) ? row.role : member.role;
@@ -8692,6 +9100,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             member.classVerified = true;
           }
         }
+        matchedMemberIdSet.add(member.id);
+        scannedNickSet.add(normalizeNickKey(member.nickname));
+        getMemberAliasKeys(member).forEach(ak => scannedNickSet.add(ak));
         if (!isRosterOnly) {
           records[member.id] = { status: row.status, rawText: row.rawText || '' };
         }
@@ -8702,7 +9113,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       if (isParsedMode && s.autoDeleteMissing) {
         const toDelete = appState.members.filter(m =>
           m.guild === s.guild &&
-          !scannedNickSet.has(m.nickname.trim().toLowerCase()) &&
+          !matchedMemberIdSet.has(m.id) &&
+          !scannedNickSet.has(normalizeNickKey(m.nickname)) &&
+          !getMemberAliasKeys(m).some(ak => scannedNickSet.has(ak)) &&
           !s.excludedDeleteIds.includes(m.id)
         );
         if (toDelete.length > 0) {
@@ -8745,13 +9158,14 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
           total: rows.length,
           updated: updatedCount,
           added: addedCount,
+          renamed: renamedCount,
           deleted: deletedNames.length,
           addedIds,
           updatedIds,
           deletedSnapshots,
           memo: s.memo.trim(),
           type: 'roster_update',
-          summary: `[명단·투력 최신화] ${s.guild} ${rows.length}명 반영 (갱신 ${updatedCount} · 신규 ${addedCount}${deletedNames.length > 0 ? ` · 정리 ${deletedNames.length}` : ''}, 출석 미반영)`
+          summary: `[명단·투력 최신화] ${s.guild} ${rows.length}명 반영 (갱신 ${updatedCount}${renamedCount > 0 ? ` · 닉변 ${renamedCount}` : ''} · 신규 ${addedCount}${deletedNames.length > 0 ? ` · 정리 ${deletedNames.length}` : ''}, 출석 미반영)`
         });
       } else {
         appState.meta.lastAttendanceUpdatedAt = savedNow;
@@ -8776,11 +9190,12 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       s.memo = '';
 
       saveState();
+      const renameMsg = renamedCount > 0 ? ` (닉변 ${renamedCount}명 이력 연동)` : '';
       const extraMsg = deletedNames.length > 0 ? ` (미포함 ${deletedNames.length}명 자동 정리)` : '';
       if (isRosterOnly) {
-        showToast(`${s.guild} 명단·투력이 최신화되었습니다. (출석 미반영)${extraMsg}`, 'success');
+        showToast(`${s.guild} 명단·투력이 최신화되었습니다. (출석 미반영)${renameMsg}${extraMsg}`, 'success');
       } else {
-        showToast(`${s.content} 출석 회차가 저장되었습니다.${extraMsg}`, 'success');
+        showToast(`${s.content} 출석 회차가 저장되었습니다.${renameMsg}${extraMsg}`, 'success');
       }
       renderAll();
     }
@@ -15811,13 +16226,8 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
     }
 
     function findMemberByGuildAndNick(guild, nickname) {
-      const nKey = String(nickname || '').trim().toLowerCase();
-      if (!nKey) return null;
-      return (appState.members || []).find(m =>
-        m.guild === guild && String(m.nickname || '').trim().toLowerCase() === nKey
-      ) || (appState.members || []).find(m =>
-        String(m.nickname || '').trim().toLowerCase() === nKey
-      ) || null;
+      const match = findMemberByNickOrAlias(nickname, guild);
+      return match ? match.member : null;
     }
 
     function computeHallOfFameHighlights() {
