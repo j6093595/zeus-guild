@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.22</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.23</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.22 · 12/25</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.23 · 12/25</button>
               </div>
             </div>
           </div>
@@ -530,9 +530,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.22</span>
+        <span>v2.10.23</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-25 10:47 빌드</span>
+        <span class="text-slate-400">2026-12-25 12:56 빌드</span>
       </button>
     </footer>
   </main>
@@ -2910,10 +2910,19 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.22';
-    const APP_BUILD_DATE = '2026-12-25 10:47';
+    const APP_VERSION = 'v2.10.23';
+    const APP_BUILD_DATE = '2026-12-25 12:56';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.23',
+        date: '2026-12-25 12:56',
+        type: 'UI 개선',
+        title: '스샷 등록 목적 버튼 명칭 간결화 (투력 최신화 / 콘텐츠 참여 체크 / 보스 시간표 업데이트)',
+        items: [
+          '스크린샷 분석 & 출석 탭의 등록 목적 버튼 문구를 [투력 최신화] / [콘텐츠 참여 체크] / [보스 시간표 업데이트]로 직관적으로 변경'
+        ]
+      },
       {
         ver: 'v2.10.22',
         date: '2026-12-25 10:47',
@@ -6782,9 +6791,9 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-bold text-slate-400">등록 목적</span>
               <div class="inline-flex flex-wrap rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-1">
-                <button type="button" onclick="setScanSavePurpose('roster_only')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isRosterOnly ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">🔄 명단 · 투력만 최신화</button>
-                <button type="button" onclick="setScanSavePurpose('attendance')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isRosterOnly && !isBossTimerMode ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📊 출석 체크 + 명단/투력 반영</button>
-                <button type="button" onclick="setScanSavePurpose('boss_timer')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isBossTimerMode ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'}">⏱️ 보스 젠 시간표 업데이트</button>
+                <button type="button" onclick="setScanSavePurpose('roster_only')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isRosterOnly ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">🔄 투력 최신화</button>
+                <button type="button" onclick="setScanSavePurpose('attendance')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${!isRosterOnly && !isBossTimerMode ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">📊 콘텐츠 참여 체크</button>
+                <button type="button" onclick="setScanSavePurpose('boss_timer')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isBossTimerMode ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-white'}">⏱️ 보스 시간표 업데이트</button>
               </div>
             </div>
             <span class="text-[11px] ${isBossTimerMode ? 'text-rose-300 font-semibold' : isRosterOnly ? 'text-emerald-300 font-semibold' : 'text-slate-400'}">
