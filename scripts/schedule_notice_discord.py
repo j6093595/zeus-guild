@@ -80,18 +80,14 @@ def build_daily_items(target_date: dt.date, sched: dict[str, Any]) -> tuple[list
             continue
         items.append(dict(row))
 
-    # 2) Conquest War (fixed Sunday 20:00 when officially scheduled; raid runs right after on conquest days)
+    # 2) Conquest War & 3) Arcadia Festival & 5) Sunday Theon guild raid
     conquest_today = [c for c in (sched.get("conquest") or []) if c.get("date") == iso]
-    for c in conquest_today:
-        label = str(c.get("label") or "").strip()
-        title = label if label.startswith("점령전") else (f"점령전 ({label})" if label else "점령전")
-        if wd == 6:
-            title = f"{title} → 길드레이드 (종료 직후 바로 진행)"
-        items.append({"guild": "테온", "time": c.get("time", "20:00"), "title": title})
-
-    # 3) Arcadia Festival (ONLY challenge weeks: Elpis Sat 20:00 / Theon Sun 21:00)
     arcadia_today = [a for a in (sched.get("arcadiaGuildEvents") or []) if a.get("date") == iso]
-    for a in arcadia_today:
+    theon_arcadia_today = [a for a in arcadia_today if a.get("guild") == "테온"]
+    other_arcadia_today = [a for a in arcadia_today if a.get("guild") != "테온"]
+
+    # Non-Theon Arcadia (e.g., Elpis Saturday 20:00)
+    for a in other_arcadia_today:
         items.append({"guild": a["guild"], "time": a["time"], "title": f"아카디아 제전 ({a.get('label', '도전 기간')})"})
 
     # 4) Siege War (when officially scheduled)
@@ -101,18 +97,51 @@ def build_daily_items(target_date: dt.date, sched: dict[str, Any]) -> tuple[list
         title = label if label.startswith("공성전") else (f"공성전 ({label})" if label else "공성전")
         items.append({"guild": s.get("guild", "테온"), "time": s.get("time", "20:00"), "title": title})
 
-    # 5) Sunday Theon guild raid (on conquest Sundays it is chained right after conquest above)
-    if wd == 6 and not conquest_today:
-        if arcadia_today or siege_today:
-            chain_parts = []
-            if siege_today:
-                chain_parts.append("공성전")
-            if arcadia_today:
-                chain_parts.append("제전")
-            chain_parts.append("길드레이드")
-            items.append({"guild": "테온", "time": "21:00", "title": f"길드레이드 ({' → '.join(chain_parts)} 순차)"})
+    # Sunday Theon exact sequence:
+    # - Conquest + Arcadia : 20:00 점령전 → 아카디아 제전 2회 → 길드레이드
+    # - Conquest only      : 20:00 점령전 → 길드레이드
+    # - Arcadia only       : 21:00 아카디아 제전 2회 → 길드레이드 → 레이드 분배
+    # - Neither            : 21:00 길드레이드 → 레이드 분배
+    if wd == 6:
+        if conquest_today:
+            c = conquest_today[0]
+            c_label = str(c.get("label") or "").strip()
+            c_title = c_label if c_label.startswith("점령전") else (f"점령전 ({c_label})" if c_label else "점령전")
+            c_time = c.get("time", "20:00")
+            if theon_arcadia_today:
+                a_label = str(theon_arcadia_today[0].get("label") or "도전 기간").strip()
+                items.append({
+                    "guild": "테온",
+                    "time": c_time,
+                    "title": f"{c_title} → 아카디아 제전 2회 ({a_label}) → 길드레이드",
+                })
+            else:
+                items.append({
+                    "guild": "테온",
+                    "time": c_time,
+                    "title": f"{c_title} → 길드레이드",
+                })
+        elif theon_arcadia_today:
+            a = theon_arcadia_today[0]
+            a_label = str(a.get("label") or "도전 기간").strip()
+            items.append({
+                "guild": "테온",
+                "time": a.get("time", "21:00"),
+                "title": f"아카디아 제전 2회 ({a_label}) → 길드레이드 → 레이드 분배",
+            })
         else:
-            items.append({"guild": "테온", "time": "21:00", "title": "길드레이드"})
+            items.append({
+                "guild": "테온",
+                "time": "21:00",
+                "title": "길드레이드 → 레이드 분배",
+            })
+    else:
+        for c in conquest_today:
+            label = str(c.get("label") or "").strip()
+            title = label if label.startswith("점령전") else (f"점령전 ({label})" if label else "점령전")
+            items.append({"guild": "테온", "time": c.get("time", "20:00"), "title": title})
+        for a in theon_arcadia_today:
+            items.append({"guild": a["guild"], "time": a["time"], "title": f"아카디아 제전 ({a.get('label', '도전 기간')})"})
 
     # 6) Helpful growth-period note on Sat/Sun when there is NO Arcadia challenge today
     if wd in (5, 6) and not arcadia_today:
