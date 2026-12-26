@@ -80,11 +80,13 @@ def build_daily_items(target_date: dt.date, sched: dict[str, Any]) -> tuple[list
             continue
         items.append(dict(row))
 
-    # 2) Conquest War (fixed Sunday 20:00 when officially scheduled)
+    # 2) Conquest War (fixed Sunday 20:00 when officially scheduled; raid runs right after on conquest days)
     conquest_today = [c for c in (sched.get("conquest") or []) if c.get("date") == iso]
     for c in conquest_today:
         label = str(c.get("label") or "").strip()
         title = label if label.startswith("점령전") else (f"점령전 ({label})" if label else "점령전")
+        if wd == 6:
+            title = f"{title} → 길드레이드 (종료 직후 바로 진행)"
         items.append({"guild": "테온", "time": c.get("time", "20:00"), "title": title})
 
     # 3) Arcadia Festival (ONLY challenge weeks: Elpis Sat 20:00 / Theon Sun 21:00)
@@ -99,12 +101,10 @@ def build_daily_items(target_date: dt.date, sched: dict[str, Any]) -> tuple[list
         title = label if label.startswith("공성전") else (f"공성전 ({label})" if label else "공성전")
         items.append({"guild": s.get("guild", "테온"), "time": s.get("time", "20:00"), "title": title})
 
-    # 5) Sunday Theon guild raid (always scheduled, chained after conquest/arcadia if active)
-    if wd == 6:
-        if conquest_today or arcadia_today or siege_today:
+    # 5) Sunday Theon guild raid (on conquest Sundays it is chained right after conquest above)
+    if wd == 6 and not conquest_today:
+        if arcadia_today or siege_today:
             chain_parts = []
-            if conquest_today:
-                chain_parts.append("점령전")
             if siege_today:
                 chain_parts.append("공성전")
             if arcadia_today:

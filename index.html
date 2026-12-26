@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.32</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.33</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.32 · 12/26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.33 · 12/26</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.32</span>
+        <span>v2.10.33</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-26 20:41 빌드</span>
+        <span class="text-slate-400">2026-12-26 20:55 빌드</span>
       </button>
     </footer>
   </main>
@@ -2929,10 +2929,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.32';
-    const APP_BUILD_DATE = '2026-12-26 20:41';
+    const APP_VERSION = 'v2.10.33';
+    const APP_BUILD_DATE = '2026-12-26 20:55';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.33',
+        date: '2026-12-26 20:55',
+        type: '일정 개선',
+        title: '점령전 당일 길드레이드 즉시 연계 표시 및 디스코드 알림 통합',
+        items: [
+          '점령전이 진행되는 일요일에는 길드레이드가 21:00 별도 일정이 아닌 점령전 종료 직후 바로 이어지는 것으로 주간 시간표 및 일요일 연계 문구 조정',
+          '디스코드 일일 공지 및 1시간 전/5분 전 알림에서도 점령전 당일에는 20:00 점령전 알림에 길드레이드 연계를 통합하고 별도 21:00 레이드 알림을 생략'
+        ]
+      },
       {
         ver: 'v2.10.32',
         date: '2026-12-26 20:41',
@@ -13991,7 +14001,18 @@ ${eList.map(m => m.nickname).join(', ')}`,
         const nextDate = getNextDateForWeekday(wd.idx);
         const baseItems = OFFICIAL_WEEKLY_SCHEDULE.filter(it => it.dayIdx === wd.idx);
         const siegeItems = getDynamicSiegeItemsForDate(nextDate, schedData);
-        const items = [...baseItems, ...siegeItems].filter(it =>
+        const hasConquestOnDay = wd.idx === 0 && getSeasonalScheduleStatus(nextDate, '점령전', GUILDS.THEON, schedData).isActive;
+        let dayItems = [...baseItems, ...siegeItems].map(it => {
+          if (hasConquestOnDay && it.guild === GUILDS.THEON && it.content === '길드레이드') {
+            return { ...it, time: '점령전 직후', timeNote: '점령전 종료 직후 바로 진행' };
+          }
+          return it;
+        });
+        if (hasConquestOnDay) {
+          const sunOrder = { '점령전': 0, '길드레이드': 1, '공성전': 2, '아카디아 제전': 3 };
+          dayItems = dayItems.sort((a, b) => (sunOrder[a.content] ?? 9) - (sunOrder[b.content] ?? 9));
+        }
+        const items = dayItems.filter(it =>
           it.guild === '공통' || g.scheduleGuild === 'ALL' || it.guild === g.scheduleGuild
         );
         return `
@@ -14049,10 +14070,16 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const sunArcadia = getSeasonalScheduleStatus(nextSunDate, '아카디아 제전', GUILDS.THEON, schedData);
       const sunSiege = getDynamicSiegeItemsForDate(nextSunDate, schedData);
       const sunChainParts = [];
-      if (sunConquest.isActive) sunChainParts.push(`점령전(${sunConquest.time || '20:00'})`);
-      for (const s of sunSiege) sunChainParts.push(`공성전(${s.time || '20:00'})`);
-      if (sunArcadia.isActive) sunChainParts.push(`제전(${sunArcadia.time || '21:00'})`);
-      sunChainParts.push('레이드(21:00)');
+      if (sunConquest.isActive) {
+        sunChainParts.push(`점령전(${sunConquest.time || '20:00'})`);
+        sunChainParts.push('레이드(점령전 직후)');
+        for (const s of sunSiege) sunChainParts.push(`공성전(${s.time || '20:00'})`);
+        if (sunArcadia.isActive) sunChainParts.push(`제전(${sunArcadia.time || '21:00'})`);
+      } else {
+        for (const s of sunSiege) sunChainParts.push(`공성전(${s.time || '20:00'})`);
+        if (sunArcadia.isActive) sunChainParts.push(`제전(${sunArcadia.time || '21:00'})`);
+        sunChainParts.push('레이드(21:00)');
+      }
       const sunChainSuffix = (!sunArcadia.isActive && sunArcadia.tracked) ? ' · 제전 휴식 주' : '';
 
       // 2) 사전 불참 신청 목록
