@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.35</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.36</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.35 · 12/26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.36 · 12/26</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.35</span>
+        <span>v2.10.36</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-26 21:02 빌드</span>
+        <span class="text-slate-400">2026-12-26 21:04 빌드</span>
       </button>
     </footer>
   </main>
@@ -2929,10 +2929,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.35';
-    const APP_BUILD_DATE = '2026-12-26 21:02';
+    const APP_VERSION = 'v2.10.36';
+    const APP_BUILD_DATE = '2026-12-26 21:04';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.36',
+        date: '2026-12-26 21:04',
+        type: 'UI 개선',
+        title: '미진행(휴식 주) 시즌 콘텐츠 숨김 처리로 시간표·카톡 포스터 가독성 강화',
+        items: [
+          '이번 주 진행하지 않는 아카디아 제전/점령전 행을 주간 시간표 카드와 카톡 공지 PNG 포스터에서 완전히 숨겨 실제 일정만 눈에 띄도록 정리',
+          '일정이 비는 요일(예: 제전 휴식 토요일)은 얇은 안내 줄(정기 일정 없음 · 아카디아 제전 휴식)로 축소 표시하고, 대시보드 카드 하단에만 작은 휴식 안내 문구를 남김'
+        ]
+      },
       {
         ver: 'v2.10.35',
         date: '2026-12-26 21:02',
@@ -14092,10 +14102,20 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const todayStr = todayStrOverride || getTodayStr();
       const sched = schedOverride || getActiveScheduleData();
       const scopeLabel = guildFilter === 'ALL' ? '테온 & 엘피스 전체' : `${guildFilter} 길드`;
-      const days = getSchedulePosterDates(rangeMode, todayStr).map(d => ({
-        ...d,
-        items: buildWeeklyScheduleDayItems(d.dateStr, d.dayIdx, guildFilter, sched)
-      }));
+      const days = getSchedulePosterDates(rangeMode, todayStr).map(d => {
+        const rawItems = buildWeeklyScheduleDayItems(d.dateStr, d.dayIdx, guildFilter, sched);
+        const activeItems = [];
+        const hiddenNotes = [];
+        for (const it of rawItems) {
+          const st = getSeasonalScheduleStatus(d.dateStr, it.content, it.guild, sched);
+          if (st.tracked && !st.isActive) {
+            hiddenNotes.push(`${it.content} 휴식${st.nextLabel ? ` · ${st.nextLabel}` : ''}`);
+          } else {
+            activeItems.push(it);
+          }
+        }
+        return { ...d, items: activeItems, hiddenNotes };
+      });
 
       const W = 1080;
       const PAD = 44;
@@ -14106,7 +14126,10 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const DAY_GAP = 12;
       const ITEM_H = 50;
       const ITEM_GAP = 8;
-      const dayHeights = days.map(d => d.items.length === 0 ? 60 : Math.max(78, 24 + d.items.length * ITEM_H + (d.items.length - 1) * ITEM_GAP));
+      const dayHeights = days.map(d => {
+        if (d.items.length === 0) return d.dateStr === todayStr ? 78 : 60;
+        return Math.max(78, 24 + d.items.length * ITEM_H + (d.items.length - 1) * ITEM_GAP);
+      });
       const daysTotalH = dayHeights.reduce((a, b) => a + b, 0) + DAY_GAP * (days.length - 1);
       const FOOTER_H = 112;
       const H = 44 + HEADER_H + 20 + SUMMARY_H + 22 + daysTotalH + 20 + FOOTER_H + 64;
@@ -14292,24 +14315,24 @@ ${eList.map(m => m.nickname).join(', ')}`,
         const dayColor = isToday ? '#f1d47b' : day.dayIdx === 0 ? '#fda4af' : day.dayIdx === 6 ? '#7dd3fc' : '#e2e8f0';
         ctx.fillStyle = dayColor;
         ctx.textBaseline = 'middle';
-        if (day.items.length === 0) {
+        if (day.items.length === 0 && !isToday) {
           ctx.font = `800 19px ${monoFamily}`;
           ctx.fillText(day.mmdd, PAD + 18, y + rh / 2);
           ctx.font = `800 16px ${fontFamily}`;
           ctx.fillText(day.dayName, PAD + 86, y + rh / 2);
         } else {
           ctx.font = `900 22px ${monoFamily}`;
-          ctx.fillText(day.mmdd, PAD + 18, y + rh / 2 - (isToday ? 18 : 11));
+          ctx.fillText(day.mmdd, PAD + 18, y + rh / 2 - (isToday ? 20 : 11));
           ctx.font = `800 16px ${fontFamily}`;
-          ctx.fillText(day.dayName, PAD + 18, y + rh / 2 + (isToday ? 6 : 13));
+          ctx.fillText(day.dayName, PAD + 18, y + rh / 2 + (isToday ? 1 : 13));
           if (isToday) {
-            drawRoundedRect(ctx, PAD + 18, y + rh / 2 + 20, 62, 18, 9);
+            drawRoundedRect(ctx, PAD + 18, y + rh / 2 + 15, 62, 17, 8.5);
             ctx.fillStyle = '#d4af37';
             ctx.fill();
             ctx.fillStyle = '#090d14';
             ctx.font = `900 10px ${monoFamily}`;
             ctx.textAlign = 'center';
-            ctx.fillText('TODAY', PAD + 49, y + rh / 2 + 29);
+            ctx.fillText('TODAY', PAD + 49, y + rh / 2 + 23.5);
             ctx.textAlign = 'left';
           }
         }
@@ -14328,7 +14351,10 @@ ${eList.map(m => m.nickname).join(', ')}`,
         if (day.items.length === 0) {
           ctx.fillStyle = '#64748b';
           ctx.font = `600 15px ${fontFamily}`;
-          ctx.fillText('정기 길드 콘텐츠 없음', rx + 10, y + rh / 2);
+          const emptyMsg = day.hiddenNotes && day.hiddenNotes.length > 0
+            ? `정기 일정 없음  (${day.hiddenNotes.join(' / ')})`
+            : '정기 길드 콘텐츠 없음';
+          ctx.fillText(fitCanvasText(ctx, emptyMsg, rw - 20), rx + 10, y + rh / 2);
         } else {
           day.items.forEach((it, idx) => {
             const iy = y + 12 + idx * (ITEM_H + ITEM_GAP);
@@ -14560,7 +14586,17 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const scheduleCardsHtml = weekdayOrder.map(wd => {
         const isToday = wd.idx === todayDow;
         const nextDate = getNextDateForWeekday(wd.idx);
-        const items = buildWeeklyScheduleDayItems(nextDate, wd.idx, g.scheduleGuild, schedData);
+        const rawItems = buildWeeklyScheduleDayItems(nextDate, wd.idx, g.scheduleGuild, schedData);
+        const items = [];
+        const hiddenNotes = [];
+        for (const it of rawItems) {
+          const st = getSeasonalScheduleStatus(nextDate, it.content, it.guild, schedData);
+          if (st.tracked && !st.isActive) {
+            hiddenNotes.push(`${it.content} 휴식${st.nextLabel ? ` · ${st.nextLabel}` : ''}`);
+          } else {
+            items.push(it);
+          }
+        }
         return `
           <div class="p-3 rounded-2xl border flex flex-col justify-between gap-2 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border'}">
             <div class="space-y-2">
@@ -14577,35 +14613,28 @@ ${eList.map(m => m.nickname).join(', ')}`,
                     ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
                     : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
                 const status = getSeasonalScheduleStatus(nextDate, it.content, it.guild, schedData);
-                const isInactiveSeason = status.tracked && !status.isActive;
                 const isActiveSeason = status.tracked && status.isActive;
-                const cardCls = isInactiveSeason
-                  ? 'bg-zeus-card/45 border-dashed border-slate-700/80 opacity-80'
-                  : isActiveSeason
-                    ? 'bg-zeus-card border-emerald-500/45'
-                    : `bg-zeus-card ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'}`;
+                const cardCls = isActiveSeason
+                  ? 'bg-zeus-card border-emerald-500/45'
+                  : `bg-zeus-card ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'}`;
                 const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && status.time) ? status.time : it.time);
                 return `
                   <div class="p-2 rounded-xl border ${cardCls} space-y-1">
                     <div class="flex items-center justify-between gap-1">
                       <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${gBadge}">${it.guild}</span>
-                      <span class="text-[10px] font-mono font-bold ${isInactiveSeason ? 'text-slate-500' : 'text-slate-300'}">${escapeHtml(timeDisplay)}</span>
+                      <span class="text-[10px] font-mono font-bold text-slate-300">${escapeHtml(timeDisplay)}</span>
                     </div>
-                    <div class="text-xs font-bold ${isInactiveSeason ? 'text-slate-300' : 'text-white'} leading-tight">${escapeHtml(it.title)}</div>
+                    <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
                     ${isActiveSeason ? `<div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">✅ ${escapeHtml(status.roundLabel || status.badge)}</div>` : ''}
-                    ${isInactiveSeason ? `
-                      <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[9px] font-bold">⏸️ ${escapeHtml(status.badge)}</div>
-                      <div class="text-[10px] text-slate-400 leading-snug">${escapeHtml(status.note)}${status.nextLabel ? `<br><span class="text-sky-300 font-semibold">${escapeHtml(status.nextLabel)}</span>` : ''}</div>
-                    ` : (it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : '')}
-                    ${isInactiveSeason
-                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/40 border border-dashed border-slate-700/60 text-[10px] text-slate-500 text-center">이번 주 미진행</div>'
-                      : (it.content === '항아리 보스' || it.content === '침공 보스')
-                        ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
-                        : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
+                    ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
+                    ${(it.content === '항아리 보스' || it.content === '침공 보스')
+                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
+                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
                   </div>
                 `;
               }).join('')}
             </div>
+            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[10px] text-slate-500 leading-snug text-center">${hiddenNotes.map(n => escapeHtml(n)).join('<br>')}</div>` : ''}
           </div>
         `;
       }).join('');
