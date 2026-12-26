@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.30</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.29 · 12/26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.30 · 12/26</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.29</span>
+        <span>v2.10.30</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-26 19:00 빌드</span>
+        <span class="text-slate-400">2026-12-26 19:21 빌드</span>
       </button>
     </footer>
   </main>
@@ -2929,10 +2929,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.29';
-    const APP_BUILD_DATE = '2026-12-26 19:00';
+    const APP_VERSION = 'v2.10.30';
+    const APP_BUILD_DATE = '2026-12-26 19:21';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.30',
+        date: '2026-12-26 19:21',
+        type: '버그 수정',
+        title: '5분 전 알림 버튼 즉시 반영 수정 & 디스코드 보스 자동 알림 워크플로 준비',
+        items: [
+          'toggleBossAlertSetting()이 보스 타이머 탭에서 버튼 색상/상태를 즉시 다시 그리도록 renderBossTab() 호출로 수정',
+          'Firestore 실시간 보스 시간을 읽어 디스코드 웹훅으로 출현 임박 알림을 보내는 스크립트(scripts/boss_alert_discord.py) 및 5분 주기 GitHub Actions(.github/workflows/boss-alert.yml) 추가 (DISCORD_BOSS_WEBHOOK_URL 시크릿 등록 시 자동 활성화)'
+        ]
+      },
       {
         ver: 'v2.10.29',
         date: '2026-12-26 19:00',
@@ -11553,7 +11563,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
         try { Notification.requestPermission(); } catch (e) {}
       }
       showToast(next ? '젠 5분 전 알림이 켜졌습니다.' : '젠 5분 전 알림을 껐습니다.', 'info');
-      renderGuideTab();
+      if (uiState.activeTab === 'boss') renderBossTab();
+      else renderGuideTab();
     }
 
     function formatDurationHMS(ms) {

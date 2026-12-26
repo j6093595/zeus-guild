@@ -1,0 +1,67 @@
+name: Boss Spawn Discord Alert
+
+on:
+  schedule:
+    # 5분마다 보스 출현 임박(기본 10분 이내) 여부 확인
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '실제 발송 없이 로그만 확인 (dry-run)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boss-alert
+  cancel-in-progress: false
+
+jobs:
+  check-and-alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore dedupe state cache
+        id: cache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: .boss_alert_state.json
+          key: boss-alert-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            boss-alert-
+
+      - name: Check upcoming bosses and send Discord alert
+        id: check
+        env:
+          DISCORD_BOSS_WEBHOOK_URL: ${{ secrets.DISCORD_BOSS_WEBHOOK_URL }}
+          BOSS_ALERT_WINDOW_MIN: '10'
+          BOSS_ALERT_STATE_PATH: .boss_alert_state.json
+          BOSS_ALERT_MENTION: ${{ secrets.BOSS_ALERT_MENTION }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python3 scripts/boss_alert_discord.py --dry-run
+            echo "should_save=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$DISCORD_BOSS_WEBHOOK_URL" ]; then
+            python3 scripts/boss_alert_discord.py
+            echo "should_save=false" >> "$GITHUB_OUTPUT"
+          else
+            python3 scripts/boss_alert_discord.py
+            echo "should_save=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save dedupe state cache
+        if: always() && steps.check.outputs.should_save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .boss_alert_state.json
+          key: boss-alert-${{ github.run_id }}-${{ github.run_attempt }}
