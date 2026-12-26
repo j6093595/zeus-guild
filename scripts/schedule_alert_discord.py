@@ -243,6 +243,8 @@ def main() -> int:
         print(json.dumps(payloads, ensure_ascii=False, indent=2))
         return 0
 
+    max_single_wait = float(os.environ.get("SCHEDULE_ALERT_MAX_SINGLE_WAIT_SEC", str(MAX_SINGLE_WAIT_SEC)))
+    max_total_wait = float(os.environ.get("SCHEDULE_ALERT_MAX_TOTAL_WAIT_SEC", str(MAX_TOTAL_WAIT_SEC)))
     waited_total = 0.0
     sent_count = 0
     try:
@@ -250,7 +252,7 @@ def main() -> int:
             if args.exact_wait:
                 cur_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
                 wait_sec = (alert["targetMs"] - cur_ms) / 1000.0
-                if wait_sec > MAX_SINGLE_WAIT_SEC or (waited_total + max(0.0, wait_sec)) > MAX_TOTAL_WAIT_SEC:
+                if wait_sec > max_single_wait or (waited_total + max(0.0, wait_sec)) > max_total_wait:
                     print(f"[defer] {alert['key']} wait {wait_sec:.0f}s exceeds budget; next cron will handle it.")
                     continue
                 if wait_sec > 1.0:

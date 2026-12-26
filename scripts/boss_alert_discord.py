@@ -248,7 +248,7 @@ def main() -> int:
 
     # Wait precisely for the 5-minute mark per spawn group (bounded to protect job runtime)
     lead_ms = 5 * 60_000
-    max_wait_sec = 360.0
+    max_wait_sec = float(os.environ.get("BOSS_ALERT_MAX_WAIT_SEC", "360"))
     deadline = time.monotonic() + max_wait_sec
     sent_total = 0
 
@@ -260,19 +260,11 @@ def main() -> int:
 
         if args.exact_wait and wait_sec > 2.0:
             remaining_budget = deadline - time.monotonic()
-            if remaining_budget <= 0:
-                print(f"[defer] Budget reached; leaving group for next cron run: {', '.join(a['name'] for a in group)}")
+            if remaining_budget <= 0 or wait_sec > remaining_budget:
+                print(f"[defer] Wait {wait_sec:.0f}s exceeds budget ({remaining_budget:.0f}s); deferring: {', '.join(a['name'] for a in group)}")
                 break
-            if wait_sec > remaining_budget:
-                if idx == 0:
-                    slept_sec = remaining_budget
-                    time.sleep(slept_sec)
-                else:
-                    print(f"[defer] Next group exceeds budget; deferring: {', '.join(a['name'] for a in group)}")
-                    break
-            else:
-                slept_sec = wait_sec
-                time.sleep(slept_sec)
+            slept_sec = wait_sec
+            time.sleep(slept_sec)
 
         # Re-check Firestore after a wait in case an admin updated or deleted a boss timer
         send_group = group

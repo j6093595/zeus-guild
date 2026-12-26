@@ -2,8 +2,11 @@ name: Guild Content Pre-Start Discord Alert
 
 on:
   schedule:
-    # 5분마다 확인 후 콘텐츠 시작 1시간 전 / 5분 전 정시에 #콘텐츠알림 발송
-    - cron: '*/5 * * * *'
+    # GitHub Actions 무료 서버 지연을 피하기 위해 비피크 시각에 미리 깨워 정각(19:00/19:30/19:55/20:00/20:25/20:55 KST)까지 대기 발송
+    - cron: '23 9 * * *'   # 18:23 KST (→ 19:00 KST 커버)
+    - cron: '47 9 * * *'   # 18:47 KST (→ 19:00 KST 백업)
+    - cron: '17 10 * * *'  # 19:17 KST (→ 19:30 / 19:55 / 20:00 KST 커버)
+    - cron: '13 11 * * *'  # 20:13 KST (→ 20:25 / 20:55 KST 커버)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,7 +28,7 @@ concurrency:
 jobs:
   check-and-alert:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 70
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,8 +53,10 @@ jobs:
           DISCORD_BOSS_WEBHOOK_URL: ${{ secrets.DISCORD_BOSS_WEBHOOK_URL }}
           SCHEDULE_ALERT_STATE_PATH: .schedule_alert_state.json
           SCHEDULE_ALERT_EXACT_WAIT: '1'
-          SCHEDULE_ALERT_EARLY_MIN: '6'
-          SCHEDULE_ALERT_LATE_MIN: '3'
+          SCHEDULE_ALERT_EARLY_MIN: '45'
+          SCHEDULE_ALERT_LATE_MIN: '20'
+          SCHEDULE_ALERT_MAX_SINGLE_WAIT_SEC: '2800'
+          SCHEDULE_ALERT_MAX_TOTAL_WAIT_SEC: '3600'
           SCHEDULE_ALERT_MENTION: ${{ secrets.SCHEDULE_ALERT_MENTION }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_NOW: ${{ inputs.now }}
