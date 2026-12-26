@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.28</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.29</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.28 · 12/26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.29 · 12/26</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.28</span>
+        <span>v2.10.29</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-26 12:45 빌드</span>
+        <span class="text-slate-400">2026-12-26 19:00 빌드</span>
       </button>
     </footer>
   </main>
@@ -1455,6 +1455,7 @@
         lastRosterUpdateInfo: null,
         bossScanRows: [],
         bossScanBusy: false,
+        bossScanError: '',
         jsonInput: '',
         files: [],
         analyzing: false,
@@ -2928,10 +2929,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.28';
-    const APP_BUILD_DATE = '2026-12-26 12:45';
+    const APP_VERSION = 'v2.10.29';
+    const APP_BUILD_DATE = '2026-12-26 19:00';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.29',
+        date: '2026-12-26 19:00',
+        type: '버그 수정',
+        title: '보스 시간표 스샷 AI 분석 실패 오류 수정 및 인식 표기 개선',
+        items: [
+          'analyzeBossScreenshots()에서 존재하지 않는 compressImageDataUrlForAi() 호출 및 base64 누락으로 매번 실패하던 치명적 버그를 optimizeImageForVision() 호출로 수정',
+          'JSON 응답 파싱을 parseVisionJsonArray()(bosses/results 키 포함)로 통합하고, 선택한 Gemini 모델 우선 사용·타임아웃 35초·고정 일정(심연의 틈·침공 보스) 제외 프롬프트 보강',
+          '보스 시간표 개별 관리 카드에서 항상 "시간 미설정"으로 뜨던 문제(nextSpawnAt 미계산)를 자동 주기 롤오버 계산(getBossRolledNextSpawnAt)으로 수정',
+          '실패 사유를 화면 내 경고 배너로 표시하고, 스샷으로 인식된 보스 행에 [✨ 스샷 인식] 강조 배지 및 공백 정규화 매칭 추가'
+        ]
+      },
       {
         ver: 'v2.10.28',
         date: '2026-12-26 12:45',
@@ -7190,11 +7203,22 @@
       switchTab('scan');
     }
 
+    function getBossRolledNextSpawnAt(b, now = Date.now()) {
+      const respawnMs = Math.max(10, Number(b?.respawnMin || 480)) * 60000;
+      const lastCutAt = Number(b?.lastCutAt || 0);
+      if (lastCutAt <= 0) return 0;
+      let nextAt = lastCutAt + respawnMs;
+      if (nextAt < now - (30 * 60000)) {
+        const cycles = Math.floor((now - nextAt) / respawnMs) + 1;
+        nextAt += cycles * respawnMs;
+      }
+      return nextAt;
+    }
+
     function loadBossScanRowsFromCurrent() {
       const now = Date.now();
       uiState.scan.bossScanRows = (communityState.bossTimers || []).map(b => {
-        const respawnMs = Math.max(10, Number(b.respawnMin || 480)) * 60000;
-        const nextAt = Number(b.lastCutAt || 0) > 0 ? (Number(b.lastCutAt) + respawnMs) : 0;
+        const nextAt = getBossRolledNextSpawnAt(b, now);
         const remMinTotal = nextAt > now ? Math.round((nextAt - now) / 60000) : 0;
         return {
           id: b.id,
@@ -7205,6 +7229,7 @@
           remainHours: Math.floor(remMinTotal / 60),
           remainMinutes: remMinTotal % 60,
           matched: true,
+          matchedFromScan: false,
           checked: true
         };
       });
@@ -7216,6 +7241,7 @@
       const now = Date.now();
       const apiKeyReady = Boolean(getGeminiApiKey());
       const adminBossList = (communityState.bossTimers || []);
+      const scannedCount = rows.filter(r => r.matchedFromScan).length;
       return `
         <div class="space-y-4">
           <!-- 운영진 전용 개별 보스 시간표 관리 -->
@@ -7229,11 +7255,13 @@
             </div>
             ${adminBossList.length > 0 ? `
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                ${adminBossList.map(b => `
+                ${adminBossList.map(b => {
+                  const nextAt = getBossRolledNextSpawnAt(b, now);
+                  return `
                   <div class="p-2.5 rounded-xl bg-zeus-card border border-zeus-border flex items-center justify-between gap-2">
                     <div class="min-w-0">
                       <div class="text-xs font-extrabold text-white truncate">${escapeHtml(b.name)}</div>
-                      <div class="text-[10px] font-mono text-slate-400">${b.nextSpawnAt ? `다음 젠 ${formatCompactCloudTime(b.nextSpawnAt)}` : '시간 미설정'}</div>
+                      <div class="text-[10px] font-mono text-slate-400">${nextAt > 0 ? `다음 젠 ${formatCompactCloudTime(nextAt)}` : '시간 미설정'}</div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                       <button type="button" onclick="openBossCutTimeModal('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-md bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[10px] font-bold text-slate-200" title="시각 수정">🕒</button>
@@ -7241,7 +7269,7 @@
                       <button type="button" onclick="confirmDeleteBossTimer('${escapeHtml(b.id)}')" class="px-2 py-1 rounded-md bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/35 text-[10px] font-bold text-rose-300" title="보스 삭제">✕</button>
                     </div>
                   </div>
-                `).join('')}
+                `; }).join('')}
               </div>
             ` : `<div class="text-xs text-slate-500">등록된 보스가 없습니다. [+ 보스 추가]를 눌러 등록하세요.</div>`}
           </div>
@@ -7274,7 +7302,7 @@
                   </div>
                 `).join('')}
               </div>
-              <div class="pt-1 flex flex-wrap items-center gap-2">
+              <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
                 <button type="button" onclick="analyzeBossScreenshots()" ${s.bossScanBusy ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold shadow transition">
                   ${s.bossScanBusy ? '⏳ 보스 현황판 AI 분석 중...' : `⏱️ 보스 시간표 AI 분석 실행 (${s.files.length}장)`}
                 </button>
@@ -7285,13 +7313,18 @@
                 ` : ''}
               </div>
             ` : ''}
+            ${s.bossScanError ? `
+              <div class="p-3 rounded-xl bg-rose-950/50 border border-rose-500/45 text-left text-xs text-rose-200">
+                <strong class="text-rose-300">⚠️ 분석 실패:</strong> ${escapeHtml(s.bossScanError)}
+              </div>
+            ` : ''}
           </div>
 
           <!-- Editable Boss Schedule Preview Table -->
           <div class="rounded-2xl bg-zeus-bg/80 border border-zeus-border overflow-hidden">
             <div class="px-4 py-3 bg-zeus-elevated/70 border-b border-zeus-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h4 class="text-xs sm:text-sm font-extrabold text-white">⏱️ 보스 젠 시간표 일괄 수정 · 반영 (${rows.length}종)</h4>
+                <h4 class="text-xs sm:text-sm font-extrabold text-white">⏱️ 보스 젠 시간표 일괄 수정 · 반영 (${rows.length}종${scannedCount > 0 ? ` · <span class="text-emerald-300">✨ 스샷 인식 ${scannedCount}종</span>` : ''})</h4>
                 <p class="text-[11px] text-slate-400">스샷 분석 결과를 확인하거나 남은 시간(시간·분)을 직접 입력한 뒤 저장하면 모든 길드원 타이머가 즉시 갱신됩니다.</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
@@ -7315,12 +7348,15 @@
                     const remMs = ((Number(r.remainHours || 0) * 60) + Number(r.remainMinutes || 0)) * 60000;
                     const estAt = now + remMs;
                     return `
-                      <tr class="${r.checked ? '' : 'opacity-45'}">
+                      <tr class="${r.checked ? '' : 'opacity-45'} ${r.matchedFromScan ? 'bg-emerald-950/20' : ''}">
                         <td class="px-3 py-2 text-center">
                           <input type="checkbox" ${r.checked ? 'checked' : ''} onchange="updateBossScanRow(${i}, 'checked', this.checked)" class="w-4 h-4 rounded accent-rose-500 cursor-pointer" />
                         </td>
                         <td class="px-3 py-2">
-                          <div class="font-bold text-white">${r.level ? `<span class="text-slate-400 font-mono mr-1">Lv.${r.level}</span>` : ''}${escapeHtml(r.name)}</div>
+                          <div class="font-bold text-white flex items-center gap-1.5 flex-wrap">
+                            <span>${r.level ? `<span class="text-slate-400 font-mono mr-1">Lv.${r.level}</span>` : ''}${escapeHtml(r.name)}</span>
+                            ${r.matchedFromScan ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-bold text-emerald-300">✨ 스샷 인식</span>` : ''}
+                          </div>
                           <div class="text-[10px] text-slate-500">${escapeHtml(r.zone || '')}</div>
                         </td>
                         <td class="px-3 py-2 text-center">
@@ -7368,36 +7404,54 @@
 
       const run = createAnalyzeRun();
       uiState.scan.bossScanBusy = true;
+      uiState.scan.bossScanError = '';
       renderScanTab();
 
       try {
         const prepared = [];
         for (const f of files) {
           if (run.cancelled) return;
-          const opt = await compressImageDataUrlForAi(f.dataUrl, 1280, 0.85);
+          const opt = await optimizeImageForVision(f, 1280, 0.85);
           if (run.cancelled) return;
-          prepared.push({ ...f, dataUrl: opt.dataUrl, mimeType: opt.mimeType });
+          if (opt && opt.base64) prepared.push(opt);
         }
+        if (prepared.length === 0) throw new Error('분석할 이미지 데이터를 읽지 못했습니다.');
         const promptText = `You are reading screenshots of the Korean mobile MMORPG "제우스: 오만의 신" boss status board (콘텐츠 현황판).
-Extract every FIELD BOSS card that has a countdown like "X시간 Y분 후 출현" or "Y분 후 출현" or "출현 중".
-SKIP fixed-schedule events like "심연의 틈" (매일 12시, 19시, 23시) and "침공 보스" (월요일 21시, 목요일 21시).
+Extract EVERY field boss card that has a countdown like "X시간 Y분 후 출현", "Y분 후 출현", or "출현 중".
+- If a card says "출현 중", use remainHours: 0, remainMinutes: 0.
+- If a card says "4시간 45분 후 출현", use remainHours: 4, remainMinutes: 45.
+- If a card says "3시간 4분 후 출현", use remainHours: 3, remainMinutes: 4.
+- Copy the Korean boss name accurately without the "Lv.XX" prefix (e.g. "크리소파고스", "아모르포스", "트라손", "알라스토르", "베딕스", "고트시스", "이오칸토스", "키니 러우리", "트리포크", "거인의 세번째 손").
+- Combine region and sub-zone as "지역 · 세부지역" (e.g. "테살리아 · 테살리아 평원").
+- SKIP fixed-schedule events like "심연의 틈" (e.g. "8시, 12시, 19시, 23시 출현") and "침공 보스" (e.g. "월요일 21시, 목요일 21시").
+- Deduplicate if the same boss appears across multiple screenshots.
 Return ONLY a valid JSON array with no markdown fences:
-[{"name":"크리소파고스","level":35,"zone":"테살리아 · 테살리아 평원","remainHours":5,"remainMinutes":9}]`;
+[{"name":"크리소파고스","level":35,"zone":"테살리아 · 테살리아 평원","remainHours":4,"remainMinutes":45}]`;
 
-        const res = await callGeminiVisionWithFallback(apiKey, promptText, prepared, { fastMode: true, timeoutMs: 25000, run });
+        const preferredModel = (uiState.scan.selectedModel && uiState.scan.selectedModel !== 'auto') ? uiState.scan.selectedModel : '';
+        const res = await callGeminiVisionWithFallback(apiKey, promptText, prepared, {
+          fastMode: true,
+          preferredModel,
+          timeoutMs: 35000,
+          run
+        });
         if (run.cancelled) return;
         const rawText = String(res?.text || '').trim();
-        const match = rawText.match(/\[[\s\S]*\]/);
-        if (!match) throw new Error('JSON 배열을 찾지 못했습니다.');
-        const parsed = JSON.parse(match[0]);
+        const parsed = parseVisionJsonArray(rawText);
         if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('인식된 보스 카드가 없습니다.');
 
         if (run.cancelled) return;
-        applyParsedBossArrayToScanRows(parsed);
-        showToast(`보스 ${parsed.length}종의 출현 남은 시간을 인식했습니다! 확인 후 [일괄 반영]을 눌러 주세요.`, 'success');
+        const summary = applyParsedBossArrayToScanRows(parsed);
+        if (summary.updated === 0 && summary.added === 0) {
+          throw new Error('유효한 필드 보스 카드(남은 시간 표기)를 찾지 못했습니다.');
+        }
+        const total = summary.updated + summary.added;
+        showToast(`보스 ${total}종의 출현 남은 시간을 인식했습니다! 확인 후 [일괄 반영]을 눌러 주세요.`, 'success');
       } catch (err) {
         if (!err?.isCancelled && !run.cancelled) {
-          showToast(`보스 스샷 분석 실패: ${err?.message || err}`, 'error');
+          const msg = err?.message || String(err);
+          uiState.scan.bossScanError = msg;
+          showToast(`보스 스샷 분석 실패: ${msg}`, 'error');
         }
       } finally {
         run.controllers.clear();
@@ -7410,46 +7464,57 @@ Return ONLY a valid JSON array with no markdown fences:
     }
 
     function applyParsedBossArrayToScanRows(parsedArr) {
-      const normName = s => String(s || '').replace(/^Lv\.\s*\d+\s*/i, '').replace(/\s+/g, '').trim();
+      const normName = s => String(s || '').replace(/^Lv\.?\s*\d+\s*/i, '').replace(/\s+/g, '').trim();
       if (!uiState.scan.bossScanRows || uiState.scan.bossScanRows.length === 0) {
         loadBossScanRowsFromCurrent();
       }
       const rows = uiState.scan.bossScanRows;
+      rows.forEach(r => { r.matchedFromScan = false; });
       const seenNames = new Set();
-      parsedArr.forEach(item => {
-        const cleanName = String(item?.name || '').replace(/^Lv\.\s*\d+\s*/i, '').trim();
+      let updated = 0;
+      let added = 0;
+      (parsedArr || []).forEach(item => {
+        const cleanName = String(item?.name || '').replace(/^Lv\.?\s*\d+\s*/i, '').trim();
         if (!cleanName || /심연의\s*틈|침공\s*보스/.test(cleanName)) return;
         const key = normName(cleanName);
-        if (seenNames.has(key)) return;
+        if (!key || seenNames.has(key)) return;
         seenNames.add(key);
-        const h = Math.max(0, Number(item.remainHours || 0));
-        const m = Math.max(0, Math.min(59, Number(item.remainMinutes || 0)));
+        const rawH = Number(item.remainHours);
+        const rawM = Number(item.remainMinutes);
+        const h = Number.isFinite(rawH) ? Math.max(0, Math.min(48, Math.floor(rawH))) : 0;
+        const m = Number.isFinite(rawM) ? Math.max(0, Math.min(59, Math.floor(rawM))) : 0;
         const existing = rows.find(r => normName(r.name) === key || normName(r.name).includes(key) || key.includes(normName(r.name)));
         if (existing) {
           existing.remainHours = h;
           existing.remainMinutes = m;
-          if (item.level) existing.level = Number(item.level);
+          if (item.level && Number.isFinite(Number(item.level))) existing.level = Number(item.level);
           if (item.zone && !existing.zone) existing.zone = String(item.zone).trim();
           existing.checked = true;
+          existing.matchedFromScan = true;
+          updated++;
         } else {
           const guessedRespawn = (h >= 8) ? 720 : 480;
           rows.push({
             id: genId('boss'),
-            level: Number(item.level || 0),
+            level: Number.isFinite(Number(item.level)) ? Number(item.level) : 0,
             name: cleanName,
             zone: String(item.zone || '').trim(),
             respawnMin: guessedRespawn,
             remainHours: h,
             remainMinutes: m,
             matched: false,
+            matchedFromScan: true,
             checked: true
           });
+          added++;
         }
       });
+      return { updated, added };
     }
 
     async function commitBossTimerBatch() {
       if (!requireAdmin()) return;
+      const normName = s => String(s || '').replace(/^Lv\.?\s*\d+\s*/i, '').replace(/\s+/g, '').trim();
       const rows = (uiState.scan.bossScanRows || []).filter(r => r.checked);
       if (rows.length === 0) { showToast('반영할 보스를 1개 이상 선택해 주세요.', 'warning'); return; }
       const now = Date.now();
@@ -7461,7 +7526,8 @@ Return ONLY a valid JSON array with no markdown fences:
         const remMs = ((Number(r.remainHours || 0) * 60) + Number(r.remainMinutes || 0)) * 60000;
         const nextSpawnAt = now + remMs;
         const lastCutAt = nextSpawnAt - (respawnMin * 60000);
-        const existing = communityState.bossTimers.find(b => b.id === r.id || b.name === r.name);
+        const rKey = normName(r.name);
+        const existing = communityState.bossTimers.find(b => b.id === r.id || (rKey && normName(b.name) === rKey));
         if (existing) {
           existing.level = Number(r.level || existing.level || 0);
           existing.zone = r.zone || existing.zone;
@@ -7484,6 +7550,7 @@ Return ONLY a valid JSON array with no markdown fences:
 
       await saveCommunityState(true);
       uiState.scan.files = [];
+      uiState.scan.bossScanError = '';
       showToast(`보스 ${rows.length}종의 젠 시간표가 전 길드원에게 실시간 반영되었습니다!`, 'success');
       switchTab('boss');
     }
@@ -8335,7 +8402,7 @@ Return ONLY a valid JSON array with no markdown fences:
       }
       if (Array.isArray(parsed)) return parsed;
       if (parsed && typeof parsed === 'object') {
-        const arr = parsed.members || parsed.rows || parsed.data || parsed.items;
+        const arr = parsed.members || parsed.bosses || parsed.results || parsed.rows || parsed.data || parsed.items;
         if (Array.isArray(arr)) return arr;
       }
       throw new Error('AI 응답이 배열 형식이 아닙니다.');
