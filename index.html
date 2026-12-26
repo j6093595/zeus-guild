@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.25</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.26</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.25 · 12/25</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.26 · 12/26</button>
               </div>
             </div>
           </div>
@@ -499,6 +499,10 @@
           <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
           <span>일정 · 회칙 · 불참신청</span>
         </button>
+        <button data-tab="news" onclick="switchTab('news')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="newspaper" class="w-4 h-4 shrink-0"></i>
+          <span>공략 · 새소식</span>
+        </button>
         <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
           <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
           <span>길드레이드 스킬 분배</span>
@@ -520,19 +524,20 @@
     <section id="tab-overview" class="tab-panel space-y-4 sm:space-y-6"></section>
     <section id="tab-boss" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-guide" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
+    <section id="tab-news" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-skills" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-swap" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-scan" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-etherion" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-thread" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-profile" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
-    <footer class="mt-10 pt-4 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-slate-400">
+    <footer class="mt-10 pt-4 md:pr-16 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-slate-400">
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.25</span>
+        <span>v2.10.26</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-25 18:33 빌드</span>
+        <span class="text-slate-400">2026-12-26 12:15 빌드</span>
       </button>
     </footer>
   </main>
@@ -568,6 +573,10 @@
       <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="book-open" class="w-[19px] h-[19px] shrink-0"></i>
         <span class="font-bold whitespace-nowrap">일정</span>
+      </button>
+      <button type="button" data-tab="news" onclick="switchTab('news')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
+        <i data-lucide="newspaper" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">공략</span>
       </button>
       <button type="button" data-tab="skills" onclick="switchTab('skills')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="swords" class="w-[19px] h-[19px] shrink-0"></i>
@@ -685,7 +694,7 @@
       }
     }
 
-    const LINK_CATEGORIES = ['공식', '공략', '커뮤니티', '도구'];
+    const LINK_CATEGORIES = ['공식', '공략', '유튜브', '커뮤니티', '도구'];
     const ABSENCE_CONTENTS = ['길드레이드', '성물방어전', '아카디아 제전', '점령전', '공성전', '기타'];
     const CHEER_EMOJIS = ['👏', '🔥', '🎉'];
 
@@ -1509,6 +1518,10 @@
         scheduleGuild: 'ALL',
         absenceGuildFilter: 'ALL',
         absenceShowPast: false,
+        linkCategory: 'ALL'
+      },
+      news: {
+        videoCategory: 'ALL',
         linkCategory: 'ALL'
       },
       bulkClassDraft: {}
@@ -2915,10 +2928,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.25';
-    const APP_BUILD_DATE = '2026-12-25 18:33';
+    const APP_VERSION = 'v2.10.26';
+    const APP_BUILD_DATE = '2026-12-26 12:15';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.26',
+        date: '2026-12-26 12:15',
+        type: '신규 기능',
+        title: "'공략 · 새소식' 전용 탭 신설 & 유용한 외부 링크 이동 · 유튜브 자동 썸네일 카드 지원",
+        items: [
+          '데스크톱·모바일 내비게이션의 [일정 · 회칙 · 불참신청] 오른쪽에 [공략 · 새소식] 전용 탭(#tab-news) 신설',
+          '공식 최신 업데이트·이벤트 7종 카드, 유튜브 추천 공략 영상 8편(16:9 자동 썸네일·카테고리 필터·최신순 검색 3종), 유용한 외부 링크 3단 구성',
+          '기존 [일정 · 회칙] 탭의 유용한 외부 링크를 공략·새소식 탭으로 이동하고 퀵 점프 바로가기 연결 (기존 Firestore usefulLinks 스키마 100% 호환)',
+          'LINK_CATEGORIES에 [유튜브] 추가 및 운영진 링크 추가 모달에서 유튜브 URL 자동 인식·썸네일 미리보기·카테고리 자동 선택 지원 (길드 등록 배지로 영상 섹션 상단 통합 표시)'
+        ]
+      },
       {
         ver: 'v2.10.25',
         date: '2026-12-25 18:33',
@@ -4186,6 +4211,7 @@
       if (tabId === 'swap') renderSwapTab();
       if (tabId === 'boss') renderBossTab();
       if (tabId === 'guide') renderGuideTab();
+      if (tabId === 'news') renderNewsTab();
       if (tabId === 'etherion') renderEtherionTab();
       if (tabId === 'thread') renderThreadTab();
       if (tabId === 'profile') renderProfileTab();
@@ -11264,32 +11290,94 @@ ${eList.map(m => m.nickname).join(', ')}`,
       });
     }
 
-    function openUsefulLinkModal(linkId = null) {
+    function extractYoutubeVideoId(url) {
+      try {
+        const raw = String(url || '').trim();
+        if (!raw) return '';
+        const u = new URL(raw);
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+        const host = u.hostname.toLowerCase().replace(/^www\./, '');
+        let id = '';
+        if (host === 'youtu.be') {
+          id = u.pathname.replace(/^\/+/, '').split('/')[0] || '';
+        } else if (host === 'youtube.com' || host.endsWith('.youtube.com')) {
+          if (u.pathname === '/watch') {
+            id = u.searchParams.get('v') || '';
+          } else {
+            const m = u.pathname.match(/^\/(?:shorts|embed|live)\/([A-Za-z0-9_-]{11})(?:\/|$)/);
+            if (m) id = m[1];
+          }
+        }
+        return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function renderUsefulLinkYtPreviewHtml(videoId) {
+      if (!videoId) return '';
+      const safeId = escapeHtml(videoId);
+      return `
+        <div class="p-2.5 rounded-xl bg-rose-950/25 border border-rose-500/35 flex items-center gap-3">
+          <img src="https://img.youtube.com/vi/${safeId}/hqdefault.jpg" alt="유튜브 썸네일 미리보기" class="w-28 sm:w-32 aspect-video rounded-lg object-cover border border-zeus-border shrink-0 bg-slate-900" />
+          <div class="min-w-0 space-y-0.5 text-xs">
+            <div class="font-bold text-rose-200 flex items-center gap-1">
+              <span>🎬</span> 유튜브 영상 자동 인식
+            </div>
+            <p class="text-[11px] text-slate-300 leading-snug">카테고리가 <strong class="text-zeus-goldLight">유튜브</strong>로 자동 선택되며, 공략·새소식 탭 영상 섹션 상단에 썸네일 카드로 등록됩니다.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleUsefulLinkUrlInput(val) {
+      const previewEl = document.getElementById('lnk-yt-preview');
+      const catEl = document.getElementById('lnk-cat');
+      const videoId = extractYoutubeVideoId(val);
+      if (videoId) {
+        if (catEl) catEl.value = '유튜브';
+        if (previewEl) {
+          previewEl.innerHTML = renderUsefulLinkYtPreviewHtml(videoId);
+          previewEl.classList.remove('hidden');
+        }
+      } else if (previewEl) {
+        previewEl.innerHTML = '';
+        previewEl.classList.add('hidden');
+      }
+    }
+
+    function openUsefulLinkModal(linkId = null, defaultCategory = '공식') {
       if (!requireAdmin()) return;
       const existing = linkId ? (appState.settings.usefulLinks || []).find(l => l.id === linkId) : null;
+      const safeDefaultCat = LINK_CATEGORIES.includes(defaultCategory) ? defaultCategory : '공식';
+      const initialCat = existing?.category || safeDefaultCat;
+      const initialYtId = existing ? extractYoutubeVideoId(existing.url) : '';
       openModal(`
         <form onsubmit="submitUsefulLink(event, '${existing ? escapeHtml(existing.id) : ''}')" class="p-6 space-y-4">
           <div class="flex items-center justify-between border-b border-zeus-border pb-3">
             <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-              <i data-lucide="link-2" class="w-5 h-5 text-zeus-gold"></i> ${existing ? '외부 링크 수정' : '유용한 외부 링크 추가'}
+              <i data-lucide="link-2" class="w-5 h-5 text-zeus-gold"></i> ${existing ? '외부 링크 수정' : (safeDefaultCat === '유튜브' ? '유튜브 공략 영상 추가' : '유용한 외부 링크 추가')}
             </h3>
             <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs text-slate-400 mb-1">링크 제목 *</label>
-              <input id="lnk-title" type="text" required maxlength="50" value="${escapeHtml(existing?.title || '')}" placeholder="예: 공식 라운지 / 길드 디스코드 / 공략 위키" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold" />
+              <input id="lnk-title" type="text" required maxlength="50" value="${escapeHtml(existing?.title || '')}" placeholder="예: 공식 라운지 / 12월 업데이트 핵심 정리" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">카테고리</label>
               <select id="lnk-cat" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white">
-                ${LINK_CATEGORIES.map(c => `<option value="${c}" ${(existing?.category || '공식') === c ? 'selected' : ''}>${c}</option>`).join('')}
+                ${LINK_CATEGORIES.map(c => `<option value="${c}" ${initialCat === c ? 'selected' : ''}>${c}</option>`).join('')}
               </select>
             </div>
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">URL (https:// 포함) *</label>
-            <input id="lnk-url" type="url" required value="${escapeHtml(existing?.url || '')}" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white font-mono focus:outline-none focus:border-zeus-gold" />
+          <div class="space-y-2">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">URL (https:// 포함 · 유튜브 링크 붙여넣기 시 자동 인식) *</label>
+              <input id="lnk-url" type="url" required value="${escapeHtml(existing?.url || '')}" oninput="handleUsefulLinkUrlInput(this.value)" placeholder="https://www.youtube.com/watch?v=... 또는 https://..." class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white font-mono focus:outline-none focus:border-zeus-gold" />
+            </div>
+            <div id="lnk-yt-preview" class="${initialYtId ? '' : 'hidden'}">${renderUsefulLinkYtPreviewHtml(initialYtId)}</div>
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">간단 설명 (선택)</label>
@@ -11334,8 +11422,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
       }
       saveState();
       closeModal();
-      showToast('외부 링크가 저장되었습니다.', 'success');
-      renderGuideTab();
+      showToast(extractYoutubeVideoId(url) ? '유튜브 영상이 저장되었습니다.' : '외부 링크가 저장되었습니다.', 'success');
+      if (uiState.activeTab === 'news') renderNewsTab();
+      else renderGuideTab();
     }
 
     function confirmDeleteUsefulLink(linkId) {
@@ -11351,7 +11440,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
           appState.settings.usefulLinks = (appState.settings.usefulLinks || []).filter(l => l.id !== linkId);
           saveState();
           showToast('링크가 삭제되었습니다.', 'info');
-          renderGuideTab();
+          if (uiState.activeTab === 'news') renderNewsTab();
+          else renderGuideTab();
         }
       });
     }
@@ -13675,52 +13765,13 @@ ${eList.map(m => m.nickname).join(', ')}`,
         `;
       }).join('');
 
-      // 3) 유용한 외부 링크
-      const allLinks = appState.settings.usefulLinks || [];
-      const visibleLinks = allLinks.filter(l => g.linkCategory === 'ALL' || l.category === g.linkCategory);
-      const catStyle = {
-        '공식': 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40',
-        '공략': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
-        '커뮤니티': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
-        '도구': 'bg-sky-500/15 text-sky-300 border-sky-500/40'
-      };
-      const linksHtml = visibleLinks.length === 0 ? `
-        <div class="py-8 px-4 text-center text-xs text-slate-500 leading-relaxed">
-          등록된 외부 링크가 없습니다.${adminMode ? '<br/>우측 상단 <strong class="text-zeus-goldLight">+ 링크 추가</strong> 버튼으로 공식 라운지·오픈채팅·디스코드·공략 사이트를 등록해 보세요.' : '<br/>운영진이 유용한 링크를 등록하면 여기에 표시됩니다.'}
-        </div>
-      ` : `
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          ${visibleLinks.map(l => `
-            <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border hover:border-zeus-gold/50 transition flex flex-col justify-between gap-2">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${catStyle[l.category] || catStyle['도구']}">${escapeHtml(l.category)}</span>
-                  ${adminMode ? `
-                    <div class="flex items-center gap-1">
-                      <button type="button" onclick="openUsefulLinkModal('${escapeHtml(l.id)}')" class="w-8 h-8 rounded-lg hover:bg-zeus-elevated flex items-center justify-center text-slate-400 hover:text-white" title="수정" aria-label="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                      <button type="button" onclick="confirmDeleteUsefulLink('${escapeHtml(l.id)}')" class="w-8 h-8 rounded-lg hover:bg-rose-950/60 flex items-center justify-center text-rose-400 hover:text-rose-300" title="삭제" aria-label="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </div>
-                  ` : ''}
-                </div>
-                <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-sm text-white hover:text-zeus-goldLight flex items-center gap-1.5 transition">
-                  <span class="truncate">${escapeHtml(l.title)}</span>
-                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-                </a>
-                ${l.desc ? `<p class="text-xs text-slate-400 leading-snug">${escapeHtml(l.desc)}</p>` : ''}
-              </div>
-              <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(l.url.replace(/^https?:\/\//, ''))}</div>
-            </div>
-          `).join('')}
-        </div>
-      `;
-
       container.innerHTML = `
         <!-- Quick Section Jump Bar -->
         <div class="mobile-chip-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
           <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">📅 주간 시간표</button>
           <button type="button" onclick="scrollToGuideElement('guide-absence')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">📩 사전 불참 신청 (${upcomingCount})</button>
-          <button type="button" onclick="scrollToGuideElement('guide-links')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">🔗 유용한 외부 링크 (${allLinks.length})</button>
           <button type="button" onclick="scrollToGuideElement('guide-charter')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📜 공식 회칙 및 운영 규정</button>
+          <button type="button" onclick="switchTab('news')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-sky-500/40 text-xs font-bold text-sky-300 whitespace-nowrap transition">📰 공략 · 새소식 · 외부 링크 →</button>
         </div>
 
         <!-- 1. 주간 공식 길드 콘텐츠 시간표 -->
@@ -13797,33 +13848,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           <div class="space-y-2">${absenceRowsHtml}</div>
         </div>
 
-        <!-- 3. 유용한 외부 링크 -->
-        <div id="guide-links" class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i data-lucide="link-2" class="w-5 h-5 text-zeus-gold"></i> 유용한 외부 링크
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">공식 라운지 · 공략 · 길드 톡방 · 디스코드 등 자주 쓰는 링크 모음</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex flex-wrap rounded-xl bg-zeus-bg p-1 border border-zeus-border">
-                <button type="button" onclick="setGuideFilter('linkCategory', 'ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${g.linkCategory === 'ALL' ? 'bg-zeus-elevated text-zeus-goldLight' : 'text-slate-400 hover:text-white'}">전체</button>
-                ${LINK_CATEGORIES.map(c => `
-                  <button type="button" onclick="setGuideFilter('linkCategory', '${c}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${g.linkCategory === c ? 'bg-zeus-elevated text-zeus-goldLight' : 'text-slate-400 hover:text-white'}">${c}</button>
-                `).join('')}
-              </div>
-              ${adminMode ? `
-                <button type="button" onclick="openUsefulLinkModal()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 링크 추가
-                </button>
-              ` : ''}
-            </div>
-          </div>
-          ${linksHtml}
-        </div>
-
-        <!-- 4. 테온 길드 공식 회칙 및 운영 규정 -->
+        <!-- 3. 테온 길드 공식 회칙 및 운영 규정 -->
         <div id="guide-charter" class="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-zeus-card to-zeus-bg border border-zeus-gold/40 space-y-5 gold-glow">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-zeus-gold/25">
             <div>
@@ -14017,6 +14042,404 @@ ${eList.map(m => m.nickname).join(', ')}`,
           if (titleEl) titleEl.textContent = `제${nextNum}조 (운영진 구성 및 상시 모집)`;
         }
       })();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 13-E. TAB: 공략 · 새소식 (#tab-news)
+    // =========================================================================
+    const OFFICIAL_NEWS_HOME_URL = 'https://zeus.com2us.com/';
+    const OFFICIAL_ALL_EVENTS_URL = 'https://zeus.com2us.com/p/53bbb2f9-0379-436c-a67f-191ea9a1979c';
+
+    const CURATED_OFFICIAL_NEWS = [
+      {
+        id: 'off-1223-update',
+        tag: '업데이트',
+        tagCls: 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        date: '12/23(수)',
+        title: '12/23(수) 업데이트 상세 안내 (서사시 신규 악장·점령전 시즌4·제전 시즌4·콜로세움 시즌5)',
+        url: 'https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450'
+      },
+      {
+        id: 'off-xmas-comment',
+        tag: '이벤트',
+        tagCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        date: '~12/29 23:59',
+        title: '제우스에도 크리스마스가 왔어요! 댓글 이벤트 (~12/29 23:59)',
+        url: 'https://zeus.com2us.com/p/6ee91847-9394-4b92-a97f-12a3810b6219'
+      },
+      {
+        id: 'off-100day-events',
+        tag: '만료 주의',
+        tagCls: 'bg-amber-500/20 text-amber-200 border-amber-400/50',
+        date: '~12/30 05:00',
+        title: '100일 기념 이벤트 5종 — 기간제 소환권 만료 주의 (~12/30 05:00)',
+        url: 'https://zeus.com2us.com/p/adc17255-9ea4-4694-a155-a465d40b8020'
+      },
+      {
+        id: 'off-santa-hat',
+        tag: '교환소',
+        tagCls: 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+        date: '~1/6 05:00',
+        title: '성탄의 물결! 산타 모자 교환소 (~1/6 05:00)',
+        url: 'https://zeus.com2us.com/p/c867fb13-30cd-4f40-8196-1a6b9ff7d545'
+      },
+      {
+        id: 'off-hermes-quest',
+        tag: '임무',
+        tagCls: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
+        date: '~1/6 05:00',
+        title: '산타걸 헤르메스의 임무 (~1/6 05:00)',
+        url: 'https://zeus.com2us.com/p/cdb831ce-c388-442f-9f83-6c2768b19146'
+      },
+      {
+        id: 'off-play-points',
+        tag: '해피아워',
+        tagCls: 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/45',
+        date: '12/24~12/26',
+        title: 'Google Play Points 윈터랜드 해피아워 (12/24~12/26 15:00~24:00 최대 5배)',
+        url: 'https://zeus.com2us.com/p/9e692699-6b5c-45ee-9817-b5dc864ec764'
+      },
+      {
+        id: 'off-xmas-pkg',
+        tag: '패키지',
+        tagCls: 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+        date: '12/24(목)',
+        title: '12/24(목) 크리스마스 축제 패키지Ⅰ·Ⅱ 안내',
+        url: 'https://zeus.com2us.com/p/42b772d6-b7e1-49b9-8e6f-abd755e6302d'
+      }
+    ];
+
+    const YOUTUBE_SEARCH_LINKS = [
+      {
+        label: '최신 업데이트 검색',
+        url: 'https://www.youtube.com/results?search_query=%EC%A0%9C%EC%9A%B0%EC%8A%A4+%EC%98%A4%EB%A7%8C%EC%9D%98+%EC%8B%A0+%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8&sp=CAI%253D'
+      },
+      {
+        label: '최신 공략 검색',
+        url: 'https://www.youtube.com/results?search_query=%EC%A0%9C%EC%9A%B0%EC%8A%A4+%EC%98%A4%EB%A7%8C%EC%9D%98+%EC%8B%A0+%EA%B3%B5%EB%9E%B5&sp=CAI%253D'
+      },
+      {
+        label: '그래플러 검색',
+        url: 'https://www.youtube.com/results?search_query=%EC%A0%9C%EC%9A%B0%EC%8A%A4+%EC%98%A4%EB%A7%8C%EC%9D%98+%EC%8B%A0+%EA%B7%B8%EB%9E%98%ED%94%8C%EB%9F%AC'
+      }
+    ];
+
+    const CURATED_YOUTUBE_GUIDES = [
+      {
+        videoId: '0MjF2zAz9X8',
+        category: '업데이트',
+        date: '2026-12-23',
+        title: '12/23 업데이트 무과금 필수 5가지 핵심 공략'
+      },
+      {
+        videoId: '5D6a_Y4_9cs',
+        category: '업데이트',
+        date: '2026-12-15',
+        title: '첫 번째 신규 클래스 [그래플러] 공식 티저 (2027.01.20)'
+      },
+      {
+        videoId: 'xDVME_cK804',
+        category: '업데이트',
+        date: '2026-12-15',
+        title: '개발자 라이브 방송 · 점령전 시즌4 · 서사시 총정리'
+      },
+      {
+        videoId: 'j6VIC7Ud2rA',
+        category: '스펙업·서사시',
+        date: '2026-12-02',
+        title: '안 보면 후회하는 신규 아이템 컬렉션 · 업데이트 총정리'
+      },
+      {
+        videoId: 'AEdYybb8Iy8',
+        category: '스펙업·서사시',
+        date: '2026-11-25',
+        title: '안 보면 후회하는 신규 교단 공략법 · 업데이트 총정리'
+      },
+      {
+        videoId: 'qq8WJouRfpI',
+        category: '스펙업·서사시',
+        date: '2026-11-18',
+        title: '남들보다 전투력 빠르게 올리는 방법 · 서사시 스펙업 총정리'
+      },
+      {
+        videoId: 'NJkzO5g6Wus',
+        category: '직업·초보',
+        date: '2026-11-14',
+        title: '초보자 · 복귀유저 핵심 꿀팁 10가지 & 직업 추천 TOP 3'
+      },
+      {
+        videoId: 'taKAjxMXBhA',
+        category: '재화·공략',
+        date: '2026-11-01',
+        title: '실타래 분해 · 가성비 수급 핵심 공략'
+      }
+    ];
+
+    function setNewsFilter(key, val) {
+      if (!uiState.news) uiState.news = { videoCategory: 'ALL', linkCategory: 'ALL' };
+      uiState.news[key] = val;
+      renderNewsTab();
+    }
+
+    function renderNewsTab() {
+      const container = document.getElementById('tab-news');
+      if (!container) return;
+      if (!uiState.news) uiState.news = { videoCategory: 'ALL', linkCategory: 'ALL' };
+      const n = uiState.news;
+      const adminMode = isAdmin();
+
+      const allLinks = appState.settings.usefulLinks || [];
+      const guildYoutubeLinks = allLinks
+        .map(l => ({ ...l, videoId: extractYoutubeVideoId(l.url) }))
+        .filter(l => Boolean(l.videoId));
+      const generalLinks = allLinks.filter(l => !extractYoutubeVideoId(l.url));
+
+      // 길드 등록 영상이 없으면 선택 상태를 안전하게 전체로 복귀
+      if (n.videoCategory === '길드 등록' && guildYoutubeLinks.length === 0) {
+        n.videoCategory = 'ALL';
+      }
+
+      const curatedVideoEntries = CURATED_YOUTUBE_GUIDES.map(v => ({
+        id: '',
+        isGuild: false,
+        videoId: v.videoId,
+        category: v.category,
+        date: v.date,
+        title: v.title,
+        desc: '',
+        url: `https://www.youtube.com/watch?v=${v.videoId}`
+      }));
+      const guildVideoEntries = guildYoutubeLinks.map(l => ({
+        id: l.id,
+        isGuild: true,
+        videoId: l.videoId,
+        category: '길드 등록',
+        date: '',
+        title: l.title,
+        desc: l.desc || '',
+        url: l.url
+      }));
+      const allVideos = [...guildVideoEntries, ...curatedVideoEntries];
+      const videoFilterOptions = [
+        { id: 'ALL', label: `전체 (${allVideos.length})` },
+        ...(guildVideoEntries.length > 0 ? [{ id: '길드 등록', label: `길드 등록 (${guildVideoEntries.length})` }] : []),
+        { id: '업데이트', label: '업데이트' },
+        { id: '스펙업·서사시', label: '스펙업·서사시' },
+        { id: '직업·초보', label: '직업·초보' },
+        { id: '재화·공략', label: '재화·공략' }
+      ];
+      const visibleVideos = allVideos.filter(v => {
+        if (n.videoCategory === 'ALL') return true;
+        if (n.videoCategory === '길드 등록') return v.isGuild;
+        return !v.isGuild && v.category === n.videoCategory;
+      });
+
+      const videoCatStyle = {
+        '길드 등록': 'bg-zeus-gold/90 text-zeus-bg border-zeus-goldLight/60',
+        '업데이트': 'bg-rose-500/90 text-white border-rose-300/40',
+        '스펙업·서사시': 'bg-emerald-500/90 text-slate-950 border-emerald-300/40',
+        '직업·초보': 'bg-sky-500/90 text-slate-950 border-sky-300/40',
+        '재화·공략': 'bg-amber-400/90 text-slate-950 border-amber-200/50'
+      };
+
+      const videosHtml = visibleVideos.length === 0 ? `
+        <div class="py-8 px-4 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/60 border border-dashed border-zeus-border">
+          선택한 카테고리의 영상이 없습니다.
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+          ${visibleVideos.map(v => {
+            const thumbUrl = `https://img.youtube.com/vi/${escapeHtml(v.videoId)}/hqdefault.jpg`;
+            const safeUrl = isSafeHttpUrl(v.url) ? escapeHtml(v.url) : '#';
+            return `
+              <div class="group rounded-xl bg-zeus-bg border ${v.isGuild ? 'border-zeus-gold/45 hover:border-zeus-goldLight/80' : 'border-zeus-border hover:border-zeus-gold/55'} overflow-hidden transition flex flex-col justify-between">
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="block">
+                  <div class="relative aspect-video bg-slate-900 overflow-hidden">
+                    <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" onerror="this.style.opacity='0'" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-slate-950/30"></div>
+                    <div class="absolute top-2 left-2 flex items-center gap-1.5">
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border shadow ${videoCatStyle[v.category] || 'bg-slate-800/90 text-white border-slate-600'}">${escapeHtml(v.category)}</span>
+                    </div>
+                    ${v.date ? `<span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-slate-950/75 border border-white/10 text-[10px] font-mono text-slate-200">${escapeHtml(v.date)}</span>` : ''}
+                    <div class="absolute inset-0 flex items-center justify-center">
+                      <span class="w-11 h-11 rounded-full bg-rose-600/90 group-hover:bg-rose-500 text-white flex items-center justify-center shadow-lg transition transform group-hover:scale-110">
+                        <i data-lucide="play" class="w-5 h-5 fill-current ml-0.5"></i>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="p-3 space-y-1">
+                    <div class="text-xs sm:text-[13px] font-bold text-white group-hover:text-zeus-goldLight leading-snug line-clamp-2 transition">${escapeHtml(v.title)}</div>
+                    ${v.desc ? `<p class="text-[11px] text-slate-400 leading-snug line-clamp-2">${escapeHtml(v.desc)}</p>` : ''}
+                  </div>
+                </a>
+                <div class="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2 text-[10px] text-slate-500 border-t border-zeus-border/40">
+                  <span class="font-mono truncate">${v.isGuild ? '⭐ 길원 추천 영상' : 'YouTube'}</span>
+                  <div class="flex items-center gap-1 shrink-0">
+                    ${v.isGuild && adminMode ? `
+                      <button type="button" onclick="openUsefulLinkModal('${escapeHtml(v.id)}', '유튜브')" class="w-7 h-7 rounded-lg hover:bg-zeus-elevated flex items-center justify-center text-slate-400 hover:text-white transition" title="수정" aria-label="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" onclick="confirmDeleteUsefulLink('${escapeHtml(v.id)}')" class="w-7 h-7 rounded-lg hover:bg-rose-950/60 flex items-center justify-center text-rose-400 hover:text-rose-300 transition" title="삭제" aria-label="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    ` : `
+                      <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-slate-400 hover:text-zeus-goldLight font-semibold transition">보기 <i data-lucide="external-link" class="w-3 h-3"></i></a>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // 일반 외부 링크 (유튜브 제외)
+      const GENERAL_LINK_CATS = ['공식', '공략', '커뮤니티', '도구'];
+      const visibleLinks = generalLinks.filter(l => n.linkCategory === 'ALL' || l.category === n.linkCategory);
+      const catStyle = {
+        '공식': 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40',
+        '공략': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+        '유튜브': 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+        '커뮤니티': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
+        '도구': 'bg-sky-500/15 text-sky-300 border-sky-500/40'
+      };
+      const linksHtml = visibleLinks.length === 0 ? `
+        <div class="py-8 px-4 text-center text-xs text-slate-500 leading-relaxed">
+          등록된 외부 링크가 없습니다.${adminMode ? '<br/>우측 상단 <strong class="text-zeus-goldLight">+ 링크 추가</strong> 버튼으로 공식 라운지·오픈채팅·디스코드·공략 사이트를 등록해 보세요. 유튜브 URL은 자동으로 위 영상 섹션에 썸네일 카드로 등록됩니다.' : '<br/>운영진이 유용한 링크를 등록하면 여기에 표시됩니다.'}
+        </div>
+      ` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${visibleLinks.map(l => `
+            <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border hover:border-zeus-gold/50 transition flex flex-col justify-between gap-2">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${catStyle[l.category] || catStyle['도구']}">${escapeHtml(l.category)}</span>
+                  ${adminMode ? `
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="openUsefulLinkModal('${escapeHtml(l.id)}')" class="w-8 h-8 rounded-lg hover:bg-zeus-elevated flex items-center justify-center text-slate-400 hover:text-white" title="수정" aria-label="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" onclick="confirmDeleteUsefulLink('${escapeHtml(l.id)}')" class="w-8 h-8 rounded-lg hover:bg-rose-950/60 flex items-center justify-center text-rose-400 hover:text-rose-300" title="삭제" aria-label="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                  ` : ''}
+                </div>
+                <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="font-bold text-sm text-white hover:text-zeus-goldLight flex items-center gap-1.5 transition">
+                  <span class="truncate">${escapeHtml(l.title)}</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                </a>
+                ${l.desc ? `<p class="text-xs text-slate-400 leading-snug">${escapeHtml(l.desc)}</p>` : ''}
+              </div>
+              <div class="text-[10px] font-mono text-slate-500 truncate">${escapeHtml(l.url.replace(/^https?:\/\//, ''))}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      container.innerHTML = `
+        <!-- Quick Section Jump Bar -->
+        <div class="mobile-chip-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" onclick="scrollToGuideElement('news-official')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📢 공식 업데이트 · 이벤트 (${CURATED_OFFICIAL_NEWS.length})</button>
+          <button type="button" onclick="scrollToGuideElement('news-youtube')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-rose-500/40 text-xs font-bold text-rose-200 whitespace-nowrap transition">🎬 유튜브 공략 영상 (${allVideos.length})</button>
+          <button type="button" onclick="scrollToGuideElement('news-links')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">🔗 유용한 외부 링크 (${generalLinks.length})</button>
+        </div>
+
+        <!-- 1. 공식 최신 업데이트 · 이벤트 -->
+        <div id="news-official" class="scroll-mt-24 p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-zeus-card to-zeus-bg border border-zeus-gold/35 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="megaphone" class="w-5 h-5 text-zeus-gold"></i> 공식 최신 업데이트 · 이벤트
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">제우스: 오만의 신 공식 홈페이지 핵심 공지·기간 한정 이벤트를 모았습니다. (2026-12-26 기준)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a href="${OFFICIAL_NEWS_HOME_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200 hover:text-white transition">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-zeus-gold"></i> 공식 홈페이지
+              </a>
+              <a href="${OFFICIAL_ALL_EVENTS_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/45 text-xs font-extrabold text-zeus-goldLight transition">
+                <i data-lucide="gift" class="w-3.5 h-3.5"></i> 전체 이벤트 모아보기
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+            ${CURATED_OFFICIAL_NEWS.map(item => `
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-xl bg-zeus-bg/90 hover:bg-zeus-elevated/80 border border-zeus-border hover:border-zeus-gold/55 transition flex flex-col justify-between gap-2">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${item.tagCls}">${escapeHtml(item.tag)}</span>
+                    <span class="text-[10px] font-mono text-slate-400 whitespace-nowrap">${escapeHtml(item.date)}</span>
+                  </div>
+                  <div class="text-xs sm:text-[13px] font-bold text-white group-hover:text-zeus-goldLight leading-snug transition">${escapeHtml(item.title)}</div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-slate-500">
+                  <span class="font-mono truncate">zeus.com2us.com</span>
+                  <span class="inline-flex items-center gap-1 text-slate-400 group-hover:text-zeus-goldLight font-semibold shrink-0">원문 보기 <i data-lucide="external-link" class="w-3 h-3"></i></span>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 2. 유튜브 추천 업데이트 · 공략 영상 -->
+        <div id="news-youtube" class="scroll-mt-24 p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                <svg class="w-5 h-5 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814ZM9.545 15.568V8.432L15.818 12l-6.273 3.568Z"/></svg> 유튜브 추천 업데이트 · 공략 영상
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>업데이트 총정리·스펙업·초보/직업·실타래 공략 영상 모음</span>
+                ${guildVideoEntries.length > 0 ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-zeus-gold/15 border border-zeus-gold/35 text-[10px] font-bold text-zeus-goldLight whitespace-nowrap">길드 등록 ${guildVideoEntries.length}편 포함</span>` : ''}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${YOUTUBE_SEARCH_LINKS.map(s => `
+                  <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 text-[11px] font-bold text-rose-200 whitespace-nowrap transition">
+                    <i data-lucide="search" class="w-3 h-3"></i> ${escapeHtml(s.label)}
+                  </a>
+                `).join('')}
+              </div>
+              ${adminMode ? `
+                <button type="button" onclick="openUsefulLinkModal(null, '유튜브')" class="min-h-[34px] inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold whitespace-nowrap transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 유튜브 영상 추가
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="mobile-chip-scroll flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${videoFilterOptions.map(f => `
+              <button type="button" onclick="setNewsFilter('videoCategory', '${escapeHtml(f.id)}')" class="shrink-0 min-h-[32px] px-3 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap transition ${n.videoCategory === f.id ? 'bg-zeus-gold text-zeus-bg border-zeus-goldLight/60 shadow' : 'bg-zeus-bg border-zeus-border text-slate-300 hover:text-white'}">${escapeHtml(f.label)}</button>
+            `).join('')}
+          </div>
+
+          ${videosHtml}
+        </div>
+
+        <!-- 3. 유용한 외부 링크 -->
+        <div id="news-links" class="scroll-mt-24 p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="link-2" class="w-5 h-5 text-zeus-gold"></i> 유용한 외부 링크
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">공식 라운지 · 공략 · 길드 톡방 · 디스코드 등 자주 쓰는 링크 모음 (유튜브 URL 등록 시 상단 영상 섹션에 자동 분류)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex flex-wrap rounded-xl bg-zeus-bg p-1 border border-zeus-border">
+                <button type="button" onclick="setNewsFilter('linkCategory', 'ALL')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${n.linkCategory === 'ALL' ? 'bg-zeus-elevated text-zeus-goldLight' : 'text-slate-400 hover:text-white'}">전체</button>
+                ${GENERAL_LINK_CATS.map(c => `
+                  <button type="button" onclick="setNewsFilter('linkCategory', '${c}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${n.linkCategory === c ? 'bg-zeus-elevated text-zeus-goldLight' : 'text-slate-400 hover:text-white'}">${c}</button>
+                `).join('')}
+              </div>
+              ${adminMode ? `
+                <button type="button" onclick="openUsefulLinkModal()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 링크 추가
+                </button>
+              ` : ''}
+            </div>
+          </div>
+          ${linksHtml}
+        </div>
+      `;
+
       if (window.lucide) lucide.createIcons();
     }
 
