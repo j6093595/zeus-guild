@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.27</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.28</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.27 · 12/26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.28 · 12/26</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.27</span>
+        <span>v2.10.28</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-26 12:34 빌드</span>
+        <span class="text-slate-400">2026-12-26 12:45 빌드</span>
       </button>
     </footer>
   </main>
@@ -2928,10 +2928,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.27';
-    const APP_BUILD_DATE = '2026-12-26 12:34';
+    const APP_VERSION = 'v2.10.28';
+    const APP_BUILD_DATE = '2026-12-26 12:45';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.28',
+        date: '2026-12-26 12:45',
+        type: 'UI 개선',
+        title: '종합 현황 탭 [신규 · 서버이전 합류 2주 정착 트래커] 카드 제거',
+        items: [
+          '종합 현황 & 참여율 탭에서 [신규 · 서버이전 합류 2주 정착 트래커] 카드 및 관련 등록 모달·환영 체크 UI 제거로 화면 간결화',
+          '기존 Firestore 커뮤니티 데이터 호환(normalizeCommunityState)과 프로필 명예의 전당 [신규 · 이전 합류 환영] 연동(getRecentNewcomers)은 그대로 유지'
+        ]
+      },
       {
         ver: 'v2.10.27',
         date: '2026-12-26 12:34',
@@ -5598,7 +5608,6 @@
 
             ${renderPendingAppealsBannerHtml()}
             ${renderAdminInsightsCardHtml(activeGuildFilter, guildScopeLabel)}
-            ${renderNewcomerTrackerCardHtml(activeGuildFilter, guildScopeLabel)}
             ${adminCareHtml}
 
         <!-- Settings & Controls Bar -->
@@ -13538,123 +13547,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       return list;
     }
 
-    async function toggleNewcomerWelcome(memberId) {
-      const m = appState.members.find(x => x.id === memberId);
-      if (!m) return;
-      const map = { ...(communityState.newcomerWelcomes || {}) };
-      if (map[memberId]) {
-        delete map[memberId];
-        showToast(`${m.nickname}님 환영 체크를 해제했습니다.`, 'info');
-      } else {
-        map[memberId] = { welcomedAt: Date.now(), welcomedBy: getCurrentActorNickname() || '길드원' };
-        showToast(`👋 ${m.nickname}님 환영 인사 완료로 체크했습니다!`, 'success');
-      }
-      communityState.newcomerWelcomes = map;
-      await saveCommunityState(true);
-      renderOverviewTab();
-    }
-
-    function openAddManualNewcomerModal() {
-      if (!requireAdmin()) return;
-      const sorted = [...appState.members].sort((a, b) => a.nickname.localeCompare(b.nickname, 'ko'));
-      openModal(`
-        <div class="p-6 space-y-4">
-          <div class="flex items-start justify-between border-b border-zeus-border pb-3">
-            <div>
-              <h3 class="text-base font-extrabold text-white">🌱 신규 · 서버이전 합류 멤버 등록</h3>
-              <p class="text-xs text-slate-400 mt-0.5">2주 정착 트래커에 표시할 신규 합류 길드원을 지정합니다.</p>
-            </div>
-            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-          </div>
-          <div class="space-y-3 text-xs">
-            <div>
-              <label class="block text-slate-400 mb-1">길드원 선택</label>
-              <select id="newcomer-member-select" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white">
-                ${sorted.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nickname)} (${escapeHtml(m.guild)} · ${formatNumber(m.power)})</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">합류 일자</label>
-              <input id="newcomer-date-input" type="date" value="${getTodayStr()}" class="w-full px-3 py-2 rounded-lg bg-zeus-bg border border-zeus-border text-white" />
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-300">취소</button>
-            <button type="button" onclick="saveManualNewcomer()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zeus-bg text-xs font-extrabold transition">트래커에 등록</button>
-          </div>
-        </div>
-      `);
-    }
-
-    async function saveManualNewcomer() {
-      if (!requireAdmin()) return;
-      const memberId = document.getElementById('newcomer-member-select')?.value;
-      const joinDate = document.getElementById('newcomer-date-input')?.value || getTodayStr();
-      if (!memberId) return;
-      const map = { ...(communityState.manualNewcomers || {}) };
-      map[memberId] = joinDate;
-      communityState.manualNewcomers = map;
-      await saveCommunityState(true);
-      closeModal();
-      showToast('2주 정착 트래커에 신규 합류 멤버를 등록했습니다!', 'success');
-      renderOverviewTab();
-    }
-
-    function renderNewcomerTrackerCardHtml(activeGuildFilter, guildScopeLabel) {
-      const newcomers = getRecentNewcomers(activeGuildFilter);
-      const admin = isAdmin();
-      const settledCount = newcomers.filter(n => n.firstParticipated).length;
-      return `
-        <div class="p-4 rounded-2xl bg-zeus-card border border-emerald-500/30 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
-                <span>🌱</span> ${escapeHtml(guildScopeLabel)} 신규 · 서버이전 합류 2주 정착 트래커
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold text-emerald-300">${newcomers.length}명</span>
-                ${newcomers.length > 0 ? `<span class="text-[10px] text-slate-400">첫 참여 완료 ${settledCount}/${newcomers.length}</span>` : ''}
-              </h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">최근 14일 이내 합류한 신규·서버이전 길드원의 첫 콘텐츠 참여와 환영 인사 현황을 추적합니다.</p>
-            </div>
-            ${admin ? `
-              <button type="button" onclick="openAddManualNewcomerModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-bold text-emerald-300 transition">+ 신규 멤버 지정</button>
-            ` : ''}
-          </div>
-
-          ${newcomers.length === 0 ? `
-            <div class="py-4 px-3 rounded-xl bg-zeus-bg/60 border border-zeus-border/60 text-center text-xs text-slate-500">
-              최근 14일 이내 합류한 신규 길드원이 없습니다. (스샷 명단 최신화로 신규 추가 시 자동 등록)
-            </div>
-          ` : `
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-              ${newcomers.map(n => `
-                <div class="p-3 rounded-xl bg-zeus-bg/85 border ${n.firstParticipated ? 'border-emerald-500/35' : 'border-amber-500/35'} flex flex-col justify-between gap-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono font-extrabold text-emerald-300">🌱 D+${n.daysSince}</span>
-                        <button type="button" onclick="openMemberDetailModal('${escapeHtml(n.m.id)}')" class="text-xs font-extrabold text-white hover:text-zeus-goldLight truncate">${escapeHtml(n.m.nickname)}</button>
-                        <span class="text-[10px] text-slate-400">${escapeHtml(n.m.guild)}</span>
-                      </div>
-                      <div class="text-[10px] text-slate-400 mt-0.5">합류 ${n.joinDate} · ${escapeHtml(n.m.jobClass || '미지정')} · ${formatNumber(n.m.power)}</div>
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-zeus-border/60 text-[10px]">
-                    <div>
-                      ${n.firstParticipated
-                        ? `<span class="text-emerald-300 font-bold">✅ 첫 참여 완료 (${n.attendRate}% · ${n.attended}/${n.totalPostSess})</span>`
-                        : `<span class="text-amber-300 font-bold">⏳ 첫 콘텐츠 참여 대기</span>`}
-                    </div>
-                    <button type="button" onclick="toggleNewcomerWelcome('${escapeHtml(n.m.id)}')" class="px-2 py-0.5 rounded-md border font-bold transition ${n.welcomed ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-zeus-elevated border-zeus-border text-slate-300 hover:text-white'}">
-                      ${n.welcomed ? '👋 환영 완료' : '환영 체크'}
-                    </button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          `}
-        </div>
-      `;
-    }
+    // (종합 현황 2주 정착 트래커 카드는 v2.10.28에서 제거됨 · getRecentNewcomers는 프로필 명예의 전당에서 계속 사용)
 
     function renderBossTab() {
       const container = document.getElementById('tab-boss');
