@@ -6,6 +6,7 @@ Environment variables:
   BOSS_ALERT_WINDOW_MIN     Alert window before spawn in minutes (default: 10 for cron jitter).
   BOSS_ALERT_STATE_PATH     Path to JSON dedupe state file (default: .boss_alert_state.json).
   BOSS_ALERT_MENTION        Optional Discord mention text (e.g. "@everyone" or "<@&ROLE_ID>").
+  BOSS_ALERT_TTS            Enable Discord webhook TTS flag for PC clients (default: "1").
   DASHBOARD_URL             Optional link included in the embed (default: GitHub Pages URL).
 """
 
@@ -144,7 +145,7 @@ def group_alerts_by_spawn(alerts: list[dict[str, Any]], group_gap_ms: int = 60_0
     return groups
 
 
-def build_discord_payload(alerts: list[dict[str, Any]], mention: str, dashboard_url: str) -> dict[str, Any]:
+def build_discord_payload(alerts: list[dict[str, Any]], mention: str, dashboard_url: str, tts: bool = True) -> dict[str, Any]:
     names = ", ".join(a["name"] for a in alerts)
     alert_line = f"{names} 5분전 입니다."
     fields = []
@@ -163,6 +164,7 @@ def build_discord_payload(alerts: list[dict[str, Any]], mention: str, dashboard_
     payload: dict[str, Any] = {
         "username": "제우스 길드 보스 알리미",
         "content": content,
+        "tts": bool(tts),
         "embeds": [
             {
                 "title": f"⏱️ {alert_line}",
@@ -216,6 +218,7 @@ def main() -> int:
 
     state_path = Path(os.environ.get("BOSS_ALERT_STATE_PATH", str(DEFAULT_STATE_PATH)))
     mention = os.environ.get("BOSS_ALERT_MENTION", "").strip()
+    tts_enabled = os.environ.get("BOSS_ALERT_TTS", "1").strip() != "0"
     dashboard_url = os.environ.get("DASHBOARD_URL", DEFAULT_DASHBOARD_URL).strip() or DEFAULT_DASHBOARD_URL
 
     now_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
@@ -240,7 +243,7 @@ def main() -> int:
 
     groups = group_alerts_by_spawn(alerts, group_gap_ms=60_000)
     if args.dry_run:
-        print(json.dumps([build_discord_payload(g, mention, dashboard_url) for g in groups], ensure_ascii=False, indent=2))
+        print(json.dumps([build_discord_payload(g, mention, dashboard_url, tts=tts_enabled) for g in groups], ensure_ascii=False, indent=2))
         return 0
 
     # Wait precisely for the 5-minute mark per spawn group (bounded to protect job runtime)
@@ -286,13 +289,13 @@ def main() -> int:
             for a in send_group:
                 a["remainMin"] = max(1, round((a["nextSpawnAt"] - now_send_ms) / 60_000))
 
-        payload = build_discord_payload(send_group, mention, dashboard_url)
+        payload = build_discord_payload(send_group, mention, dashboard_url, tts=tts_enabled)
         post_discord_webhook(webhook_url, payload)
         for a in send_group:
             sent_keys[a["key"]] = now_send_ms
         save_sent_keys(state_path, sent_keys)
         sent_total += len(send_group)
-        print(f"[ok] Sent Discord alert: {payload['content']}")
+        print(f"[ok] Sent Discord alert (tts={tts_enabled}): {payload['content']}")
 
     if sent_total == 0:
         save_sent_keys(state_path, sent_keys)
