@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26 20:39",
+  "schedule": "매일 09:00 KST 공식 업데이트 공지 자동 파싱",
+  "source": {
+    "title": "12월 23일(수) 업데이트 상세 안내",
+    "date": "2026-12-22",
+    "url": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+  },
+  "rules": {
+    "arcadia": {
+      "엘피스": {
+        "weekday": 6,
+        "time": "20:00"
+      },
+      "테온": {
+        "weekday": 0,
+        "time": "21:00"
+      }
+    }
+  },
+  "conquest": [
+    {
+      "label": "점령전 시즌4 1차",
+      "date": "2026-12-27",
+      "time": "20:00",
+      "raw": "12월 27일(일) 20:00",
+      "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    },
+    {
+      "label": "점령전 시즌4 2차",
+      "date": "2027-01-03",
+      "time": "20:00",
+      "raw": "1월 3일(일) 20:00",
+      "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    }
+  ],
+  "arcadia": [
+    {
+      "label": "1차 성장 기간",
+      "kind": "growth",
+      "startDate": "2026-12-23",
+      "startTime": "05:00",
+      "endDate": "2027-01-02",
+      "endTime": "04:59",
+      "playDates": [],
+      "raw": "12월 23일(수) 점검 후 ~ 1월 2일(토) 04:59",
+      "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    },
+    {
+      "label": "1차 도전 기간",
+      "kind": "challenge",
+      "startDate": "2027-01-02",
+      "startTime": "05:00",
+      "endDate": "2027-01-04",
+      "endTime": "04:59",
+      "playDates": [
+        "2027-01-02",
+        "2027-01-03"
+      ],
+      "raw": "1월 2일(토) 05:00 ~ 1월 4일(월) 04:59",
+      "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    },
+    {
+      "label": "2차 성장 기간",
+      "kind": "growth",
+      "startDate": "2027-01-04",
+      "startTime": "05:00",
+      "endDate": "2027-01-09",
+      "endTime": "04:59",
+      "playDates": [],
+      "raw": "1월 4일(월) 05:00 ~ 1월 9일(토) 04:59",
+      "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    },
+    {
+      "label": "2차 도전 기간",
+      "kind": "challenge",
+      "startDate": "2027-01-09",
+      "startTime": "05:00",
+      "endDate": "2027-01-11",
+      "endTime": "04:59",
+      "playDates": [
+        "2027-01-09",
+        "2027-01-10"
+      ],
+      "raw": "1월 9일(토) 05:00 ~ 1월 11일(월) 04:59",
+      "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    }
+  ],
+  "arcadiaGuildEvents": [
+    {
+      "date": "2027-01-02",
+      "guild": "엘피스",
+      "time": "20:00",
+      "label": "1차 도전 기간"
+    },
+    {
+      "date": "2027-01-03",
+      "guild": "테온",
+      "time": "21:00",
+      "label": "1차 도전 기간"
+    },
+    {
+      "date": "2027-01-09",
+      "guild": "엘피스",
+      "time": "20:00",
+      "label": "2차 도전 기간"
+    },
+    {
+      "date": "2027-01-10",
+      "guild": "테온",
+      "time": "21:00",
+      "label": "2차 도전 기간"
+    }
+  ],
+  "siege": [],
+  "seasons": [
+    {
+      "name": "미다스의 금고",
+      "season": "시즌 17",
+      "period": "12월 23일(수) 점검 후 ~ 12월 30일(수) 05:00",
+      "duration": "1주"
+    },
+    {
+      "name": "콜로세움",
+      "season": "시즌 5",
+      "period": "12월 23일(수) 점검 후 ~ 1월 13일(수) 05:00",
+      "duration": "3주"
+    },
+    {
+      "name": "시련의 전당",
+      "season": "시즌 3",
+      "period": "12월 16일(수) 점검 후 ~ 1월 6일(수) 05:00",
+      "duration": "3주"
+    }
+  ]
+}

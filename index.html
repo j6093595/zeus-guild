@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.31</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.32</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.31 · 12/26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.32 · 12/26</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.31</span>
+        <span>v2.10.32</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-26 19:31 빌드</span>
+        <span class="text-slate-400">2026-12-26 20:41 빌드</span>
       </button>
     </footer>
   </main>
@@ -2929,10 +2929,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.31';
-    const APP_BUILD_DATE = '2026-12-26 19:31';
+    const APP_VERSION = 'v2.10.32';
+    const APP_BUILD_DATE = '2026-12-26 20:41';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.32',
+        date: '2026-12-26 20:41',
+        type: '신규 기능',
+        title: '공식 시즌 일정(schedule.json) 자동 연동 및 디스코드 일일 콘텐츠 공지 추가',
+        items: [
+          '제우스 공식 업데이트 공지 표를 매일 09:00 KST에 자동 파싱해 schedule.json으로 저장 (scripts/update_schedule.py)',
+          '주간 시간표(#guide-schedule)에 공식 시즌 일정 요약 바를 추가하고, 아카디아 제전(도전 주에만 엘피스 토 20:00 / 테온 일 21:00 활성)·점령전(일 20:00 고정)·공성전(발표 시 자동 반영) 및 테온 일요일 연계 문구를 실제 날짜 기준으로 자동 표시',
+          '매일 18:00 KST 디스코드 일일 길드 일정 자동 공지 추가 (scripts/schedule_notice_discord.py · 제전 성장/휴식 주 오공지 방지)'
+        ]
+      },
       {
         ver: 'v2.10.31',
         date: '2026-12-26 19:31',
@@ -13651,16 +13662,320 @@ ${eList.map(m => m.nickname).join(', ')}`,
       if (window.lucide) lucide.createIcons();
     }
 
+    const OFFICIAL_SEASON_SCHEDULE_FALLBACK = {
+      schemaVersion: 1,
+      updatedAt: '2026-12-26 20:39',
+      schedule: '매일 09:00 KST 공식 업데이트 공지 자동 파싱',
+      source: {
+        title: '12월 23일(수) 업데이트 상세 안내',
+        date: '2026-12-22',
+        url: 'https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450'
+      },
+      rules: {
+        arcadia: {
+          '엘피스': { weekday: 6, time: '20:00' },
+          '테온': { weekday: 0, time: '21:00' }
+        }
+      },
+      conquest: [
+        { label: '점령전 시즌4 1차', date: '2026-12-27', time: '20:00', raw: '12월 27일(일) 20:00' },
+        { label: '점령전 시즌4 2차', date: '2027-01-03', time: '20:00', raw: '1월 3일(일) 20:00' }
+      ],
+      arcadia: [
+        { label: '1차 성장 기간', kind: 'growth', startDate: '2026-12-23', startTime: '05:00', endDate: '2027-01-02', endTime: '04:59', playDates: [] },
+        { label: '1차 도전 기간', kind: 'challenge', startDate: '2027-01-02', startTime: '05:00', endDate: '2027-01-04', endTime: '04:59', playDates: ['2027-01-02', '2027-01-03'] },
+        { label: '2차 성장 기간', kind: 'growth', startDate: '2027-01-04', startTime: '05:00', endDate: '2027-01-09', endTime: '04:59', playDates: [] },
+        { label: '2차 도전 기간', kind: 'challenge', startDate: '2027-01-09', startTime: '05:00', endDate: '2027-01-11', endTime: '04:59', playDates: ['2027-01-09', '2027-01-10'] }
+      ],
+      arcadiaGuildEvents: [
+        { date: '2027-01-02', guild: '엘피스', time: '20:00', label: '1차 도전 기간' },
+        { date: '2027-01-03', guild: '테온', time: '21:00', label: '1차 도전 기간' },
+        { date: '2027-01-09', guild: '엘피스', time: '20:00', label: '2차 도전 기간' },
+        { date: '2027-01-10', guild: '테온', time: '21:00', label: '2차 도전 기간' }
+      ],
+      siege: [],
+      seasons: [
+        { name: '미다스의 금고', season: '시즌 17', period: '12월 23일(수) 점검 후 ~ 12월 30일(수) 05:00', duration: '1주' },
+        { name: '콜로세움', season: '시즌 5', period: '12월 23일(수) 점검 후 ~ 1월 13일(수) 05:00', duration: '3주' },
+        { name: '시련의 전당', season: '시즌 3', period: '12월 16일(수) 점검 후 ~ 1월 6일(수) 05:00', duration: '3주' }
+      ]
+    };
+
+    const liveScheduleState = {
+      loaded: false,
+      loading: false,
+      isFallback: true,
+      data: null
+    };
+
+    function getActiveScheduleData() {
+      return (liveScheduleState.loaded && liveScheduleState.data)
+        ? liveScheduleState.data
+        : OFFICIAL_SEASON_SCHEDULE_FALLBACK;
+    }
+
+    async function loadLiveScheduleData(force = false) {
+      if (typeof fetch !== 'function') return;
+      if (liveScheduleState.loading || (liveScheduleState.loaded && !force)) return;
+      liveScheduleState.loading = true;
+      try {
+        const cacheKey = Math.floor(Date.now() / 600000);
+        const resp = await fetch(`./schedule.json?t=${cacheKey}`, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data || typeof data !== 'object') return;
+        const cleanSchedule = {
+          schemaVersion: Number(data.schemaVersion || 1),
+          updatedAt: String(data.updatedAt || '').trim(),
+          schedule: String(data.schedule || '').trim(),
+          source: (data.source && typeof data.source === 'object') ? {
+            title: String(data.source.title || '').trim(),
+            date: String(data.source.date || '').trim(),
+            url: isSafeHttpUrl(data.source.url) ? String(data.source.url).trim() : ''
+          } : OFFICIAL_SEASON_SCHEDULE_FALLBACK.source,
+          conquest: Array.isArray(data.conquest) ? data.conquest.filter(x => x && typeof x.date === 'string') : [],
+          arcadia: Array.isArray(data.arcadia) ? data.arcadia.filter(x => x && typeof x.startDate === 'string' && typeof x.endDate === 'string') : [],
+          arcadiaGuildEvents: Array.isArray(data.arcadiaGuildEvents) ? data.arcadiaGuildEvents.filter(x => x && typeof x.date === 'string' && typeof x.guild === 'string') : [],
+          siege: Array.isArray(data.siege) ? data.siege.filter(x => x && typeof x.date === 'string') : [],
+          seasons: Array.isArray(data.seasons) ? data.seasons.filter(x => x && typeof x.name === 'string') : []
+        };
+        if (cleanSchedule.conquest.length === 0 && cleanSchedule.arcadia.length === 0 && cleanSchedule.siege.length === 0 && cleanSchedule.seasons.length === 0) {
+          return;
+        }
+        liveScheduleState.data = cleanSchedule;
+        liveScheduleState.isFallback = false;
+        liveScheduleState.loaded = true;
+        if (uiState.activeTab === 'guide') renderGuideTab();
+      } catch (e) {
+        // Fallback silently to OFFICIAL_SEASON_SCHEDULE_FALLBACK when offline or local file://
+      } finally {
+        liveScheduleState.loading = false;
+      }
+    }
+
+    function formatShortKoDate(isoStr) {
+      const m = String(isoStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return String(isoStr || '');
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const wds = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${Number(m[2])}/${Number(m[3])}(${wds[d.getDay()]})`;
+    }
+
+    function extractShortEndDate(periodStr) {
+      const parts = String(periodStr || '').split('~');
+      const target = parts.length > 1 ? parts[1] : parts[0];
+      const m = String(target || '').match(/(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
+      return m ? `~${Number(m[1])}/${Number(m[2])}` : '';
+    }
+
+    function getSeasonalScheduleStatus(dateStr, content, guild, schedOverride = null) {
+      const sched = schedOverride || getActiveScheduleData();
+      if (content === '아카디아 제전') {
+        const events = Array.isArray(sched.arcadiaGuildEvents) ? sched.arcadiaGuildEvents : [];
+        const phases = Array.isArray(sched.arcadia) ? sched.arcadia : [];
+        if (events.length === 0 && phases.length === 0) return { tracked: false, isActive: true };
+        const matched = events.find(e => e.date === dateStr && e.guild === guild);
+        if (matched) {
+          return {
+            tracked: true,
+            isActive: true,
+            badge: matched.label || '도전 진행',
+            badgeTone: 'emerald',
+            note: '공식 도전 주간',
+            roundLabel: matched.label || '도전 기간',
+            time: matched.time || ''
+          };
+        }
+        const growth = phases.find(p => p.kind === 'growth' && p.startDate <= dateStr && dateStr < p.endDate);
+        const nextEv = events
+          .filter(e => e.guild === guild && e.date > dateStr)
+          .sort((a, b) => a.date.localeCompare(b.date))[0];
+        return {
+          tracked: true,
+          isActive: false,
+          badge: '이번 주 없음',
+          badgeTone: 'slate',
+          note: growth ? `${growth.label} (휴식)` : '도전 주간 아님',
+          nextLabel: nextEv ? `다음 ${formatShortKoDate(nextEv.date)}` : ''
+        };
+      }
+      if (content === '점령전') {
+        const rounds = Array.isArray(sched.conquest) ? sched.conquest : [];
+        if (rounds.length === 0) return { tracked: false, isActive: true };
+        const matched = rounds.find(c => c.date === dateStr);
+        if (matched) {
+          return {
+            tracked: true,
+            isActive: true,
+            badge: matched.label || '공식 진행',
+            badgeTone: 'emerald',
+            note: '고정 일요일 20:00',
+            roundLabel: matched.label || '공식 진행',
+            time: matched.time || '20:00'
+          };
+        }
+        const nextRound = rounds
+          .filter(c => c.date > dateStr)
+          .sort((a, b) => a.date.localeCompare(b.date))[0];
+        return {
+          tracked: true,
+          isActive: false,
+          badge: '이번 주 없음',
+          badgeTone: 'slate',
+          note: '공식 회차 없음',
+          nextLabel: nextRound ? `다음 ${formatShortKoDate(nextRound.date)}` : ''
+        };
+      }
+      if (content === '공성전') {
+        const rounds = Array.isArray(sched.siege) ? sched.siege : [];
+        const matched = rounds.find(s => s.date === dateStr);
+        if (matched) {
+          return {
+            tracked: true,
+            isActive: true,
+            badge: matched.label || '공식 진행',
+            badgeTone: 'emerald',
+            note: '공식 일정 반영',
+            roundLabel: matched.label || '공식 진행',
+            time: matched.time || '20:00'
+          };
+        }
+        return { tracked: true, isActive: false, badge: '이번 주 없음', badgeTone: 'slate', note: '발표된 일정 없음', nextLabel: '' };
+      }
+      return { tracked: false, isActive: true };
+    }
+
+    function getDynamicSiegeItemsForDate(dateStr, schedOverride = null) {
+      const sched = schedOverride || getActiveScheduleData();
+      const rounds = Array.isArray(sched.siege) ? sched.siege : [];
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const dayIdx = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getDay() : 0;
+      return rounds
+        .filter(s => s && s.date === dateStr)
+        .map(s => ({
+          dayIdx,
+          guild: String(s.guild || GUILDS.THEON),
+          time: String(s.time || '20:00'),
+          timeNote: String(s.label || '공식 일정'),
+          title: '공성전',
+          content: '공성전',
+          optional: false
+        }));
+    }
+
+    function renderOfficialSeasonBannerHtml(todayStr, schedOverride = null) {
+      const sched = schedOverride || getActiveScheduleData();
+      const src = sched.source || {};
+      const safeSrcUrl = isSafeHttpUrl(src.url) ? src.url : '';
+      const srcTitle = src.title || '공식 업데이트 상세 안내';
+      const freshnessLabel = liveScheduleState.isFallback
+        ? '내장 기준 일정'
+        : `자동 연동 · ${escapeHtml((sched.updatedAt || '').slice(5) || '최신')}`;
+
+      // 점령전
+      const conquestAll = [...(sched.conquest || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const conquestUpcoming = conquestAll.filter(c => c.date >= todayStr);
+      const conquestDisplay = conquestUpcoming.length > 0 ? conquestUpcoming : conquestAll.slice(-2);
+      const conquestSummaryHtml = conquestDisplay.length === 0
+        ? '<div class="text-[11px] text-slate-400">발표된 회차 없음</div>'
+        : `<div class="flex flex-wrap gap-1.5 mt-1">${conquestDisplay.slice(0, 3).map(c => {
+            const isSoon = c.date >= todayStr && c.date === (conquestUpcoming[0]?.date || '');
+            return `<span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border ${isSoon ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/45' : 'bg-zeus-card text-slate-300 border-zeus-border'}">${escapeHtml(formatShortKoDate(c.date))} ${escapeHtml(c.time || '20:00')}</span>`;
+          }).join('')}</div>`;
+
+      // 아카디아 제전
+      const phases = [...(sched.arcadia || [])].sort((a, b) => a.startDate.localeCompare(b.startDate));
+      const curPhase = phases.find(p => p.startDate <= todayStr && todayStr < p.endDate);
+      const upcomingChallenge = phases.find(p => p.kind === 'challenge' && p.endDate > todayStr && (!curPhase || p.startDate >= curPhase.startDate));
+      const nextArcEvents = [...(sched.arcadiaGuildEvents || [])]
+        .filter(e => e.date >= todayStr)
+        .sort((a, b) => a.date.localeCompare(b.date));
+      const curArcBadge = curPhase
+        ? (curPhase.kind === 'challenge'
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-extrabold">${escapeHtml(curPhase.label)} 진행</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[9px] font-extrabold">${escapeHtml(curPhase.label)}</span>`)
+        : '<span class="px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-300 text-[9px] font-bold">휴식/대기</span>';
+      const arcEventPrefix = (curPhase && curPhase.kind === 'challenge') ? '진행 일정' : '다음 도전';
+      const arcEventsHtml = nextArcEvents.length === 0
+        ? `<div class="text-[11px] text-slate-400 mt-1">${upcomingChallenge ? `다음 도전 ${escapeHtml(formatShortKoDate(upcomingChallenge.startDate))}` : '예정된 도전 기간 없음'}</div>`
+        : `<div class="text-[10px] text-slate-300 mt-1 leading-relaxed">${arcEventPrefix}: ${nextArcEvents.slice(0, 2).map(e => `<strong class="${e.guild === GUILDS.ELPIS ? 'text-indigo-300' : 'text-zeus-goldLight'}">${escapeHtml(e.guild)} ${escapeHtml(formatShortKoDate(e.date))} ${escapeHtml(e.time)}</strong>`).join(' · ')}</div>`;
+
+      // 공성전
+      const siegeAll = [...(sched.siege || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const siegeUpcoming = siegeAll.filter(s => s.date >= todayStr);
+      const siegeHtml = siegeUpcoming.length === 0
+        ? '<div class="text-[11px] text-slate-400 mt-1">공식 일정 발표 대기 <span class="text-slate-500">(공지 시 자동 반영)</span></div>'
+        : `<div class="flex flex-wrap gap-1.5 mt-1">${siegeUpcoming.slice(0, 2).map(s => `<span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-rose-500/15 text-rose-300 border border-rose-500/40">${escapeHtml(formatShortKoDate(s.date))} ${escapeHtml(s.time || '20:00')}</span>`).join('')}</div>`;
+
+      // 시즌 배지
+      const seasonPillsHtml = (sched.seasons || []).length === 0 ? '' : `
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zeus-border/60">
+          <span class="text-[10px] font-bold text-slate-500 mr-0.5">진행 시즌</span>
+          ${(sched.seasons || []).map(s => {
+            const endTxt = extractShortEndDate(s.period);
+            return `<span class="px-2 py-0.5 rounded-full bg-zeus-card border border-zeus-border text-[10px] text-slate-300">${escapeHtml(s.name)} <strong class="text-white">${escapeHtml(s.season)}</strong>${endTxt ? ` <span class="text-slate-500 font-mono">(${escapeHtml(endTxt)})</span>` : ''}</span>`;
+          }).join('')}
+        </div>
+      `;
+
+      return `
+        <div class="p-3.5 rounded-2xl bg-zeus-bg/90 border border-zeus-gold/25 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="inline-flex items-center gap-1 text-xs font-extrabold text-zeus-goldLight">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> 공식 시즌 일정 연동
+              </span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${liveScheduleState.isFallback ? 'bg-slate-800 text-slate-300 border border-slate-600/60' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'}">${freshnessLabel}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${safeSrcUrl ? `<a href="${escapeHtml(safeSrcUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[10px] font-semibold text-slate-300 hover:text-white transition truncate max-w-[200px]" title="${escapeHtml(srcTitle)}">${escapeHtml(srcTitle)}<i data-lucide="external-link" class="w-3 h-3 shrink-0"></i></a>` : ''}
+              <button type="button" onclick="loadLiveScheduleData(true)" class="inline-flex items-center justify-center min-w-[28px] min-h-[28px] px-1.5 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-slate-400 hover:text-zeus-goldLight transition" title="최신 공식 일정 다시 불러오기">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-xl bg-zeus-card/65 border border-zeus-border/80">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold text-white">점령전</span>
+                <span class="text-[9px] text-slate-400">테온 일 20:00 고정</span>
+              </div>
+              ${conquestSummaryHtml}
+            </div>
+            <div class="p-2.5 rounded-xl bg-zeus-card/65 border border-zeus-border/80">
+              <div class="flex items-center justify-between gap-1 flex-wrap">
+                <span class="text-[11px] font-extrabold text-white">아카디아 제전</span>
+                ${curArcBadge}
+              </div>
+              ${arcEventsHtml}
+            </div>
+            <div class="p-2.5 rounded-xl bg-zeus-card/65 border border-zeus-border/80">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-extrabold text-white">공성전</span>
+                <span class="text-[9px] text-slate-400">공식 일정 기준</span>
+              </div>
+              ${siegeHtml}
+            </div>
+          </div>
+
+          ${seasonPillsHtml}
+        </div>
+      `;
+    }
+
     function renderGuideTab() {
       const container = document.getElementById('tab-guide');
       if (!container) return;
+      if (!liveScheduleState.loaded && !liveScheduleState.loading) loadLiveScheduleData();
       const adminMode = isAdmin();
       const g = uiState.guide;
       const todayDow = new Date().getDay();
       const todayStr = getTodayStr();
       const myTok = getBrowserClientToken();
+      const schedData = getActiveScheduleData();
 
-      // 1) 주간 시간표 (월~일 순서)
+      // 1) 주간 시간표 (월~일 순서 + 공식 시즌 일정 연동)
       const weekdayOrder = [
         { idx: 1, name: '월', full: '월요일' },
         { idx: 2, name: '화', full: '화요일' },
@@ -13673,10 +13988,12 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
       const scheduleCardsHtml = weekdayOrder.map(wd => {
         const isToday = wd.idx === todayDow;
-        const items = OFFICIAL_WEEKLY_SCHEDULE.filter(it =>
-          it.dayIdx === wd.idx && (it.guild === '공통' || g.scheduleGuild === 'ALL' || it.guild === g.scheduleGuild)
-        );
         const nextDate = getNextDateForWeekday(wd.idx);
+        const baseItems = OFFICIAL_WEEKLY_SCHEDULE.filter(it => it.dayIdx === wd.idx);
+        const siegeItems = getDynamicSiegeItemsForDate(nextDate, schedData);
+        const items = [...baseItems, ...siegeItems].filter(it =>
+          it.guild === '공통' || g.scheduleGuild === 'ALL' || it.guild === g.scheduleGuild
+        );
         return `
           <div class="p-3 rounded-2xl border flex flex-col justify-between gap-2 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border'}">
             <div class="space-y-2">
@@ -13692,17 +14009,32 @@ ${eList.map(m => m.nickname).join(', ')}`,
                   : isTheon
                     ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
                     : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
+                const status = getSeasonalScheduleStatus(nextDate, it.content, it.guild, schedData);
+                const isInactiveSeason = status.tracked && !status.isActive;
+                const isActiveSeason = status.tracked && status.isActive;
+                const cardCls = isInactiveSeason
+                  ? 'bg-zeus-card/45 border-dashed border-slate-700/80 opacity-80'
+                  : isActiveSeason
+                    ? 'bg-zeus-card border-emerald-500/45'
+                    : `bg-zeus-card ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'}`;
+                const timeDisplay = (isActiveSeason && status.time) ? status.time : it.time;
                 return `
-                  <div class="p-2 rounded-xl bg-zeus-card border ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'} space-y-1">
+                  <div class="p-2 rounded-xl border ${cardCls} space-y-1">
                     <div class="flex items-center justify-between gap-1">
                       <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${gBadge}">${it.guild}</span>
-                      <span class="text-[10px] font-mono font-bold text-slate-300">${it.time}</span>
+                      <span class="text-[10px] font-mono font-bold ${isInactiveSeason ? 'text-slate-500' : 'text-slate-300'}">${escapeHtml(timeDisplay)}</span>
                     </div>
-                    <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
-                    ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
-                    ${(it.content === '항아리 보스' || it.content === '침공 보스')
-                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
-                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
+                    <div class="text-xs font-bold ${isInactiveSeason ? 'text-slate-300' : 'text-white'} leading-tight">${escapeHtml(it.title)}</div>
+                    ${isActiveSeason ? `<div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">✅ ${escapeHtml(status.roundLabel || status.badge)}</div>` : ''}
+                    ${isInactiveSeason ? `
+                      <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-[9px] font-bold">⏸️ ${escapeHtml(status.badge)}</div>
+                      <div class="text-[10px] text-slate-400 leading-snug">${escapeHtml(status.note)}${status.nextLabel ? `<br><span class="text-sky-300 font-semibold">${escapeHtml(status.nextLabel)}</span>` : ''}</div>
+                    ` : (it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : '')}
+                    ${isInactiveSeason
+                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/40 border border-dashed border-slate-700/60 text-[10px] text-slate-500 text-center">이번 주 미진행</div>'
+                      : (it.content === '항아리 보스' || it.content === '침공 보스')
+                        ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
+                        : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
                   </div>
                 `;
               }).join('')}
@@ -13710,6 +14042,18 @@ ${eList.map(m => m.nickname).join(', ')}`,
           </div>
         `;
       }).join('');
+
+      // 테온 일요일 연계 문구 (다가오는 일요일 실제 시즌 일정 기준)
+      const nextSunDate = getNextDateForWeekday(0);
+      const sunConquest = getSeasonalScheduleStatus(nextSunDate, '점령전', GUILDS.THEON, schedData);
+      const sunArcadia = getSeasonalScheduleStatus(nextSunDate, '아카디아 제전', GUILDS.THEON, schedData);
+      const sunSiege = getDynamicSiegeItemsForDate(nextSunDate, schedData);
+      const sunChainParts = [];
+      if (sunConquest.isActive) sunChainParts.push(`점령전(${sunConquest.time || '20:00'})`);
+      for (const s of sunSiege) sunChainParts.push(`공성전(${s.time || '20:00'})`);
+      if (sunArcadia.isActive) sunChainParts.push(`제전(${sunArcadia.time || '21:00'})`);
+      sunChainParts.push('레이드(21:00)');
+      const sunChainSuffix = (!sunArcadia.isActive && sunArcadia.tracked) ? ' · 제전 휴식 주' : '';
 
       // 2) 사전 불참 신청 목록
       const allAbsences = communityState.absences || [];
@@ -13773,7 +14117,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               <h2 class="text-base font-extrabold text-white flex items-center gap-2">
                 <i data-lucide="calendar-days" class="w-5 h-5 text-zeus-gold"></i> 주간 공식 길드 콘텐츠 시간표
               </h2>
-              <p class="text-xs text-slate-400 mt-0.5">제4조 기준 · 2026-12-22 개정 반영 · 오늘 요일이 자동으로 강조됩니다.</p>
+              <p class="text-xs text-slate-400 mt-0.5">제4조 기준 · 2026-12-22 개정 · 아카디아 제전/점령전/공성전은 공식 시즌 일정표와 자동 연동됩니다.</p>
             </div>
             <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border self-start sm:self-auto gap-0.5">
               ${[
@@ -13786,11 +14130,13 @@ ${eList.map(m => m.nickname).join(', ')}`,
             </div>
           </div>
 
+          ${renderOfficialSeasonBannerHtml(todayStr, schedData)}
+
           <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">${scheduleCardsHtml}</div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
             <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
-              <strong class="text-zeus-goldLight">테온 일요일 연계:</strong> 점령전(20:00) → 제전(21:00) → 레이드(21:00) 순차 진행 (없는 콘텐츠 제외)
+              <strong class="text-zeus-goldLight">테온 일요일 연계 (${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainParts.join(' → '))}${escapeHtml(sunChainSuffix)}
             </div>
             <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
               <strong class="text-indigo-300">엘피스 월요일 연계:</strong> 성물 방어전(20:00) → 길드레이드(20:00) 순차 진행 (없는 콘텐츠 제외)

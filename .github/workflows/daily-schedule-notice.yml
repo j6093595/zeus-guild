@@ -1,0 +1,52 @@
+name: Daily Guild Schedule Discord Notice
+
+on:
+  schedule:
+    # 매일 18:00 KST (09:00 UTC) — 당일 실제 진행 콘텐츠 안내 (제전 휴식 주 자동 제외)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '실제 발송 없이 로그만 확인 (dry-run)'
+        type: boolean
+        default: false
+      date:
+        description: '테스트 날짜 지정 (YYYY-MM-DD, 비워두면 오늘 KST)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-schedule-notice
+  cancel-in-progress: false
+
+jobs:
+  send-notice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Post today's official-synced guild schedule to Discord
+        env:
+          DISCORD_SCHEDULE_WEBHOOK_URL: ${{ secrets.DISCORD_SCHEDULE_WEBHOOK_URL }}
+          DISCORD_BOSS_WEBHOOK_URL: ${{ secrets.DISCORD_BOSS_WEBHOOK_URL }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_DATE: ${{ inputs.date }}
+        run: |
+          ARGS=()
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          if [ -n "$INPUT_DATE" ]; then
+            ARGS+=(--date "$INPUT_DATE")
+          fi
+          python3 scripts/schedule_notice_discord.py "${ARGS[@]}"

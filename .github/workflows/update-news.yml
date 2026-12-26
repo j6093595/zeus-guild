@@ -27,22 +27,24 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Collect latest official news and YouTube guides
+      - name: Collect latest official news, YouTube guides, and season schedules
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python3 scripts/update_news.py
+        run: |
+          python3 scripts/update_news.py
+          python3 scripts/update_schedule.py
 
-      - name: Commit and push news.json if changed
+      - name: Commit and push news.json / schedule.json if changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- news.json && [ -z "$(git ls-files --others --exclude-standard news.json)" ]; then
-            echo "No changes in news.json"
+          if git diff --quiet -- news.json schedule.json && [ -z "$(git ls-files --others --exclude-standard news.json schedule.json)" ]; then
+            echo "No changes in news.json or schedule.json"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news.json
-          git commit -m "chore: auto-update news.json ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+          git add news.json schedule.json
+          git commit -m "chore: auto-update news & schedule ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
           git push
           gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null 2>&1 || true
