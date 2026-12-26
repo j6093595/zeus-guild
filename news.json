@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26 12:34",
+  "updatedAt": "2026-12-26 12:35",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
@@ -9,9 +9,9 @@
       "fetchedPosts": 19
     },
     "youtubeRss": {
-      "channelsOk": 1,
+      "channelsOk": 0,
       "channelsTotal": 3,
-      "fetchedVideos": 3
+      "fetchedVideos": 0
     },
     "youtubeApi": {
       "apiUsed": false,
