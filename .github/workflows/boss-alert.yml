@@ -21,7 +21,7 @@ concurrency:
 jobs:
   check-and-alert:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,7 +44,8 @@ jobs:
         id: check
         env:
           DISCORD_BOSS_WEBHOOK_URL: ${{ secrets.DISCORD_BOSS_WEBHOOK_URL }}
-          BOSS_ALERT_WINDOW_MIN: '10'
+          BOSS_ALERT_WINDOW_MIN: '11'
+          BOSS_ALERT_EXACT_WAIT: '1'
           BOSS_ALERT_STATE_PATH: .boss_alert_state.json
           BOSS_ALERT_MENTION: ${{ secrets.BOSS_ALERT_MENTION }}
         run: |

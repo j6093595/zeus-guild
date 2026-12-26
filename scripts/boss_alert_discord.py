@@ -16,6 +16,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -129,7 +130,23 @@ def find_upcoming_bosses(
     return alerts
 
 
+def group_alerts_by_spawn(alerts: list[dict[str, Any]], group_gap_ms: int = 60_000) -> list[list[dict[str, Any]]]:
+    """Group bosses spawning within group_gap_ms so simultaneous spawns share one crisp message."""
+    if not alerts:
+        return []
+    ordered = sorted(alerts, key=lambda x: x["nextSpawnAt"])
+    groups: list[list[dict[str, Any]]] = [[ordered[0]]]
+    for item in ordered[1:]:
+        if item["nextSpawnAt"] - groups[-1][0]["nextSpawnAt"] <= group_gap_ms:
+            groups[-1].append(item)
+        else:
+            groups.append([item])
+    return groups
+
+
 def build_discord_payload(alerts: list[dict[str, Any]], mention: str, dashboard_url: str) -> dict[str, Any]:
+    names = ", ".join(a["name"] for a in alerts)
+    alert_line = f"{names} 5분전 입니다."
     fields = []
     for a in alerts:
         lv = f"Lv.{a['level']} " if a["level"] > 0 else ""
@@ -142,16 +159,13 @@ def build_discord_payload(alerts: list[dict[str, Any]], mention: str, dashboard_
                 "inline": False,
             }
         )
-    title = (
-        f"⏱️ [보스 출현 임박] {alerts[0]['name']} 등 {len(alerts)}종"
-        if len(alerts) > 1
-        else f"⏱️ [보스 출현 임박] {alerts[0]['name']}"
-    )
+    content = f"{mention} {alert_line}" if mention else alert_line
     payload: dict[str, Any] = {
         "username": "제우스 길드 보스 알리미",
+        "content": content,
         "embeds": [
             {
-                "title": title,
+                "title": f"⏱️ {alert_line}",
                 "description": f"곧 필드 보스가 출현합니다! 준비해 주세요.\n[📊 대시보드 보스 타이머 보기]({dashboard_url})",
                 "color": 0xF59E0B,
                 "fields": fields,
@@ -160,8 +174,6 @@ def build_discord_payload(alerts: list[dict[str, Any]], mention: str, dashboard_
             }
         ],
     }
-    if mention:
-        payload["content"] = mention
     return payload
 
 
@@ -184,7 +196,13 @@ def post_discord_webhook(webhook_url: str, payload: dict[str, Any]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Send Zeus guild boss pre-spawn alerts to Discord.")
     parser.add_argument("--dry-run", action="store_true", help="Print alert payload without posting to Discord.")
-    parser.add_argument("--window-min", type=int, default=int(os.environ.get("BOSS_ALERT_WINDOW_MIN", "10")))
+    parser.add_argument("--window-min", type=int, default=int(os.environ.get("BOSS_ALERT_WINDOW_MIN", "11")))
+    parser.add_argument(
+        "--exact-wait",
+        action="store_true",
+        default=os.environ.get("BOSS_ALERT_EXACT_WAIT", "0") == "1",
+        help="Wait until exactly 5 minutes before spawn before sending (capped at 360s).",
+    )
     args = parser.parse_args()
 
     webhook_url = os.environ.get("DISCORD_BOSS_WEBHOOK_URL", "").strip()
@@ -220,16 +238,64 @@ def main() -> int:
         save_sent_keys(state_path, sent_keys)
         return 0
 
-    payload = build_discord_payload(alerts, mention, dashboard_url)
+    groups = group_alerts_by_spawn(alerts, group_gap_ms=60_000)
     if args.dry_run:
-        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        print(json.dumps([build_discord_payload(g, mention, dashboard_url) for g in groups], ensure_ascii=False, indent=2))
         return 0
 
-    post_discord_webhook(webhook_url, payload)
-    for a in alerts:
-        sent_keys[a["key"]] = now_ms
-    save_sent_keys(state_path, sent_keys)
-    print(f"[ok] Sent Discord alert for {len(alerts)} boss(es): " + ", ".join(a["name"] for a in alerts))
+    # Wait precisely for the 5-minute mark per spawn group (bounded to protect job runtime)
+    lead_ms = 5 * 60_000
+    max_wait_sec = 360.0
+    deadline = time.monotonic() + max_wait_sec
+    sent_total = 0
+
+    for idx, group in enumerate(groups):
+        target_fire_ms = group[0]["nextSpawnAt"] - lead_ms
+        cur_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+        wait_sec = (target_fire_ms - cur_ms) / 1000.0
+        slept_sec = 0.0
+
+        if args.exact_wait and wait_sec > 2.0:
+            remaining_budget = deadline - time.monotonic()
+            if remaining_budget <= 0:
+                print(f"[defer] Budget reached; leaving group for next cron run: {', '.join(a['name'] for a in group)}")
+                break
+            if wait_sec > remaining_budget:
+                if idx == 0:
+                    slept_sec = remaining_budget
+                    time.sleep(slept_sec)
+                else:
+                    print(f"[defer] Next group exceeds budget; deferring: {', '.join(a['name'] for a in group)}")
+                    break
+            else:
+                slept_sec = wait_sec
+                time.sleep(slept_sec)
+
+        # Re-check Firestore after a wait in case an admin updated or deleted a boss timer
+        send_group = group
+        now_send_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+        if slept_sec > 15.0:
+            fresh_bosses = fetch_boss_timers()
+            fresh_alerts = find_upcoming_bosses(fresh_bosses, now_send_ms, args.window_min, sent_keys)
+            fresh_by_key = {a["key"]: a for a in fresh_alerts}
+            send_group = [fresh_by_key[a["key"]] for a in group if a["key"] in fresh_by_key]
+            if not send_group:
+                print(f"[skip] Timer changed or spawned during wait: {', '.join(a['name'] for a in group)}")
+                continue
+        else:
+            for a in send_group:
+                a["remainMin"] = max(1, round((a["nextSpawnAt"] - now_send_ms) / 60_000))
+
+        payload = build_discord_payload(send_group, mention, dashboard_url)
+        post_discord_webhook(webhook_url, payload)
+        for a in send_group:
+            sent_keys[a["key"]] = now_send_ms
+        save_sent_keys(state_path, sent_keys)
+        sent_total += len(send_group)
+        print(f"[ok] Sent Discord alert: {payload['content']}")
+
+    if sent_total == 0:
+        save_sent_keys(state_path, sent_keys)
     return 0
 
 
