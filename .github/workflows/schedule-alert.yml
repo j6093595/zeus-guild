@@ -1,0 +1,80 @@
+name: Guild Content Pre-Start Discord Alert
+
+on:
+  schedule:
+    # 5분마다 확인 후 콘텐츠 시작 1시간 전 / 5분 전 정시에 #콘텐츠알림 발송
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '실제 발송 없이 로그만 확인 (dry-run)'
+        type: boolean
+        default: false
+      now:
+        description: '테스트 기준 KST 시각 (예: 2026-12-27T18:58:00+09:00)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schedule-alert
+  cancel-in-progress: false
+
+jobs:
+  check-and-alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore dedupe state cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .schedule_alert_state.json
+          key: schedule-alert-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            schedule-alert-
+
+      - name: Check upcoming guild contents (1h / 5m) and send Discord alert
+        id: check
+        env:
+          DISCORD_SCHEDULE_WEBHOOK_URL: ${{ secrets.DISCORD_SCHEDULE_WEBHOOK_URL }}
+          DISCORD_BOSS_WEBHOOK_URL: ${{ secrets.DISCORD_BOSS_WEBHOOK_URL }}
+          SCHEDULE_ALERT_STATE_PATH: .schedule_alert_state.json
+          SCHEDULE_ALERT_EXACT_WAIT: '1'
+          SCHEDULE_ALERT_EARLY_MIN: '6'
+          SCHEDULE_ALERT_LATE_MIN: '3'
+          SCHEDULE_ALERT_MENTION: ${{ secrets.SCHEDULE_ALERT_MENTION }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_NOW: ${{ inputs.now }}
+        run: |
+          ARGS=()
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          if [ -n "$INPUT_NOW" ]; then
+            ARGS+=(--now "$INPUT_NOW")
+          fi
+          python3 scripts/schedule_alert_discord.py "${ARGS[@]}"
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            echo "should_save=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$DISCORD_SCHEDULE_WEBHOOK_URL" ] && [ -z "$DISCORD_BOSS_WEBHOOK_URL" ]; then
+            echo "should_save=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_save=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save dedupe state cache
+        if: always() && steps.check.outputs.should_save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .schedule_alert_state.json
+          key: schedule-alert-${{ github.run_id }}-${{ github.run_attempt }}
