@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-26 12:34",
+  "schedule": "매일 09:00 KST 자동 업데이트",
+  "sources": {
+    "official": {
+      "sitemapOk": true,
+      "roundupOk": true,
+      "fetchedPosts": 19
+    },
+    "youtubeRss": {
+      "channelsOk": 1,
+      "channelsTotal": 3,
+      "fetchedVideos": 3
+    },
+    "youtubeApi": {
+      "apiUsed": false,
+      "apiOk": false,
+      "fetchedVideos": 0
+    }
+  },
+  "official": [
+    {
+      "id": "off-1223-update",
+      "tag": "업데이트",
+      "date": "2026-12-23",
+      "dateLabel": "12/23(수)",
+      "title": "12/23(수) 업데이트 상세 안내 (서사시 신규 악장·점령전 시즌4·제전 시즌4·콜로세움 시즌5)",
+      "url": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450",
+      "pinned": true
+    },
+    {
+      "id": "off-xmas-pkg",
+      "tag": "패키지",
+      "date": "2026-12-24",
+      "dateLabel": "12/24(목)",
+      "title": "12/24(목) 크리스마스 축제 패키지Ⅰ·Ⅱ 안내",
+      "url": "https://zeus.com2us.com/p/42b772d6-b7e1-49b9-8e6f-abd755e6302d"
+    },
+    {
+      "id": "off-06772a1b",
+      "tag": "이벤트",
+      "date": "2026-12-24",
+      "dateLabel": "12/24",
+      "title": "크리스마스 기념 특별 접속 보상 이벤트",
+      "url": "https://zeus.com2us.com/p/06772a1b-c7e6-4937-9564-c878760995a6"
+    },
+    {
+      "id": "off-xmas-comment",
+      "tag": "이벤트",
+      "date": "2026-12-23",
+      "dateLabel": "~12/29 23:59",
+      "title": "제우스에도 크리스마스가 왔어요! 댓글 이벤트 (~12/29 23:59)",
+      "url": "https://zeus.com2us.com/p/6ee91847-9394-4b92-a97f-12a3810b6219"
+    },
+    {
+      "id": "off-santa-hat",
+      "tag": "교환소",
+      "date": "2026-12-23",
+      "dateLabel": "~1/6 05:00",
+      "title": "성탄의 물결! 산타 모자 교환소 (~1/6 05:00)",
+      "url": "https://zeus.com2us.com/p/c867fb13-30cd-4f40-8196-1a6b9ff7d545"
+    },
+    {
+      "id": "off-hermes-quest",
+      "tag": "임무",
+      "date": "2026-12-23",
+      "dateLabel": "~1/6 05:00",
+      "title": "산타걸 헤르메스의 임무 (~1/6 05:00)",
+      "url": "https://zeus.com2us.com/p/cdb831ce-c388-442f-9f83-6c2768b19146"
+    },
+    {
+      "id": "off-f365af77",
+      "tag": "이벤트",
+      "date": "2026-12-23",
+      "dateLabel": "12/23",
+      "title": "크리스마스의 축복! 아이템 드롭률 UP 핫타임 이벤트",
+      "url": "https://zeus.com2us.com/p/f365af77-e28b-47cd-aa38-448b96c74b46"
+    },
+    {
+      "id": "off-58fb7624",
+      "tag": "이벤트",
+      "date": "2026-12-23",
+      "dateLabel": "12/23",
+      "title": "메리 크리스마스! 매일 선물 이벤트",
+      "url": "https://zeus.com2us.com/p/58fb7624-e178-4425-af01-5ec4edff5bdd"
+    },
+    {
+      "id": "off-100day-events",
+      "tag": "만료 주의",
+      "date": "2026-12-23",
+      "dateLabel": "~12/30 05:00",
+      "title": "100일 기념 이벤트 5종 — 기간제 소환권 만료 주의 (~12/30 05:00)",
+      "url": "https://zeus.com2us.com/p/adc17255-9ea4-4694-a155-a465d40b8020"
+    },
+    {
+      "id": "off-play-points",
+      "tag": "해피아워",
+      "date": "2026-12-22",
+      "dateLabel": "12/24~12/26",
+      "title": "Google Play Points 윈터랜드 해피아워 (12/24~12/26 15:00~24:00 최대 5배)",
+      "url": "https://zeus.com2us.com/p/9e692699-6b5c-45ee-9817-b5dc864ec764"
+    },
+    {
+      "id": "off-c22c285a",
+      "tag": "이벤트",
+      "date": "2026-12-16",
+      "dateLabel": "12/16",
+      "title": "10만 아르콘을 향해! 유튜브 구독자 달성 이벤트 [12/22 9.5만 달성]",
+      "url": "https://zeus.com2us.com/p/c22c285a-fc26-4351-a7eb-1509bf281906"
+    },
+    {
+      "id": "off-7e6375eb",
+      "tag": "이벤트",
+      "date": "2026-12-16",
+      "dateLabel": "12/16",
+      "title": "설원의 축제! 얼어붙은 성탄의 정원 이벤트",
+      "url": "https://zeus.com2us.com/p/7e6375eb-eaf7-4817-84d9-6af1c6ece7f4"
+    }
+  ],
+  "youtube": [
+    {
+      "videoId": "RdHAD8sXiyE",
+      "category": "재화·공략",
+      "date": "2026-12-24",
+      "title": "산타카리나 아니고 산타오평리. 크리스마스패키지 까보자~!!  | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
+      "videoId": "U3ROzNB-o4M",
+      "category": "업데이트",
+      "date": "2026-12-23",
+      "title": "12월23일 업데이트 리뷰, 패키지가성비분석 요약 | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
+      "videoId": "0MjF2zAz9X8",
+      "category": "업데이트",
+      "date": "2026-12-23",
+      "title": "12/23 업데이트 무과금 필수 5가지 핵심 공략",
+      "channel": "서거북TV",
+      "curated": true
+    },
+    {
+      "videoId": "-aI__4N8QxM",
+      "category": "재화·공략",
+      "date": "2026-12-23",
+      "title": "12월 23일 신규 패키지, 지금 구매하면 후회합니다! 구매 전 필수 시청 | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
+      "videoId": "xDVME_cK804",
+      "category": "업데이트",
+      "date": "2026-12-15",
+      "title": "개발자 라이브 방송 · 점령전 시즌4 · 서사시 총정리",
+      "channel": "직겜티비",
+      "curated": true
+    },
+    {
+      "videoId": "5D6a_Y4_9cs",
+      "category": "업데이트",
+      "date": "2026-12-15",
+      "title": "첫 번째 신규 클래스 [그래플러] 공식 티저 (2027.01.20)",
+      "channel": "제우스: 오만의 신",
+      "curated": true
+    },
+    {
+      "videoId": "j6VIC7Ud2rA",
+      "category": "스펙업·서사시",
+      "date": "2026-12-02",
+      "title": "안 보면 후회하는 신규 아이템 컬렉션 · 업데이트 총정리",
+      "channel": "맛나는꼬꼬",
+      "curated": true
+    },
+    {
+      "videoId": "AEdYybb8Iy8",
+      "category": "스펙업·서사시",
+      "date": "2026-11-25",
+      "title": "안 보면 후회하는 신규 교단 공략법 · 업데이트 총정리",
+      "channel": "맛나는꼬꼬",
+      "curated": true
+    },
+    {
+      "videoId": "qq8WJouRfpI",
+      "category": "스펙업·서사시",
+      "date": "2026-11-18",
+      "title": "남들보다 전투력 빠르게 올리는 방법 · 서사시 스펙업 총정리",
+      "channel": "맛나는꼬꼬",
+      "curated": true
+    },
+    {
+      "videoId": "NJkzO5g6Wus",
+      "category": "직업·초보",
+      "date": "2026-11-14",
+      "title": "초보자 · 복귀유저 핵심 꿀팁 10가지 & 직업 추천 TOP 3",
+      "channel": "맛나는꼬꼬",
+      "curated": true
+    },
+    {
+      "videoId": "taKAjxMXBhA",
+      "category": "재화·공략",
+      "date": "2026-11-01",
+      "title": "실타래 분해 · 가성비 수급 핵심 공략",
+      "channel": "오평리",
+      "curated": true
+    }
+  ]
+}

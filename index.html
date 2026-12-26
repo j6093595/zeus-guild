@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.27</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.26 · 12/26</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.27 · 12/26</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.26</span>
+        <span>v2.10.27</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-26 12:15 빌드</span>
+        <span class="text-slate-400">2026-12-26 12:34 빌드</span>
       </button>
     </footer>
   </main>
@@ -2928,10 +2928,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.26';
-    const APP_BUILD_DATE = '2026-12-26 12:15';
+    const APP_VERSION = 'v2.10.27';
+    const APP_BUILD_DATE = '2026-12-26 12:34';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.27',
+        date: '2026-12-26 12:34',
+        type: '신규 기능',
+        title: '공략 · 새소식 매일 09:00 자동 업데이트 연동 (GitHub Actions + news.json)',
+        items: [
+          'GitHub Actions(.github/workflows/update-news.yml) 및 수집 스크립트(scripts/update_news.py)를 추가해 매일 오전 9시(KST) 공식 홈페이지(sitemap/이벤트 모아보기)와 주요 유튜브 채널 RSS를 자동 수집·news.json 갱신',
+          '선택 사항으로 GitHub Secrets에 YOUTUBE_API_KEY 등록 시 YouTube Data API v3 전체 채널 최신순 검색도 자동 활성화',
+          '공략 · 새소식 탭이 news.json을 자동으로 불러와 최신 공지·영상을 표시하고(오프라인·실패 시 기존 고정 목록 폴백), 자동 갱신 시각 배지와 유튜브 채널명 표기 추가'
+        ]
+      },
       {
         ver: 'v2.10.26',
         date: '2026-12-26 12:15',
@@ -14176,6 +14187,79 @@ ${eList.map(m => m.nickname).join(', ')}`,
       }
     ];
 
+    const OFFICIAL_TAG_STYLE_MAP = {
+      '업데이트': 'bg-rose-500/15 text-rose-300 border-rose-500/40',
+      '만료 주의': 'bg-amber-500/20 text-amber-200 border-amber-400/50',
+      '해피아워': 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/45',
+      '교환소': 'bg-sky-500/15 text-sky-300 border-sky-500/40',
+      '임무': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
+      '패키지': 'bg-purple-500/15 text-purple-300 border-purple-500/40',
+      '이벤트': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+    };
+
+    const liveNewsState = {
+      loaded: false,
+      loading: false,
+      updatedAt: '',
+      official: null,
+      youtube: null
+    };
+
+    async function loadLiveNewsData(force = false) {
+      if (typeof fetch !== 'function') return;
+      if (liveNewsState.loading || (liveNewsState.loaded && !force)) return;
+      liveNewsState.loading = true;
+      try {
+        const cacheKey = Math.floor(Date.now() / 600000);
+        const resp = await fetch(`./news.json?t=${cacheKey}`, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data || typeof data !== 'object') return;
+
+        const cleanOfficial = Array.isArray(data.official)
+          ? data.official
+              .filter(x => x && typeof x.title === 'string' && x.title.trim() && isSafeHttpUrl(x.url))
+              .map(x => {
+                const tag = String(x.tag || '이벤트').trim();
+                return {
+                  id: String(x.id || ''),
+                  tag,
+                  tagCls: OFFICIAL_TAG_STYLE_MAP[tag] || OFFICIAL_TAG_STYLE_MAP['이벤트'],
+                  date: String(x.dateLabel || x.date || '').trim(),
+                  title: String(x.title).trim(),
+                  url: String(x.url).trim()
+                };
+              })
+          : [];
+
+        const validVideoCats = ['업데이트', '스펙업·서사시', '직업·초보', '재화·공략'];
+        const cleanYoutube = Array.isArray(data.youtube)
+          ? data.youtube
+              .filter(x => x && typeof x.title === 'string' && x.title.trim() && /^[A-Za-z0-9_-]{11}$/.test(String(x.videoId || '').trim()))
+              .map(x => {
+                const cat = String(x.category || '스펙업·서사시').trim();
+                return {
+                  videoId: String(x.videoId).trim(),
+                  category: validVideoCats.includes(cat) ? cat : '스펙업·서사시',
+                  date: String(x.date || '').trim(),
+                  title: String(x.title).trim(),
+                  channel: String(x.channel || '').trim()
+                };
+              })
+          : [];
+
+        if (cleanOfficial.length > 0) liveNewsState.official = cleanOfficial;
+        if (cleanYoutube.length > 0) liveNewsState.youtube = cleanYoutube;
+        liveNewsState.updatedAt = String(data.updatedAt || '').trim();
+        liveNewsState.loaded = true;
+        if (uiState.activeTab === 'news') renderNewsTab();
+      } catch (e) {
+        // Fallback silently to CURATED_* defaults when offline or local file://
+      } finally {
+        liveNewsState.loading = false;
+      }
+    }
+
     function setNewsFilter(key, val) {
       if (!uiState.news) uiState.news = { videoCategory: 'ALL', linkCategory: 'ALL' };
       uiState.news[key] = val;
@@ -14185,9 +14269,17 @@ ${eList.map(m => m.nickname).join(', ')}`,
     function renderNewsTab() {
       const container = document.getElementById('tab-news');
       if (!container) return;
+      if (!liveNewsState.loaded && !liveNewsState.loading) loadLiveNewsData();
       if (!uiState.news) uiState.news = { videoCategory: 'ALL', linkCategory: 'ALL' };
       const n = uiState.news;
       const adminMode = isAdmin();
+
+      const officialItems = (liveNewsState.official && liveNewsState.official.length > 0)
+        ? liveNewsState.official
+        : CURATED_OFFICIAL_NEWS;
+      const baseYoutubeItems = (liveNewsState.youtube && liveNewsState.youtube.length > 0)
+        ? liveNewsState.youtube
+        : CURATED_YOUTUBE_GUIDES;
 
       const allLinks = appState.settings.usefulLinks || [];
       const guildYoutubeLinks = allLinks
@@ -14200,13 +14292,14 @@ ${eList.map(m => m.nickname).join(', ')}`,
         n.videoCategory = 'ALL';
       }
 
-      const curatedVideoEntries = CURATED_YOUTUBE_GUIDES.map(v => ({
+      const curatedVideoEntries = baseYoutubeItems.map(v => ({
         id: '',
         isGuild: false,
         videoId: v.videoId,
         category: v.category,
         date: v.date,
         title: v.title,
+        channel: v.channel || '',
         desc: '',
         url: `https://www.youtube.com/watch?v=${v.videoId}`
       }));
@@ -14217,6 +14310,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
         category: '길드 등록',
         date: '',
         title: l.title,
+        channel: '',
         desc: l.desc || '',
         url: l.url
       }));
@@ -14252,6 +14346,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           ${visibleVideos.map(v => {
             const thumbUrl = `https://img.youtube.com/vi/${escapeHtml(v.videoId)}/hqdefault.jpg`;
             const safeUrl = isSafeHttpUrl(v.url) ? escapeHtml(v.url) : '#';
+            const channelLabel = v.isGuild ? '⭐ 길원 추천 영상' : (v.channel ? `YouTube · ${escapeHtml(v.channel)}` : 'YouTube');
             return `
               <div class="group rounded-xl bg-zeus-bg border ${v.isGuild ? 'border-zeus-gold/45 hover:border-zeus-goldLight/80' : 'border-zeus-border hover:border-zeus-gold/55'} overflow-hidden transition flex flex-col justify-between">
                 <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="block">
@@ -14274,7 +14369,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                   </div>
                 </a>
                 <div class="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2 text-[10px] text-slate-500 border-t border-zeus-border/40">
-                  <span class="font-mono truncate">${v.isGuild ? '⭐ 길원 추천 영상' : 'YouTube'}</span>
+                  <span class="font-mono truncate">${channelLabel}</span>
                   <div class="flex items-center gap-1 shrink-0">
                     ${v.isGuild && adminMode ? `
                       <button type="button" onclick="openUsefulLinkModal('${escapeHtml(v.id)}', '유튜브')" class="w-7 h-7 rounded-lg hover:bg-zeus-elevated flex items-center justify-center text-slate-400 hover:text-white transition" title="수정" aria-label="수정"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
@@ -14330,10 +14425,14 @@ ${eList.map(m => m.nickname).join(', ')}`,
         </div>
       `;
 
+      const autoUpdateBadgeHtml = liveNewsState.updatedAt
+        ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-bold text-emerald-300 whitespace-nowrap">🔄 매일 09:00 자동 갱신 · ${escapeHtml(liveNewsState.updatedAt)}</span>`
+        : `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-800 border border-zeus-border text-[10px] font-semibold text-slate-300 whitespace-nowrap">2026-12-26 기준</span>`;
+
       container.innerHTML = `
         <!-- Quick Section Jump Bar -->
         <div class="mobile-chip-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" onclick="scrollToGuideElement('news-official')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📢 공식 업데이트 · 이벤트 (${CURATED_OFFICIAL_NEWS.length})</button>
+          <button type="button" onclick="scrollToGuideElement('news-official')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📢 공식 업데이트 · 이벤트 (${officialItems.length})</button>
           <button type="button" onclick="scrollToGuideElement('news-youtube')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-rose-500/40 text-xs font-bold text-rose-200 whitespace-nowrap transition">🎬 유튜브 공략 영상 (${allVideos.length})</button>
           <button type="button" onclick="scrollToGuideElement('news-links')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">🔗 유용한 외부 링크 (${generalLinks.length})</button>
         </div>
@@ -14345,7 +14444,10 @@ ${eList.map(m => m.nickname).join(', ')}`,
               <h2 class="text-base font-extrabold text-white flex items-center gap-2">
                 <i data-lucide="megaphone" class="w-5 h-5 text-zeus-gold"></i> 공식 최신 업데이트 · 이벤트
               </h2>
-              <p class="text-xs text-slate-400 mt-0.5">제우스: 오만의 신 공식 홈페이지 핵심 공지·기간 한정 이벤트를 모았습니다. (2026-12-26 기준)</p>
+              <p class="text-xs text-slate-400 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>제우스: 오만의 신 공식 홈페이지 핵심 공지·기간 한정 이벤트를 모았습니다.</span>
+                ${autoUpdateBadgeHtml}
+              </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <a href="${OFFICIAL_NEWS_HOME_URL}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-xs font-bold text-slate-200 hover:text-white transition">
@@ -14358,7 +14460,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-            ${CURATED_OFFICIAL_NEWS.map(item => `
+            ${officialItems.map(item => `
               <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="group p-3.5 rounded-xl bg-zeus-bg/90 hover:bg-zeus-elevated/80 border border-zeus-border hover:border-zeus-gold/55 transition flex flex-col justify-between gap-2">
                 <div class="space-y-2">
                   <div class="flex items-center justify-between gap-2">
