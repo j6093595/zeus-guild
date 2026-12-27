@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26 12:35",
+  "updatedAt": "2026-12-27 09:31",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
@@ -9,9 +9,9 @@
       "fetchedPosts": 19
     },
     "youtubeRss": {
-      "channelsOk": 0,
+      "channelsOk": 3,
       "channelsTotal": 3,
-      "fetchedVideos": 0
+      "fetchedVideos": 9
     },
     "youtubeApi": {
       "apiUsed": false,
@@ -149,12 +149,40 @@
       "channel": "오평리"
     },
     {
+      "videoId": "XOWcrutZU1A",
+      "category": "스펙업·서사시",
+      "date": "2026-12-20",
+      "title": "[제우스: 오만의 신] 전섭 최초 오라클 피해 저항 22% 뮨 탄생🔥점령전 힐러 시점",
+      "channel": "맛나는꼬꼬"
+    },
+    {
+      "videoId": "xoZoIfSVMxA",
+      "category": "업데이트",
+      "date": "2026-12-16",
+      "title": "[제우스: 오만의 신] 80렙 오라클 업데이트 후 추가 찍먹 갑니다",
+      "channel": "맛나는꼬꼬"
+    },
+    {
       "videoId": "xDVME_cK804",
       "category": "업데이트",
       "date": "2026-12-15",
       "title": "개발자 라이브 방송 · 점령전 시즌4 · 서사시 총정리",
       "channel": "직겜티비",
       "curated": true
+    },
+    {
+      "videoId": "_DVO2OhUsPo",
+      "category": "스펙업·서사시",
+      "date": "2026-12-15",
+      "title": "[제우스: 오만의 신] 80렙 오라클 7시 공식 라방 큰거오나요 기대됩니다",
+      "channel": "맛나는꼬꼬"
+    },
+    {
+      "videoId": "AX8EARAG8Xw",
+      "category": "업데이트",
+      "date": "2026-12-15",
+      "title": "[제우스: 오만의 신] 개발자 라이브 | 2026.12.15.",
+      "channel": "제우스: 오만의 신"
     },
     {
       "videoId": "5D6a_Y4_9cs",
