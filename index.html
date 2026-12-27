@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.37</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.38</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.37 · 12/27</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.38 · 12/27</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.37</span>
+        <span>v2.10.38</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-27 00:32 빌드</span>
+        <span class="text-slate-400">2026-12-27 09:59 빌드</span>
       </button>
     </footer>
   </main>
@@ -1417,7 +1417,7 @@
       makeSeedBoss('boss_tripoke', 65, '트리포크', '자하브 · 가시 덤불 지대', 720, 11, 28),
       makeSeedBoss('boss_giant_hand', 70, '거인의 세번째 손', '자하브 · 유적지 폐허', 720, 11, 29)
     ];
-    let communityState = { absences: [], cheers: {}, bossTimers: DEFAULT_BOSS_TIMERS.map(b => ({ ...b })) };
+    let communityState = { absences: [], cheers: {}, bossTimers: DEFAULT_BOSS_TIMERS.map(b => ({ ...b })), polls: [] };
     let profileAlbumState = { profiles: [] };
     let myProfileLikesMap = {};
     let bossAlertNotifiedKeys = new Set();
@@ -1433,6 +1433,9 @@
         sortBy: 'power_desc',
         powerPeriod: 'weekly',
         growthPanelOpen: true,
+        classStatsOpen: true,
+        pollsOpen: true,
+        pollFilter: 'active',
         topContentFilter: 'ALL',
         selectedIds: [],
         lastSelectedId: null,
@@ -2555,7 +2558,46 @@
       const manualNewcomers = (raw?.manualNewcomers && typeof raw.manualNewcomers === 'object' && !Array.isArray(raw.manualNewcomers))
         ? raw.manualNewcomers
         : {};
-      return { absences, cheers, bossTimers, attendanceAppeals, huntingSpots, newcomerWelcomes, manualNewcomers };
+      const polls = Array.isArray(raw?.polls)
+        ? raw.polls
+            .filter(p => p && typeof p.question === 'string' && p.question.trim() && Array.isArray(p.options))
+            .map(p => {
+              const options = p.options
+                .filter(o => o && String(o.label || '').trim())
+                .slice(0, 5)
+                .map((o, idx) => ({
+                  id: String(o.id || `opt_${idx}`),
+                  label: String(o.label).trim().slice(0, 60)
+                }));
+              const validOptIds = new Set(options.map(o => o.id));
+              const votes = {};
+              if (p.votes && typeof p.votes === 'object' && !Array.isArray(p.votes)) {
+                for (const [vk, vv] of Object.entries(p.votes)) {
+                  if (!vk || !vv || typeof vv !== 'object' || !validOptIds.has(String(vv.optionId || ''))) continue;
+                  votes[String(vk)] = {
+                    optionId: String(vv.optionId),
+                    nickname: String(vv.nickname || '').trim().slice(0, 40),
+                    guild: vv.guild === GUILDS.ELPIS ? GUILDS.ELPIS : GUILDS.THEON,
+                    votedAt: Number(vv.votedAt || Date.now())
+                  };
+                }
+              }
+              return {
+                id: String(p.id || genId('poll')),
+                question: String(p.question).trim().slice(0, 120),
+                targetGuild: [GUILDS.THEON, GUILDS.ELPIS, 'ALL'].includes(p.targetGuild) ? p.targetGuild : 'ALL',
+                options,
+                votes,
+                expiresAt: String(p.expiresAt || '').slice(0, 10),
+                closed: Boolean(p.closed),
+                createdBy: String(p.createdBy || '운영진').trim().slice(0, 30),
+                createdAt: Number(p.createdAt || Date.now())
+              };
+            })
+            .filter(p => p.options.length >= 2)
+            .sort((a, b) => Number(a.closed) - Number(b.closed) || (b.createdAt - a.createdAt))
+        : [];
+      return { absences, cheers, bossTimers, attendanceAppeals, huntingSpots, newcomerWelcomes, manualNewcomers, polls };
     }
 
     function loadCommunityAndPersonal() {
@@ -2563,7 +2605,7 @@
         const rawC = safeLsGet(STORAGE_KEYS.COMMUNITY, '');
         if (rawC) communityState = normalizeCommunityState(JSON.parse(rawC));
       } catch (e) {
-        communityState = { absences: [], cheers: {}, bossTimers: DEFAULT_BOSS_TIMERS.map(b => ({ ...b })) };
+        communityState = { absences: [], cheers: {}, bossTimers: DEFAULT_BOSS_TIMERS.map(b => ({ ...b })), polls: [] };
       }
       try {
         const rawCh = safeLsGet(STORAGE_KEYS.MY_CHEERS, '');
@@ -2929,10 +2971,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.37';
-    const APP_BUILD_DATE = '2026-12-27 00:32';
+    const APP_VERSION = 'v2.10.38';
+    const APP_BUILD_DATE = '2026-12-27 09:59';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.38',
+        date: '2026-12-27 09:59',
+        type: '신규 기능',
+        title: '길드 직업 분포 · 전투력 구간 통계, 같은 직업 내 내 순위 배지 & 길드 1초 투표 보드 추가',
+        items: [
+          '종합 현황 탭에 접기/펼치기 가능한 [직업 분포 · 전투력 구간 통계] 패널 추가 (8개 공식 직업별 인원·비율·평균 투력 가로 막대 + 자동 스케일 전투력 구간 분포표)',
+          '내 캐릭터 고정 시 [테온 상위 X% · 같은 직업(클래스) Y명 중 Z위] 배지를 상단 내 캐릭터 카드와 통계 패널에 자동 표시',
+          '기존 Firestore community_state 문서에 polls: [] 배열을 추가한 [길드 1초 투표 보드] 신설 — 운영진 등록·마감·삭제(RBAC 적용), 길원 고정 닉네임 1클릭 투표·변경·취소, 테온/엘피스별 득표율 실시간 확인'
+        ]
+      },
       {
         ver: 'v2.10.37',
         date: '2026-12-27 00:32',
@@ -4366,6 +4419,638 @@
       return hasTheon ? GUILDS.THEON : (hasElpis ? GUILDS.ELPIS : GUILDS.THEON);
     }
 
+    // =========================================================================
+    // 5-B. GUILD CLASS DISTRIBUTION, POWER BUCKETS & RELATIVE RANKING
+    // =========================================================================
+    const CLASS_BAR_COLOR_MAP = {
+      '나이트': 'bg-blue-400',
+      '버서커': 'bg-red-400',
+      '어쌔신': 'bg-purple-400',
+      '레인저': 'bg-emerald-400',
+      '엘리멘탈리스트': 'bg-cyan-400',
+      '오라클': 'bg-pink-400',
+      '블레스드': 'bg-amber-400',
+      '아티산': 'bg-orange-400',
+      '미지정': 'bg-slate-400'
+    };
+
+    function formatPowerBucketMan(val) {
+      const man = Number(val || 0) / 10000;
+      if (Number.isInteger(man)) return `${man}만`;
+      return `${man.toFixed(1)}만`;
+    }
+
+    function computeMemberRelativeRank(member, allMembers) {
+      if (!member) return null;
+      const guild = member.guild === GUILDS.ELPIS ? GUILDS.ELPIS : GUILDS.THEON;
+      const guildList = (allMembers || [])
+        .filter(m => m && m.guild === guild)
+        .sort((a, b) => (Number(b.power || 0) - Number(a.power || 0)) || String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ko'));
+      const guildTotal = guildList.length;
+      const guildRank = guildTotal > 0 ? (guildList.findIndex(m => m.id === member.id) + 1) : 0;
+      const guildTopPct = (guildTotal > 0 && guildRank > 0)
+        ? Math.max(1, Math.min(100, Math.ceil((guildRank / guildTotal) * 100)))
+        : 0;
+      const myCls = normalizeClass(member.jobClass);
+      const shortCls = (CLASS_META[myCls] && CLASS_META[myCls].short) || myCls;
+      const sameJobList = guildList.filter(m => normalizeClass(m.jobClass) === myCls);
+      const sameJobTotal = sameJobList.length;
+      const sameJobRank = sameJobTotal > 0 ? (sameJobList.findIndex(m => m.id === member.id) + 1) : 0;
+      const badgeText = myCls === '미지정'
+        ? `${guild} 상위 ${guildTopPct}% · 직업 미지정`
+        : `${guild} 상위 ${guildTopPct}% · 같은 직업(${shortCls}) ${sameJobTotal}명 중 ${sameJobRank}위`;
+      return {
+        guild,
+        guildRank,
+        guildTotal,
+        guildTopPct,
+        jobClass: myCls,
+        shortCls,
+        sameJobRank,
+        sameJobTotal,
+        badgeText
+      };
+    }
+
+    function computeGuildClassAndPowerStats(members, pinnedMember = null) {
+      const list = Array.isArray(members) ? members.filter(Boolean) : [];
+      const total = list.length;
+      const byClass = new Map();
+      const baseClasses = CLASSES.filter(c => c !== '미지정');
+      for (const c of baseClasses) {
+        byClass.set(c, { jobClass: c, count: 0, powerSum: 0, powerCnt: 0, maxPower: 0, maxNick: '' });
+      }
+
+      const validPowers = [];
+      for (const m of list) {
+        const cls = normalizeClass(m.jobClass);
+        if (!byClass.has(cls)) {
+          byClass.set(cls, { jobClass: cls, count: 0, powerSum: 0, powerCnt: 0, maxPower: 0, maxNick: '' });
+        }
+        const entry = byClass.get(cls);
+        entry.count++;
+        const pw = Number(m.power || 0);
+        if (pw > 0) {
+          entry.powerSum += pw;
+          entry.powerCnt++;
+          validPowers.push(pw);
+          if (pw > entry.maxPower) {
+            entry.maxPower = pw;
+            entry.maxNick = String(m.nickname || '');
+          }
+        }
+      }
+
+      const classRows = [...byClass.values()]
+        .filter(r => r.jobClass !== '미지정' || r.count > 0)
+        .map(r => {
+          const meta = CLASS_META[r.jobClass] || CLASS_META['미지정'];
+          return {
+            jobClass: r.jobClass,
+            short: meta.short,
+            group: meta.group,
+            cls: meta.cls,
+            barCls: CLASS_BAR_COLOR_MAP[r.jobClass] || 'bg-slate-400',
+            count: r.count,
+            pct: total > 0 ? Math.round((r.count / total) * 1000) / 10 : 0,
+            avgPower: r.powerCnt > 0 ? Math.round(r.powerSum / r.powerCnt) : 0,
+            maxPower: r.maxPower,
+            maxNick: r.maxNick
+          };
+        })
+        .sort((a, b) => (b.count - a.count) || (b.avgPower - a.avgPower) || a.jobClass.localeCompare(b.jobClass, 'ko'));
+
+      const maxClassCount = Math.max(1, ...classRows.map(r => r.count));
+      const avgGuildPower = validPowers.length > 0
+        ? Math.round(validPowers.reduce((a, b) => a + b, 0) / validPowers.length)
+        : 0;
+
+      // Dynamic power buckets (max 8 crisp intervals)
+      const powerBuckets = [];
+      if (validPowers.length > 0) {
+        const minPw = Math.min(...validPowers);
+        const maxPw = Math.max(...validPowers);
+        const spread = Math.max(1, maxPw - minPw);
+        let step = spread > 100000 ? 20000 : spread > 45000 ? 10000 : spread > 20000 ? 5000 : 2000;
+        let bStart = Math.floor(minPw / step) * step;
+        let bEnd = Math.floor(maxPw / step) * step + step;
+        while ((bEnd - bStart) / step > 8) {
+          step *= 2;
+          bStart = Math.floor(minPw / step) * step;
+          bEnd = Math.floor(maxPw / step) * step + step;
+        }
+        const pinnedInScope = pinnedMember && list.some(m => m.id === pinnedMember.id);
+        const pinnedPw = pinnedInScope ? Number(pinnedMember.power || 0) : 0;
+        for (let lo = bStart; lo < bEnd; lo += step) {
+          const hi = lo + step;
+          const cnt = validPowers.filter(p => p >= lo && (hi >= bEnd ? p <= hi : p < hi)).length;
+          if (cnt === 0 && (lo === bStart || hi >= bEnd)) continue;
+          const isMyBucket = pinnedPw > 0 && pinnedPw >= lo && (hi >= bEnd ? pinnedPw <= hi : pinnedPw < hi);
+          powerBuckets.push({
+            lo,
+            hi,
+            label: `${formatPowerBucketMan(lo)} ~ ${formatPowerBucketMan(hi)}`,
+            count: cnt,
+            pct: validPowers.length > 0 ? Math.round((cnt / validPowers.length) * 1000) / 10 : 0,
+            isMyBucket
+          });
+        }
+      }
+      const maxBucketCount = Math.max(1, ...powerBuckets.map(b => b.count));
+
+      return { total, avgGuildPower, classRows, maxClassCount, powerBuckets, maxBucketCount };
+    }
+
+    function toggleClassStatsPanel() {
+      uiState.overview.classStatsOpen = !uiState.overview.classStatsOpen;
+      renderOverviewTab();
+    }
+
+    function renderGuildClassStatsPanelHtml(scopedMembers, guildScopeLabel, pinnedMember) {
+      const open = uiState.overview.classStatsOpen !== false;
+      const stats = computeGuildClassAndPowerStats(scopedMembers, pinnedMember);
+      const myRelRank = pinnedMember ? computeMemberRelativeRank(pinnedMember, appState.members) : null;
+      const myCls = pinnedMember ? normalizeClass(pinnedMember.jobClass) : '';
+      const activeClassCount = stats.classRows.filter(r => r.jobClass !== '미지정' && r.count > 0).length;
+
+      return `
+        <div id="overview-class-stats" class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${open ? 'border-b border-zeus-border/80' : ''}">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-zeus-gold shrink-0"></i>
+                <span>${escapeHtml(guildScopeLabel)} 직업 분포 · 전투력 구간 통계</span>
+              </h2>
+              <span class="px-2 py-0.5 rounded-full bg-zeus-bg border border-zeus-border text-[10px] font-mono text-slate-300">${stats.total}명 · 평균 투력 ${formatNumber(stats.avgGuildPower)}</span>
+              ${myRelRank ? `<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-[10px] font-extrabold text-indigo-200">🏆 ${escapeHtml(myRelRank.badgeText)}</span>` : ''}
+            </div>
+            <button type="button" onclick="toggleClassStatsPanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition shrink-0">
+              ${open ? '접기 ▲' : '펼치기 ▼'}
+            </button>
+          </div>
+          ${open ? `
+            <div class="p-4 grid grid-cols-1 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-4">
+              <!-- ① 직업별 인원 · 비율 · 평균 투력 -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-extrabold text-slate-200">직업별 분포 (${activeClassCount}개 직업 활동 중)</h3>
+                  <span class="text-[10px] text-slate-400">인원순 · 평균 투력 포함</span>
+                </div>
+                ${stats.total === 0 ? `<div class="py-6 text-center text-xs text-slate-500">등록된 길원 데이터가 없습니다.</div>` : `
+                  <div class="space-y-2">
+                    ${stats.classRows.map(r => {
+                      const barW = r.count > 0 ? Math.max(4, Math.round((r.count / stats.maxClassCount) * 100)) : 0;
+                      const isMyJob = myCls && r.jobClass === myCls;
+                      return `
+                        <div class="p-2 rounded-xl border transition ${isMyJob ? 'bg-indigo-950/35 border-indigo-400/50' : 'bg-zeus-bg/75 border-zeus-border/70'}">
+                          <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${r.cls} shrink-0">${escapeHtml(r.short)}</span>
+                              ${isMyJob ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[9px] font-extrabold shrink-0">내 직업</span>' : ''}
+                              <span class="font-mono font-bold text-white shrink-0">${r.count}명</span>
+                              <span class="font-mono text-slate-400 shrink-0">(${r.pct}%)</span>
+                            </div>
+                            <span class="font-mono text-[10px] text-zeus-goldLight shrink-0">평균 ${r.avgPower > 0 ? formatNumber(r.avgPower) : '-'}</span>
+                          </div>
+                          <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                            <div class="h-full rounded-full ${r.barCls} transition-all" style="width:${barW}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+
+              <!-- ② 전투력 구간별 분포표 -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-xs font-extrabold text-slate-200">전투력 구간 분포</h3>
+                  <span class="text-[10px] text-slate-400">현재 투력 자동 구간</span>
+                </div>
+                ${stats.powerBuckets.length === 0 ? `<div class="py-6 text-center text-xs text-slate-500">전투력 기록이 있는 길원이 없습니다.</div>` : `
+                  <div class="space-y-2">
+                    ${stats.powerBuckets.map(b => {
+                      const barW = b.count > 0 ? Math.max(4, Math.round((b.count / stats.maxBucketCount) * 100)) : 0;
+                      return `
+                        <div class="p-2.5 rounded-xl border ${b.isMyBucket ? 'bg-zeus-gold/10 border-zeus-gold/55' : 'bg-zeus-bg/75 border-zeus-border/70'}">
+                          <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                              <span class="font-mono font-bold ${b.isMyBucket ? 'text-zeus-goldLight' : 'text-slate-200'}">${escapeHtml(b.label)}</span>
+                              ${b.isMyBucket ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/25 text-zeus-goldLight text-[9px] font-extrabold">내 위치</span>' : ''}
+                            </div>
+                            <span class="font-mono text-white font-bold">${b.count}명 <span class="text-slate-400 font-normal">(${b.pct}%)</span></span>
+                          </div>
+                          <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
+                            <div class="h-full rounded-full ${b.isMyBucket ? 'bg-gradient-to-r from-zeus-gold to-amber-300' : 'bg-sky-400/80'}" style="width:${barW}%"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+                <div class="px-3 py-2 rounded-xl bg-zeus-bg/60 border border-dashed border-zeus-border text-[10px] text-slate-400 leading-relaxed">
+                  💡 1/20 신규 클래스 <strong class="text-slate-200">[그래플러]</strong> 추가 후 스샷 명단만 갱신하면 직업 쏠림·평균 전투력이 자동 집계됩니다.
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5-C. GUILD 1-CLICK POLL BOARD (Firestore community_state.polls)
+    // =========================================================================
+    function isPollClosed(poll, todayStrOverride = null) {
+      if (!poll) return true;
+      const todayStr = todayStrOverride || getTodayStr();
+      return Boolean(poll.closed || (poll.expiresAt && poll.expiresAt < todayStr));
+    }
+
+    function getCurrentPollVoter() {
+      if (!myPinnedMemberId) return null;
+      const m = (appState.members || []).find(x => x.id === myPinnedMemberId);
+      if (!m) return null;
+      return {
+        voterKey: `m_${m.id}`,
+        memberId: m.id,
+        nickname: m.nickname,
+        guild: m.guild === GUILDS.ELPIS ? GUILDS.ELPIS : GUILDS.THEON
+      };
+    }
+
+    function togglePollsPanel() {
+      uiState.overview.pollsOpen = !uiState.overview.pollsOpen;
+      renderOverviewTab();
+    }
+
+    function setOverviewPollFilter(val) {
+      if (!['active', 'all', 'closed'].includes(val)) return;
+      uiState.overview.pollFilter = val;
+      renderOverviewTab();
+    }
+
+    async function voteOnGuildPoll(pollId, optionId) {
+      if (!Array.isArray(communityState.polls)) communityState.polls = [];
+      const poll = communityState.polls.find(p => p.id === pollId);
+      if (!poll) return;
+      if (isPollClosed(poll)) {
+        showToast('이미 마감된 투표입니다.', 'info');
+        return;
+      }
+      if (!poll.options.some(o => o.id === optionId)) return;
+
+      const voter = getCurrentPollVoter();
+      if (!voter) {
+        showToast('먼저 [내 캐릭터]를 고정해 주세요! 고정 닉네임으로 1초 투표할 수 있어요.', 'info');
+        if (typeof openPinCharacterModal === 'function') openPinCharacterModal();
+        return;
+      }
+      if (poll.targetGuild !== 'ALL' && voter.guild !== poll.targetGuild) {
+        showToast(`이 투표는 ${poll.targetGuild} 길원 대상 투표입니다.`, 'warning');
+        return;
+      }
+      if (!poll.votes || typeof poll.votes !== 'object') poll.votes = {};
+      const prev = poll.votes[voter.voterKey];
+      let msg = '';
+      if (prev && prev.optionId === optionId) {
+        delete poll.votes[voter.voterKey];
+        msg = '투표를 취소했습니다.';
+      } else {
+        poll.votes[voter.voterKey] = {
+          optionId,
+          nickname: voter.nickname,
+          guild: voter.guild,
+          votedAt: Date.now()
+        };
+        msg = prev ? '투표 선택을 변경했습니다.' : '투표가 반영되었습니다!';
+      }
+      renderOverviewTab();
+      const ok = await saveCommunityState(true);
+      showToast(ok ? msg : `${msg} (클라우드 동기화 확인 필요)`, ok ? 'success' : 'warning');
+    }
+
+    function openGuildPollModal() {
+      if (!requireAdmin('새 투표 등록')) return;
+      const d = new Date();
+      d.setDate(d.getDate() + 7);
+      const defaultExpiry = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      openModal(`
+        <form onsubmit="submitGuildPoll(event)" class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2">🗳️ 새 길드 투표 만들기</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-slate-200">투표 질문 <span class="text-rose-400">*</span></label>
+            <input type="text" id="poll-question-input" maxlength="120" required placeholder="예: 1/20 신규 클래스 [그래플러] 직변 예정이신가요?" class="w-full px-3.5 py-2.5 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-200">대상 길드</label>
+              <select id="poll-target-guild" class="w-full px-3 py-2.5 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold">
+                <option value="ALL">전체 (테온 + 엘피스)</option>
+                <option value="${GUILDS.THEON}">테온 전용</option>
+                <option value="${GUILDS.ELPIS}">엘피스 전용</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-200">마감일 (선택)</label>
+              <input type="date" id="poll-expires-input" value="${defaultExpiry}" class="w-full px-3 py-2.5 rounded-xl bg-zeus-bg border border-zeus-border text-sm text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-200">선택지 (2~5개)</label>
+              <button type="button" onclick="addGuildPollOptionInput()" class="px-2.5 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-zeus-goldLight transition">+ 선택지 추가</button>
+            </div>
+            <div id="poll-options-container" class="space-y-2">
+              <div class="flex items-center gap-2 poll-option-row">
+                <input type="text" maxlength="60" placeholder="선택지 1" required class="flex-1 px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+                <button type="button" onclick="removeGuildPollOptionInput(this)" class="w-8 h-8 rounded-lg bg-zeus-bg hover:bg-rose-950/60 border border-zeus-border text-slate-400 hover:text-rose-300 text-xs">✕</button>
+              </div>
+              <div class="flex items-center gap-2 poll-option-row">
+                <input type="text" maxlength="60" placeholder="선택지 2" required class="flex-1 px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+                <button type="button" onclick="removeGuildPollOptionInput(this)" class="w-8 h-8 rounded-lg bg-zeus-bg hover:bg-rose-950/60 border border-zeus-border text-slate-400 hover:text-rose-300 text-xs">✕</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-zeus-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 text-xs font-bold text-slate-200">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold transition">투표 등록하기</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addGuildPollOptionInput() {
+      const box = document.getElementById('poll-options-container');
+      if (!box) return;
+      const rows = box.querySelectorAll('.poll-option-row');
+      if (rows.length >= 5) {
+        showToast('선택지는 최대 5개까지 등록할 수 있습니다.', 'info');
+        return;
+      }
+      const div = document.createElement('div');
+      div.className = 'flex items-center gap-2 poll-option-row';
+      div.innerHTML = `
+        <input type="text" maxlength="60" placeholder="선택지 ${rows.length + 1}" required class="flex-1 px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+        <button type="button" onclick="removeGuildPollOptionInput(this)" class="w-8 h-8 rounded-lg bg-zeus-bg hover:bg-rose-950/60 border border-zeus-border text-slate-400 hover:text-rose-300 text-xs">✕</button>
+      `;
+      box.appendChild(div);
+    }
+
+    function removeGuildPollOptionInput(btn) {
+      const box = document.getElementById('poll-options-container');
+      if (!box) return;
+      const rows = box.querySelectorAll('.poll-option-row');
+      if (rows.length <= 2) {
+        showToast('선택지는 최소 2개 이상 필요합니다.', 'info');
+        return;
+      }
+      const row = btn.closest('.poll-option-row');
+      if (row) row.remove();
+    }
+
+    async function submitGuildPoll(e) {
+      e.preventDefault();
+      if (!requireAdmin('새 투표 등록')) return;
+      const question = String(document.getElementById('poll-question-input')?.value || '').trim();
+      const targetGuild = String(document.getElementById('poll-target-guild')?.value || 'ALL');
+      const expiresAt = String(document.getElementById('poll-expires-input')?.value || '').trim().slice(0, 10);
+      const inputs = [...document.querySelectorAll('#poll-options-container input')];
+      const options = inputs
+        .map(el => String(el.value || '').trim().slice(0, 60))
+        .filter(Boolean)
+        .slice(0, 5)
+        .map((label, idx) => ({ id: `opt_${Date.now().toString(36)}_${idx}`, label }));
+
+      if (!question) {
+        showToast('투표 질문을 입력해 주세요.', 'warning');
+        return;
+      }
+      if (options.length < 2) {
+        showToast('빈 칸을 제외한 선택지를 2개 이상 입력해 주세요.', 'warning');
+        return;
+      }
+      if (!Array.isArray(communityState.polls)) communityState.polls = [];
+      communityState.polls.unshift({
+        id: genId('poll'),
+        question: question.slice(0, 120),
+        targetGuild: [GUILDS.THEON, GUILDS.ELPIS, 'ALL'].includes(targetGuild) ? targetGuild : 'ALL',
+        options,
+        votes: {},
+        expiresAt,
+        closed: false,
+        createdBy: '운영진',
+        createdAt: Date.now()
+      });
+      uiState.overview.pollsOpen = true;
+      uiState.overview.pollFilter = 'active';
+      closeModal();
+      renderOverviewTab();
+      const ok = await saveCommunityState(false);
+      if (ok) showToast('새 투표가 등록되어 모든 길원 화면에 실시간 공유됩니다!', 'success');
+    }
+
+    async function toggleCloseGuildPoll(pollId) {
+      if (!requireAdmin('투표 마감/재오픈')) return;
+      const poll = (communityState.polls || []).find(p => p.id === pollId);
+      if (!poll) return;
+      poll.closed = !poll.closed;
+      renderOverviewTab();
+      await saveCommunityState(false);
+      showToast(poll.closed ? '투표를 마감했습니다.' : '투표를 다시 열었습니다.', 'success');
+    }
+
+    function confirmDeleteGuildPoll(pollId) {
+      if (!requireAdmin('투표 삭제')) return;
+      const poll = (communityState.polls || []).find(p => p.id === pollId);
+      if (!poll) return;
+      openConfirmModal(
+        '투표 삭제',
+        `"${poll.question}" 투표와 모든 집계 결과를 삭제할까요?`,
+        async () => {
+          if (!requireAdmin('투표 삭제')) return;
+          communityState.polls = (communityState.polls || []).filter(p => p.id !== pollId);
+          renderOverviewTab();
+          await saveCommunityState(false);
+          showToast('투표가 삭제되었습니다.', 'info');
+        },
+        '삭제'
+      );
+    }
+
+    function openPollVotersModal(pollId) {
+      const poll = (communityState.polls || []).find(p => p.id === pollId);
+      if (!poll) return;
+      const voteEntries = Object.values(poll.votes || {});
+      openModal(`
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">🗳️ 투표 참여 현황 (${voteEntries.length}명)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(poll.question)}</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
+            ${poll.options.map(opt => {
+              const voters = voteEntries.filter(v => v.optionId === opt.id);
+              return `
+                <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <strong class="text-white">${escapeHtml(opt.label)}</strong>
+                    <span class="font-mono font-bold text-zeus-goldLight">${voters.length}명</span>
+                  </div>
+                  ${voters.length === 0
+                    ? '<div class="text-[11px] text-slate-500">아직 투표한 길원이 없습니다.</div>'
+                    : `<div class="flex flex-wrap gap-1.5">${voters.map(v => `<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border ${v.guild === GUILDS.THEON ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/35' : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35'}">${escapeHtml(v.guild)} · ${escapeHtml(v.nickname || '길원')}</span>`).join('')}</div>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated hover:bg-slate-700 text-xs font-bold text-slate-200">닫기</button>
+          </div>
+        </div>
+      `, 'max-w-lg');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderGuildPollBoardHtml() {
+      const adminMode = isAdmin();
+      const todayStr = getTodayStr();
+      const allPolls = Array.isArray(communityState.polls) ? communityState.polls : [];
+      const activeCnt = allPolls.filter(p => !isPollClosed(p, todayStr)).length;
+      const closedCnt = allPolls.length - activeCnt;
+      const filter = uiState.overview.pollFilter || 'active';
+      const open = uiState.overview.pollsOpen !== false;
+      const voter = getCurrentPollVoter();
+
+      const visiblePolls = allPolls.filter(p => {
+        const closed = isPollClosed(p, todayStr);
+        if (filter === 'active') return !closed;
+        if (filter === 'closed') return closed;
+        return true;
+      });
+
+      // Keep board clean: show compact strip when zero polls exist for regular members
+      const emptyMsg = filter === 'active'
+        ? (allPolls.length === 0 ? '현재 진행 중인 길드 투표가 없습니다.' : '진행 중인 투표가 없습니다. [마감] 탭에서 지난 결과를 확인하세요.')
+        : filter === 'closed' ? '마감된 투표가 없습니다.' : '등록된 투표가 없습니다.';
+
+      return `
+        <div id="overview-polls" class="rounded-2xl bg-zeus-card border ${activeCnt > 0 ? 'border-sky-500/40' : 'border-zeus-border'} overflow-hidden">
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${open ? 'border-b border-zeus-border/80' : ''}">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                <span>🗳️</span> 길드 1초 투표 보드
+              </h2>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${activeCnt > 0 ? 'bg-sky-500/15 text-sky-300 border-sky-500/40' : 'bg-zeus-bg text-slate-400 border-zeus-border'}">진행 중 ${activeCnt}</span>
+              ${voter ? `<span class="text-[10px] text-slate-400 hidden sm:inline">· 투표자: <strong class="text-indigo-200">${escapeHtml(voter.nickname)}</strong></span>` : '<span class="text-[10px] text-amber-300 hidden sm:inline">· 투표 전 내 캐릭터 고정 필요</span>'}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${adminMode ? `<button type="button" onclick="openGuildPollModal()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] font-extrabold transition">+ 새 투표</button>` : ''}
+              <button type="button" onclick="togglePollsPanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
+                ${open ? '접기 ▲' : '펼치기 ▼'}
+              </button>
+            </div>
+          </div>
+
+          ${open ? `
+            <div class="p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-0.5">
+                  ${[
+                    { id: 'active', label: `진행 중 (${activeCnt})` },
+                    { id: 'closed', label: `마감 (${closedCnt})` },
+                    { id: 'all', label: `전체 (${allPolls.length})` }
+                  ].map(f => `<button type="button" onclick="setOverviewPollFilter('${f.id}')" class="min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${filter === f.id ? 'bg-sky-500/25 text-sky-200 border border-sky-400/45' : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
+                </div>
+                <span class="text-[10px] text-slate-400">클릭 시 즉시 투표 · 재클릭 취소 · 다른 항목 클릭 시 변경</span>
+              </div>
+
+              ${visiblePolls.length === 0 ? `
+                <div class="py-5 text-center text-xs text-slate-500 bg-zeus-bg/50 rounded-xl border border-dashed border-zeus-border">
+                  ${emptyMsg}${adminMode && allPolls.length === 0 ? ' 우측 상단 [+ 새 투표] 버튼으로 점령전·시간 변경·직변 수요 조사를 열어 보세요.' : ''}
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  ${visiblePolls.map(poll => {
+                    const closed = isPollClosed(poll, todayStr);
+                    const voteVals = Object.values(poll.votes || {});
+                    const totalVotes = voteVals.length;
+                    const myVote = voter ? (poll.votes || {})[voter.voterKey] : null;
+                    const targetBadgeCls = poll.targetGuild === GUILDS.THEON
+                      ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
+                      : poll.targetGuild === GUILDS.ELPIS
+                        ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40'
+                        : 'bg-sky-500/15 text-sky-300 border-sky-500/40';
+                    const targetLabel = poll.targetGuild === 'ALL' ? '전체' : `${poll.targetGuild} 전용`;
+                    return `
+                      <div class="p-3.5 rounded-xl bg-zeus-bg/85 border ${closed ? 'border-zeus-border/70 opacity-85' : 'border-sky-500/35'} flex flex-col justify-between gap-3">
+                        <div class="space-y-2.5">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1 min-w-0">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${targetBadgeCls}">${escapeHtml(targetLabel)}</span>
+                                ${closed
+                                  ? '<span class="px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 text-[9px] font-bold">마감</span>'
+                                  : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">투표 중</span>'}
+                                ${poll.expiresAt ? `<span class="text-[10px] font-mono text-slate-400">~${escapeHtml(poll.expiresAt.slice(5))}</span>` : ''}
+                              </div>
+                              <h3 class="text-sm font-extrabold text-white leading-snug">${escapeHtml(poll.question)}</h3>
+                            </div>
+                            ${adminMode ? `
+                              <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="toggleCloseGuildPoll('${escapeHtml(poll.id)}')" class="px-2 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[10px] font-bold text-slate-300 transition">${poll.closed ? '재오픈' : '마감'}</button>
+                                <button type="button" onclick="confirmDeleteGuildPoll('${escapeHtml(poll.id)}')" class="px-2 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-[10px] font-bold text-rose-200 transition">삭제</button>
+                              </div>
+                            ` : ''}
+                          </div>
+
+                          <div class="space-y-1.5">
+                            ${poll.options.map(opt => {
+                              const optVotes = voteVals.filter(v => v.optionId === opt.id);
+                              const cnt = optVotes.length;
+                              const pct = totalVotes > 0 ? Math.round((cnt / totalVotes) * 100) : 0;
+                              const isMine = myVote && myVote.optionId === opt.id;
+                              const theonCnt = optVotes.filter(v => v.guild === GUILDS.THEON).length;
+                              const elpisCnt = optVotes.filter(v => v.guild === GUILDS.ELPIS).length;
+                              return `
+                                <button type="button" ${closed ? 'disabled' : `onclick="voteOnGuildPoll('${escapeHtml(poll.id)}', '${escapeHtml(opt.id)}')"`} class="w-full text-left relative overflow-hidden rounded-xl border p-2.5 transition ${isMine ? 'border-zeus-gold bg-zeus-gold/10' : closed ? 'border-zeus-border/60 bg-zeus-card/60 cursor-default' : 'border-zeus-border bg-zeus-card/70 hover:border-sky-400/60 hover:bg-zeus-elevated/60'}">
+                                  <div class="absolute inset-y-0 left-0 ${isMine ? 'bg-zeus-gold/25' : 'bg-sky-500/15'} transition-all" style="width:${pct}%"></div>
+                                  <div class="relative flex items-center justify-between gap-2 text-xs">
+                                    <span class="font-bold ${isMine ? 'text-zeus-goldLight' : 'text-slate-100'} truncate">${isMine ? '✓ ' : ''}${escapeHtml(opt.label)}</span>
+                                    <span class="font-mono font-bold text-slate-200 shrink-0">
+                                      ${cnt}표 <span class="text-slate-400 font-normal">(${pct}%)</span>
+                                    </span>
+                                  </div>
+                                  ${poll.targetGuild === 'ALL' && cnt > 0 ? `<div class="relative mt-0.5 text-[9px] font-mono text-slate-400 text-right">테온 ${theonCnt} · 엘피스 ${elpisCnt}</div>` : ''}
+                                </button>
+                              `;
+                            }).join('')}
+                          </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5 text-[10px] text-slate-400">
+                          <span>총 <strong class="text-white font-mono">${totalVotes}명</strong> 참여${myVote ? ' · <span class="text-zeus-goldLight">내 투표 완료</span>' : ''}</span>
+                          <button type="button" onclick="openPollVotersModal('${escapeHtml(poll.id)}')" class="text-sky-300 hover:underline font-semibold">참여 명단 보기 →</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function renderOverviewTab(options = {}) {
       const container = document.getElementById('tab-overview');
       if (!container) return;
@@ -4777,6 +5462,7 @@
         const guildPowerSorted = allPowerSorted.filter(m => m.guild === pinnedMember.guild);
         const overallPowerRank = allPowerSorted.findIndex(m => m.id === pinnedMember.id) + 1;
         const guildPowerRank = guildPowerSorted.findIndex(m => m.id === pinnedMember.id) + 1;
+        const myRelRank = computeMemberRelativeRank(pinnedMember, appState.members);
         const myTargetCut = Math.max(10000, Number(safeLsGet('zeus_my_target_cut', '') || 65000));
         const cutDiff = pinnedMember.power - myTargetCut;
         const cutPct = Math.min(100, Math.max(0, Math.round((pinnedMember.power / myTargetCut) * 100)));
@@ -4831,6 +5517,7 @@
                   ${renderClassBadge(pinnedMember.jobClass, true)}
                   <span class="text-[11px] text-slate-400">${escapeHtml(pinnedMember.guild)} · ${escapeHtml(pinnedMember.role)}</span>
                   ${renderStreakBadge(mySt.presentStreak, false)}
+                  ${myRelRank ? `<button type="button" onclick="scrollToGuideElement('overview-class-stats')" class="px-2 py-0.5 rounded-full bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/45 text-[10px] font-extrabold text-zeus-goldLight transition" title="직업 분포 · 전투력 구간 통계 패널로 이동">🏅 ${escapeHtml(myRelRank.badgeText)}</button>` : ''}
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 mt-2 text-xs">
                   <div>
@@ -5577,6 +6264,10 @@
         ${mvpPodiumHtml}
 
         ${weeklyHighlightsHtml}
+
+        ${renderGuildPollBoardHtml()}
+
+        ${renderGuildClassStatsPanelHtml(guildScopedRows.map(r => r.m), guildScopeLabel, pinnedMember)}
 
         <!-- Left Growth Sidebar (Top 10 / 정체 10) + Right Main Table -->
         <div class="grid grid-cols-1 lg:grid-cols-[292px_minmax(0,1fr)] xl:grid-cols-[324px_minmax(0,1fr)] gap-5 items-start">
