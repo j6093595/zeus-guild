@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.46</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.47</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.46 · 12/28</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.47 · 12/28</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.46</span>
+        <span>v2.10.47</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-28 20:11 빌드</span>
+        <span class="text-slate-400">2026-12-28 21:28 빌드</span>
       </button>
     </footer>
   </main>
@@ -2845,6 +2845,9 @@
 
     function getEffectiveRecordStatus(rec, memberNickname, sessDate, sessContent) {
       if (!rec) return null;
+      if (rec.manualOverride) {
+        return ['present', 'excused', 'ai', 'offline'].includes(rec.status) ? rec.status : 'offline';
+      }
       if (rec.status === 'present') return 'present';
       if (rec.status === 'excused') return 'excused';
       if (memberNickname && getAbsenceForMemberOnDate(memberNickname, sessDate, sessContent)) {
@@ -2992,10 +2995,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.46';
-    const APP_BUILD_DATE = '2026-12-28 20:11';
+    const APP_VERSION = 'v2.10.47';
+    const APP_BUILD_DATE = '2026-12-28 21:28';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.47',
+        date: '2026-12-28 21:28',
+        type: '신규 기능',
+        title: '길원 상세보기 [최근 출석 기록] 마스터 관리자 판정 변경 기능 추가',
+        items: [
+          '마스터 관리자(isMaster) 로그인 시 길원 상세보기 모달의 [최근 출석 기록]에서 판정(참여 / 참여(사전불참) / AI 모드 / 미접속)을 드롭다운으로 즉시 변경 가능 (UI·핸들러 이중 RBAC 적용)',
+          '수동 변경된 기록은 manualOverride 플래그로 자동 사전불참 덮어쓰기 및 지난 신청 정리 덮어쓰기에서 보호되며, [수동] 배지·원본 표기는 보존되고 점수·스트릭·콘텐츠별 현황이 즉시 재집계됨'
+        ]
+      },
       {
         ver: 'v2.10.46',
         date: '2026-12-28 20:11',
@@ -3931,6 +3944,17 @@
       if (isAdmin()) return true;
       showToast('관리자 로그인 후 이용할 수 있습니다.', 'warning');
       openAdminLoginModal();
+      return false;
+    }
+
+    function isMasterAdmin() {
+      return Boolean(isAdmin() && currentAdmin.isMaster === true);
+    }
+
+    function requireMasterAdmin(actionLabel = '') {
+      if (!requireAdmin()) return false;
+      if (currentAdmin.isMaster === true) return true;
+      showToast(`${actionLabel ? `${actionLabel}은(는) ` : ''}마스터 관리자만 사용할 수 있습니다.`, 'warning');
       return false;
     }
 
@@ -6894,19 +6918,34 @@
         `;
       }).join('');
 
+      const canEditStatus = isMasterAdmin();
       const historyRows = (appState.sessions || [])
         .filter(s => s.records && s.records[m.id])
         .slice(0, 15)
         .map(s => {
           const rec = s.records[m.id];
           const eff = getEffectiveRecordStatus(rec, m.nickname, s.date, s.content);
-          const badge = eff === 'present'
-            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">참여</span>'
+          const selectTone = eff === 'present'
+            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
             : eff === 'excused'
-              ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/35 text-[11px] font-bold">참여 (사전불참)</span>'
+              ? 'bg-sky-500/15 text-sky-300 border-sky-400/40'
               : eff === 'ai'
-                ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
-                : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
+                : 'bg-rose-500/15 text-rose-300 border-rose-500/40';
+          const badge = canEditStatus
+            ? `<select onchange="updateMemberSessionRecordStatus('${escapeHtml(m.id)}', '${escapeHtml(s.id)}', this.value)" aria-label="${escapeHtml(s.date)} ${escapeHtml(s.content)} 판정 변경" class="px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer focus:outline-none focus:border-zeus-gold transition ${selectTone}">
+                <option value="present" class="bg-slate-900 text-emerald-300" ${eff === 'present' ? 'selected' : ''}>참여</option>
+                <option value="excused" class="bg-slate-900 text-sky-300" ${eff === 'excused' ? 'selected' : ''}>참여 (사전불참)</option>
+                <option value="ai" class="bg-slate-900 text-amber-300" ${eff === 'ai' ? 'selected' : ''}>AI 모드</option>
+                <option value="offline" class="bg-slate-900 text-rose-300" ${eff === 'offline' ? 'selected' : ''}>미접속</option>
+              </select>`
+            : eff === 'present'
+              ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">참여</span>'
+              : eff === 'excused'
+                ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-400/35 text-[11px] font-bold">참여 (사전불참)</span>'
+                : eff === 'ai'
+                  ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[11px] font-bold">AI 모드</span>'
+                  : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[11px] font-bold">미접속</span>';
           const existingAppeal = (communityState.attendanceAppeals || []).find(a => a.memberId === m.id && a.sessionId === s.id);
           let appealCell = '<span class="text-[10px] text-slate-600">-</span>';
           if (eff === 'ai' || eff === 'offline') {
@@ -6925,7 +6964,10 @@
               <td class="py-2 px-3 text-slate-400">${escapeHtml(s.date)}</td>
               <td class="py-2 px-3 text-white font-medium">${escapeHtml(s.content)}</td>
               <td class="py-2 px-3">${badge}</td>
-              <td class="py-2 px-3 text-slate-400">${escapeHtml(rec.rawText || '-')}</td>
+              <td class="py-2 px-3 text-slate-400">
+                <span>${escapeHtml(rec.rawText || '-')}</span>
+                ${rec.manualOverride ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-zeus-gold/15 border border-zeus-gold/35 text-[9.5px] font-bold text-zeus-goldLight" title="마스터 관리자 수동 변경됨${rec.updatedBy ? ` (${escapeHtml(rec.updatedBy)})` : ''}">수동</span>` : ''}
+              </td>
               <td class="py-2 px-3 text-right">${appealCell}</td>
             </tr>
           `;
@@ -6974,8 +7016,11 @@
           </div>
 
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-bold text-slate-400 uppercase">최근 출석 기록</h4>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <h4 class="text-xs font-bold text-slate-400 uppercase">최근 출석 기록</h4>
+                ${canEditStatus ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/15 border border-zeus-gold/35 text-[10px] font-bold text-zeus-goldLight">마스터 판정 변경 가능</span>' : ''}
+              </div>
               <div class="flex items-center gap-3">
                 <button type="button" onclick="openMyCharacterCardModal('${m.id}')" class="text-xs font-bold text-indigo-300 hover:underline flex items-center gap-1">
                   📸 캐릭터 카드(PNG)
@@ -7004,6 +7049,35 @@
           </div>
         </div>
       `, 'max-w-2xl');
+    }
+
+    function updateMemberSessionRecordStatus(memberId, sessionId, newStatus) {
+      if (!requireMasterAdmin('출석 판정 변경')) {
+        openMemberDetailModal(memberId);
+        return;
+      }
+      const allowed = ['present', 'excused', 'ai', 'offline'];
+      if (!allowed.includes(newStatus)) return;
+      const member = (appState.members || []).find(x => x.id === memberId);
+      const sess = (appState.sessions || []).find(x => x.id === sessionId);
+      const rec = sess?.records?.[memberId];
+      if (!member || !sess || !rec) return;
+      const prevEff = getEffectiveRecordStatus(rec, member.nickname, sess.date, sess.content);
+      if (prevEff === newStatus && rec.status === newStatus && rec.manualOverride) return;
+      rec.status = newStatus;
+      rec.manualOverride = true;
+      rec.updatedBy = currentAdmin?.name || '마스터 관리자';
+      rec.updatedAt = Date.now();
+      saveState();
+      renderAll();
+      openMemberDetailModal(memberId);
+      const labels = {
+        present: '참여',
+        excused: '참여 (사전불참)',
+        ai: 'AI 모드',
+        offline: '미접속'
+      };
+      showToast(`${member.nickname} (${sess.date} ${sess.content}) 판정을 [${labels[newStatus]}](으)로 변경했습니다.`, 'success');
     }
 
     function openPowerTrendModal(memberId, viewPeriod = 'all') {
@@ -12452,7 +12526,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             const sDate = String(sess.date || '').slice(0, 10);
             if (!sDate || sDate >= today || !sess.records) return;
             Object.entries(sess.records).forEach(([mid, rec]) => {
-              if (!rec || rec.status === 'present' || rec.status === 'excused') return;
+              if (!rec || rec.manualOverride || rec.status === 'present' || rec.status === 'excused') return;
               const nKey = nickById.get(mid);
               if (!nKey) return;
               const matched = past.some(a =>
