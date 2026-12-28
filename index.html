@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.47</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.48</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.47 · 12/28</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.48 · 12/28</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.47</span>
+        <span>v2.10.48</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-28 21:28 빌드</span>
+        <span class="text-slate-400">2026-12-28 21:47 빌드</span>
       </button>
     </footer>
   </main>
@@ -2995,10 +2995,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.47';
-    const APP_BUILD_DATE = '2026-12-28 21:28';
+    const APP_VERSION = 'v2.10.48';
+    const APP_BUILD_DATE = '2026-12-28 21:47';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.48',
+        date: '2026-12-28 21:47',
+        type: 'UI/UX 개선',
+        title: '[사념 황금시간] 17:10 회차도 황금시간으로 통일 표기',
+        items: [
+          '보스 타이머 탭 [사념 황금시간]에서 기존 [보충 회차/보충 시간]으로 표기되던 17:10(8시간 6종) 회차도 동일한 황금시간 배지·골드 카드 스타일로 변경',
+          '상단 [다음 황금시간] 및 [지금 황금시간] 알림도 하루 3회 전체 황금시간 기준으로 안내'
+        ]
+      },
       {
         ver: 'v2.10.47',
         date: '2026-12-28 21:28',
@@ -14989,7 +14999,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       });
       const fullCount = windows.filter(w => w.isFull).length;
       const activeWindow = windows.find(w => w.isNow) || null;
-      const nextGolden = fullCandidates.find(w => w.isNow) || fullCandidates.find(w => w.start > nowMs) || null;
+      const nextGolden = windows.find(w => w.isNow) || windows.find(w => w.start > nowMs) || null;
 
       return {
         totalBosses,
@@ -15013,7 +15023,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           : 'grid-cols-1 sm:grid-cols-2';
 
       const statusBanner = gt.activeWindow
-        ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-extrabold text-emerald-200 animate-pulse">🔥 지금 ${gt.activeWindow.isFull ? '황금시간' : '보충 시간'} · ${escapeHtml(formatShortWaitKo(gt.activeWindow.remainMs))} 남음</span>`
+        ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-extrabold text-emerald-200 animate-pulse">🔥 지금 황금시간 · ${escapeHtml(formatShortWaitKo(gt.activeWindow.remainMs))} 남음</span>`
         : (gt.nextGolden
           ? `<span class="px-2.5 py-0.5 rounded-full bg-zeus-gold/15 border border-zeus-gold/40 text-[10px] font-bold text-zeus-goldLight">⏳ 다음 황금시간 ${escapeHtml(gt.nextGolden.recHm)} (${escapeHtml(formatShortWaitKo(gt.nextGolden.waitMs))} 후)</span>`
           : '');
@@ -15029,7 +15039,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 <span class="px-2 py-0.5 rounded-full bg-zeus-bg/90 border border-zeus-border text-[10px] font-bold text-slate-200">하루 ${gt.visitsPerDay}회 · 전체 ${gt.totalDailyEchoes}개 올클리어</span>
                 ${statusBanner}
               </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">실시간 보스 시간표 기준(사념 3시간 유지)으로 모든 보스 사념을 가장 적은 접속으로 다 챙길 수 있는 추천 시각입니다.</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">실시간 보스 시간표 기준(사념 3시간 유지)으로 모든 보스 사념을 가장 적은 접속으로 다 챙길 수 있는 황금시간입니다.</p>
             </div>
           </div>
 
@@ -15037,13 +15047,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
             ${gt.windows.map((w, idx) => {
               const cardCls = w.isNow
                 ? 'bg-emerald-950/30 border-emerald-400/65 shadow-[0_0_18px_-10px_rgba(52,211,153,0.55)]'
-                : w.isFull
-                  ? 'bg-zeus-gold/10 border-zeus-gold/45'
-                  : 'bg-zeus-bg/85 border-zeus-border';
-              const tagCls = w.isFull
-                ? 'bg-zeus-gold/20 text-zeus-goldLight border-zeus-gold/45'
-                : 'bg-slate-800 text-slate-300 border-slate-600/60';
-              const tagLabel = w.isFull ? `${gt.totalBosses}종 전부 · 황금시간` : `${w.count}종 · 보충 회차`;
+                : 'bg-zeus-gold/10 border-zeus-gold/45';
+              const tagCls = 'bg-zeus-gold/20 text-zeus-goldLight border-zeus-gold/45';
+              const tagLabel = w.isFull ? `${gt.totalBosses}종 전부 · 황금시간` : `${w.count}종 · 황금시간`;
               return `
                 <div class="p-3 rounded-xl border ${cardCls} space-y-1.5">
                   <div class="flex items-center justify-between gap-1.5 flex-wrap">
@@ -15053,11 +15059,11 @@ ${eList.map(m => m.nickname).join(', ')}`,
                       : `<span class="text-[10px] font-mono text-slate-400">${idx + 1}회차</span>`}
                   </div>
                   <div class="flex items-baseline gap-2">
-                    <span class="text-xl font-mono font-black ${w.isNow ? 'text-emerald-200' : w.isFull ? 'text-zeus-goldLight' : 'text-white'}">${escapeHtml(w.recHm)}</span>
+                    <span class="text-xl font-mono font-black ${w.isNow ? 'text-emerald-200' : 'text-zeus-goldLight'}">${escapeHtml(w.recHm)}</span>
                     <span class="text-[11px] font-semibold text-slate-400">추천 접속</span>
                   </div>
                   <div class="text-[11px] font-mono text-slate-300">${escapeHtml(w.startHm)} ~ ${escapeHtml(w.endHm)} <span class="text-slate-500">(${w.durationMin}분)</span></div>
-                  <div class="text-[10px] ${w.isFull ? 'text-amber-200/90 font-semibold' : 'text-slate-400'}">${w.isFull ? `⚡ ${escapeHtml(w.firstOrderNote)} 순회` : `대상: ${escapeHtml(w.firstOrderNote)}`}</div>
+                  <div class="text-[10px] text-amber-200/90 font-semibold">${w.isFull ? `⚡ ${escapeHtml(w.firstOrderNote)} 순회` : `⚡ ${escapeHtml(w.firstOrderNote)}`}</div>
                 </div>
               `;
             }).join('')}
