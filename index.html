@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.40</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.41</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.40 · 12/27</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.41 · 12/28</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.40</span>
+        <span>v2.10.41</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-27 20:54 빌드</span>
+        <span class="text-slate-400">2026-12-28 19:25 빌드</span>
       </button>
     </footer>
   </main>
@@ -946,6 +946,23 @@
       }
     }
 
+    function buildMonotonicPowerHistory(history) {
+      const sorted = Array.isArray(history)
+        ? history
+            .filter(pt => pt && pt.date && Number.isFinite(Number(pt.power)) && Number(pt.power) > 0)
+            .map(pt => ({ date: String(pt.date).slice(0, 10), rawPower: Math.round(Number(pt.power)) }))
+            .sort((a, b) => a.date.localeCompare(b.date))
+        : [];
+      let maxSoFar = 0;
+      return sorted.map(pt => {
+        if (pt.rawPower < maxSoFar) {
+          return { date: pt.date, power: maxSoFar, rawPower: pt.rawPower, clamped: true };
+        }
+        maxSoFar = pt.rawPower;
+        return { date: pt.date, power: pt.rawPower, rawPower: pt.rawPower, clamped: false };
+      });
+    }
+
     function computeGuildMvps(scopedRows) {
       const attendList = scopedRows
         .filter(x => x.st.total > 0 && x.st.present > 0 && x.st.score !== null)
@@ -1183,8 +1200,8 @@
 
     function calcPowerGrowth(member, period = 'weekly') {
       ensureMemberPowerHistory(member);
-      const hist = member.powerHistory || [];
-      const currentPower = Number(member.power || 0);
+      const hist = buildMonotonicPowerHistory(member.powerHistory || []);
+      const currentPower = Number(hist[hist.length - 1]?.power || member.power || 0);
       if (hist.length < 2 || currentPower <= 0) {
         return { hasData: false, diff: 0, rate: 0, basePower: currentPower, baseDate: hist[0]?.date || getTodayStr(), latestDate: hist[hist.length - 1]?.date || getTodayStr() };
       }
@@ -2973,10 +2990,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.40';
-    const APP_BUILD_DATE = '2026-12-27 20:54';
+    const APP_VERSION = 'v2.10.41';
+    const APP_BUILD_DATE = '2026-12-28 19:25';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.41',
+        date: '2026-12-28 19:25',
+        type: 'UI/UX 개선',
+        title: '전투력 추이 마이너스 성장 보정 (기존 성장 유지)',
+        items: [
+          '전투력 추이 그래프·상세 이력·캐릭터 PNG 카드·주간/월간 성장 계산(calcPowerGrowth)에 비감소 보정(buildMonotonicPowerHistory) 적용 — 이전 최고치보다 낮게 측정된 기록은 기존 성장을 그대로 유지(변동 0)',
+          '원본 스냅샷 데이터는 그대로 보존되어 운영진 삭제·수정이 가능하며, 보정된 행의 [유지] 배지와 그래프 점 마우스 오버 시 원본 측정값 확인 가능'
+        ]
+      },
       {
         ver: 'v2.10.40',
         date: '2026-12-27 20:54',
@@ -6800,7 +6827,11 @@
 
       const weekly = calcPowerGrowth(m, 'weekly');
       const monthly = calcPowerGrowth(m, 'monthly');
-      let pts = [...m.powerHistory];
+      const monoHist = buildMonotonicPowerHistory(m.powerHistory);
+      const monoLatest = monoHist[monoHist.length - 1] || null;
+      const hasClampedPoints = monoHist.some(h => h.clamped);
+      const effectiveLatestPower = monoLatest ? monoLatest.power : m.power;
+      let pts = [...monoHist];
       if (viewPeriod !== 'all' && pts.length > 0) {
         const cutoff = shiftDateStr(pts[pts.length - 1].date, viewPeriod === 'weekly' ? -7 : -30);
         const filtered = pts.filter(p => p.date >= cutoff);
@@ -6876,7 +6907,7 @@
             <polyline points="${polyline}" fill="none" stroke="#f3d576" stroke-width="2.5" stroke-linejoin="round" />
             ${coords.map(c => `
               <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#0f131a" stroke="#f3d576" stroke-width="2">
-                <title>${c.date}: ${formatNumber(c.power)}</title>
+                <title>${c.date}: ${formatNumber(c.power)}${c.clamped ? ` (기존 유지 · 원본 ${formatNumber(c.rawPower)})` : ''}</title>
               </circle>
             `).join('')}
             <text x="${coords[0].x}" y="${svgH - 8}" text-anchor="start" fill="#94a3b8" font-size="10">${coords[0].date}</text>
@@ -6894,8 +6925,13 @@
           `).join('')}
         </div>
       ` : '';
+      const clampNoteHtml = hasClampedPoints ? `
+        <div class="mt-2 text-[11px] text-slate-400">
+          ※ 마이너스 성장 보정 적용: 이전 최고치보다 낮게 측정된 기록은 기존 성장을 그대로 유지하며, 원본 측정값은 <span class="text-slate-300 font-semibold">유지</span> 배지·그래프 점에 마우스를 올리면 확인할 수 있습니다.
+        </div>
+      ` : '';
 
-      const histList = [...m.powerHistory].reverse().map((h, idx, arr) => {
+      const histList = [...monoHist].reverse().map((h, idx, arr) => {
         const prev = arr[idx + 1];
         const diff = prev ? h.power - prev.power : 0;
         const crossedBadges = prev ? renderPatchSpanBadge(prev.date, h.date, true) : '';
@@ -6905,15 +6941,16 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span>${escapeHtml(h.date)}</span>
                 ${crossedBadges}
+                ${h.clamped ? `<span class="px-1.5 py-0.5 rounded bg-slate-700/80 border border-slate-500/40 text-[10px] text-slate-300 font-sans font-semibold" title="원본 측정값 ${formatNumber(h.rawPower)} → 마이너스 성장 보정으로 기존 성장 유지">유지</span>` : ''}
               </div>
             </td>
-            <td class="py-2 px-3 font-mono font-bold text-zeus-goldLight">${formatNumber(h.power)}</td>
-            <td class="py-2 px-3 font-mono ${diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-rose-400' : 'text-slate-500'}">
+            <td class="py-2 px-3 font-mono font-bold text-zeus-goldLight" ${h.clamped ? `title="원본 측정값: ${formatNumber(h.rawPower)}"` : ''}>${formatNumber(h.power)}</td>
+            <td class="py-2 px-3 font-mono ${diff > 0 ? 'text-emerald-400' : 'text-slate-400'}">
               ${prev ? `${diff > 0 ? '+' : ''}${formatNumber(diff)}` : '-'}
             </td>
             ${isAdmin() ? `
               <td class="py-2 px-3 text-right">
-                ${m.powerHistory.length > 1 ? `
+                ${monoHist.length > 1 ? `
                   <button onclick="deletePowerSnapshot('${m.id}', '${escapeHtml(h.date)}')" class="text-rose-400 hover:text-rose-300 text-xs">삭제</button>
                 ` : ''}
               </td>
@@ -6930,7 +6967,7 @@
                 <i data-lucide="trending-up" class="w-5 h-5 text-zeus-gold"></i>
                 <span>${escapeHtml(m.nickname)} 전투력 성장 추이</span>
               </h3>
-              <p class="text-xs text-slate-400 mt-0.5">현재 전투력: <strong class="text-zeus-goldLight">${formatNumber(m.power)}</strong></p>
+              <p class="text-xs text-slate-400 mt-0.5">현재 전투력: <strong class="text-zeus-goldLight">${formatNumber(effectiveLatestPower)}</strong>${monoLatest?.clamped ? ` <span class="text-[11px] text-slate-500">(기존 유지 · 원본 ${formatNumber(monoLatest.rawPower)})</span>` : ''}</p>
             </div>
             <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-xl bg-zeus-bg/80 hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-center text-slate-400 hover:text-white shrink-0" aria-label="닫기"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
@@ -6971,6 +7008,7 @@
             </div>
             ${chartSvg}
             ${patchLegendHtml}
+            ${clampNoteHtml}
           </div>
 
           ${isAdmin() ? `
@@ -14330,7 +14368,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       });
 
       // Mini Power Trend Sparkline Box
-      const hist = (m.powerHistory || []).slice(-10);
+      const hist = buildMonotonicPowerHistory(m.powerHistory).slice(-10);
       ctx.fillStyle = '#151c2c';
       drawRoundedRect(ctx, 52, 354, W - 104, 136, 16);
       ctx.fill();
@@ -19316,7 +19354,7 @@ Transform the uploaded in-game character screenshot (Image 1)${s.petMode !== 'no
       let growthMvp = null;
       let bestDelta = 0;
       for (const m of members) {
-        const hist = Array.isArray(m.powerHistory) ? m.powerHistory : [];
+        const hist = buildMonotonicPowerHistory(m.powerHistory);
         if (hist.length >= 2) {
           const delta = (Number(hist[hist.length - 1].power) || 0) - (Number(hist[0].power) || 0);
           if (delta > bestDelta) {
