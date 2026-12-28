@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27 09:31",
+  "updatedAt": "2026-12-28 09:34",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
@@ -119,6 +119,13 @@
     }
   ],
   "youtube": [
+    {
+      "videoId": "e7oR5TkpQQI",
+      "category": "스펙업·서사시",
+      "date": "2026-12-27",
+      "title": "시즌4 첫 점령전! 과연 점령에 성공할 수 있을까?? | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
     {
       "videoId": "RdHAD8sXiyE",
       "category": "재화·공략",
