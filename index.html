@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.48</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.49</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.48 · 12/28</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.49 · 12/28</button>
               </div>
             </div>
           </div>
@@ -511,6 +511,10 @@
           <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
           <span>테온 ↔ 엘피스 교체 센터</span>
         </button>
+        <button type="button" id="desktop-admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" class="tab-btn desktop-tab-btn hidden items-center gap-1.5 px-3 py-2 rounded-xl border border-zeus-gold/30 text-[13px] font-semibold whitespace-nowrap transition text-zeus-goldLight hover:text-white hover:bg-zeus-gold/10">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+          <span>길드 오버뷰</span>
+        </button>
         <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
           <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
           <span>스크린샷 분석 & 출석</span>
@@ -531,13 +535,14 @@
     <section id="tab-etherion" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-thread" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <section id="tab-profile" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
+    <section id="tab-admin" class="tab-panel hidden space-y-4 sm:space-y-6"></section>
     <footer class="mt-10 pt-4 md:pr-16 border-t border-zeus-border/60 flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-slate-400">
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.48</span>
+        <span>v2.10.49</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-28 21:47 빌드</span>
+        <span class="text-slate-400">2026-12-28 22:30 빌드</span>
       </button>
     </footer>
   </main>
@@ -585,6 +590,10 @@
       <button type="button" data-tab="swap" onclick="switchTab('swap')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="arrow-left-right" class="w-[19px] h-[19px] shrink-0"></i>
         <span class="font-bold whitespace-nowrap">교체</span>
+      </button>
+      <button type="button" id="mobile-admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" class="tab-btn mobile-tab-btn hidden shrink-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-zeus-gold/30 text-zeus-goldLight hover:text-white transition">
+        <i data-lucide="shield-check" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">오버뷰</span>
       </button>
       <button type="button" data-tab="scan" onclick="switchTab('scan')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="camera" class="w-[19px] h-[19px] shrink-0"></i>
@@ -1299,6 +1308,8 @@
         skillRounds: [initialRound],
         activeSkillRoundId: initialRound.id,
         swapHistory: [],
+        adminMemos: [],
+        guildRecords: [],
         settings: {
           threshold: 50,
           includeSiege: false,
@@ -1354,12 +1365,49 @@
         ? s.skillRounds
         : base.skillRounds;
 
+      const adminMemos = Array.isArray(s.adminMemos)
+        ? s.adminMemos
+            .filter(x => x && String(x.content || '').trim())
+            .map(x => ({
+              id: String(x.id || genId('memo')),
+              guild: [GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(x.guild) ? x.guild : '공통',
+              title: String(x.title || '').trim().slice(0, 80),
+              content: String(x.content || '').trim().slice(0, 1500),
+              pinned: Boolean(x.pinned),
+              author: String(x.author || '운영진').trim().slice(0, 30),
+              createdAt: Number(x.createdAt || Date.now()),
+              updatedAt: Number(x.updatedAt || x.createdAt || Date.now())
+            }))
+            .sort((a, b) => (Number(b.pinned) - Number(a.pinned)) || (b.updatedAt - a.updatedAt))
+        : [];
+      const validRecCats = ['길드레이드', '성물방어전', '아카디아 제전', '점령전', '공성전', '기타'];
+      const guildRecords = Array.isArray(s.guildRecords)
+        ? s.guildRecords
+            .filter(x => x && String(x.bossName || '').trim() && String(x.stage || '').trim())
+            .map(x => ({
+              id: String(x.id || genId('rec')),
+              guild: x.guild === GUILDS.ELPIS ? GUILDS.ELPIS : GUILDS.THEON,
+              category: validRecCats.includes(x.category) ? x.category : '길드레이드',
+              date: String(x.date || getTodayStr()).slice(0, 10),
+              bossName: String(x.bossName || '').trim().slice(0, 60),
+              stage: String(x.stage || '').trim().slice(0, 60),
+              participantsCount: Math.max(0, Math.min(200, Number(x.participantsCount || 0))),
+              note: String(x.note || '').trim().slice(0, 500),
+              author: String(x.author || '운영진').trim().slice(0, 30),
+              createdAt: Number(x.createdAt || Date.now()),
+              updatedAt: Number(x.updatedAt || x.createdAt || Date.now())
+            }))
+            .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt - a.createdAt))
+        : [];
+
       return {
         members,
         sessions,
         skillRounds,
         activeSkillRoundId: s.activeSkillRoundId || skillRounds[0].id,
         swapHistory: Array.isArray(s.swapHistory) ? s.swapHistory : [],
+        adminMemos,
+        guildRecords,
         meta: {
           lastPowerUpdatedAt: Number(s.meta?.lastPowerUpdatedAt || 0),
           lastAttendanceUpdatedAt: Number(s.meta?.lastAttendanceUpdatedAt || 0)
@@ -1462,6 +1510,12 @@
         insightView: 'alerts',
         careFilter: 'care',
         careSort: 'score_desc'
+      },
+      admin: {
+        guild: GUILDS.THEON,
+        contentFilter: 'ALL',
+        memoFilter: 'AUTO',
+        recordCategory: 'ALL'
       },
       scan: {
         savePurpose: 'roster_only',
@@ -2995,10 +3049,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.48';
-    const APP_BUILD_DATE = '2026-12-28 21:47';
+    const APP_VERSION = 'v2.10.49';
+    const APP_BUILD_DATE = '2026-12-28 22:30';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.49',
+        date: '2026-12-28 22:30',
+        type: '신규 기능',
+        title: '관리자 전용 [길드 오버뷰] 탭 신설 (지표 · 일자별 참여 · 운영진 인사이트 · 레이드 기록 · 메모장)',
+        items: [
+          '관리자 로그인 시에만 노출되는 [길드 오버뷰] 탭(모바일: 오버뷰) 신설 — UI 숨김 + 핸들러 requireAdmin 이중 권한 제어 및 로그아웃 시 자동 이동',
+          '테온 / 엘피스 / 양 길드 비교 전환: 현재 인원(직책별), 전체 투력(주간 합산 변화), 평균 투력(최고/중위), 콘텐츠 평균 참여율, 일자별 콘텐츠 참여도 현황(참여율 바·명단·요약 버튼) 제공',
+          '기존 [운영진 인사이트](경보 & 히트맵 / 관심 필요 인원) 카드를 길드 오버뷰에서도 바로 확인·전환 가능하도록 연동',
+          'main_state 하위 호환(normalizeState)으로 [레이드 클리어 · 주요 기록](엘피스 게오스 3단계 클리어 빠른 입력 포함) 및 [운영진 메모장](빠른 작성·상단 고정·수정·삭제) 실시간 클라우드 저장 지원'
+        ]
+      },
       {
         ver: 'v2.10.48',
         date: '2026-12-28 21:47',
@@ -3992,6 +4058,17 @@
         `;
       }
       if (window.lucide) lucide.createIcons();
+      syncAdminOnlyNavVisibility();
+    }
+
+    function syncAdminOnlyNavVisibility() {
+      const show = isAdmin();
+      ['desktop-admin-tab-btn', 'mobile-admin-tab-btn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.classList.toggle('hidden', !show);
+        btn.classList.toggle('flex', show);
+      });
     }
 
     function openAdminLoginModal() {
@@ -4045,6 +4122,7 @@
       uiState.overview.lastSelectedId = null;
       uiState.scan.selectedSessionIds = [];
       uiState.scan.jsonInput = '';
+      if (uiState.activeTab === 'admin') uiState.activeTab = 'overview';
       sessionStorage.removeItem(STORAGE_KEYS.SESSION_ADMIN);
       showToast('관리자 로그아웃 되었습니다. (열람 전용 모드)', 'info');
       renderAll();
@@ -4515,6 +4593,7 @@
       if (tabId === 'etherion') renderEtherionTab();
       if (tabId === 'thread') renderThreadTab();
       if (tabId === 'profile') renderProfileTab();
+      if (tabId === 'admin') renderAdminOverviewTab();
       if (window.lucide) lucide.createIcons();
       if (typeof window !== 'undefined' && window.innerWidth < 768 && typeof window.scrollTo === 'function') {
         try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
@@ -10967,6 +11046,784 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       });
     }
 
+    // =========================================================================
+    // 11-B. ADMIN-ONLY TAB: GUILD OVERVIEW (KPIs, DAILY ATTENDANCE, MEMOS, RAID RECORDS)
+    // =========================================================================
+    const ADMIN_RECORD_CATEGORIES = ['길드레이드', '성물방어전', '아카디아 제전', '점령전', '공성전', '기타'];
+
+    function computeAdminGuildMetrics(guild) {
+      const members = (appState.members || []).filter(m => m && m.guild === guild);
+      const count = members.length;
+      const powers = members.map(m => Number(m.power || 0)).filter(p => p > 0).sort((a, b) => a - b);
+      const totalPower = powers.reduce((a, b) => a + b, 0);
+      const avgPower = powers.length > 0 ? Math.round(totalPower / powers.length) : 0;
+      const maxPower = powers.length > 0 ? powers[powers.length - 1] : 0;
+      const minPower = powers.length > 0 ? powers[0] : 0;
+      const medianPower = powers.length > 0
+        ? (powers.length % 2 === 1
+            ? powers[(powers.length - 1) / 2]
+            : Math.round((powers[powers.length / 2 - 1] + powers[powers.length / 2]) / 2))
+        : 0;
+      const leaders = members.filter(m => m.role === '길드장').length;
+      const subLeaders = members.filter(m => m.role === '부길드장').length;
+      const regulars = Math.max(0, count - leaders - subLeaders);
+
+      let weeklyGrowthTotal = 0;
+      let weeklyGrowthCount = 0;
+      members.forEach(m => {
+        const gw = calcPowerGrowth(m, 'weekly');
+        if (gw && gw.hasData) {
+          weeklyGrowthTotal += Number(gw.diff || 0);
+          weeklyGrowthCount++;
+        }
+      });
+
+      const statsList = members.map(m => calcMemberStats(m.id)).filter(st => st && st.score !== null);
+      const avgScore = statsList.length > 0
+        ? Math.round(statsList.reduce((sum, st) => sum + st.score, 0) / statsList.length)
+        : null;
+      const highCnt = statsList.filter(st => st.grade === 'HIGH').length;
+      const midCnt = statsList.filter(st => st.grade === 'MID').length;
+      const lowCnt = statsList.filter(st => st.grade === 'LOW').length;
+
+      const byContent = {};
+      CONTENTS.forEach(c => { byContent[c] = { sessions: 0, present: 0, excused: 0, ai: 0, offline: 0, total: 0, avgRate: null }; });
+      const guildSessions = (appState.sessions || []).filter(s => (s.guild || GUILDS.THEON) === guild);
+      const nickMap = new Map((appState.members || []).map(m => [m.id, m.nickname]));
+      guildSessions.forEach(sess => {
+        const bucket = byContent[sess.content];
+        if (!bucket) return;
+        bucket.sessions++;
+        Object.entries(sess.records || {}).forEach(([mid, r]) => {
+          const eff = getEffectiveRecordStatus(r, nickMap.get(mid), sess.date, sess.content);
+          if (!eff) return;
+          bucket.total++;
+          if (eff === 'present') bucket.present++;
+          else if (eff === 'excused') { bucket.present++; bucket.excused++; }
+          else if (eff === 'ai') bucket.ai++;
+          else bucket.offline++;
+        });
+      });
+      CONTENTS.forEach(c => {
+        const b = byContent[c];
+        b.avgRate = b.total > 0 ? Math.round((b.present / b.total) * 100) : null;
+      });
+
+      return {
+        guild,
+        count,
+        leaders,
+        subLeaders,
+        regulars,
+        totalPower,
+        avgPower,
+        maxPower,
+        medianPower,
+        minPower,
+        weeklyGrowthTotal,
+        weeklyGrowthCount,
+        avgScore,
+        highCnt,
+        midCnt,
+        lowCnt,
+        sessionCount: guildSessions.length,
+        byContent
+      };
+    }
+
+    function getAdminSessionSummaryRows(guildFilter, contentFilter = 'ALL') {
+      const nickMap = new Map((appState.members || []).map(m => [m.id, m.nickname]));
+      return (appState.sessions || [])
+        .filter(s => (guildFilter === 'ALL' || (s.guild || GUILDS.THEON) === guildFilter))
+        .filter(s => (contentFilter === 'ALL' || s.content === contentFilter))
+        .map(s => {
+          let present = 0, excused = 0, ai = 0, offline = 0;
+          Object.entries(s.records || {}).forEach(([mid, r]) => {
+            const eff = getEffectiveRecordStatus(r, nickMap.get(mid), s.date, s.content);
+            if (eff === 'present') present++;
+            else if (eff === 'excused') { present++; excused++; }
+            else if (eff === 'ai') ai++;
+            else if (eff === 'offline') offline++;
+          });
+          const total = present + ai + offline;
+          const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+          return {
+            id: s.id,
+            guild: s.guild || GUILDS.THEON,
+            date: String(s.date || '').slice(0, 10),
+            timeStr: s.savedAt ? formatCompactTimeOnly(s.savedAt) : '',
+            content: s.content || '',
+            memo: s.memo || '',
+            savedAt: Number(s.savedAt || 0),
+            present,
+            excused,
+            ai,
+            offline,
+            total,
+            rate
+          };
+        })
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.savedAt - a.savedAt));
+    }
+
+    function setAdminOverviewFilter(key, val) {
+      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'AUTO', recordCategory: 'ALL' };
+      if (key === 'guild' && ['ALL', GUILDS.THEON, GUILDS.ELPIS].includes(val)) uiState.admin.guild = val;
+      if (key === 'contentFilter' && (val === 'ALL' || CONTENTS.includes(val))) uiState.admin.contentFilter = val;
+      if (key === 'memoFilter' && ['AUTO', 'ALL', GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(val)) uiState.admin.memoFilter = val;
+      if (key === 'recordCategory' && (val === 'ALL' || ADMIN_RECORD_CATEGORIES.includes(val))) uiState.admin.recordCategory = val;
+      renderAdminOverviewTab();
+    }
+
+    function submitQuickAdminMemo(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const guild = String(document.getElementById('admin-memo-guild')?.value || '공통');
+      const title = String(document.getElementById('admin-memo-title')?.value || '').trim().slice(0, 80);
+      const content = String(document.getElementById('admin-memo-content')?.value || '').trim().slice(0, 1500);
+      const pinned = Boolean(document.getElementById('admin-memo-pinned')?.checked);
+      if (!content) {
+        showToast('메모 내용을 입력해 주세요.', 'warning');
+        return;
+      }
+      if (!Array.isArray(appState.adminMemos)) appState.adminMemos = [];
+      const now = Date.now();
+      appState.adminMemos.unshift({
+        id: genId('memo'),
+        guild: [GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(guild) ? guild : '공통',
+        title,
+        content,
+        pinned,
+        author: currentAdmin?.name || '운영진',
+        createdAt: now,
+        updatedAt: now
+      });
+      appState.adminMemos.sort((a, b) => (Number(b.pinned) - Number(a.pinned)) || (b.updatedAt - a.updatedAt));
+      saveState();
+      showToast('운영진 메모가 저장되었습니다.', 'success');
+      renderAdminOverviewTab();
+    }
+
+    function openAdminMemoModal(memoId = null) {
+      if (!requireAdmin()) return;
+      const memo = memoId ? (appState.adminMemos || []).find(x => x.id === memoId) : null;
+      const defGuild = memo ? memo.guild : (uiState.admin?.guild === 'ALL' ? '공통' : (uiState.admin?.guild || '공통'));
+      openModal(`
+        <form onsubmit="submitEditAdminMemo(event)" class="p-5 sm:p-6 space-y-4">
+          <input type="hidden" id="edit-memo-id" value="${escapeHtml(memo?.id || '')}" />
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-base font-extrabold text-white">${memo ? '📝 운영진 메모 수정' : '📝 새 운영진 메모 작성'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-slate-300">구분</label>
+              <select id="edit-memo-guild" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold">
+                <option value="공통" ${defGuild === '공통' ? 'selected' : ''}>공통</option>
+                <option value="${GUILDS.THEON}" ${defGuild === GUILDS.THEON ? 'selected' : ''}>테온</option>
+                <option value="${GUILDS.ELPIS}" ${defGuild === GUILDS.ELPIS ? 'selected' : ''}>엘피스</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2 space-y-1">
+              <label class="text-xs font-bold text-slate-300">제목 (선택)</label>
+              <input id="edit-memo-title" type="text" maxlength="80" value="${escapeHtml(memo?.title || '')}" placeholder="예: 이번 주 운영 안건" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-300">내용 <span class="text-rose-400">*</span></label>
+            <textarea id="edit-memo-content" rows="5" maxlength="1500" required placeholder="메모 내용을 입력하세요." class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold resize-y">${escapeHtml(memo?.content || '')}</textarea>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="edit-memo-pinned" type="checkbox" ${memo?.pinned ? 'checked' : ''} class="w-4 h-4 accent-amber-400" />
+            <span>상단 고정 📌</span>
+          </label>
+          <div class="flex justify-end gap-2 pt-2 border-t border-zeus-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-200">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">저장</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function submitEditAdminMemo(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const id = String(document.getElementById('edit-memo-id')?.value || '').trim();
+      const guild = String(document.getElementById('edit-memo-guild')?.value || '공통');
+      const title = String(document.getElementById('edit-memo-title')?.value || '').trim().slice(0, 80);
+      const content = String(document.getElementById('edit-memo-content')?.value || '').trim().slice(0, 1500);
+      const pinned = Boolean(document.getElementById('edit-memo-pinned')?.checked);
+      if (!content) {
+        showToast('메모 내용을 입력해 주세요.', 'warning');
+        return;
+      }
+      if (!Array.isArray(appState.adminMemos)) appState.adminMemos = [];
+      const now = Date.now();
+      const existing = id ? appState.adminMemos.find(x => x.id === id) : null;
+      if (existing) {
+        existing.guild = [GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(guild) ? guild : '공통';
+        existing.title = title;
+        existing.content = content;
+        existing.pinned = pinned;
+        existing.updatedAt = now;
+        existing.author = currentAdmin?.name || existing.author || '운영진';
+      } else {
+        appState.adminMemos.unshift({
+          id: genId('memo'),
+          guild: [GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(guild) ? guild : '공통',
+          title,
+          content,
+          pinned,
+          author: currentAdmin?.name || '운영진',
+          createdAt: now,
+          updatedAt: now
+        });
+      }
+      appState.adminMemos.sort((a, b) => (Number(b.pinned) - Number(a.pinned)) || (b.updatedAt - a.updatedAt));
+      saveState();
+      closeModal();
+      showToast(existing ? '메모가 수정되었습니다.' : '운영진 메모가 저장되었습니다.', 'success');
+      renderAdminOverviewTab();
+    }
+
+    function togglePinAdminMemo(memoId) {
+      if (!requireAdmin()) return;
+      const memo = (appState.adminMemos || []).find(x => x.id === memoId);
+      if (!memo) return;
+      memo.pinned = !memo.pinned;
+      appState.adminMemos.sort((a, b) => (Number(b.pinned) - Number(a.pinned)) || (b.updatedAt - a.updatedAt));
+      saveState();
+      renderAdminOverviewTab();
+    }
+
+    function confirmDeleteAdminMemo(memoId) {
+      if (!requireAdmin()) return;
+      const memo = (appState.adminMemos || []).find(x => x.id === memoId);
+      if (!memo) return;
+      openConfirmModal({
+        title: '운영진 메모 삭제',
+        message: `"${memo.title || memo.content.slice(0, 24)}" 메모를 삭제할까요?`,
+        confirmText: '삭제',
+        confirmStyle: 'danger',
+        onConfirm: () => {
+          if (!requireAdmin()) return;
+          appState.adminMemos = (appState.adminMemos || []).filter(x => x.id !== memoId);
+          saveState();
+          showToast('메모가 삭제되었습니다.', 'info');
+          renderAdminOverviewTab();
+        }
+      });
+    }
+
+    function openGuildRecordModal(recordId = null, prefill = null) {
+      if (!requireAdmin()) return;
+      const rec = recordId ? (appState.guildRecords || []).find(x => x.id === recordId) : null;
+      const defGuild = rec?.guild || prefill?.guild || (uiState.admin?.guild === 'ALL' ? GUILDS.ELPIS : (uiState.admin?.guild || GUILDS.THEON));
+      const defCat = rec?.category || prefill?.category || '길드레이드';
+      const defBoss = rec?.bossName || prefill?.bossName || '';
+      const defStage = rec?.stage || prefill?.stage || '';
+      const defDate = rec?.date || prefill?.date || getTodayStr();
+      const defCount = rec?.participantsCount || prefill?.participantsCount || '';
+      const defNote = rec?.note || prefill?.note || '';
+
+      openModal(`
+        <form onsubmit="submitGuildRecord(event)" class="p-5 sm:p-6 space-y-4">
+          <input type="hidden" id="rec-id" value="${escapeHtml(rec?.id || '')}" />
+          <div class="flex items-center justify-between border-b border-zeus-border pb-3">
+            <h3 class="text-base font-extrabold text-white">${rec ? '🏆 길드 기록 수정' : '🏆 길드레이드 · 주요 기록 등록'}</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-slate-300">길드</label>
+              <select id="rec-guild" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold">
+                <option value="${GUILDS.THEON}" ${defGuild === GUILDS.THEON ? 'selected' : ''}>테온</option>
+                <option value="${GUILDS.ELPIS}" ${defGuild === GUILDS.ELPIS ? 'selected' : ''}>엘피스</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-slate-300">콘텐츠</label>
+              <select id="rec-category" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold">
+                ${ADMIN_RECORD_CATEGORIES.map(c => `<option value="${c}" ${defCat === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-slate-300">날짜 <span class="text-rose-400">*</span></label>
+              <input id="rec-date" type="date" required value="${escapeHtml(defDate)}" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-slate-300">대상 / 보스명 <span class="text-rose-400">*</span></label>
+              <input id="rec-boss" type="text" maxlength="60" required value="${escapeHtml(defBoss)}" placeholder="예: 게오스" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-slate-300">단계 / 결과 <span class="text-rose-400">*</span></label>
+              <input id="rec-stage" type="text" maxlength="60" required value="${escapeHtml(defStage)}" placeholder="예: 3단계 클리어" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-slate-300">참여 인원 (선택)</label>
+              <input id="rec-count" type="number" min="0" max="200" value="${escapeHtml(String(defCount))}" placeholder="예: 24" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-300">비고 / 드랍 · 공략 메모 (선택)</label>
+            <textarea id="rec-note" rows="3" maxlength="500" placeholder="예: 최초 클리어, 드랍 아이템, 다음 목표 단계 등" class="w-full px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold resize-y">${escapeHtml(defNote)}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-zeus-border">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-zeus-elevated text-xs font-bold text-slate-200">취소</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">저장</button>
+          </div>
+        </form>
+      `, 'max-w-lg');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function submitGuildRecord(e) {
+      e.preventDefault();
+      if (!requireAdmin()) return;
+      const id = String(document.getElementById('rec-id')?.value || '').trim();
+      const guild = document.getElementById('rec-guild')?.value === GUILDS.ELPIS ? GUILDS.ELPIS : GUILDS.THEON;
+      const categoryRaw = String(document.getElementById('rec-category')?.value || '길드레이드');
+      const category = ADMIN_RECORD_CATEGORIES.includes(categoryRaw) ? categoryRaw : '길드레이드';
+      const date = String(document.getElementById('rec-date')?.value || getTodayStr()).slice(0, 10);
+      const bossName = String(document.getElementById('rec-boss')?.value || '').trim().slice(0, 60);
+      const stage = String(document.getElementById('rec-stage')?.value || '').trim().slice(0, 60);
+      const participantsCount = Math.max(0, Math.min(200, Number(document.getElementById('rec-count')?.value || 0)));
+      const note = String(document.getElementById('rec-note')?.value || '').trim().slice(0, 500);
+      if (!bossName || !stage || !date) {
+        showToast('날짜·대상·단계(결과)를 모두 입력해 주세요.', 'warning');
+        return;
+      }
+      if (!Array.isArray(appState.guildRecords)) appState.guildRecords = [];
+      const now = Date.now();
+      const existing = id ? appState.guildRecords.find(x => x.id === id) : null;
+      if (existing) {
+        existing.guild = guild;
+        existing.category = category;
+        existing.date = date;
+        existing.bossName = bossName;
+        existing.stage = stage;
+        existing.participantsCount = participantsCount;
+        existing.note = note;
+        existing.updatedAt = now;
+        existing.author = currentAdmin?.name || existing.author || '운영진';
+      } else {
+        appState.guildRecords.unshift({
+          id: genId('rec'),
+          guild,
+          category,
+          date,
+          bossName,
+          stage,
+          participantsCount,
+          note,
+          author: currentAdmin?.name || '운영진',
+          createdAt: now,
+          updatedAt: now
+        });
+      }
+      appState.guildRecords.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt - a.createdAt));
+      saveState();
+      closeModal();
+      showToast(existing ? '기록이 수정되었습니다.' : `${guild} ${bossName} ${stage} 기록이 저장되었습니다!`, 'success');
+      renderAdminOverviewTab();
+    }
+
+    function confirmDeleteGuildRecord(recordId) {
+      if (!requireAdmin()) return;
+      const rec = (appState.guildRecords || []).find(x => x.id === recordId);
+      if (!rec) return;
+      openConfirmModal({
+        title: '길드 기록 삭제',
+        message: `[${rec.guild}] ${rec.date} ${rec.bossName} ${rec.stage} 기록을 삭제할까요?`,
+        confirmText: '삭제',
+        confirmStyle: 'danger',
+        onConfirm: () => {
+          if (!requireAdmin()) return;
+          appState.guildRecords = (appState.guildRecords || []).filter(x => x.id !== recordId);
+          saveState();
+          showToast('기록이 삭제되었습니다.', 'info');
+          renderAdminOverviewTab();
+        }
+      });
+    }
+
+    function renderAdminOverviewTab() {
+      const container = document.getElementById('tab-admin');
+      if (!container) return;
+
+      if (!isAdmin()) {
+        container.innerHTML = `
+          <div class="p-8 rounded-2xl bg-zeus-card border border-zeus-border text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-zeus-elevated border border-zeus-border mx-auto flex items-center justify-center">
+              <i data-lucide="lock" class="w-6 h-6 text-zeus-gold"></i>
+            </div>
+            <h3 class="text-base font-bold text-white">관리자 전용 길드 오버뷰</h3>
+            <p class="text-xs text-slate-400">테온 · 엘피스 종합 지표, 일자별 참여 현황, 운영진 메모장과 레이드 클리어 기록은 관리자 로그인 후 열람·관리할 수 있습니다.</p>
+            <button type="button" onclick="openAdminLoginModal()" class="px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">관리자 로그인</button>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'AUTO', recordCategory: 'ALL' };
+      const aState = uiState.admin;
+      const theonM = computeAdminGuildMetrics(GUILDS.THEON);
+      const elpisM = computeAdminGuildMetrics(GUILDS.ELPIS);
+      const isCompare = aState.guild === 'ALL';
+      const activeM = aState.guild === GUILDS.ELPIS ? elpisM : theonM;
+
+      const renderSingleKpiHtml = (mt) => `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-1">
+            <div class="text-xs text-slate-400 flex items-center justify-between">
+              <span>${escapeHtml(mt.guild)} 현재 인원</span>
+              <i data-lucide="users" class="w-4 h-4 text-zeus-gold"></i>
+            </div>
+            <div class="text-2xl font-extrabold font-mono text-white">${mt.count}명</div>
+            <div class="text-[11px] text-slate-400">길장 ${mt.leaders} · 부길장 ${mt.subLeaders} · 길원 ${mt.regulars}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-1">
+            <div class="text-xs text-slate-400 flex items-center justify-between">
+              <span>전체 투력 (총합)</span>
+              <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="text-2xl font-extrabold font-mono text-zeus-goldLight">${formatNumber(mt.totalPower)}</div>
+            <div class="text-[11px] font-mono ${mt.weeklyGrowthTotal > 0 ? 'text-emerald-400' : 'text-slate-400'}">
+              ${mt.weeklyGrowthCount > 0 ? `주간 합산 ${mt.weeklyGrowthTotal > 0 ? '+' : ''}${formatNumber(mt.weeklyGrowthTotal)} (${mt.weeklyGrowthCount}명)` : '주간 비교 기록 누적 중'}
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-1">
+            <div class="text-xs text-slate-400 flex items-center justify-between">
+              <span>평균 투력</span>
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-sky-400"></i>
+            </div>
+            <div class="text-2xl font-extrabold font-mono text-white">${formatNumber(mt.avgPower)}</div>
+            <div class="text-[11px] font-mono text-slate-400">최고 ${formatNumber(mt.maxPower)} · 중위 ${formatNumber(mt.medianPower)}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border space-y-1">
+            <div class="text-xs text-slate-400 flex items-center justify-between">
+              <span>콘텐츠 평균 참여율</span>
+              <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div class="text-2xl font-extrabold font-mono ${mt.avgScore === null ? 'text-slate-400' : mt.avgScore >= 80 ? 'text-emerald-400' : mt.avgScore >= appState.settings.threshold ? 'text-amber-400' : 'text-rose-400'}">${mt.avgScore === null ? '미집계' : `${mt.avgScore}%`}</div>
+            <div class="text-[11px] text-slate-400">집계 ${mt.sessionCount}회 · 상 ${mt.highCnt} / 중 ${mt.midCnt} / 하 ${mt.lowCnt}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          ${CONTENTS.map(c => {
+            const b = mt.byContent[c];
+            const active = aState.contentFilter === c;
+            const rateCls = b.avgRate === null ? 'text-slate-500' : b.avgRate >= 80 ? 'text-emerald-400' : b.avgRate >= appState.settings.threshold ? 'text-amber-400' : 'text-rose-400';
+            const barCls = b.avgRate === null ? 'bg-slate-700' : b.avgRate >= 80 ? 'bg-emerald-400' : b.avgRate >= appState.settings.threshold ? 'bg-amber-400' : 'bg-rose-400';
+            return `
+              <button type="button" onclick="setAdminOverviewFilter('contentFilter', '${active ? 'ALL' : c}')" class="p-3 rounded-xl border text-left transition ${active ? 'bg-zeus-gold/10 border-zeus-gold' : 'bg-zeus-card border-zeus-border hover:border-slate-500'}">
+                <div class="flex items-center justify-between gap-1 text-[11px] mb-1">
+                  <span class="font-bold text-slate-200 truncate">${escapeHtml(c)}</span>
+                  <span class="font-mono font-extrabold ${rateCls}">${b.avgRate === null ? '-' : `${b.avgRate}%`}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden mb-1.5">
+                  <div class="h-full rounded-full ${barCls}" style="width:${b.avgRate ?? 0}%"></div>
+                </div>
+                <div class="text-[10px] text-slate-400">${b.sessions}회 진행${b.excused > 0 ? ` · 사전불참 ${b.excused}` : ''}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const renderCompareHtml = () => {
+        const renderCol = (mt, accentCls, badgeCls) => `
+          <div class="p-4 rounded-2xl bg-zeus-card border ${accentCls} space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${badgeCls}">${escapeHtml(mt.guild)}</span>
+              <button type="button" onclick="setAdminOverviewFilter('guild', '${mt.guild}')" class="text-[11px] font-bold text-slate-300 hover:text-white hover:underline">상세 보기 →</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-zeus-bg border border-zeus-border/70">
+                <div class="text-[10px] text-slate-400">현재 인원</div>
+                <div class="text-lg font-extrabold font-mono text-white mt-0.5">${mt.count}명</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-zeus-bg border border-zeus-border/70">
+                <div class="text-[10px] text-slate-400">콘텐츠 평균 참여율</div>
+                <div class="text-lg font-extrabold font-mono text-emerald-400 mt-0.5">${mt.avgScore === null ? '-' : `${mt.avgScore}%`}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-zeus-bg border border-zeus-border/70">
+                <div class="text-[10px] text-slate-400">전체 투력</div>
+                <div class="text-base font-extrabold font-mono text-zeus-goldLight mt-0.5">${formatNumber(mt.totalPower)}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-zeus-bg border border-zeus-border/70">
+                <div class="text-[10px] text-slate-400">평균 투력</div>
+                <div class="text-base font-extrabold font-mono text-white mt-0.5">${formatNumber(mt.avgPower)}</div>
+              </div>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              ${CONTENTS.map(c => {
+                const b = mt.byContent[c];
+                return `
+                  <div class="flex items-center gap-2 text-[11px]">
+                    <span class="w-20 text-slate-300 truncate">${escapeHtml(c)}</span>
+                    <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div class="h-full rounded-full ${b.avgRate === null ? 'bg-slate-700' : b.avgRate >= 80 ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${b.avgRate ?? 0}%"></div>
+                    </div>
+                    <span class="w-14 text-right font-mono text-slate-200">${b.avgRate === null ? '-' : `${b.avgRate}%`} <span class="text-slate-500">(${b.sessions})</span></span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">${renderCol(theonM, 'border-zeus-gold/45', 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40')}${renderCol(elpisM, 'border-indigo-400/45', 'bg-indigo-500/15 text-indigo-300 border-indigo-400/40')}</div>`;
+      };
+
+      const dailyRows = getAdminSessionSummaryRows(aState.guild, aState.contentFilter);
+      const allRecords = Array.isArray(appState.guildRecords) ? appState.guildRecords : [];
+      const hasGeosRecord = allRecords.some(r => r.guild === GUILDS.ELPIS && r.bossName.includes('게오스') && r.stage.includes('3'));
+      const visibleRecords = allRecords
+        .filter(r => isCompare || r.guild === aState.guild)
+        .filter(r => aState.recordCategory === 'ALL' || r.category === aState.recordCategory);
+
+      const allMemos = Array.isArray(appState.adminMemos) ? appState.adminMemos : [];
+      const effectiveMemoFilter = aState.memoFilter || 'AUTO';
+      const visibleMemos = allMemos.filter(m => {
+        if (effectiveMemoFilter === 'ALL') return true;
+        if (effectiveMemoFilter === 'AUTO') {
+          if (isCompare) return true;
+          return m.guild === aState.guild || m.guild === '공통';
+        }
+        return m.guild === effectiveMemoFilter;
+      });
+      const defQuickMemoGuild = isCompare ? '공통' : aState.guild;
+
+      container.innerHTML = `
+        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-zeus-card via-zeus-card to-amber-950/20 border border-zeus-gold/40 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-zeus-gold"></i> 길드 오버뷰
+              </h2>
+              <span class="px-2 py-0.5 rounded-full bg-zeus-gold/15 border border-zeus-gold/40 text-[10px] font-bold text-zeus-goldLight">관리자 전용</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">테온 · 엘피스 인원·투력·일자별 콘텐츠 참여도 현황과 운영진 메모·레이드 클리어 기록을 한눈에 관리합니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-0.5">
+              ${[
+                { id: GUILDS.THEON, label: `테온 (${theonM.count})` },
+                { id: GUILDS.ELPIS, label: `엘피스 (${elpisM.count})` },
+                { id: 'ALL', label: '양 길드 비교' }
+              ].map(f => `<button type="button" onclick="setAdminOverviewFilter('guild', '${f.id}')" class="min-h-[34px] px-3 py-1 rounded-lg text-xs font-extrabold transition ${aState.guild === f.id ? (f.id === GUILDS.ELPIS ? 'bg-indigo-500 text-white' : 'bg-zeus-gold text-zeus-bg') : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
+            </div>
+            <button type="button" onclick="openGuildRecordModal()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-xs font-bold transition">+ 레이드·기록</button>
+          </div>
+        </div>
+
+        ${isCompare ? renderCompareHtml() : renderSingleKpiHtml(activeM)}
+
+        <!-- 일자별 콘텐츠 참여도 현황 -->
+        <div id="admin-daily-attendance" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                <i data-lucide="calendar-check-2" class="w-4 h-4 text-zeus-gold"></i>
+                <span>${isCompare ? '전체' : escapeHtml(activeM.guild)} 일자별 콘텐츠 참여도 현황 (${dailyRows.length}회)</span>
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">참여율 = (참여 + 사전불참 인정) ÷ 전체 인원 · 최신순</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              ${['ALL', ...CONTENTS].map(c => `<button type="button" onclick="setAdminOverviewFilter('contentFilter', '${c}')" class="min-h-[30px] px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${aState.contentFilter === c ? 'bg-zeus-gold/20 text-zeus-goldLight border-zeus-gold/50' : 'bg-zeus-bg text-slate-400 border-zeus-border hover:text-white'}">${c === 'ALL' ? '전체' : escapeHtml(c)}</button>`).join('')}
+            </div>
+          </div>
+
+          ${dailyRows.length === 0 ? `
+            <div class="py-8 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/60 border border-dashed border-zeus-border">
+              조건에 해당하는 출석 회차 기록이 없습니다.
+            </div>
+          ` : `
+            <div class="overflow-x-auto rounded-xl border border-zeus-border">
+              <table class="w-full text-left text-xs min-w-[640px]">
+                <thead class="bg-zeus-elevated/80 text-[11px] text-slate-400">
+                  <tr>
+                    <th class="px-3 py-2.5">날짜</th>
+                    ${isCompare ? '<th class="px-3 py-2.5">길드</th>' : ''}
+                    <th class="px-3 py-2.5">콘텐츠</th>
+                    <th class="px-3 py-2.5 w-48">참여율</th>
+                    <th class="px-3 py-2.5">세부 인원</th>
+                    <th class="px-3 py-2.5 text-right">관리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${dailyRows.map(r => {
+                    const rateCls = r.rate >= 80 ? 'text-emerald-400' : r.rate >= appState.settings.threshold ? 'text-amber-400' : 'text-rose-400';
+                    const barCls = r.rate >= 80 ? 'bg-emerald-400' : r.rate >= appState.settings.threshold ? 'bg-amber-400' : 'bg-rose-400';
+                    return `
+                      <tr class="border-t border-zeus-border/60 hover:bg-zeus-elevated/30 transition">
+                        <td class="px-3 py-2.5 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(r.date)}${r.timeStr ? ` <span class="text-[10px] text-slate-500">${escapeHtml(r.timeStr)}</span>` : ''}</td>
+                        ${isCompare ? `<td class="px-3 py-2.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.guild === GUILDS.ELPIS ? 'bg-indigo-500/20 text-indigo-300' : 'bg-zeus-gold/15 text-zeus-goldLight'}">${escapeHtml(r.guild)}</span></td>` : ''}
+                        <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-zeus-bg border border-zeus-border text-white font-bold">${escapeHtml(r.content)}</span></td>
+                        <td class="px-3 py-2.5">
+                          <div class="flex items-center gap-2">
+                            <div class="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden">
+                              <div class="h-full rounded-full ${barCls}" style="width:${r.rate}%"></div>
+                            </div>
+                            <span class="w-10 text-right font-mono font-extrabold ${rateCls}">${r.rate}%</span>
+                          </div>
+                        </td>
+                        <td class="px-3 py-2.5 text-[11px] whitespace-nowrap">
+                          <span class="text-slate-300">참여 <strong class="text-emerald-400">${r.present}</strong>${r.excused > 0 ? ` <span class="text-sky-300">(사전 ${r.excused})</span>` : ''}</span>
+                          <span class="text-slate-600 mx-1">·</span>
+                          <span class="text-slate-300">AI <strong class="text-amber-400">${r.ai}</strong></span>
+                          <span class="text-slate-600 mx-1">·</span>
+                          <span class="text-slate-300">미접속 <strong class="text-rose-400">${r.offline}</strong></span>
+                          <span class="text-slate-500 ml-1">/ ${r.total}명</span>
+                        </td>
+                        <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                          <button type="button" onclick="openShareSummaryModal('${escapeHtml(r.id)}')" class="px-2 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/35 text-zeus-goldLight text-[10px] font-bold mr-1">요약</button>
+                          <button type="button" onclick="openSessionDetailModal('${escapeHtml(r.id)}')" class="px-2 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 text-slate-200 text-[10px] font-bold">명단</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+
+        ${renderAdminInsightsCardHtml(aState.guild, isCompare ? '전체' : activeM.guild)}
+
+        <!-- 2-Column: 길드레이드 클리어·주요 기록 & 운영진 메모장 -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+          <!-- 길드 주요 기록 / 레이드 클리어 로그 -->
+          <div id="admin-guild-records" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                  <span>🏆</span> ${isCompare ? '전체' : escapeHtml(activeM.guild)} 레이드 클리어 · 주요 기록 (${visibleRecords.length})
+                </h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">단계별 클리어, 최초 돌파, 드랍 아이템 및 주요 이력을 남겨두세요.</p>
+              </div>
+              <button type="button" onclick="openGuildRecordModal()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] font-extrabold">+ 기록 추가</button>
+            </div>
+
+            ${!hasGeosRecord ? `
+              <button type="button" onclick="openGuildRecordModal(null, { guild: '${GUILDS.ELPIS}', category: '길드레이드', bossName: '게오스', stage: '3단계 클리어', date: '${getTodayStr()}' })" class="w-full px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-dashed border-indigo-400/50 text-indigo-200 text-xs font-bold text-left transition">
+                ⚡ 빠른 입력: [엘피스] 길드레이드 게오스 3단계 클리어 기록하기 →
+              </button>
+            ` : ''}
+
+            <div class="flex flex-wrap gap-1">
+              ${['ALL', ...ADMIN_RECORD_CATEGORIES].map(c => `<button type="button" onclick="setAdminOverviewFilter('recordCategory', '${c}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${aState.recordCategory === c ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50' : 'bg-zeus-bg text-slate-400 border-zeus-border hover:text-white'}">${c === 'ALL' ? '전체' : escapeHtml(c)}</button>`).join('')}
+            </div>
+
+            ${visibleRecords.length === 0 ? `
+              <div class="py-7 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border">
+                아직 등록된 기록이 없습니다. [+ 기록 추가] 버튼으로 클리어 이력을 남겨 보세요.
+              </div>
+            ` : `
+              <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                ${visibleRecords.map(rec => `
+                  <div class="p-3 rounded-xl bg-zeus-bg border border-zeus-border/80 space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${rec.guild === GUILDS.ELPIS ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/35' : 'bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/35'}">${escapeHtml(rec.guild)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 text-[9.5px] font-bold">${escapeHtml(rec.category)}</span>
+                        <span class="text-[11px] font-mono text-slate-400">${escapeHtml(rec.date)}</span>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openGuildRecordModal('${escapeHtml(rec.id)}')" class="px-2 py-0.5 rounded bg-zeus-elevated hover:bg-slate-700 text-[10px] font-bold text-slate-200">수정</button>
+                        <button type="button" onclick="confirmDeleteGuildRecord('${escapeHtml(rec.id)}')" class="px-2 py-0.5 rounded bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-[10px] font-bold text-rose-200">삭제</button>
+                      </div>
+                    </div>
+                    <div class="text-sm font-extrabold text-white">
+                      ${escapeHtml(rec.bossName)} <span class="text-zeus-goldLight">· ${escapeHtml(rec.stage)}</span>
+                      ${rec.participantsCount > 0 ? `<span class="ml-1.5 text-[11px] font-mono font-semibold text-slate-400">(${rec.participantsCount}명)</span>` : ''}
+                    </div>
+                    ${rec.note ? `<div class="text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(rec.note)}</div>` : ''}
+                    <div class="text-[10px] text-slate-500">기록: ${escapeHtml(rec.author || '운영진')}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <!-- 운영진 메모장 -->
+          <div id="admin-memos" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                  <span>📝</span> 운영진 메모장 (${visibleMemos.length})
+                </h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">운영진 인수인계, 공지 초안, 다음 주 목표 등을 자유롭게 적어두세요.</p>
+              </div>
+              <div class="flex flex-wrap gap-1">
+                ${[
+                  { id: 'AUTO', label: isCompare ? '전체' : `${activeM.guild}+공통` },
+                  { id: 'ALL', label: '전체' },
+                  { id: GUILDS.THEON, label: '테온' },
+                  { id: GUILDS.ELPIS, label: '엘피스' },
+                  { id: '공통', label: '공통' }
+                ].filter((f, idx, arr) => !(isCompare && f.id === 'AUTO')).map(f => `<button type="button" onclick="setAdminOverviewFilter('memoFilter', '${f.id}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${effectiveMemoFilter === f.id ? 'bg-sky-500/20 text-sky-200 border-sky-400/50' : 'bg-zeus-bg text-slate-400 border-zeus-border hover:text-white'}">${f.label}</button>`).join('')}
+              </div>
+            </div>
+
+            <form onsubmit="submitQuickAdminMemo(event)" class="p-3 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="admin-memo-guild" class="px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold">
+                  <option value="공통" ${defQuickMemoGuild === '공통' ? 'selected' : ''}>공통</option>
+                  <option value="${GUILDS.THEON}" ${defQuickMemoGuild === GUILDS.THEON ? 'selected' : ''}>테온</option>
+                  <option value="${GUILDS.ELPIS}" ${defQuickMemoGuild === GUILDS.ELPIS ? 'selected' : ''}>엘피스</option>
+                </select>
+                <input id="admin-memo-title" type="text" maxlength="80" placeholder="제목 (선택)" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold" />
+              </div>
+              <textarea id="admin-memo-content" rows="2" maxlength="1500" required placeholder="메모를 빠르게 입력하세요..." class="w-full px-2.5 py-2 rounded-lg bg-zeus-card border border-zeus-border text-xs text-white focus:outline-none focus:border-zeus-gold resize-y"></textarea>
+              <div class="flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                  <input id="admin-memo-pinned" type="checkbox" class="w-3.5 h-3.5 accent-amber-400" />
+                  <span>상단 고정 📌</span>
+                </label>
+                <button type="submit" class="min-h-[32px] px-4 py-1 rounded-lg bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold">메모 저장</button>
+              </div>
+            </form>
+
+            ${visibleMemos.length === 0 ? `
+              <div class="py-6 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border">
+                저장된 메모가 없습니다.
+              </div>
+            ` : `
+              <div class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                ${visibleMemos.map(memo => `
+                  <div class="p-3 rounded-xl border space-y-1.5 ${memo.pinned ? 'bg-amber-950/20 border-amber-400/45' : 'bg-zeus-bg border-zeus-border/80'}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                        ${memo.pinned ? '<span class="text-[11px]">📌</span>' : ''}
+                        <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${memo.guild === GUILDS.ELPIS ? 'bg-indigo-500/20 text-indigo-300' : memo.guild === GUILDS.THEON ? 'bg-zeus-gold/15 text-zeus-goldLight' : 'bg-sky-500/15 text-sky-300'}">${escapeHtml(memo.guild)}</span>
+                        ${memo.title ? `<strong class="text-xs text-white truncate">${escapeHtml(memo.title)}</strong>` : ''}
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="togglePinAdminMemo('${escapeHtml(memo.id)}')" class="px-1.5 py-0.5 rounded bg-zeus-elevated hover:bg-slate-700 text-[10px] font-bold ${memo.pinned ? 'text-amber-300' : 'text-slate-400'}" title="${memo.pinned ? '고정 해제' : '상단 고정'}">${memo.pinned ? '고정해제' : '고정'}</button>
+                        <button type="button" onclick="openAdminMemoModal('${escapeHtml(memo.id)}')" class="px-1.5 py-0.5 rounded bg-zeus-elevated hover:bg-slate-700 text-[10px] font-bold text-slate-200">수정</button>
+                        <button type="button" onclick="confirmDeleteAdminMemo('${escapeHtml(memo.id)}')" class="px-1.5 py-0.5 rounded bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-[10px] font-bold text-rose-200">삭제</button>
+                      </div>
+                    </div>
+                    <div class="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">${escapeHtml(memo.content)}</div>
+                    <div class="text-[10px] text-slate-500 font-mono">${escapeHtml(memo.author || '운영진')} · ${escapeHtml(formatCompactCloudTime(memo.updatedAt || memo.createdAt))}</div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+            <div class="text-[10px] text-slate-500 pt-1">
+              ※ 운영진 메뉴는 관리자 로그인 시 표시되지만, 비밀번호·개인정보 등 민감 정보는 작성하지 마세요.
+            </div>
+          </div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
     function getActiveSkillRound() {
       let round = appState.skillRounds.find(r => r.id === appState.activeSkillRoundId);
       if (!round) {
@@ -13627,17 +14484,20 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
     function setAdminInsightView(view) {
       uiState.overview.insightView = view === 'care' ? 'care' : 'alerts';
-      renderOverviewTab();
+      if (uiState.activeTab === 'admin') renderAdminOverviewTab();
+      else renderOverviewTab();
     }
 
     function setCareFilter(val) {
       uiState.overview.careFilter = ['care', 'watch', 'all'].includes(val) ? val : 'care';
-      renderOverviewTab();
+      if (uiState.activeTab === 'admin') renderAdminOverviewTab();
+      else renderOverviewTab();
     }
 
     function setCareSort(val) {
       uiState.overview.careSort = ['score_desc', 'absence_desc', 'growth_desc', 'offline_desc'].includes(val) ? val : 'score_desc';
-      renderOverviewTab();
+      if (uiState.activeTab === 'admin') renderAdminOverviewTab();
+      else renderOverviewTab();
     }
 
     function openCareMemberDetailModal(memberId) {
