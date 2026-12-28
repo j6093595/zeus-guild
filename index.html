@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.45</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.46</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.45 · 12/28</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.46 · 12/28</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.45</span>
+        <span>v2.10.46</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-28 19:47 빌드</span>
+        <span class="text-slate-400">2026-12-28 20:11 빌드</span>
       </button>
     </footer>
   </main>
@@ -1452,6 +1452,7 @@
         growthPanelOpen: true,
         classStatsOpen: true,
         scheduleOpen: true,
+        scheduleGuild: 'ALL',
         pollsOpen: true,
         pollFilter: 'active',
         topContentFilter: 'ALL',
@@ -2991,10 +2992,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.45';
-    const APP_BUILD_DATE = '2026-12-28 19:47';
+    const APP_VERSION = 'v2.10.46';
+    const APP_BUILD_DATE = '2026-12-28 20:11';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.46',
+        date: '2026-12-28 20:11',
+        type: 'UI/UX 개선',
+        title: '종합 현황 [주간 길드 일정] 기본 보기를 전체 우선으로 변경',
+        items: [
+          '종합 현황 탭 상단 [주간 길드 일정] 패널이 초기 진입 시 상단 조회 길드 선택과 무관하게 [전체] 일정을 먼저 표시하도록 변경',
+          '패널 우측에 독립 [전체 / 테온 / 엘피스] 전환 버튼 추가'
+        ]
+      },
       {
         ver: 'v2.10.45',
         date: '2026-12-28 19:47',
@@ -5145,8 +5156,15 @@
       renderOverviewTab();
     }
 
-    function renderOverviewSchedulePanelHtml(guildFilter = 'ALL') {
+    function setOverviewScheduleGuild(val) {
+      if (!['ALL', GUILDS.THEON, GUILDS.ELPIS].includes(val)) return;
+      uiState.overview.scheduleGuild = val;
+      renderOverviewTab();
+    }
+
+    function renderOverviewSchedulePanelHtml(guildFilterOverride = null) {
       if (!liveScheduleState.loaded && !liveScheduleState.loading) loadLiveScheduleData();
+      const guildFilter = guildFilterOverride || uiState.overview.scheduleGuild || 'ALL';
       const open = uiState.overview.scheduleOpen !== false;
       const scopeLabel = guildFilter === 'ALL' ? '전체' : guildFilter;
       const schedData = getActiveScheduleData();
@@ -5239,6 +5257,13 @@
               ${!open ? `<span class="text-[11px] text-slate-400 truncate max-w-[320px] hidden sm:inline">· ${escapeHtml(todayPreview)}</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <div class="inline-flex rounded-xl bg-zeus-bg p-0.5 border border-zeus-border gap-0.5">
+                ${[
+                  { id: 'ALL', label: '전체' },
+                  { id: GUILDS.THEON, label: '테온' },
+                  { id: GUILDS.ELPIS, label: '엘피스' }
+                ].map(f => `<button type="button" onclick="setOverviewScheduleGuild('${f.id}')" class="min-h-[28px] px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition ${guildFilter === f.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
+              </div>
               <button type="button" onclick="openWeeklyScheduleCardModal()" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold transition">카톡 이미지</button>
               <button type="button" onclick="switchTab('guide'); setTimeout(() => scrollToGuideElement('guide-schedule'), 60);" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-200 text-[11px] font-bold transition">상세 · 불참신청 →</button>
               <button type="button" onclick="toggleOverviewSchedulePanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
@@ -6385,7 +6410,7 @@
 
       container.innerHTML = `
         ${announcementBannerHtml}
-        ${renderOverviewSchedulePanelHtml(activeGuildFilter)}
+        ${renderOverviewSchedulePanelHtml()}
         ${myCardHtml}
 
         <!-- Top Guild Scope Selector -->
