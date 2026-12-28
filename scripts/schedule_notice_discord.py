@@ -49,7 +49,7 @@ REGULAR_BY_PY_WEEKDAY: dict[int, list[dict[str, str]]] = {
     ],
     4: [  # 금요일
         {"guild": "엘피스", "time": "20:30", "title": "항아리 보스"},
-        {"guild": "테온", "time": "21:00", "title": "항아리 보스 (요청 시 추가)"},
+        {"guild": "테온", "time": "21:00", "title": "항아리 보스"},
     ],
     6: [  # 일요일
         {"guild": "테온", "time": "21:00", "title": "길드레이드"},

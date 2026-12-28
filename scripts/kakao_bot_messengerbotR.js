@@ -69,7 +69,7 @@ var REGULAR_THEON_BY_DOW = {
     { guild: '공통', time: '21:00', title: '침공 보스' }
   ],
   5: [ // 금요일
-    { guild: '테온', time: '21:00', title: '항아리 보스 (요청 시 진행)' }
+    { guild: '테온', time: '21:00', title: '항아리 보스' }
   ]
 };
 
