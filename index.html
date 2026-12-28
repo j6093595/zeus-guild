@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.42</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.43</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.42 · 12/28</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.43 · 12/28</button>
               </div>
             </div>
           </div>
@@ -535,9 +535,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.42</span>
+        <span>v2.10.43</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-28 19:34 빌드</span>
+        <span class="text-slate-400">2026-12-28 19:40 빌드</span>
       </button>
     </footer>
   </main>
@@ -1451,6 +1451,7 @@
         powerPeriod: 'weekly',
         growthPanelOpen: true,
         classStatsOpen: true,
+        scheduleOpen: true,
         pollsOpen: true,
         pollFilter: 'active',
         topContentFilter: 'ALL',
@@ -2990,10 +2991,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.42';
-    const APP_BUILD_DATE = '2026-12-28 19:34';
+    const APP_VERSION = 'v2.10.43';
+    const APP_BUILD_DATE = '2026-12-28 19:40';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.43',
+        date: '2026-12-28 19:40',
+        type: 'UI/UX 개선',
+        title: '종합 현황 탭 [길드 1초 투표 보드] 위쪽에 주간 길드 일정 패널 추가',
+        items: [
+          '종합 현황 탭에서 [주간 폭풍 성장왕 · 연속 개근 스트릭]과 [길드 1초 투표 보드] 사이에 접기/펼치기 가능한 [주간 길드 일정] 카드 추가',
+          '테온/엘피스/전체 필터 및 실시간 공식 시즌 일정(schedule.json) 자동 연동, 오늘(TODAY) 강조, 카톡 이미지 버튼·상세/불참신청 바로가기 포함'
+        ]
+      },
       {
         ver: 'v2.10.42',
         date: '2026-12-28 19:34',
@@ -5108,6 +5119,128 @@
       `;
     }
 
+    // =========================================================================
+    // 5-D. OVERVIEW WEEKLY SCHEDULE PANEL (Live season schedule synced)
+    // =========================================================================
+    function toggleOverviewSchedulePanel() {
+      uiState.overview.scheduleOpen = uiState.overview.scheduleOpen === false;
+      renderOverviewTab();
+    }
+
+    function renderOverviewSchedulePanelHtml(guildFilter = 'ALL') {
+      if (!liveScheduleState.loaded && !liveScheduleState.loading) loadLiveScheduleData();
+      const open = uiState.overview.scheduleOpen !== false;
+      const scopeLabel = guildFilter === 'ALL' ? '전체' : guildFilter;
+      const schedData = getActiveScheduleData();
+      const todayDow = new Date().getDay();
+      const todayStr = getTodayStr();
+      const weekdayOrder = [
+        { idx: 1, short: '월', full: '월요일' },
+        { idx: 2, short: '화', full: '화요일' },
+        { idx: 3, short: '수', full: '수요일' },
+        { idx: 4, short: '목', full: '목요일' },
+        { idx: 5, short: '금', full: '금요일' },
+        { idx: 6, short: '토', full: '토요일' },
+        { idx: 0, short: '일', full: '일요일' }
+      ];
+
+      let todayActiveCount = 0;
+      const todaySummaryParts = [];
+
+      const cardsHtml = weekdayOrder.map(wd => {
+        const isToday = wd.idx === todayDow;
+        const nextDate = getNextDateForWeekday(wd.idx);
+        const rawItems = buildWeeklyScheduleDayItems(nextDate, wd.idx, guildFilter, schedData);
+        const items = [];
+        const hiddenNotes = [];
+        for (const it of rawItems) {
+          const st = getSeasonalScheduleStatus(nextDate, it.content, it.guild, schedData);
+          if (st.tracked && !st.isActive) {
+            hiddenNotes.push(`${it.content} 휴식`);
+          } else {
+            items.push({ ...it, _st: st });
+          }
+        }
+        if (isToday) {
+          todayActiveCount = items.length;
+          items.forEach(it => {
+            const tDisp = it.forceTimeDisplay ? it.time : ((it._st.tracked && it._st.isActive && it._st.time) ? it._st.time : it.time);
+            const gTag = guildFilter === 'ALL' ? `[${it.guild}] ` : '';
+            todaySummaryParts.push(`${gTag}${tDisp} ${it.title}`);
+          });
+        }
+        return `
+          <div class="p-2.5 rounded-xl border flex flex-col justify-between gap-1.5 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border/80'}">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between pb-1 border-b ${isToday ? 'border-zeus-gold/40' : 'border-zeus-border/50'}">
+                <span class="text-[11px] font-extrabold ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.short}요일</span>
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold leading-none">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
+              </div>
+              ${items.length === 0 ? '<div class="py-3 text-center text-[10px] text-slate-600">일정 없음</div>' : items.map(it => {
+                const isCommon = it.guild === '공통';
+                const isTheon = it.guild === GUILDS.THEON;
+                const gBadge = isCommon
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                  : isTheon
+                    ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
+                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
+                const isActiveSeason = it._st.tracked && it._st.isActive;
+                const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
+                return `
+                  <div class="p-1.5 rounded-lg border ${isActiveSeason ? 'bg-zeus-card border-emerald-500/45' : 'bg-zeus-card border-zeus-border/70'} space-y-0.5">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="px-1 py-0.5 rounded text-[8.5px] font-bold border leading-none ${gBadge}">${escapeHtml(it.guild)}</span>
+                      <span class="text-[10px] font-mono font-bold text-slate-300 truncate">${escapeHtml(timeDisplay)}</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
+                    ${isActiveSeason ? `<div class="inline-flex items-center px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[8.5px] font-bold leading-none">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[9.5px] text-slate-500 text-center leading-tight">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const nextSunDate = getNextDateForWeekday(0);
+      const showSunChain = guildFilter === 'ALL' || guildFilter === GUILDS.THEON;
+      const sunChainText = showSunChain ? getTheonSundayChainText(nextSunDate, schedData) : '';
+      const todayBadgeText = todayActiveCount > 0 ? `오늘 ${todayActiveCount}건` : '오늘 일정 없음';
+      const todayPreview = todaySummaryParts.length > 0 ? todaySummaryParts.slice(0, 3).join(' · ') + (todaySummaryParts.length > 3 ? ` 외 ${todaySummaryParts.length - 3}건` : '') : '오늘은 정기 길드 일정이 없습니다.';
+
+      return `
+        <div id="overview-schedule" class="rounded-2xl bg-zeus-card border border-zeus-gold/35 overflow-hidden">
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${open ? 'border-b border-zeus-border/80' : ''}">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-zeus-gold shrink-0"></i>
+                <span>${escapeHtml(scopeLabel)} 주간 길드 일정</span>
+              </h2>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${todayActiveCount > 0 ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40' : 'bg-zeus-bg text-slate-400 border-zeus-border'}">${escapeHtml(todayBadgeText)}</span>
+              ${!open ? `<span class="text-[11px] text-slate-400 truncate max-w-[320px] hidden sm:inline">· ${escapeHtml(todayPreview)}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openWeeklyScheduleCardModal()" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold transition">카톡 이미지</button>
+              <button type="button" onclick="switchTab('guide'); setTimeout(() => scrollToGuideElement('guide-schedule'), 60);" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-200 text-[11px] font-bold transition">상세 · 불참신청 →</button>
+              <button type="button" onclick="toggleOverviewSchedulePanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
+                ${open ? '접기 ▲' : '펼치기 ▼'}
+              </button>
+            </div>
+          </div>
+          ${open ? `
+            <div class="p-4 space-y-2.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2">${cardsHtml}</div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-slate-400">
+                <span><strong class="text-zeus-goldLight">오늘 (${escapeHtml(formatShortKoDate(todayStr))}):</strong> ${escapeHtml(todayPreview)}</span>
+                ${showSunChain ? `<span class="text-slate-400"><strong class="text-slate-200">테온 일요일(${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainText)}</span>` : ''}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function renderOverviewTab(options = {}) {
       const container = document.getElementById('tab-overview');
       if (!container) return;
@@ -6321,6 +6454,8 @@
         ${mvpPodiumHtml}
 
         ${weeklyHighlightsHtml}
+
+        ${renderOverviewSchedulePanelHtml(activeGuildFilter)}
 
         ${renderGuildPollBoardHtml()}
 
@@ -14920,6 +15055,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
         liveScheduleState.isFallback = false;
         liveScheduleState.loaded = true;
         if (uiState.activeTab === 'guide') renderGuideTab();
+        if (uiState.activeTab === 'overview') renderOverviewTab();
       } catch (e) {
         // Fallback silently to OFFICIAL_SEASON_SCHEDULE_FALLBACK when offline or local file://
       } finally {
