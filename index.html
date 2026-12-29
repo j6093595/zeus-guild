@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.50</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.51</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.50 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.51 · 12/29</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.50</span>
+        <span>v2.10.51</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 11:28 빌드</span>
+        <span class="text-slate-400">2026-12-29 11:49 빌드</span>
       </button>
     </footer>
   </main>
@@ -3050,10 +3050,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.50';
-    const APP_BUILD_DATE = '2026-12-29 11:28';
+    const APP_VERSION = 'v2.10.51';
+    const APP_BUILD_DATE = '2026-12-29 11:49';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.51',
+        date: '2026-12-29 11:49',
+        type: '기능 개선',
+        title: '운영진 인사이트 [AI=미접속 동일 반영 · 연속 미참 통합 · 장기 미참 경보 · 길드 평균 대비 성장 정체]',
+        items: [
+          'AI 접속을 미접속과 동일한 1.0배 가중치로 반영하고, AI·미접속이 섞여도 끊기지 않는 통합 연속 미참(missedStreak) 보너스로 계산 (최대 40점)',
+          '[경보 & 히트맵] 탭에 급감(-30%p↓) 대상과 중복되지 않는 [장기 · 연속 미참](참여 25%↓ 또는 3연속↑, AI=미접속) 섹션 신설 및 급감 카드에도 3연속 미참 배지 추가',
+          '성장도 정체 점수(최대 30점)에 소속 길드 평균 성장률 대비 상대 기준을 병행해 평균 성장 속도가 빠른 길드의 하위 정체 구간도 정확히 포착',
+          '세부현황 모달에 통합 연속 미참 횟수·소속 길드 평균 성장률 비교 및 [AI 모드 (미참 동일 · 시간 미표기)] 안내 문구 반영'
+        ]
+      },
       {
         ver: 'v2.10.50',
         date: '2026-12-29 11:28',
@@ -4455,6 +4467,11 @@
       const presentStreak = countLeading('present');
       const offlineStreak = countLeading('offline');
       const aiStreak = countLeading('ai');
+      let missedStreak = 0;
+      for (const st of memberStatuses) {
+        if (st === 'offline' || st === 'ai') missedStreak++;
+        else break;
+      }
 
       let bestStreak = 0;
       let curRun = 0;
@@ -4470,7 +4487,7 @@
       return {
         total, present, ai, offline, excused, absent: ai + offline,
         score, grade, gradeLabel, byContent,
-        presentStreak, offlineStreak, aiStreak, bestStreak
+        presentStreak, offlineStreak, aiStreak, missedStreak, bestStreak
       };
     }
 
@@ -14220,39 +14237,50 @@ ${eList.map(m => m.nickname).join(', ')}`,
         .slice()
         .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || '')));
 
-      // 1. Early Drop-off Alerts (최근 구간 vs 직전 구간 30%p 이상 급감)
+      // 1. Early Drop-off Alerts (최근 구간 vs 직전 구간 30%p 이상 급감) & Chronic Low Alerts (장기·연속 미참, AI=미접속)
       const dropAlerts = [];
+      const chronicAlerts = [];
       scopedMembers.forEach(m => {
         const memSess = scopedSessions.filter(s => s.records && s.records[m.id]);
         if (memSess.length < 2) return;
+        const effList = memSess.map(s => getEffectiveRecordStatus(s.records[m.id], m.nickname, s.date, s.content));
+        let missedStreak = 0;
+        for (let i = effList.length - 1; i >= 0; i--) {
+          if (effList[i] === 'offline' || effList[i] === 'ai') missedStreak++;
+          else break;
+        }
+        let lastPresentDate = '';
+        for (let i = memSess.length - 1; i >= 0; i--) {
+          if (effList[i] === 'present' || effList[i] === 'excused') {
+            lastPresentDate = memSess[i].date;
+            break;
+          }
+        }
         const recentCount = memSess.length >= 4 ? 2 : 1;
-        const prevSlice = memSess.slice(0, memSess.length - recentCount);
-        const recentSlice = memSess.slice(memSess.length - recentCount);
+        const prevEffs = effList.slice(0, effList.length - recentCount);
+        const recentEffs = effList.slice(effList.length - recentCount);
         const calcRate = (arr) => {
           if (arr.length === 0) return 0;
-          let ok = 0;
-          arr.forEach(s => {
-            const eff = getEffectiveRecordStatus(s.records[m.id], m.nickname, s.date, s.content);
-            if (eff === 'present' || eff === 'excused') ok++;
-          });
+          const ok = arr.filter(eff => eff === 'present' || eff === 'excused').length;
           return Math.round((ok / arr.length) * 100);
         };
-        const prevRate = calcRate(prevSlice);
-        const recentRate = calcRate(recentSlice);
+        const prevRate = calcRate(prevEffs);
+        const recentRate = calcRate(recentEffs);
         const dropPct = prevRate - recentRate;
         if (dropPct >= 30 || (prevRate >= 70 && recentRate === 0)) {
-          let lastPresentDate = '';
-          for (let i = memSess.length - 1; i >= 0; i--) {
-            const eff = getEffectiveRecordStatus(memSess[i].records[m.id], m.nickname, memSess[i].date, memSess[i].content);
-            if (eff === 'present' || eff === 'excused') {
-              lastPresentDate = memSess[i].date;
-              break;
-            }
+          dropAlerts.push({ m, prevRate, recentRate, dropPct, totalSess: memSess.length, lastPresentDate, missedStreak });
+        } else if (memSess.length >= 3) {
+          const presentCount = effList.filter(eff => eff === 'present' || eff === 'excused').length;
+          const offlineCount = effList.filter(eff => eff === 'offline').length;
+          const aiCount = effList.filter(eff => eff === 'ai').length;
+          const rate = Math.round((presentCount / memSess.length) * 100);
+          if (rate <= 25 || missedStreak >= 3) {
+            chronicAlerts.push({ m, presentCount, totalSess: memSess.length, rate, missedStreak, offlineCount, aiCount, lastPresentDate });
           }
-          dropAlerts.push({ m, prevRate, recentRate, dropPct, totalSess: memSess.length, lastPresentDate });
         }
       });
       dropAlerts.sort((a, b) => (b.dropPct - a.dropPct) || (a.recentRate - b.recentRate));
+      chronicAlerts.sort((a, b) => (a.rate - b.rate) || (b.missedStreak - a.missedStreak));
 
       // 2. Content & Weekday Heatmap
       const contentHeat = CONTENTS.map(c => {
@@ -14301,7 +14329,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
         avgPct: b.count > 0 ? Math.round(b.pctSum / b.count) : null
       }));
 
-      return { dropAlerts, contentHeat, weekdayHeat, sessionCount: scopedSessions.length };
+      return { dropAlerts, chronicAlerts, contentHeat, weekdayHeat, sessionCount: scopedSessions.length };
     }
 
     function parseOfflineDurationFromText(rawText) {
@@ -14404,47 +14432,80 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const todayStr = getTodayStr();
       const todayMs = Date.parse(`${todayStr}T12:00:00+09:00`);
 
+      // 길드별 평균 성장률(상대 정체 판정용 — 전체 비교 시에도 소속 길드 기준으로 계산)
+      const guildAvgGrowthMap = {};
+      [GUILDS.THEON, GUILDS.ELPIS].forEach(g => {
+        const rates = (appState.members || [])
+          .filter(x => x.guild === g)
+          .map(x => calcPowerGrowth(x, period))
+          .filter(gw => gw.hasData)
+          .map(gw => gw.rate);
+        guildAvgGrowthMap[g] = rates.length >= 3
+          ? rates.reduce((sum, r) => sum + r, 0) / rates.length
+          : null;
+      });
+
       return scopedMembers.map(m => {
         const st = calcMemberStats(m.id);
         const gw = calcPowerGrowth(m, period);
+        const guildAvgGrowth = guildAvgGrowthMap[m.guild] ?? null;
 
-        // 1) 콘텐츠 미참 점수 (최대 40점 · 사전 불참은 참여 인정으로 제외)
+        // 1) 콘텐츠 미참 점수 (최대 40점 · AI=미접속 동일 반영 · 연속 미참 통합 · 사전 불참 제외)
         let absenceScore = 0;
         let missedCount = 0;
+        const missedStreak = Number(st.missedStreak || 0);
         if (st.total > 0) {
           missedCount = st.offline + st.ai;
-          const weightedMissRate = (st.offline * 1.0 + st.ai * 0.7) / st.total;
+          const weightedMissRate = missedCount / st.total;
           const ratePts = Math.round(weightedMissRate * 28);
-          const streakPts = Math.min(12, st.offlineStreak * 3 + Math.floor(st.aiStreak / 2) * 2);
+          const streakPts = Math.min(12, missedStreak * 3);
           absenceScore = Math.min(40, ratePts + streakPts);
         }
 
-        // 2) 성장도 상승 낮음/정체 점수 (최대 30점)
+        // 2) 성장도 상승 낮음/정체 점수 (최대 30점 · 절대 기준 + 소속 길드 평균 대비 상대 기준 병행)
+        let absGrowthScore = 0;
+        let relGrowthScore = 0;
         let growthScore = 0;
         let growthNote = '기록 2건↑ 누적 대기';
         if (gw.hasData) {
           if (gw.diff === 0) {
-            growthScore = 30;
+            absGrowthScore = 30;
             growthNote = '변동 없음 (정체)';
           } else if (gw.diff < 0) {
-            growthScore = 22;
+            absGrowthScore = 22;
             growthNote = `일시 하락 (${gw.rate}%) · 프리셋 확인`;
           } else if (gw.rate < 0.5) {
-            growthScore = 24;
+            absGrowthScore = 24;
             growthNote = `상승 매우 낮음 (+${gw.rate}%)`;
           } else if (gw.rate < 1.5) {
-            growthScore = 18;
+            absGrowthScore = 18;
             growthNote = `상승 낮음 (+${gw.rate}%)`;
           } else if (gw.rate < 3.0) {
-            growthScore = 10;
+            absGrowthScore = 10;
             growthNote = `보통 수준 (+${gw.rate}%)`;
           } else if (gw.rate < 5.0) {
-            growthScore = 4;
+            absGrowthScore = 4;
             growthNote = `양호한 성장 (+${gw.rate}%)`;
           } else {
-            growthScore = 0;
+            absGrowthScore = 0;
             growthNote = `우수 성장 (+${gw.rate}%)`;
           }
+
+          if (guildAvgGrowth !== null && guildAvgGrowth >= 2.0) {
+            const ratio = gw.rate / guildAvgGrowth;
+            if (gw.diff <= 0) relGrowthScore = 30;
+            else if (ratio < 0.25) relGrowthScore = 26;
+            else if (ratio < 0.45) relGrowthScore = 20;
+            else if (ratio < 0.65) relGrowthScore = 14;
+            else if (ratio < 0.85) relGrowthScore = 8;
+            else relGrowthScore = 0;
+
+            if (relGrowthScore > absGrowthScore) {
+              const pctOfAvg = Math.max(0, Math.round(ratio * 100));
+              growthNote = `길드 평균 대비 저성장 (+${gw.rate}% · 평균의 ${pctOfAvg}%)`;
+            }
+          }
+          growthScore = Math.max(absGrowthScore, relGrowthScore);
         }
 
         // 3) 미접속 시간 점수 (1일 미만 0점 · 1일 20점, 2일 30점, 3일 40점 ... +10점/일)
@@ -14488,8 +14549,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
           offlineDisplay = '접속 중';
         } else if (parsedConn.kind === 'ai') {
           offlineScore = 0;
-          offlineSource = rawConnDate ? `스샷 표기 (${rawConnDate.slice(5)})` : '스샷 표기';
-          offlineDisplay = 'AI 모드 (미접속 제외)';
+          offlineSource = rawConnDate ? `스샷 표기 (${rawConnDate.slice(5)}) · 미참 동일` : '스샷 표기 · 미참 동일';
+          offlineDisplay = 'AI 모드 (미참 동일 · 시간 미표기)';
         } else if (daysSinceLastPresent !== null) {
           offlineScore = daysSinceLastPresent >= 1 ? (20 + (daysSinceLastPresent - 1) * 10) : 0;
           offlineSource = '마지막 참여 경과';
@@ -14500,13 +14561,17 @@ ${eList.map(m => m.nickname).join(', ')}`,
         const tier = getCareTierMeta(totalScore);
 
         const reasons = [];
-        if (st.total > 0 && missedCount > 0) reasons.push(`미참 ${missedCount}/${st.total}회`);
-        if (gw.hasData && gw.rate < 3) reasons.push(gw.diff === 0 ? '성장 정체' : `${period === 'monthly' ? '월' : '주'} ${gw.diff > 0 ? '+' : ''}${gw.rate}%`);
+        if (st.total > 0 && missedCount > 0) {
+          reasons.push(`미참 ${missedCount}/${st.total}회${missedStreak >= 2 ? `(${missedStreak}연속)` : ''}`);
+        }
+        if (gw.hasData && (gw.rate < 3 || growthScore >= 14)) {
+          reasons.push(gw.diff === 0 ? '성장 정체' : `${period === 'monthly' ? '월' : '주'} ${gw.diff > 0 ? '+' : ''}${gw.rate}%`);
+        }
         if (offlineScore >= 20) reasons.push(offlineDisplay);
 
         return {
-          m, st, gw, period,
-          absenceScore, missedCount,
+          m, st, gw, period, guildAvgGrowth,
+          absenceScore, missedCount, missedStreak,
           growthScore, growthNote,
           offlineScore, offlineSource, offlineDisplay,
           rawConnText, rawConnDate, parsedConn,
@@ -14600,8 +14665,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
               ${barHtml(item.absenceScore, 40, 'bg-rose-400')}
               <div class="text-[11px] text-slate-300 leading-snug space-y-0.5">
                 <div>참여 <strong class="text-emerald-300">${st.present}</strong>/${st.total}회${st.excused > 0 ? ` <span class="text-sky-300">(사전불참 ${st.excused})</span>` : ''}</div>
-                <div>AI <strong class="text-amber-300">${st.ai}회</strong> · 미접속 <strong class="text-rose-300">${st.offline}회</strong></div>
-                <div class="text-[10px] text-slate-400">연속 미접속 ${st.offlineStreak}회 · 연속 AI ${st.aiStreak}회</div>
+                <div>AI <strong class="text-amber-300">${st.ai}회</strong> · 미접속 <strong class="text-rose-300">${st.offline}회</strong> <span class="text-[10px] text-slate-500">(동일 반영)</span></div>
+                <div class="text-[10px] text-slate-400">연속 미참 ${item.missedStreak}회 <span class="text-slate-500">(미접속 ${st.offlineStreak} · AI ${st.aiStreak})</span></div>
               </div>
             </div>
 
@@ -14614,6 +14679,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               <div class="text-[11px] text-slate-300 leading-snug space-y-0.5">
                 <div>${periodLabel}: <strong class="${gw.hasData && gw.diff > 0 ? 'text-emerald-300' : gw.diff < 0 ? 'text-rose-300' : 'text-amber-300'} font-mono">${gw.hasData ? `${gw.diff > 0 ? '+' : ''}${formatNumber(gw.diff)} (${gw.diff > 0 ? '+' : ''}${gw.rate}%)` : '기록 대기'}</strong></div>
                 <div class="text-[10px] text-slate-400">${escapeHtml(item.growthNote)}</div>
+                ${item.guildAvgGrowth !== null ? `<div class="text-[10px] text-slate-500">${escapeHtml(m.guild)} 평균: +${item.guildAvgGrowth.toFixed(2)}%</div>` : ''}
                 ${gw.hasData ? `<div class="pt-0.5 flex flex-wrap gap-1">${renderPatchSpanBadge(gw.baseDate, gw.latestDate, true)}</div>` : ''}
               </div>
             </div>
@@ -14739,7 +14805,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               ${care60Count > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 text-[10px] font-bold">안부 우선 ${care60Count}명</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] text-slate-400 font-mono">점수 = 미참 40 + 성장 정체 30 + 미접속(1일 20 · +10/일)</span>
+              <span class="text-[10px] text-slate-400 font-mono">점수 = 미참 40(AI=미접속·연속통합) + 정체 30(길드평균 병행) + 미접속(1일 20·+10/일)</span>
               <select onchange="setCareSort(this.value)" aria-label="관심 인원 정렬" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-card border border-zeus-border text-[11px] font-semibold text-slate-200">
                 <option value="score_desc" ${careSort === 'score_desc' ? 'selected' : ''}>관심 점수 높은 순</option>
                 <option value="absence_desc" ${careSort === 'absence_desc' ? 'selected' : ''}>콘텐츠 미참 높은 순</option>
@@ -14803,33 +14869,65 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
       const alertsViewHtml = `
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
-          <!-- Left: Early Drop-off Alerts -->
-          <div class="p-3 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-amber-300">🔔 참여 급감 조기 경보 (${ins.dropAlerts.length}명)</span>
-              <span class="text-[10px] text-slate-500">이전 → 최근 (-30%p↓)</span>
-            </div>
-            ${ins.dropAlerts.length === 0 ? `
-              <div class="py-5 text-center text-xs text-emerald-300/90">✨ 최근 참여율이 급감한 길드원이 없습니다!</div>
-            ` : `
-              <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                ${ins.dropAlerts.slice(0, 8).map(item => `
-                  <button type="button" onclick="openMemberDetailModal('${escapeHtml(item.m.id)}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-between gap-2 transition">
-                    <div class="min-w-0">
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-bold text-white truncate">${escapeHtml(item.m.nickname)}</span>
-                        <span class="text-[10px] text-slate-400">${escapeHtml(item.m.guild)}</span>
-                      </div>
-                      <div class="text-[10px] text-slate-500">마지막 참여: ${item.lastPresentDate || '기록 없음'}</div>
-                    </div>
-                    <div class="text-right shrink-0 font-mono">
-                      <div class="text-xs font-extrabold text-rose-300">${item.prevRate}% → ${item.recentRate}%</div>
-                      <div class="text-[10px] text-amber-300">-${item.dropPct}%p · 안부 체크</div>
-                    </div>
-                  </button>
-                `).join('')}
+          <!-- Left: Early Drop-off & Chronic Low Alerts -->
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-zeus-bg/80 border border-zeus-border space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-amber-300">🔔 참여 급감 조기 경보 (${ins.dropAlerts.length}명)</span>
+                <span class="text-[10px] text-slate-500">이전 → 최근 (-30%p↓)</span>
               </div>
-            `}
+              ${ins.dropAlerts.length === 0 ? `
+                <div class="py-4 text-center text-xs text-emerald-300/90">✨ 최근 참여율이 급감한 길원이 없습니다!</div>
+              ` : `
+                <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  ${ins.dropAlerts.slice(0, 8).map(item => `
+                    <button type="button" onclick="openMemberDetailModal('${escapeHtml(item.m.id)}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border/70 flex items-center justify-between gap-2 transition">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-bold text-white truncate">${escapeHtml(item.m.nickname)}</span>
+                          <span class="text-[10px] text-slate-400">${escapeHtml(item.m.guild)}</span>
+                          ${item.missedStreak >= 3 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-[9.5px] font-bold text-rose-200">${item.missedStreak}연속 미참</span>` : ''}
+                        </div>
+                        <div class="text-[10px] text-slate-500">마지막 참여: ${item.lastPresentDate || '기록 없음'}</div>
+                      </div>
+                      <div class="text-right shrink-0 font-mono">
+                        <div class="text-xs font-extrabold text-rose-300">${item.prevRate}% → ${item.recentRate}%</div>
+                        <div class="text-[10px] text-amber-300">-${item.dropPct}%p · 안부 체크</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="p-3 rounded-xl bg-zeus-bg/80 border border-rose-500/30 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-rose-300">🌙 장기 · 연속 미참 (${ins.chronicAlerts.length}명)</span>
+                <span class="text-[10px] text-slate-500">참여 25%↓ · 3연속↑ (AI=미접속)</span>
+              </div>
+              ${ins.chronicAlerts.length === 0 ? `
+                <div class="py-4 text-center text-xs text-emerald-300/90">✨ 장기·연속 미참 대상이 없습니다!</div>
+              ` : `
+                <div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                  ${ins.chronicAlerts.slice(0, 8).map(item => `
+                    <button type="button" onclick="openCareMemberDetailModal('${escapeHtml(item.m.id)}')" class="w-full text-left px-2.5 py-2 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-rose-500/25 flex items-center justify-between gap-2 transition">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="text-xs font-bold text-white truncate">${escapeHtml(item.m.nickname)}</span>
+                          <span class="text-[10px] text-slate-400">${escapeHtml(item.m.guild)}</span>
+                          ${item.missedStreak >= 3 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/35 text-[9.5px] font-bold text-rose-200">${item.missedStreak}연속 미참</span>` : ''}
+                        </div>
+                        <div class="text-[10px] text-slate-500">마지막 참여: ${item.lastPresentDate || '기록 없음'} · 미접속 ${item.offlineCount} / AI ${item.aiCount}</div>
+                      </div>
+                      <div class="text-right shrink-0 font-mono">
+                        <div class="text-xs font-extrabold text-rose-300">${item.presentCount}/${item.totalSess} (${item.rate}%)</div>
+                        <div class="text-[10px] text-slate-400 font-sans">눌러서 세부현황 →</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+              `}
+            </div>
           </div>
 
           <!-- Right: Content & Weekday Attendance Heatmap -->
@@ -14873,8 +14971,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </h3>
               <p class="text-[11px] text-slate-400 mt-0.5">
                 ${insightView === 'care'
-                  ? '콘텐츠 미참·성장도 정체·미접속 시간(1일 미만 제외 · 1일 20점, +10점/일)을 합산한 관심 점수로 먼저 안부를 챙길 길원을 보여줍니다.'
-                  : '직전 대비 최근 참여율이 30%p 이상 하락한 안부 체크 대상과 콘텐츠·요일별 집결률을 자동 분석합니다.'}
+                  ? 'AI 접속을 미접속과 동일하게 반영하고 연속 미참 통합·길드 평균 대비 성장도 정체·미접속 시간(1일 20점, +10점/일)을 합산합니다.'
+                  : '참여 급감(-30%p↓)과 장기·연속 미참(25%↓·3연속↑, AI=미접속) 길원 및 콘텐츠·요일별 집결률을 자동 분석합니다.'}
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
