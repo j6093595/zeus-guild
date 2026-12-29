@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.55</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.56</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.55 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.56 · 12/29</button>
               </div>
             </div>
           </div>
@@ -480,8 +480,8 @@
           <span>종합 현황 & 참여율</span>
         </button>
         <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
-          <span>일정 · 회칙 · 불참신청</span>
+          <i data-lucide="scroll-text" class="w-4 h-4 shrink-0"></i>
+          <span>회칙</span>
         </button>
         <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
           <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.55</span>
+        <span>v2.10.56</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 13:34 빌드</span>
+        <span class="text-slate-400">2026-12-29 15:30 빌드</span>
       </button>
     </footer>
   </main>
@@ -560,8 +560,8 @@
         <span class="font-bold whitespace-nowrap">종합</span>
       </button>
       <button type="button" data-tab="guide" onclick="switchTab('guide')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
-        <i data-lucide="book-open" class="w-[19px] h-[19px] shrink-0"></i>
-        <span class="font-bold whitespace-nowrap">일정</span>
+        <i data-lucide="scroll-text" class="w-[19px] h-[19px] shrink-0"></i>
+        <span class="font-bold whitespace-nowrap">회칙</span>
       </button>
       <button type="button" data-tab="boss" onclick="switchTab('boss')" class="tab-btn mobile-tab-btn shrink-0 flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-slate-400 hover:text-white transition">
         <i data-lucide="timer" class="w-[19px] h-[19px] shrink-0"></i>
@@ -3050,10 +3050,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.55';
-    const APP_BUILD_DATE = '2026-12-29 13:34';
+    const APP_VERSION = 'v2.10.56';
+    const APP_BUILD_DATE = '2026-12-29 15:30';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.56',
+        date: '2026-12-29 15:30',
+        type: 'UI/UX 개선',
+        title: '[회칙] 메뉴 분리 · 종합 현황 [오늘의 일정] 및 전체 시간표 · 사전 불참 신청 통합',
+        items: [
+          '상단·하단 [일정 · 회칙 · 불참신청] 메뉴명을 [회칙]으로 변경하고 #tab-guide에는 공식 회칙 및 운영 규정만 남기도록 단순화',
+          '종합 현황(#tab-overview) 공지·일정 배너 바로 아래에 [오늘의 일정] 카드 신설 (당일 콘텐츠·시즌 배지·즉시 불참 신청 지원)',
+          '기존 주간 시간표의 모든 정보(공식 시즌 일정 배너, timeNote, 휴식 다음 일정, 3단 연계 안내, 카톡 공지 이미지, 일정별 불참 공유 버튼)와 [사전 불참 신청] 보드를 종합 현황 #overview-schedule로 통합 이관',
+          '사전 불참 등록·취소·지난 신청 정리·필터 변경 시 종합 현황 화면이 즉시 갱신되도록 연동'
+        ]
+      },
       {
         ver: 'v2.10.55',
         date: '2026-12-29 13:34',
@@ -5346,14 +5358,103 @@
       renderOverviewTab();
     }
 
+    function renderOverviewTodayScheduleHtml() {
+      if (!liveScheduleState.loaded && !liveScheduleState.loading) loadLiveScheduleData();
+      const guildFilter = uiState.overview.scheduleGuild || 'ALL';
+      const scopeLabel = guildFilter === 'ALL' ? '전체' : guildFilter;
+      const schedData = getActiveScheduleData();
+      const todayDow = new Date().getDay();
+      const todayStr = getTodayStr();
+      const rawItems = buildWeeklyScheduleDayItems(todayStr, todayDow, guildFilter, schedData);
+      const items = [];
+      const hiddenNotes = [];
+      for (const it of rawItems) {
+        const st = getSeasonalScheduleStatus(todayStr, it.content, it.guild, schedData);
+        if (st.tracked && !st.isActive) {
+          hiddenNotes.push(`${it.content} 휴식${st.nextLabel ? ` · ${st.nextLabel}` : ''}`);
+        } else {
+          items.push({ ...it, _st: st });
+        }
+      }
+      const showSunChain = todayDow === 0 && (guildFilter === 'ALL' || guildFilter === GUILDS.THEON);
+      const todaySunChainText = showSunChain ? getTheonSundayChainText(todayStr, schedData) : '';
+
+      return `
+        <div id="overview-today-schedule" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-zeus-gold/10 via-zeus-card to-zeus-card border border-zeus-gold/45 space-y-3 gold-glow">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zeus-gold text-zeus-bg text-[11px] font-extrabold shrink-0">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> 오늘의 일정
+              </span>
+              <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(formatShortKoDate(todayStr))}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${items.length > 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-zeus-bg text-slate-400 border-zeus-border'}">
+                ${escapeHtml(scopeLabel)} · ${items.length > 0 ? `${items.length}건` : '일정 없음'}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openAbsenceRequestModal({ date: '${todayStr}' })" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/45 text-zeus-goldLight text-[11px] font-bold transition">+ 불참 신청</button>
+              <button type="button" onclick="document.getElementById('overview-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white text-[11px] font-bold transition">주간 표 ↓</button>
+            </div>
+          </div>
+
+          ${items.length === 0 ? `
+            <div class="px-3 py-2.5 rounded-xl bg-zeus-bg/70 border border-zeus-border/70 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+              <span>오늘은 ${escapeHtml(scopeLabel)} 정기 길드 일정이 없습니다.</span>
+              ${hiddenNotes.length > 0 ? `<span class="text-[11px] text-slate-500">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</span>` : ''}
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              ${items.map(it => {
+                const isCommon = it.guild === '공통';
+                const isTheon = it.guild === GUILDS.THEON;
+                const gBadge = isCommon
+                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                  : isTheon
+                    ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
+                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
+                const isActiveSeason = it._st.tracked && it._st.isActive;
+                const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
+                const isOptionalSkip = it.content === '항아리 보스' || it.content === '침공 보스';
+                return `
+                  <div class="p-2.5 rounded-xl border ${isActiveSeason ? 'bg-zeus-card border-emerald-500/45' : 'bg-zeus-bg/90 border-zeus-border/80'} flex items-center justify-between gap-2.5">
+                    <div class="min-w-0 space-y-1">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold border ${gBadge}">${escapeHtml(it.guild)}</span>
+                        <span class="text-[11px] font-mono font-bold text-zeus-goldLight">${escapeHtml(timeDisplay)}</span>
+                        ${isActiveSeason ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
+                      </div>
+                      <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(it.title)}</div>
+                      ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
+                    </div>
+                    ${isOptionalSkip
+                      ? '<span class="px-2 py-1 rounded-lg bg-zeus-card border border-dashed border-zeus-border/70 text-[10px] text-slate-400 whitespace-nowrap shrink-0">자율 · 제외</span>'
+                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${todayStr}', content: '${escapeHtml(it.content)}' })" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-200 hover:text-zeus-goldLight whitespace-nowrap shrink-0 transition">불참 신청</button>`}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            ${(hiddenNotes.length > 0 || showSunChain) ? `
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-400">
+                ${showSunChain ? `<span><strong class="text-zeus-goldLight">오늘 테온 연계:</strong> ${escapeHtml(todaySunChainText)}</span>` : '<span></span>'}
+                ${hiddenNotes.length > 0 ? `<span class="text-slate-500">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</span>` : ''}
+              </div>
+            ` : ''}
+          `}
+        </div>
+      `;
+    }
+
     function renderOverviewSchedulePanelHtml(guildFilterOverride = null) {
       if (!liveScheduleState.loaded && !liveScheduleState.loading) loadLiveScheduleData();
       const guildFilter = guildFilterOverride || uiState.overview.scheduleGuild || 'ALL';
       const open = uiState.overview.scheduleOpen !== false;
       const scopeLabel = guildFilter === 'ALL' ? '전체' : guildFilter;
       const schedData = getActiveScheduleData();
+      const adminMode = isAdmin();
+      const g = uiState.guide;
       const todayDow = new Date().getDay();
       const todayStr = getTodayStr();
+      const myTok = getBrowserClientToken();
       const weekdayOrder = [
         { idx: 1, short: '월', full: '월요일' },
         { idx: 2, short: '화', full: '화요일' },
@@ -5365,8 +5466,6 @@
       ];
 
       let todayActiveCount = 0;
-      const todaySummaryParts = [];
-
       const cardsHtml = weekdayOrder.map(wd => {
         const isToday = wd.idx === todayDow;
         const nextDate = getNextDateForWeekday(wd.idx);
@@ -5376,27 +5475,20 @@
         for (const it of rawItems) {
           const st = getSeasonalScheduleStatus(nextDate, it.content, it.guild, schedData);
           if (st.tracked && !st.isActive) {
-            hiddenNotes.push(`${it.content} 휴식`);
+            hiddenNotes.push(`${it.content} 휴식${st.nextLabel ? ` · ${st.nextLabel}` : ''}`);
           } else {
             items.push({ ...it, _st: st });
           }
         }
-        if (isToday) {
-          todayActiveCount = items.length;
-          items.forEach(it => {
-            const tDisp = it.forceTimeDisplay ? it.time : ((it._st.tracked && it._st.isActive && it._st.time) ? it._st.time : it.time);
-            const gTag = guildFilter === 'ALL' ? `[${it.guild}] ` : '';
-            todaySummaryParts.push(`${gTag}${tDisp} ${it.title}`);
-          });
-        }
+        if (isToday) todayActiveCount = items.length;
         return `
-          <div class="p-2.5 rounded-xl border flex flex-col justify-between gap-1.5 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border/80'}">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between pb-1 border-b ${isToday ? 'border-zeus-gold/40' : 'border-zeus-border/50'}">
-                <span class="text-[11px] font-extrabold ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.short}요일</span>
-                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold leading-none">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
+          <div class="p-3 rounded-2xl border flex flex-col justify-between gap-2 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border'}">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between pb-1.5 border-b ${isToday ? 'border-zeus-gold/40' : 'border-zeus-border/60'}">
+                <span class="text-xs font-extrabold ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.full}</span>
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
               </div>
-              ${items.length === 0 ? '<div class="py-3 text-center text-[10px] text-slate-600">일정 없음</div>' : items.map(it => {
+              ${items.length === 0 ? `<div class="py-4 text-center text-[11px] text-slate-600">정기 일정 없음</div>` : items.map(it => {
                 const isCommon = it.guild === '공통';
                 const isTheon = it.guild === GUILDS.THEON;
                 const gBadge = isCommon
@@ -5405,62 +5497,162 @@
                     ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
                     : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
                 const isActiveSeason = it._st.tracked && it._st.isActive;
+                const cardCls = isActiveSeason
+                  ? 'bg-zeus-card border-emerald-500/45'
+                  : `bg-zeus-card ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'}`;
                 const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
                 return `
-                  <div class="p-1.5 rounded-lg border ${isActiveSeason ? 'bg-zeus-card border-emerald-500/45' : 'bg-zeus-card border-zeus-border/70'} space-y-0.5">
+                  <div class="p-2 rounded-xl border ${cardCls} space-y-1">
                     <div class="flex items-center justify-between gap-1">
-                      <span class="px-1 py-0.5 rounded text-[8.5px] font-bold border leading-none ${gBadge}">${escapeHtml(it.guild)}</span>
-                      <span class="text-[10px] font-mono font-bold text-slate-300 truncate">${escapeHtml(timeDisplay)}</span>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${gBadge}">${escapeHtml(it.guild)}</span>
+                      <span class="text-[10px] font-mono font-bold text-slate-300">${escapeHtml(timeDisplay)}</span>
                     </div>
-                    <div class="text-[11px] font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
-                    ${isActiveSeason ? `<div class="inline-flex items-center px-1 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[8.5px] font-bold leading-none">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</div>` : ''}
+                    <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
+                    ${isActiveSeason ? `<div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</div>` : ''}
+                    ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
+                    ${(it.content === '항아리 보스' || it.content === '침공 보스')
+                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
+                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
                   </div>
                 `;
               }).join('')}
             </div>
-            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[9.5px] text-slate-500 text-center leading-tight">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</div>` : ''}
+            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[10px] text-slate-500 leading-snug text-center">${hiddenNotes.map(n => escapeHtml(n)).join('<br>')}</div>` : ''}
           </div>
         `;
       }).join('');
 
       const nextSunDate = getNextDateForWeekday(0);
-      const showSunChain = guildFilter === 'ALL' || guildFilter === GUILDS.THEON;
-      const sunChainText = showSunChain ? getTheonSundayChainText(nextSunDate, schedData) : '';
-      const todayBadgeText = todayActiveCount > 0 ? `오늘 ${todayActiveCount}건` : '오늘 일정 없음';
-      const todayPreview = todaySummaryParts.length > 0 ? todaySummaryParts.slice(0, 3).join(' · ') + (todaySummaryParts.length > 3 ? ` 외 ${todaySummaryParts.length - 3}건` : '') : '오늘은 정기 길드 일정이 없습니다.';
+      const sunChainText = getTheonSundayChainText(nextSunDate, schedData);
+
+      // 사전 불참 신청 보드 (기존 회칙 탭에서 이관)
+      const allAbsences = communityState.absences || [];
+      const filteredAbsences = allAbsences.filter(a => {
+        if (g.absenceGuildFilter !== 'ALL' && a.guild !== g.absenceGuildFilter) return false;
+        if (!g.absenceShowPast && a.date < todayStr) return false;
+        return true;
+      });
+      const upcomingCount = allAbsences.filter(a => a.date >= todayStr).length;
+      const pastCount = allAbsences.length - upcomingCount;
+
+      const absenceRowsHtml = filteredAbsences.length === 0 ? `
+        <div class="py-6 text-center text-xs text-slate-500">
+          ${g.absenceShowPast ? '등록된 사전 불참 신청이 없습니다.' : '예정된 사전 불참 신청이 없습니다.'}
+        </div>
+      ` : filteredAbsences.map(a => {
+        const isPast = a.date < todayStr;
+        const isMine = a.authorToken && a.authorToken === myTok;
+        const stBadge = a.expectedStatus === 'ai'
+          ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[10px] font-bold">AI 모드</span>'
+          : a.expectedStatus === 'late'
+            ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-bold">지각 예정</span>'
+            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">미참석</span>';
+        const gBadge = a.guild === GUILDS.THEON
+          ? 'bg-zeus-gold/15 text-zeus-goldLight'
+          : 'bg-indigo-500/15 text-indigo-300';
+        return `
+          <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isPast ? 'bg-zeus-bg/40 border-zeus-border/50 opacity-70' : a.acknowledged ? 'bg-emerald-950/15 border-emerald-500/30' : 'bg-zeus-bg border-zeus-border'}">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${gBadge}">${escapeHtml(a.guild)}</span>
+                <strong class="text-white">${escapeHtml(a.nickname)}</strong>
+                ${isMine ? '<span class="text-[10px] text-indigo-300">(내 신청)</span>' : ''}
+                <span class="font-mono text-slate-300">${escapeHtml(a.date)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-zeus-elevated text-slate-200 text-[10px] font-semibold">${escapeHtml(a.content)}</span>
+                ${stBadge}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${(adminMode || isMine) ? `
+                <button type="button" onclick="confirmDeleteAbsence('${a.id}')" class="min-h-[32px] px-3 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-rose-200 text-[11px] font-bold">취소</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
 
       return `
-        <div id="overview-schedule" class="rounded-2xl bg-zeus-card border border-zeus-gold/35 overflow-hidden">
-          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${open ? 'border-b border-zeus-border/80' : ''}">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-                <i data-lucide="calendar-days" class="w-4 h-4 text-zeus-gold shrink-0"></i>
-                <span>${escapeHtml(scopeLabel)} 주간 길드 일정</span>
-              </h2>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${todayActiveCount > 0 ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40' : 'bg-zeus-bg text-slate-400 border-zeus-border'}">${escapeHtml(todayBadgeText)}</span>
-              ${!open ? `<span class="text-[11px] text-slate-400 truncate max-w-[320px] hidden sm:inline">· ${escapeHtml(todayPreview)}</span>` : ''}
+        <div id="overview-schedule" class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+          <div class="p-4 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${open ? 'border-b border-zeus-border/80' : ''}">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+                  <i data-lucide="calendar-days" class="w-4 h-4 sm:w-5 sm:h-5 text-zeus-gold shrink-0"></i>
+                  <span>${escapeHtml(scopeLabel)} 주간 공식 길드 콘텐츠 시간표</span>
+                </h2>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-sky-500/15 text-sky-300 border-sky-500/35">불참 예정 ${upcomingCount}건</span>
+                ${!open ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${todayActiveCount > 0 ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40' : 'bg-zeus-bg text-slate-400 border-zeus-border'}">${todayActiveCount > 0 ? `오늘 ${todayActiveCount}건` : '오늘 일정 없음'}</span>` : ''}
+              </div>
+              <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">제4조 기준 · 2026-12-22 개정 · 아카디아 제전/점령전/공성전은 공식 시즌 일정표와 자동 연동됩니다.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
               <div class="inline-flex rounded-xl bg-zeus-bg p-0.5 border border-zeus-border gap-0.5">
                 ${[
                   { id: 'ALL', label: '전체' },
                   { id: GUILDS.THEON, label: '테온' },
                   { id: GUILDS.ELPIS, label: '엘피스' }
-                ].map(f => `<button type="button" onclick="setOverviewScheduleGuild('${f.id}')" class="min-h-[28px] px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition ${guildFilter === f.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
+                ].map(f => `<button type="button" onclick="setOverviewScheduleGuild('${f.id}')" class="min-h-[30px] px-3 py-1 rounded-lg text-[11px] font-bold transition ${guildFilter === f.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
               </div>
-              <button type="button" onclick="openWeeklyScheduleCardModal()" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-amber-200 text-[11px] font-bold transition">카톡 이미지</button>
-              <button type="button" onclick="switchTab('guide'); setTimeout(() => scrollToGuideElement('guide-schedule'), 60);" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-200 text-[11px] font-bold transition">상세 · 불참신청 →</button>
-              <button type="button" onclick="toggleOverviewSchedulePanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
+              <button type="button" onclick="openWeeklyScheduleCardModal()" class="inline-flex items-center gap-1 min-h-[34px] px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold whitespace-nowrap transition" title="주간 시간표를 카톡 공지용 PNG 사진으로 저장·복사">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i> 카톡 공지 이미지
+              </button>
+              <button type="button" onclick="openAbsenceRequestModal()" class="inline-flex items-center gap-1 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] font-extrabold whitespace-nowrap transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 사전 불참 신청
+              </button>
+              <button type="button" onclick="toggleOverviewSchedulePanel()" class="min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
                 ${open ? '접기 ▲' : '펼치기 ▼'}
               </button>
             </div>
           </div>
+
           ${open ? `
-            <div class="p-4 space-y-2.5">
-              <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2">${cardsHtml}</div>
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-slate-400">
-                <span><strong class="text-zeus-goldLight">오늘 (${escapeHtml(formatShortKoDate(todayStr))}):</strong> ${escapeHtml(todayPreview)}</span>
-                ${showSunChain ? `<span class="text-slate-400"><strong class="text-slate-200">테온 일요일(${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainText)}</span>` : ''}
+            <div class="p-4 sm:p-5 space-y-4">
+              ${renderOfficialSeasonBannerHtml(todayStr, schedData)}
+
+              <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">${cardsHtml}</div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
+                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
+                  <strong class="text-zeus-goldLight">테온 일요일 연계 (${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainText)}
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
+                  <strong class="text-indigo-300">엘피스 월요일 연계:</strong> 성물 방어전(20:00) → 길드레이드(20:00) 순차 진행 (없는 콘텐츠 제외)
+                </div>
+                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
+                  <strong class="text-emerald-300">필드보스 우선:</strong> 미룰 수 없는 길드 콘텐츠 외에 시간이 겹치면 필드보스 먼저 진행
+                </div>
+              </div>
+
+              <!-- 사전 불참 신청 보드 -->
+              <div id="overview-absence" class="pt-4 border-t border-zeus-border/80 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                      <i data-lucide="calendar-off" class="w-4 h-4 text-zeus-gold"></i>
+                      <span>사전 불참 신청 (${upcomingCount}건 예정)</span>
+                    </h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5">사전 불참 신청 시 해당 회차는 <strong class="text-sky-300">참여(출석 인정)</strong>로 집계되며 연속 출석에도 포함됩니다. (누구나 로그인 없이 신청 가능)</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="inline-flex rounded-xl bg-zeus-bg p-0.5 border border-zeus-border">
+                      ${[
+                        { id: 'ALL', label: '전체' },
+                        { id: GUILDS.THEON, label: '테온' },
+                        { id: GUILDS.ELPIS, label: '엘피스' }
+                      ].map(f => `
+                        <button type="button" onclick="setGuideFilter('absenceGuildFilter', '${f.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${g.absenceGuildFilter === f.id ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">${f.label}</button>
+                      `).join('')}
+                    </div>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+                      <input type="checkbox" ${g.absenceShowPast ? 'checked' : ''} onchange="setGuideFilter('absenceShowPast', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
+                      <span>지난 일정 포함 (${pastCount})</span>
+                    </label>
+                    ${adminMode && pastCount > 0 ? `
+                      <button type="button" onclick="confirmCleanupPastAbsences()" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-[11px] font-bold">지난 신청 정리</button>
+                    ` : ''}
+                  </div>
+                </div>
+                <div class="space-y-2">${absenceRowsHtml}</div>
               </div>
             </div>
           ` : ''}
@@ -6594,6 +6786,7 @@
 
       container.innerHTML = `
         ${announcementBannerHtml}
+        ${renderOverviewTodayScheduleHtml()}
         ${renderOverviewSchedulePanelHtml()}
         ${myCardHtml}
 
@@ -13436,7 +13629,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const item = (communityState.absences || []).find(a => a.id === absId);
       if (!item) return;
       item.acknowledged = !item.acknowledged;
-      renderGuideTab();
+      if (uiState.activeTab === 'overview') renderOverviewTab();
+      else renderGuideTab();
       await saveCommunityState(false);
     }
 
@@ -13456,7 +13650,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
         onConfirm: async () => {
           communityState.absences = communityState.absences.filter(a => a.id !== absId);
           showToast('사전 공유 내역이 삭제되었습니다.', 'info');
-          renderGuideTab();
+          if (uiState.activeTab === 'overview') renderOverviewTab();
+          else renderGuideTab();
           await saveCommunityState(false);
         }
       });
@@ -13500,7 +13695,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
           communityState.absences = communityState.absences.filter(a => a.date >= today);
           const bakeNote = bakedCount > 0 ? ` (과거 참여 인정 ${bakedCount}건 출석부에 고정)` : '';
           showToast(`지난 신청 ${past.length}건이 정리되었습니다.${bakeNote}`, 'info');
-          renderGuideTab();
+          if (uiState.activeTab === 'overview') renderOverviewTab();
+          else renderGuideTab();
           await saveCommunityState(false);
         }
       });
@@ -13664,7 +13860,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
     function setGuideFilter(key, val) {
       uiState.guide[key] = val;
-      renderGuideTab();
+      if (uiState.activeTab === 'overview') renderOverviewTab();
+      else renderGuideTab();
     }
 
 
@@ -17037,222 +17234,16 @@ ${eList.map(m => m.nickname).join(', ')}`,
     function renderGuideTab() {
       const container = document.getElementById('tab-guide');
       if (!container) return;
-      if (!liveScheduleState.loaded && !liveScheduleState.loading) loadLiveScheduleData();
-      const adminMode = isAdmin();
-      const g = uiState.guide;
-      const todayDow = new Date().getDay();
-      const todayStr = getTodayStr();
-      const myTok = getBrowserClientToken();
-      const schedData = getActiveScheduleData();
-
-      // 1) 주간 시간표 (월~일 순서 + 공식 시즌 일정 연동)
-      const weekdayOrder = [
-        { idx: 1, name: '월', full: '월요일' },
-        { idx: 2, name: '화', full: '화요일' },
-        { idx: 3, name: '수', full: '수요일' },
-        { idx: 4, name: '목', full: '목요일' },
-        { idx: 5, name: '금', full: '금요일' },
-        { idx: 6, name: '토', full: '토요일' },
-        { idx: 0, name: '일', full: '일요일' }
-      ];
-
-      const scheduleCardsHtml = weekdayOrder.map(wd => {
-        const isToday = wd.idx === todayDow;
-        const nextDate = getNextDateForWeekday(wd.idx);
-        const rawItems = buildWeeklyScheduleDayItems(nextDate, wd.idx, g.scheduleGuild, schedData);
-        const items = [];
-        const hiddenNotes = [];
-        for (const it of rawItems) {
-          const st = getSeasonalScheduleStatus(nextDate, it.content, it.guild, schedData);
-          if (st.tracked && !st.isActive) {
-            hiddenNotes.push(`${it.content} 휴식${st.nextLabel ? ` · ${st.nextLabel}` : ''}`);
-          } else {
-            items.push(it);
-          }
-        }
-        return `
-          <div class="p-3 rounded-2xl border flex flex-col justify-between gap-2 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border'}">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between pb-1.5 border-b ${isToday ? 'border-zeus-gold/40' : 'border-zeus-border/60'}">
-                <span class="text-xs font-extrabold ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.full}</span>
-                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
-              </div>
-              ${items.length === 0 ? `<div class="py-4 text-center text-[11px] text-slate-600">정기 일정 없음</div>` : items.map(it => {
-                const isCommon = it.guild === '공통';
-                const isTheon = it.guild === GUILDS.THEON;
-                const gBadge = isCommon
-                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
-                  : isTheon
-                    ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
-                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
-                const status = getSeasonalScheduleStatus(nextDate, it.content, it.guild, schedData);
-                const isActiveSeason = status.tracked && status.isActive;
-                const cardCls = isActiveSeason
-                  ? 'bg-zeus-card border-emerald-500/45'
-                  : `bg-zeus-card ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'}`;
-                const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && status.time) ? status.time : it.time);
-                return `
-                  <div class="p-2 rounded-xl border ${cardCls} space-y-1">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${gBadge}">${it.guild}</span>
-                      <span class="text-[10px] font-mono font-bold text-slate-300">${escapeHtml(timeDisplay)}</span>
-                    </div>
-                    <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
-                    ${isActiveSeason ? `<div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">✅ ${escapeHtml(status.roundLabel || status.badge)}</div>` : ''}
-                    ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
-                    ${(it.content === '항아리 보스' || it.content === '침공 보스')
-                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
-                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
-                  </div>
-                `;
-              }).join('')}
-            </div>
-            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[10px] text-slate-500 leading-snug text-center">${hiddenNotes.map(n => escapeHtml(n)).join('<br>')}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-
-      // 테온 일요일 연계 문구 (다가오는 일요일 실제 시즌 일정 기준)
-      const nextSunDate = getNextDateForWeekday(0);
-      const sunChainText = getTheonSundayChainText(nextSunDate, schedData);
-
-      // 2) 사전 불참 신청 목록
-      const allAbsences = communityState.absences || [];
-      const filteredAbsences = allAbsences.filter(a => {
-        if (g.absenceGuildFilter !== 'ALL' && a.guild !== g.absenceGuildFilter) return false;
-        if (!g.absenceShowPast && a.date < todayStr) return false;
-        return true;
-      });
-      const upcomingCount = allAbsences.filter(a => a.date >= todayStr).length;
-      const pastCount = allAbsences.length - upcomingCount;
-
-      const absenceRowsHtml = filteredAbsences.length === 0 ? `
-        <div class="py-8 text-center text-xs text-slate-500">
-          ${g.absenceShowPast ? '등록된 사전 불참 신청이 없습니다.' : '예정된 사전 불참 신청이 없습니다.'}
-        </div>
-      ` : filteredAbsences.map(a => {
-        const isPast = a.date < todayStr;
-        const isMine = a.authorToken && a.authorToken === myTok;
-        const stBadge = a.expectedStatus === 'ai'
-          ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[10px] font-bold">AI 모드</span>'
-          : a.expectedStatus === 'late'
-            ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-bold">지각 예정</span>'
-            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">미참석</span>';
-        const gBadge = a.guild === GUILDS.THEON
-          ? 'bg-zeus-gold/15 text-zeus-goldLight'
-          : 'bg-indigo-500/15 text-indigo-300';
-        return `
-          <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${isPast ? 'bg-zeus-bg/40 border-zeus-border/50 opacity-70' : a.acknowledged ? 'bg-emerald-950/15 border-emerald-500/30' : 'bg-zeus-bg border-zeus-border'}">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${gBadge}">${escapeHtml(a.guild)}</span>
-                <strong class="text-white">${escapeHtml(a.nickname)}</strong>
-                ${isMine ? '<span class="text-[10px] text-indigo-300">(내 신청)</span>' : ''}
-                <span class="font-mono text-slate-300">${escapeHtml(a.date)}</span>
-                <span class="px-1.5 py-0.5 rounded bg-zeus-elevated text-slate-200 text-[10px] font-semibold">${escapeHtml(a.content)}</span>
-                ${stBadge}
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${(adminMode || isMine) ? `
-                <button type="button" onclick="confirmDeleteAbsence('${a.id}')" class="min-h-[34px] px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-rose-200 text-[11px] font-bold">취소</button>
-              ` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
 
       container.innerHTML = `
         <!-- Quick Section Jump Bar -->
         <div class="mobile-chip-scroll flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" onclick="scrollToGuideElement('guide-schedule')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">📅 주간 시간표</button>
-          <button type="button" onclick="scrollToGuideElement('guide-absence')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">📩 사전 불참 신청 (${upcomingCount})</button>
           <button type="button" onclick="scrollToGuideElement('guide-charter')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-gold/40 text-xs font-bold text-zeus-goldLight whitespace-nowrap transition">📜 공식 회칙 및 운영 규정</button>
+          <button type="button" onclick="switchTab('overview'); setTimeout(() => document.getElementById('overview-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-xs font-bold text-slate-200 whitespace-nowrap transition">📅 일정 · 사전 불참 신청 →</button>
           <button type="button" onclick="switchTab('news')" class="shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-zeus-card hover:bg-zeus-elevated border border-sky-500/40 text-xs font-bold text-sky-300 whitespace-nowrap transition">📰 공략 · 새소식 · 외부 링크 →</button>
         </div>
 
-        <!-- 1. 주간 공식 길드 콘텐츠 시간표 -->
-        <div id="guide-schedule" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i data-lucide="calendar-days" class="w-5 h-5 text-zeus-gold"></i> 주간 공식 길드 콘텐츠 시간표
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">제4조 기준 · 2026-12-22 개정 · 아카디아 제전/점령전/공성전은 공식 시즌 일정표와 자동 연동됩니다.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-              <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border gap-0.5">
-                ${[
-                  { id: 'ALL', label: '전체' },
-                  { id: GUILDS.THEON, label: '테온' },
-                  { id: GUILDS.ELPIS, label: '엘피스' }
-                ].map(f => `
-                  <button type="button" onclick="setGuideFilter('scheduleGuild', '${f.id}')" class="min-h-[34px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${g.scheduleGuild === f.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${f.label}</button>
-                `).join('')}
-              </div>
-              <button type="button" onclick="openWeeklyScheduleCardModal()" class="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 text-xs font-extrabold whitespace-nowrap transition" title="주간 시간표를 카톡 공지용 PNG 사진으로 저장·복사">
-                <i data-lucide="image" class="w-4 h-4"></i> 카톡 공지 이미지
-              </button>
-            </div>
-          </div>
-
-          ${renderOfficialSeasonBannerHtml(todayStr, schedData)}
-
-          <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">${scheduleCardsHtml}</div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
-            <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
-              <strong class="text-zeus-goldLight">테온 일요일 연계 (${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainText)}
-            </div>
-            <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
-              <strong class="text-indigo-300">엘피스 월요일 연계:</strong> 성물 방어전(20:00) → 길드레이드(20:00) 순차 진행 (없는 콘텐츠 제외)
-            </div>
-            <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
-              <strong class="text-emerald-300">필드보스 우선:</strong> 미룰 수 없는 길드 콘텐츠 외에 시간이 겹치면 필드보스 먼저 진행
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. 사전 불참(사유) 신청 보드 -->
-        <div id="guide-absence" class="p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i data-lucide="calendar-off" class="w-5 h-5 text-zeus-gold"></i> 사전 불참 신청
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">사전 불참 신청 시 해당 회차는 <strong class="text-sky-300">참여(출석 인정)</strong>로 집계되며 연속 출석에도 포함됩니다. (누구나 로그인 없이 신청 가능)</p>
-            </div>
-            <button type="button" onclick="openAbsenceRequestModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-xs font-extrabold self-start sm:self-auto transition">
-              <i data-lucide="plus" class="w-4 h-4"></i> 사전 불참 신청하기
-            </button>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex rounded-xl bg-zeus-bg p-1 border border-zeus-border">
-              ${[
-                { id: 'ALL', label: '전체' },
-                { id: GUILDS.THEON, label: '테온' },
-                { id: GUILDS.ELPIS, label: '엘피스' }
-              ].map(f => `
-                <button type="button" onclick="setGuideFilter('absenceGuildFilter', '${f.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition ${g.absenceGuildFilter === f.id ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">${f.label}</button>
-              `).join('')}
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
-                <input type="checkbox" ${g.absenceShowPast ? 'checked' : ''} onchange="setGuideFilter('absenceShowPast', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
-                <span>지난 일정 포함 (${pastCount})</span>
-              </label>
-              ${adminMode && pastCount > 0 ? `
-                <button type="button" onclick="confirmCleanupPastAbsences()" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-[11px] font-bold">지난 신청 정리</button>
-              ` : ''}
-            </div>
-          </div>
-
-          <div class="space-y-2">${absenceRowsHtml}</div>
-        </div>
-
-        <!-- 3. 테온 길드 공식 회칙 및 운영 규정 -->
+        <!-- 테온 길드 공식 회칙 및 운영 규정 -->
         <div id="guide-charter" class="p-5 sm:p-6 rounded-2xl bg-gradient-to-b from-zeus-card to-zeus-bg border border-zeus-gold/40 space-y-5 gold-glow">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-zeus-gold/25">
             <div>
