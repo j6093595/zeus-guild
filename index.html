@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.60</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.61</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.60 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.61 · 12/29</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.60</span>
+        <span>v2.10.61</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 16:03 빌드</span>
+        <span class="text-slate-400">2026-12-29 17:47 빌드</span>
       </button>
     </footer>
   </main>
@@ -1499,6 +1499,8 @@
         powerPeriod: 'weekly',
         growthPanelOpen: true,
         classStatsOpen: true,
+        expandedClass: '',
+        expandedPowerBucket: '',
         scheduleOpen: true,
         scheduleGuild: 'ALL',
         pollsOpen: true,
@@ -3051,10 +3053,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.60';
-    const APP_BUILD_DATE = '2026-12-29 16:03';
+    const APP_VERSION = 'v2.10.61';
+    const APP_BUILD_DATE = '2026-12-29 17:47';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.61',
+        date: '2026-12-29 17:47',
+        type: '기능 개선',
+        title: '직업별 분포 · 전투력 구간 분포 클릭 시 소속 길원 명단 펼치기 추가',
+        items: [
+          '직업별 분포 각 항목을 클릭/터치하면 해당 직업 길원 명단이 바로 아래에 전투력 순으로 펼쳐지도록 개선 (다시 누르면 접기)',
+          '전투력 구간 분포 각 구간도 동일하게 클릭/터치 시 해당 구간 길원 명단(직업 배지 · 레벨 · 전투력)이 바로 아래에 펼쳐지도록 추가',
+          '펼쳐진 명단에서 길원을 클릭하면 상세 참여 이력 모달로 바로 이동하며, 모바일 제목 줄바꿈(활동 중 · 포함)도 깔끔하게 정리'
+        ]
+      },
       {
         ver: 'v2.10.60',
         date: '2026-12-29 16:03',
@@ -4813,25 +4826,31 @@
     function computeGuildClassAndPowerStats(members, pinnedMember = null) {
       const list = Array.isArray(members) ? members.filter(Boolean) : [];
       const total = list.length;
+      const sortMembersByPower = (arr) => arr.slice().sort(
+        (a, b) => (Number(b.power || 0) - Number(a.power || 0)) || String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ko')
+      );
       const byClass = new Map();
       const baseClasses = CLASSES.filter(c => c !== '미지정');
       for (const c of baseClasses) {
-        byClass.set(c, { jobClass: c, count: 0, powerSum: 0, powerCnt: 0, maxPower: 0, maxNick: '' });
+        byClass.set(c, { jobClass: c, count: 0, powerSum: 0, powerCnt: 0, maxPower: 0, maxNick: '', members: [] });
       }
 
       const validPowers = [];
+      const validMembers = [];
       for (const m of list) {
         const cls = normalizeClass(m.jobClass);
         if (!byClass.has(cls)) {
-          byClass.set(cls, { jobClass: cls, count: 0, powerSum: 0, powerCnt: 0, maxPower: 0, maxNick: '' });
+          byClass.set(cls, { jobClass: cls, count: 0, powerSum: 0, powerCnt: 0, maxPower: 0, maxNick: '', members: [] });
         }
         const entry = byClass.get(cls);
         entry.count++;
+        entry.members.push(m);
         const pw = Number(m.power || 0);
         if (pw > 0) {
           entry.powerSum += pw;
           entry.powerCnt++;
           validPowers.push(pw);
+          validMembers.push({ member: m, power: pw });
           if (pw > entry.maxPower) {
             entry.maxPower = pw;
             entry.maxNick = String(m.nickname || '');
@@ -4853,7 +4872,8 @@
             pct: total > 0 ? Math.round((r.count / total) * 1000) / 10 : 0,
             avgPower: r.powerCnt > 0 ? Math.round(r.powerSum / r.powerCnt) : 0,
             maxPower: r.maxPower,
-            maxNick: r.maxNick
+            maxNick: r.maxNick,
+            members: sortMembersByPower(r.members)
           };
         })
         .sort((a, b) => (b.count - a.count) || (b.avgPower - a.avgPower) || a.jobClass.localeCompare(b.jobClass, 'ko'));
@@ -4881,16 +4901,23 @@
         const pinnedPw = pinnedInScope ? Number(pinnedMember.power || 0) : 0;
         for (let lo = bStart; lo < bEnd; lo += step) {
           const hi = lo + step;
-          const cnt = validPowers.filter(p => p >= lo && (hi >= bEnd ? p <= hi : p < hi)).length;
+          const bucketMembers = sortMembersByPower(
+            validMembers
+              .filter(x => x.power >= lo && (hi >= bEnd ? x.power <= hi : x.power < hi))
+              .map(x => x.member)
+          );
+          const cnt = bucketMembers.length;
           if (cnt === 0 && (lo === bStart || hi >= bEnd)) continue;
           const isMyBucket = pinnedPw > 0 && pinnedPw >= lo && (hi >= bEnd ? pinnedPw <= hi : pinnedPw < hi);
           powerBuckets.push({
+            key: `${lo}-${hi}`,
             lo,
             hi,
             label: `${formatPowerBucketMan(lo)} ~ ${formatPowerBucketMan(hi)}`,
             count: cnt,
             pct: validPowers.length > 0 ? Math.round((cnt / validPowers.length) * 1000) / 10 : 0,
-            isMyBucket
+            isMyBucket,
+            members: bucketMembers
           });
         }
       }
@@ -4904,22 +4931,77 @@
       renderOverviewTab();
     }
 
+    function toggleExpandedClassStat(clsName) {
+      const key = String(clsName || '');
+      uiState.overview.expandedClass = uiState.overview.expandedClass === key ? '' : key;
+      renderOverviewTab();
+    }
+
+    function toggleExpandedPowerBucket(bucketKey) {
+      const key = String(bucketKey || '');
+      uiState.overview.expandedPowerBucket = uiState.overview.expandedPowerBucket === key ? '' : key;
+      renderOverviewTab();
+    }
+
+    function renderStatsMemberAccordionHtml(members, options = {}) {
+      const list = Array.isArray(members) ? members : [];
+      const { showGuild = false, showClass = false, pinnedId = '', gridClass = 'grid-cols-1 sm:grid-cols-2' } = options;
+      if (list.length === 0) return '';
+      return `
+        <div class="border-t border-zeus-border/70 bg-zeus-bg/95 px-2.5 py-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 px-0.5 text-[10px]">
+            <span class="font-bold text-slate-300 whitespace-nowrap">전투력 순 · ${list.length}명</span>
+            <span class="text-slate-500 whitespace-nowrap">길원 클릭 시 상세 이력</span>
+          </div>
+          <div class="grid ${gridClass} gap-1.5">
+            ${list.map((m, idx) => {
+              const isMe = Boolean(pinnedId && m.id === pinnedId);
+              const clsName = normalizeClass(m.jobClass);
+              const clsMeta = CLASS_META[clsName] || CLASS_META['미지정'];
+              const pw = Number(m.power || 0);
+              const lv = Number(m.level || 0);
+              return `
+                <button type="button" data-member-id="${escapeHtml(m.id)}" onclick="openMemberDetailModal(this.dataset.memberId)" class="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border transition flex items-center justify-between gap-2 text-left cursor-pointer ${isMe ? 'bg-indigo-950/45 border-indigo-400/55 hover:border-indigo-300' : 'bg-zeus-card/85 border-zeus-border/70 hover:border-zeus-gold/55 hover:bg-zeus-elevated/80'}">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-4 text-[10px] font-mono font-bold ${idx < 3 ? 'text-zeus-goldLight' : 'text-slate-500'} text-right shrink-0">${idx + 1}</span>
+                    ${showGuild ? `<span class="px-1 py-0.5 rounded text-[9px] font-bold shrink-0 ${m.guild === GUILDS.ELPIS ? 'bg-indigo-500/20 text-indigo-300' : 'bg-zeus-gold/15 text-zeus-goldLight'}">${m.guild === GUILDS.ELPIS ? '엘' : '테'}</span>` : ''}
+                    ${showClass ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${clsMeta.cls} shrink-0">${escapeHtml(clsMeta.short)}</span>` : ''}
+                    <span class="text-[11px] font-bold ${isMe ? 'text-indigo-100' : 'text-white'} truncate">${escapeHtml(m.nickname || '-')}</span>
+                    ${isMe ? '<span class="px-1 py-0.5 rounded bg-indigo-500/30 text-indigo-200 text-[9px] font-extrabold whitespace-nowrap shrink-0">나</span>' : ''}
+                    ${renderNickAliasBadge(m)}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 text-[10px] font-mono">
+                    ${lv > 0 ? `<span class="text-slate-400">Lv.${lv}</span>` : ''}
+                    <span class="font-bold ${pw > 0 ? 'text-zeus-goldLight' : 'text-slate-500'}">${pw > 0 ? formatNumber(pw) : '-'}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderGuildClassStatsPanelHtml(scopedMembers, guildScopeLabel, pinnedMember) {
       const open = uiState.overview.classStatsOpen !== false;
       const stats = computeGuildClassAndPowerStats(scopedMembers, pinnedMember);
       const myRelRank = pinnedMember ? computeMemberRelativeRank(pinnedMember, appState.members) : null;
       const myCls = pinnedMember ? normalizeClass(pinnedMember.jobClass) : '';
       const activeClassCount = stats.classRows.filter(r => r.jobClass !== '미지정' && r.count > 0).length;
+      const expandedClass = uiState.overview.expandedClass || '';
+      const expandedBucket = uiState.overview.expandedPowerBucket || '';
+      const showGuildBadge = guildScopeLabel === '전체';
+      const pinnedId = pinnedMember ? pinnedMember.id : '';
 
       return `
         <div id="overview-class-stats" class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
           <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 ${open ? 'border-b border-zeus-border/80' : ''}">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5 break-keep">
                 <i data-lucide="bar-chart-3" class="w-4 h-4 text-zeus-gold shrink-0"></i>
                 <span>${escapeHtml(guildScopeLabel)} 직업 분포 · 전투력 구간 통계</span>
               </h2>
-              <span class="px-2 py-0.5 rounded-full bg-zeus-bg border border-zeus-border text-[10px] font-mono text-slate-300">${stats.total}명 · 평균 투력 ${formatNumber(stats.avgGuildPower)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-zeus-bg border border-zeus-border text-[10px] font-mono text-slate-300 whitespace-nowrap">${stats.total}명 · 평균 투력 ${formatNumber(stats.avgGuildPower)}</span>
               ${myRelRank ? `<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-[10px] font-extrabold text-indigo-200">🏆 ${escapeHtml(myRelRank.badgeText)}</span>` : ''}
             </div>
             <button type="button" onclick="toggleClassStatsPanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition shrink-0">
@@ -4930,29 +5012,40 @@
             <div class="p-4 grid grid-cols-1 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-4">
               <!-- ① 직업별 인원 · 비율 · 평균 투력 -->
               <div class="space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-xs font-extrabold text-slate-200">직업별 분포 (${activeClassCount}개 직업 활동 중)</h3>
-                  <span class="text-[10px] text-slate-400">인원순 · 평균 투력 포함</span>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                  <h3 class="text-xs font-extrabold text-slate-200 break-keep">직업별 분포 (${activeClassCount}개 직업 활동 중)</h3>
+                  <span class="text-[10px] text-slate-400 whitespace-nowrap">평균 투력 · 눌러서 명단</span>
                 </div>
                 ${stats.total === 0 ? `<div class="py-6 text-center text-xs text-slate-500">등록된 길원 데이터가 없습니다.</div>` : `
                   <div class="space-y-2">
                     ${stats.classRows.map(r => {
                       const barW = r.count > 0 ? Math.max(4, Math.round((r.count / stats.maxClassCount) * 100)) : 0;
                       const isMyJob = myCls && r.jobClass === myCls;
+                      const hasMembers = r.count > 0;
+                      const isExpanded = hasMembers && expandedClass === r.jobClass;
+                      const wrapperCls = isExpanded
+                        ? (isMyJob ? 'bg-indigo-950/35 border-indigo-400/80 ring-1 ring-indigo-400/35' : 'bg-zeus-bg/85 border-zeus-gold/65 ring-1 ring-zeus-gold/25')
+                        : (isMyJob ? 'bg-indigo-950/35 border-indigo-400/50 hover:border-indigo-300/80' : (hasMembers ? 'bg-zeus-bg/75 border-zeus-border/70 hover:border-slate-500/80' : 'bg-zeus-bg/50 border-zeus-border/50 opacity-75'));
                       return `
-                        <div class="p-2 rounded-xl border transition ${isMyJob ? 'bg-indigo-950/35 border-indigo-400/50' : 'bg-zeus-bg/75 border-zeus-border/70'}">
-                          <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${r.cls} shrink-0">${escapeHtml(r.short)}</span>
-                              ${isMyJob ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[9px] font-extrabold shrink-0">내 직업</span>' : ''}
-                              <span class="font-mono font-bold text-white shrink-0">${r.count}명</span>
-                              <span class="font-mono text-slate-400 shrink-0">(${r.pct}%)</span>
+                        <div class="rounded-xl border transition overflow-hidden ${wrapperCls}">
+                          <button type="button" ${hasMembers ? `data-cls="${escapeHtml(r.jobClass)}" onclick="toggleExpandedClassStat(this.dataset.cls)" aria-expanded="${isExpanded ? 'true' : 'false'}"` : 'disabled aria-expanded="false"'} class="w-full p-2 text-left transition ${hasMembers ? 'cursor-pointer hover:bg-zeus-elevated/45' : 'cursor-default'}">
+                            <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                              <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${r.cls} shrink-0">${escapeHtml(r.short)}</span>
+                                ${isMyJob ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[9px] font-extrabold whitespace-nowrap shrink-0">내 직업</span>' : ''}
+                                <span class="font-mono font-bold text-white shrink-0">${r.count}명</span>
+                                <span class="font-mono text-slate-400 shrink-0">(${r.pct}%)</span>
+                              </div>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-mono text-[10px] text-zeus-goldLight whitespace-nowrap">평균 ${r.avgPower > 0 ? formatNumber(r.avgPower) : '-'}</span>
+                                ${hasMembers ? `<span class="text-[9px] ${isExpanded ? 'text-zeus-goldLight' : 'text-slate-500'} shrink-0" aria-hidden="true">${isExpanded ? '▲' : '▼'}</span>` : ''}
+                              </div>
                             </div>
-                            <span class="font-mono text-[10px] text-zeus-goldLight shrink-0">평균 ${r.avgPower > 0 ? formatNumber(r.avgPower) : '-'}</span>
-                          </div>
-                          <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
-                            <div class="h-full rounded-full ${r.barCls} transition-all" style="width:${barW}%"></div>
-                          </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                              <div class="h-full rounded-full ${r.barCls} transition-all" style="width:${barW}%"></div>
+                            </div>
+                          </button>
+                          ${isExpanded ? renderStatsMemberAccordionHtml(r.members, { showGuild: showGuildBadge, showClass: false, pinnedId, gridClass: 'grid-cols-1 sm:grid-cols-2' }) : ''}
                         </div>
                       `;
                     }).join('')}
@@ -4962,26 +5055,37 @@
 
               <!-- ② 전투력 구간별 분포표 -->
               <div class="space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-xs font-extrabold text-slate-200">전투력 구간 분포</h3>
-                  <span class="text-[10px] text-slate-400">현재 투력 자동 구간</span>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                  <h3 class="text-xs font-extrabold text-slate-200 break-keep">전투력 구간 분포</h3>
+                  <span class="text-[10px] text-slate-400 whitespace-nowrap">자동 구간 · 눌러서 명단</span>
                 </div>
                 ${stats.powerBuckets.length === 0 ? `<div class="py-6 text-center text-xs text-slate-500">전투력 기록이 있는 길원이 없습니다.</div>` : `
                   <div class="space-y-2">
                     ${stats.powerBuckets.map(b => {
                       const barW = b.count > 0 ? Math.max(4, Math.round((b.count / stats.maxBucketCount) * 100)) : 0;
+                      const hasMembers = b.count > 0;
+                      const isExpanded = hasMembers && expandedBucket === b.key;
+                      const wrapperCls = isExpanded
+                        ? (b.isMyBucket ? 'bg-zeus-gold/10 border-zeus-gold/85 ring-1 ring-zeus-gold/35' : 'bg-zeus-bg/85 border-sky-400/70 ring-1 ring-sky-400/25')
+                        : (b.isMyBucket ? 'bg-zeus-gold/10 border-zeus-gold/55 hover:border-zeus-gold/80' : (hasMembers ? 'bg-zeus-bg/75 border-zeus-border/70 hover:border-slate-500/80' : 'bg-zeus-bg/50 border-zeus-border/50 opacity-75'));
                       return `
-                        <div class="p-2.5 rounded-xl border ${b.isMyBucket ? 'bg-zeus-gold/10 border-zeus-gold/55' : 'bg-zeus-bg/75 border-zeus-border/70'}">
-                          <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                              <span class="font-mono font-bold ${b.isMyBucket ? 'text-zeus-goldLight' : 'text-slate-200'}">${escapeHtml(b.label)}</span>
-                              ${b.isMyBucket ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/25 text-zeus-goldLight text-[9px] font-extrabold">내 위치</span>' : ''}
+                        <div class="rounded-xl border transition overflow-hidden ${wrapperCls}">
+                          <button type="button" ${hasMembers ? `data-bucket="${escapeHtml(b.key)}" onclick="toggleExpandedPowerBucket(this.dataset.bucket)" aria-expanded="${isExpanded ? 'true' : 'false'}"` : 'disabled aria-expanded="false"'} class="w-full p-2.5 text-left transition ${hasMembers ? 'cursor-pointer hover:bg-zeus-elevated/45' : 'cursor-default'}">
+                            <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                              <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="font-mono font-bold ${b.isMyBucket ? 'text-zeus-goldLight' : 'text-slate-200'} whitespace-nowrap">${escapeHtml(b.label)}</span>
+                                ${b.isMyBucket ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold/25 text-zeus-goldLight text-[9px] font-extrabold whitespace-nowrap shrink-0">내 위치</span>' : ''}
+                              </div>
+                              <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="font-mono text-white font-bold whitespace-nowrap">${b.count}명 <span class="text-slate-400 font-normal">(${b.pct}%)</span></span>
+                                ${hasMembers ? `<span class="text-[9px] ${isExpanded ? (b.isMyBucket ? 'text-zeus-goldLight' : 'text-sky-300') : 'text-slate-500'} shrink-0" aria-hidden="true">${isExpanded ? '▲' : '▼'}</span>` : ''}
+                              </div>
                             </div>
-                            <span class="font-mono text-white font-bold">${b.count}명 <span class="text-slate-400 font-normal">(${b.pct}%)</span></span>
-                          </div>
-                          <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
-                            <div class="h-full rounded-full ${b.isMyBucket ? 'bg-gradient-to-r from-zeus-gold to-amber-300' : 'bg-sky-400/80'}" style="width:${barW}%"></div>
-                          </div>
+                            <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
+                              <div class="h-full rounded-full ${b.isMyBucket ? 'bg-gradient-to-r from-zeus-gold to-amber-300' : 'bg-sky-400/80'}" style="width:${barW}%"></div>
+                            </div>
+                          </button>
+                          ${isExpanded ? renderStatsMemberAccordionHtml(b.members, { showGuild: showGuildBadge, showClass: true, pinnedId, gridClass: 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-1' }) : ''}
                         </div>
                       `;
                     }).join('')}
