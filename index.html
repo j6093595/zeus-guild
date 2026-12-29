@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.57</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.58</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.57 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.58 · 12/29</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.57</span>
+        <span>v2.10.58</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 15:40 빌드</span>
+        <span class="text-slate-400">2026-12-29 15:52 빌드</span>
       </button>
     </footer>
   </main>
@@ -3050,10 +3050,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.57';
-    const APP_BUILD_DATE = '2026-12-29 15:40';
+    const APP_VERSION = 'v2.10.58';
+    const APP_BUILD_DATE = '2026-12-29 15:52';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.58',
+        date: '2026-12-29 15:52',
+        type: 'UI/UX 개선',
+        title: '모바일 주간 일정 컴팩트 가로형 개편 · [불참 신청] 통일 · [자율·체크 제외] 및 중복 문구 제거',
+        items: [
+          '모바일/태블릿(<xl) 주간 시간표를 2열 세로 카드에서 1열 가로형 컴팩트 행으로 개편하고, 일정 없는 요일은 1줄 바(화요일 TODAY · 정기 일정 없음)로 축소해 세로 스크롤 대폭 단축',
+          '길드별 좌측 컬러 포인트 바(테온 골드 / 엘피스 인디고 / 공통 로즈) 및 break-keep 적용으로 제목·시즌 배지 줄바꿈 깨짐 방지 (데스크톱 xl+ 7열 달력 유지)',
+          '주간 시간표의 [불참 공유] 버튼명을 [불참 신청]으로 변경하고, 일정 카드·오늘의 일정·카톡 공지 이미지의 [자율 · 체크 제외]/[자율 · 제외] 표기 제거',
+          '일요일 중복 보조 문구(점령전 종료 직후 진행, 아카디아 제전 2회 직후) 제거'
+        ]
+      },
       {
         ver: 'v2.10.57',
         date: '2026-12-29 15:40',
@@ -5424,19 +5436,20 @@
                     : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
                 const isActiveSeason = it._st.tracked && it._st.isActive;
                 const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
-                const isOptionalSkip = it.content === '항아리 보스' || it.content === '침공 보스';
+                const accentBar = isCommon
+                  ? 'border-l-rose-400/80'
+                  : isTheon
+                    ? 'border-l-zeus-gold/80'
+                    : 'border-l-indigo-400/80';
                 return `
-                  <div class="p-2.5 rounded-xl border ${isActiveSeason ? 'bg-zeus-card border-emerald-500/45' : 'bg-zeus-bg/90 border-zeus-border/80'} flex items-center justify-between gap-2.5">
-                    <div class="min-w-0 space-y-1">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold border ${gBadge}">${escapeHtml(it.guild)}</span>
-                        <span class="text-[11px] font-mono font-bold text-zeus-goldLight">${escapeHtml(timeDisplay)}</span>
-                        ${isActiveSeason ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
-                      </div>
-                      <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(it.title)}</div>
-                      ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
+                  <div class="p-2.5 rounded-xl border border-l-[3px] ${accentBar} ${isActiveSeason ? 'bg-zeus-card border-emerald-500/45' : 'bg-zeus-bg/90 border-zeus-border/80'} space-y-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold border leading-none whitespace-nowrap ${gBadge}">${escapeHtml(it.guild)}</span>
+                      <span class="text-[11px] font-mono font-bold text-zeus-goldLight whitespace-nowrap">${escapeHtml(timeDisplay)}</span>
+                      <span class="text-xs sm:text-sm font-extrabold text-white break-keep">${escapeHtml(it.title)}</span>
+                      ${isActiveSeason ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold whitespace-nowrap">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
                     </div>
-                    ${isOptionalSkip ? '<span class="px-2 py-1 rounded-lg bg-zeus-card border border-dashed border-zeus-border/70 text-[10px] text-slate-400 whitespace-nowrap shrink-0">자율 · 제외</span>' : ''}
+                    ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'} break-keep">${escapeHtml(it.timeNote)}</div>` : ''}
                   </div>
                 `;
               }).join('')}
@@ -5490,42 +5503,70 @@
         }
         if (isToday) todayActiveCount = items.length;
         return `
-          <div class="p-3 rounded-2xl border flex flex-col justify-between gap-2 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border'}">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between pb-1.5 border-b ${isToday ? 'border-zeus-gold/40' : 'border-zeus-border/60'}">
-                <span class="text-xs font-extrabold ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.full}</span>
-                ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
+          <div class="p-2.5 sm:p-3 rounded-2xl border flex flex-col justify-between gap-2 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border'}">
+            ${items.length === 0 ? `
+              <div class="flex xl:flex-col items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 xl:w-full xl:justify-between xl:pb-1.5 xl:border-b ${isToday ? 'xl:border-zeus-gold/40' : 'xl:border-zeus-border/60'}">
+                  <span class="text-xs font-extrabold whitespace-nowrap ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.full}</span>
+                  ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold leading-none">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
+                </div>
+                <span class="text-[11px] text-slate-500 xl:py-4 xl:text-center">정기 일정 없음</span>
               </div>
-              ${items.length === 0 ? `<div class="py-4 text-center text-[11px] text-slate-600">정기 일정 없음</div>` : items.map(it => {
-                const isCommon = it.guild === '공통';
-                const isTheon = it.guild === GUILDS.THEON;
-                const gBadge = isCommon
-                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
-                  : isTheon
-                    ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
-                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
-                const isActiveSeason = it._st.tracked && it._st.isActive;
-                const cardCls = isActiveSeason
-                  ? 'bg-zeus-card border-emerald-500/45'
-                  : `bg-zeus-card ${it.optional ? 'border-dashed border-slate-600' : 'border-zeus-border/80'}`;
-                const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
-                return `
-                  <div class="p-2 rounded-xl border ${cardCls} space-y-1">
-                    <div class="flex items-center justify-between gap-1">
-                      <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border ${gBadge}">${escapeHtml(it.guild)}</span>
-                      <span class="text-[10px] font-mono font-bold text-slate-300">${escapeHtml(timeDisplay)}</span>
-                    </div>
-                    <div class="text-xs font-bold text-white leading-tight">${escapeHtml(it.title)}</div>
-                    ${isActiveSeason ? `<div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9px] font-bold">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</div>` : ''}
-                    ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
-                    ${(it.content === '항아리 보스' || it.content === '침공 보스')
-                      ? '<div class="w-full mt-1.5 py-1 rounded-lg bg-zeus-bg/50 border border-dashed border-zeus-border/60 text-[10px] text-slate-400 text-center">자율 · 체크 제외</div>'
-                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="w-full mt-1.5 min-h-[32px] py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-300 hover:text-zeus-goldLight transition">불참 공유</button>`}
+            ` : `
+              <div class="space-y-1.5 xl:space-y-2">
+                <div class="flex items-center justify-between pb-1 border-b ${isToday ? 'border-zeus-gold/40' : 'border-zeus-border/60'}">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold whitespace-nowrap ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.full}</span>
+                    ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold leading-none">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500 xl:hidden">${nextDate.slice(5)}</span>`}
                   </div>
-                `;
-              }).join('')}
-            </div>
-            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[10px] text-slate-500 leading-snug text-center">${hiddenNotes.map(n => escapeHtml(n)).join('<br>')}</div>` : ''}
+                  ${isToday ? `<span class="text-[10px] font-bold text-zeus-goldLight xl:hidden">${items.length}건</span>` : `<span class="hidden xl:inline text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span><span class="text-[10px] font-semibold text-slate-500 xl:hidden">${items.length}건</span>`}
+                </div>
+                <div class="space-y-1.5">
+                  ${items.map(it => {
+                    const isCommon = it.guild === '공통';
+                    const isTheon = it.guild === GUILDS.THEON;
+                    const gBadge = isCommon
+                      ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                      : isTheon
+                        ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
+                        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
+                    const accentBar = isCommon
+                      ? 'border-l-rose-400/80'
+                      : isTheon
+                        ? 'border-l-zeus-gold/80'
+                        : 'border-l-indigo-400/80';
+                    const isActiveSeason = it._st.tracked && it._st.isActive;
+                    const cardCls = isActiveSeason
+                      ? `bg-zeus-card border-emerald-500/45 border-l-[3px] ${accentBar}`
+                      : `bg-zeus-card border-zeus-border/80 border-l-[3px] ${accentBar}`;
+                    const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
+                    const canApplyAbsence = it.content !== '항아리 보스' && it.content !== '침공 보스';
+                    return `
+                      <div class="px-2.5 py-2 xl:p-2 rounded-xl border ${cardCls} flex xl:flex-col items-center xl:items-stretch justify-between gap-2 xl:gap-1.5">
+                        <div class="min-w-0 flex-1 space-y-0.5 xl:space-y-1">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border leading-none whitespace-nowrap ${gBadge}">${escapeHtml(it.guild)}</span>
+                            <span class="text-[11px] font-mono font-bold text-zeus-goldLight whitespace-nowrap">${escapeHtml(timeDisplay)}</span>
+                            <span class="text-xs font-extrabold text-white leading-tight break-keep xl:hidden">${escapeHtml(it.title)}</span>
+                          </div>
+                          <div class="hidden xl:block text-xs font-bold text-white leading-tight break-keep">${escapeHtml(it.title)}</div>
+                          ${(isActiveSeason || it.timeNote) ? `
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                              ${isActiveSeason ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-[9.5px] font-bold leading-none whitespace-nowrap">✅ ${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
+                              ${it.timeNote ? `<span class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'} break-keep">${escapeHtml(it.timeNote)}</span>` : ''}
+                            </div>
+                          ` : ''}
+                        </div>
+                        ${canApplyAbsence
+                          ? `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="min-h-[30px] xl:w-full px-2.5 xl:py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/80 text-[11px] font-semibold text-slate-200 hover:text-zeus-goldLight whitespace-nowrap shrink-0 transition">불참 신청</button>`
+                          : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `}
+            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[10px] text-slate-500 leading-snug text-center break-keep">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -5614,19 +5655,19 @@
           </div>
 
           ${open ? `
-            <div class="p-4 sm:p-5 space-y-4">
+            <div class="p-3 sm:p-4 space-y-3 sm:space-y-4">
               ${renderOfficialSeasonBannerHtml(todayStr, schedData)}
 
-              <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 sm:gap-2.5">${cardsHtml}</div>
+              <div class="grid grid-cols-1 xl:grid-cols-7 gap-2">${cardsHtml}</div>
 
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px]">
-                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
+                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300 leading-snug break-keep">
                   <strong class="text-zeus-goldLight">테온 일요일 연계 (${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainText)}
                 </div>
-                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
+                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300 leading-snug break-keep">
                   <strong class="text-indigo-300">엘피스 월요일 연계:</strong> 성물 방어전(20:00) → 길드레이드(20:00) 순차 진행 (없는 콘텐츠 제외)
                 </div>
-                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300">
+                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300 leading-snug break-keep">
                   <strong class="text-emerald-300">필드보스 우선:</strong> 미룰 수 없는 길드 콘텐츠 외에 시간이 겹치면 필드보스 먼저 진행
                 </div>
               </div>
@@ -16718,21 +16759,21 @@ ${eList.map(m => m.nickname).join(', ')}`,
           if (it.guild !== GUILDS.THEON) return it;
           if (hasConquest && hasArcadia) {
             if (it.content === '아카디아 제전') {
-              return { ...it, title: '아카디아 제전 2회', time: '점령전 직후', forceTimeDisplay: true, timeNote: '점령전 종료 직후 진행' };
+              return { ...it, title: '아카디아 제전 2회', time: '점령전 직후', forceTimeDisplay: true, timeNote: '' };
             }
             if (it.content === '길드레이드') {
-              return { ...it, time: '제전 직후', forceTimeDisplay: true, timeNote: '아카디아 제전 2회 직후' };
+              return { ...it, time: '제전 직후', forceTimeDisplay: true, timeNote: '' };
             }
           } else if (hasConquest && !hasArcadia) {
             if (it.content === '길드레이드') {
-              return { ...it, time: '점령전 직후', forceTimeDisplay: true, timeNote: '점령전 종료 직후 진행' };
+              return { ...it, time: '점령전 직후', forceTimeDisplay: true, timeNote: '' };
             }
           } else if (!hasConquest && hasArcadia) {
             if (it.content === '아카디아 제전') {
               return { ...it, title: '아카디아 제전 2회', time: '21:00', timeNote: '' };
             }
             if (it.content === '길드레이드') {
-              return { ...it, time: '제전 직후', forceTimeDisplay: true, timeNote: '제전 직후 → 레이드 분배' };
+              return { ...it, time: '제전 직후', forceTimeDisplay: true, timeNote: '종료 후 레이드 분배' };
             }
           } else {
             if (it.content === '길드레이드') {
@@ -17107,9 +17148,6 @@ ${eList.map(m => m.nickname).join(', ')}`,
               rightColor = '#94a3b8';
               pillBg = 'rgba(51, 65, 85, 0.5)';
               pillBorder = 'rgba(71, 85, 105, 0.7)';
-            } else if (it.content === '항아리 보스' || it.content === '침공 보스') {
-              rightTxt = it.timeNote ? `${it.timeNote} · 자율` : '자율 · 체크 제외';
-              rightColor = it.optional ? '#fcd34d' : '#94a3b8';
             } else if (it.timeNote) {
               rightTxt = it.timeNote;
               rightColor = '#cbd5e1';
