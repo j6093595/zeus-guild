@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.53</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.54</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.53 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.54 · 12/29</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.53</span>
+        <span>v2.10.54</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 13:03 빌드</span>
+        <span class="text-slate-400">2026-12-29 13:32 빌드</span>
       </button>
     </footer>
   </main>
@@ -3050,10 +3050,20 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.53';
-    const APP_BUILD_DATE = '2026-12-29 13:03';
+    const APP_VERSION = 'v2.10.54';
+    const APP_BUILD_DATE = '2026-12-29 13:32';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.54',
+        date: '2026-12-29 13:32',
+        type: 'UI/UX 개선',
+        title: '사전 불참 신청 [AI 모드 예정] 제거 및 [불참 (미접속)] → [불참석] 문구 변경',
+        items: [
+          '사전 불참 신청 모달에서 [AI 모드 예정] 선택지를 제거해 2칸 구성([불참석] / [지각 예정])으로 단순화',
+          '신청 모달·목록 배지·스캔 검토 툴팁의 [불참 (미접속)] / [불참] 표기를 [불참석]으로 통일 (기존 저장된 과거 AI 기록 하위 호환 유지)'
+        ]
+      },
       {
         ver: 'v2.10.53',
         date: '2026-12-29 13:03',
@@ -8079,7 +8089,7 @@
                               ${missingMembers.map(mm => `<option value="${escapeHtml(mm.nickname)}">${escapeHtml(mm.nickname)}</option>`).join('')}
                             </select>
                           ` : ''}
-                          ${!isRosterOnly ? (() => { const ab = getAbsenceForMemberOnDate(row.nickname, s.date, s.content); return ab ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px]" title="사전 공유 (${ab.expectedStatus === 'ai' ? 'AI 모드 예정' : ab.expectedStatus === 'late' ? '지각 예정' : '불참'})">📩 사전공유</span>` : ''; })() : ''}
+                          ${!isRosterOnly ? (() => { const ab = getAbsenceForMemberOnDate(row.nickname, s.date, s.content); return ab ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[10px]" title="사전 공유 (${ab.expectedStatus === 'ai' ? 'AI 모드 예정' : ab.expectedStatus === 'late' ? '지각 예정' : '불참석'})">📩 사전공유</span>` : ''; })() : ''}
                         </div>
                       </td>
                       <td class="px-3 py-2 text-slate-300">Lv.${row.level}</td>
@@ -13361,14 +13371,10 @@ ${eList.map(m => m.nickname).join(', ')}`,
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">예상 참여 형태</label>
-            <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="grid grid-cols-2 gap-2 text-xs">
               <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border cursor-pointer hover:border-rose-400/60">
                 <input type="radio" name="abs-status" value="offline" checked class="accent-rose-500" />
-                <span>불참 (미접속)</span>
-              </label>
-              <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border cursor-pointer hover:border-amber-400/60">
-                <input type="radio" name="abs-status" value="ai" class="accent-amber-400" />
-                <span>AI 모드 예정</span>
+                <span>불참석</span>
               </label>
               <label class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border cursor-pointer hover:border-sky-400/60">
                 <input type="radio" name="abs-status" value="late" class="accent-sky-400" />
@@ -13391,7 +13397,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const date = (document.getElementById('abs-date')?.value || '').slice(0, 10);
       const content = (document.getElementById('abs-content')?.value || '길드레이드').trim();
       const statusRadio = document.querySelector('input[name="abs-status"]:checked');
-      const expectedStatus = statusRadio ? statusRadio.value : 'offline';
+      const expectedStatus = statusRadio?.value === 'late' ? 'late' : 'offline';
       if (!nickname || !date) return;
 
       const entry = {
@@ -17122,7 +17128,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[10px] font-bold">AI 모드</span>'
           : a.expectedStatus === 'late'
             ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-bold">지각 예정</span>'
-            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">불참</span>';
+            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">불참석</span>';
         const gBadge = a.guild === GUILDS.THEON
           ? 'bg-zeus-gold/15 text-zeus-goldLight'
           : 'bg-indigo-500/15 text-indigo-300';
