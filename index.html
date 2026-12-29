@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.51</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.52</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.51 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.52 · 12/29</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.51</span>
+        <span>v2.10.52</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 11:49 빌드</span>
+        <span class="text-slate-400">2026-12-29 11:52 빌드</span>
       </button>
     </footer>
   </main>
@@ -3050,10 +3050,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.51';
-    const APP_BUILD_DATE = '2026-12-29 11:49';
+    const APP_VERSION = 'v2.10.52';
+    const APP_BUILD_DATE = '2026-12-29 11:52';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.52',
+        date: '2026-12-29 11:52',
+        type: '기능 개선',
+        title: '관심 필요 인원 [연속 미참 누적 가중치] 적용 (3연속부터 +1/+2/+3… 추가 · 상한 해제)',
+        items: [
+          '연속 미참 보너스를 기존 3점/회(상한 12점)에서 1·2회 3점/회, 3연속 10점(+4), 4연속 15점(+5), 5연속 21점(+6), 6연속 28점(+7)… 누적 가중으로 변경',
+          '콘텐츠 미참 점수 상한(40점)을 해제해 장기 연속 미참 시 점수가 계속 반영되도록 개선 (비율 최대 28점 + 연속 가중치)',
+          '관심 필요 인원 카드 툴팁·안내 문구 및 세부현황 모달에 [비율 / 연속 가중] 세부 내역과 산식 표기 추가'
+        ]
+      },
       {
         ver: 'v2.10.51',
         date: '2026-12-29 11:49',
@@ -14450,16 +14461,20 @@ ${eList.map(m => m.nickname).join(', ')}`,
         const gw = calcPowerGrowth(m, period);
         const guildAvgGrowth = guildAvgGrowthMap[m.guild] ?? null;
 
-        // 1) 콘텐츠 미참 점수 (최대 40점 · AI=미접속 동일 반영 · 연속 미참 통합 · 사전 불참 제외)
+        // 1) 콘텐츠 미참 점수 (AI=미접속 동일 반영 · 사전 불참 제외 · 연속 미참 누적 가중: 1·2회 3점/회, 3연속부터 +1/+2/+3… 추가, 상한 없음)
         let absenceScore = 0;
+        let ratePts = 0;
+        let streakPts = 0;
         let missedCount = 0;
         const missedStreak = Number(st.missedStreak || 0);
         if (st.total > 0) {
           missedCount = st.offline + st.ai;
           const weightedMissRate = missedCount / st.total;
-          const ratePts = Math.round(weightedMissRate * 28);
-          const streakPts = Math.min(12, missedStreak * 3);
-          absenceScore = Math.min(40, ratePts + streakPts);
+          ratePts = Math.round(weightedMissRate * 28);
+          streakPts = missedStreak > 0
+            ? (missedStreak * 3 + (missedStreak >= 3 ? ((missedStreak - 2) * (missedStreak - 1)) / 2 : 0))
+            : 0;
+          absenceScore = ratePts + streakPts;
         }
 
         // 2) 성장도 상승 낮음/정체 점수 (최대 30점 · 절대 기준 + 소속 길드 평균 대비 상대 기준 병행)
@@ -14571,7 +14586,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
         return {
           m, st, gw, period, guildAvgGrowth,
-          absenceScore, missedCount, missedStreak,
+          absenceScore, ratePts, streakPts, missedCount, missedStreak,
           growthScore, growthNote,
           offlineScore, offlineSource, offlineDisplay,
           rawConnText, rawConnDate, parsedConn,
@@ -14660,13 +14675,15 @@ ${eList.map(m => m.nickname).join(', ')}`,
             <div class="p-3.5 rounded-xl bg-zeus-bg border border-zeus-border space-y-2">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-bold text-rose-300">📊 콘텐츠 미참</span>
-                <span class="font-mono font-extrabold text-white">${item.absenceScore} / 40</span>
+                <span class="font-mono font-extrabold text-white">${item.absenceScore}점</span>
               </div>
-              ${barHtml(item.absenceScore, 40, 'bg-rose-400')}
+              ${barHtml(item.absenceScore, Math.max(40, item.absenceScore), 'bg-rose-400')}
               <div class="text-[11px] text-slate-300 leading-snug space-y-0.5">
                 <div>참여 <strong class="text-emerald-300">${st.present}</strong>/${st.total}회${st.excused > 0 ? ` <span class="text-sky-300">(사전불참 ${st.excused})</span>` : ''}</div>
                 <div>AI <strong class="text-amber-300">${st.ai}회</strong> · 미접속 <strong class="text-rose-300">${st.offline}회</strong> <span class="text-[10px] text-slate-500">(동일 반영)</span></div>
                 <div class="text-[10px] text-slate-400">연속 미참 ${item.missedStreak}회 <span class="text-slate-500">(미접속 ${st.offlineStreak} · AI ${st.aiStreak})</span></div>
+                <div class="text-[10px] text-rose-200/90 font-mono">비율 ${item.ratePts}점(최대 28) + 연속 가중 ${item.streakPts}점</div>
+                <div class="text-[10px] text-slate-500">기준: 1·2회 3점/회 · 3연속부터 +1/+2/+3… 누적</div>
               </div>
             </div>
 
@@ -14805,7 +14822,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               ${care60Count > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 text-[10px] font-bold">안부 우선 ${care60Count}명</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] text-slate-400 font-mono">점수 = 미참 40(AI=미접속·연속통합) + 정체 30(길드평균 병행) + 미접속(1일 20·+10/일)</span>
+              <span class="text-[10px] text-slate-400 font-mono">점수 = 미참(비율 28+연속가중치) + 정체 30(길드평균 병행) + 미접속(1일 20·+10/일)</span>
               <select onchange="setCareSort(this.value)" aria-label="관심 인원 정렬" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-card border border-zeus-border text-[11px] font-semibold text-slate-200">
                 <option value="score_desc" ${careSort === 'score_desc' ? 'selected' : ''}>관심 점수 높은 순</option>
                 <option value="absence_desc" ${careSort === 'absence_desc' ? 'selected' : ''}>콘텐츠 미참 높은 순</option>
@@ -14847,7 +14864,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                   </div>
                   <div class="space-y-1">
                     <div class="w-full h-1.5 rounded-full bg-zeus-bg overflow-hidden flex">
-                      <div class="h-full bg-rose-400" style="width:${absW}%" title="미참 ${item.absenceScore}/40"></div>
+                      <div class="h-full bg-rose-400" style="width:${absW}%" title="미참 ${item.absenceScore}점 (비율 ${item.ratePts} + 연속 ${item.streakPts})"></div>
                       <div class="h-full bg-amber-400" style="width:${groW}%" title="성장 정체 ${item.growthScore}/30"></div>
                       <div class="h-full bg-sky-400" style="width:${offW}%" title="미접속 ${item.offlineScore}점 (1일 20 · +10/일)"></div>
                     </div>
@@ -14971,7 +14988,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </h3>
               <p class="text-[11px] text-slate-400 mt-0.5">
                 ${insightView === 'care'
-                  ? 'AI 접속을 미접속과 동일하게 반영하고 연속 미참 통합·길드 평균 대비 성장도 정체·미접속 시간(1일 20점, +10점/일)을 합산합니다.'
+                  ? 'AI 접속을 미접속과 동일하게 반영하고 연속 미참 누적 가중치(3연속부터 +1/+2/+3… 추가)·길드 평균 대비 성장도 정체·미접속 시간(1일 20점, +10점/일)을 합산합니다.'
                   : '참여 급감(-30%p↓)과 장기·연속 미참(25%↓·3연속↑, AI=미접속) 길원 및 콘텐츠·요일별 집결률을 자동 분석합니다.'}
               </p>
             </div>
