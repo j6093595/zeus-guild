@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.56</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.57</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.56 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.57 · 12/29</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.56</span>
+        <span>v2.10.57</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 15:30 빌드</span>
+        <span class="text-slate-400">2026-12-29 15:40 빌드</span>
       </button>
     </footer>
   </main>
@@ -708,18 +708,18 @@
     const CHEER_EMOJIS = ['👏', '🔥', '🎉'];
 
     const OFFICIAL_WEEKLY_SCHEDULE = [
-      { dayIdx: 1, day: '월요일', guild: '엘피스', time: '20:00', timeNote: '1차', title: '성물 방어전', content: '성물방어전', optional: false, chain: '월요일 성물 방어전 → 길드레이드 순차 진행 (없는 콘텐츠 제외)' },
-      { dayIdx: 1, day: '월요일', guild: '엘피스', time: '20:00', timeNote: '2차(연계)', title: '길드레이드', content: '길드레이드', optional: false },
-      { dayIdx: 1, day: '월요일', guild: '공통', time: '21:00', timeNote: '정기 보스', title: '침공 보스', content: '침공 보스', optional: false },
+      { dayIdx: 1, day: '월요일', guild: '엘피스', time: '20:00', timeNote: '', title: '성물 방어전', content: '성물방어전', optional: false, chain: '월요일 성물 방어전 → 길드레이드 순차 진행 (없는 콘텐츠 제외)' },
+      { dayIdx: 1, day: '월요일', guild: '엘피스', time: '20:00', timeNote: '', title: '길드레이드', content: '길드레이드', optional: false },
+      { dayIdx: 1, day: '월요일', guild: '공통', time: '21:00', timeNote: '', title: '침공 보스', content: '침공 보스', optional: false },
       { dayIdx: 1, day: '월요일', guild: '테온', time: '21:00', timeNote: '침공 이후', title: '성물 방어전', content: '성물방어전', optional: false },
-      { dayIdx: 3, day: '수요일', guild: '테온', time: '21:00', timeNote: '정기', title: '항아리 보스', content: '항아리 보스', optional: false },
-      { dayIdx: 4, day: '목요일', guild: '공통', time: '21:00', timeNote: '정기 보스', title: '침공 보스', content: '침공 보스', optional: false },
+      { dayIdx: 3, day: '수요일', guild: '테온', time: '21:00', timeNote: '', title: '항아리 보스', content: '항아리 보스', optional: false },
+      { dayIdx: 4, day: '목요일', guild: '공통', time: '21:00', timeNote: '', title: '침공 보스', content: '침공 보스', optional: false },
       { dayIdx: 5, day: '금요일', guild: '엘피스', time: '20:30', timeNote: '', title: '항아리 보스', content: '항아리 보스', optional: false },
-      { dayIdx: 5, day: '금요일', guild: '테온', time: '21:00', timeNote: '정기', title: '항아리 보스', content: '항아리 보스', optional: false },
+      { dayIdx: 5, day: '금요일', guild: '테온', time: '21:00', timeNote: '', title: '항아리 보스', content: '항아리 보스', optional: false },
       { dayIdx: 6, day: '토요일', guild: '엘피스', time: '20:00', timeNote: '', title: '아카디아 제전', content: '아카디아 제전', optional: false },
-      { dayIdx: 0, day: '일요일', guild: '테온', time: '20:00', timeNote: '1차', title: '점령전', content: '점령전', optional: false, chain: '일요일 점령전 → 제전 → 레이드 순차 진행 (없는 콘텐츠 제외)' },
-      { dayIdx: 0, day: '일요일', guild: '테온', time: '21:00', timeNote: '2차(연계)', title: '아카디아 제전', content: '아카디아 제전', optional: false },
-      { dayIdx: 0, day: '일요일', guild: '테온', time: '21:00', timeNote: '3차(연계)', title: '길드레이드', content: '길드레이드', optional: false }
+      { dayIdx: 0, day: '일요일', guild: '테온', time: '20:00', timeNote: '', title: '점령전', content: '점령전', optional: false, chain: '일요일 점령전 → 제전 → 레이드 순차 진행 (없는 콘텐츠 제외)' },
+      { dayIdx: 0, day: '일요일', guild: '테온', time: '21:00', timeNote: '', title: '아카디아 제전', content: '아카디아 제전', optional: false },
+      { dayIdx: 0, day: '일요일', guild: '테온', time: '21:00', timeNote: '', title: '길드레이드', content: '길드레이드', optional: false }
     ];
 
     const CHARTER_REVISIONS = [
@@ -3050,10 +3050,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.56';
-    const APP_BUILD_DATE = '2026-12-29 15:30';
+    const APP_VERSION = 'v2.10.57';
+    const APP_BUILD_DATE = '2026-12-29 15:40';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.57',
+        date: '2026-12-29 15:40',
+        type: 'UI/UX 개선',
+        title: '[공지사항] 명칭 변경 · 오늘의 일정 불참 신청 버튼 제거 · 주간 일정 보조 문구 정리',
+        items: [
+          '상단 배너 라벨을 [공지·일정] → [공지사항]으로 변경',
+          '[오늘의 일정] 카드 상단 및 항목별 [불참 신청] 버튼을 제거해 깔끔한 요약 보기로 정리 (주간 시간표 내 불참 공유·신청 보드는 유지)',
+          '주간 일정의 불필요한 보조 문구(1차, 2차(연계), 3차(연계), 정기, 정기 보스, 1차 시작)를 제거하고 실제 진행 순서 안내(침공 이후 등)만 유지'
+        ]
+      },
       {
         ver: 'v2.10.56',
         date: '2026-12-29 15:30',
@@ -5392,7 +5403,6 @@
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openAbsenceRequestModal({ date: '${todayStr}' })" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-zeus-gold/15 hover:bg-zeus-gold/25 border border-zeus-gold/45 text-zeus-goldLight text-[11px] font-bold transition">+ 불참 신청</button>
               <button type="button" onclick="document.getElementById('overview-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white text-[11px] font-bold transition">주간 표 ↓</button>
             </div>
           </div>
@@ -5426,9 +5436,7 @@
                       <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(it.title)}</div>
                       ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'}">${escapeHtml(it.timeNote)}</div>` : ''}
                     </div>
-                    ${isOptionalSkip
-                      ? '<span class="px-2 py-1 rounded-lg bg-zeus-card border border-dashed border-zeus-border/70 text-[10px] text-slate-400 whitespace-nowrap shrink-0">자율 · 제외</span>'
-                      : `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${todayStr}', content: '${escapeHtml(it.content)}' })" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[11px] font-bold text-slate-200 hover:text-zeus-goldLight whitespace-nowrap shrink-0 transition">불참 신청</button>`}
+                    ${isOptionalSkip ? '<span class="px-2 py-1 rounded-lg bg-zeus-card border border-dashed border-zeus-border/70 text-[10px] text-slate-400 whitespace-nowrap shrink-0">자율 · 제외</span>' : ''}
                   </div>
                 `;
               }).join('')}
@@ -6029,7 +6037,7 @@
         <div class="px-4 py-3 rounded-2xl bg-gradient-to-r from-zeus-gold/15 via-zeus-card to-zeus-card border border-zeus-gold/45 flex flex-col md:flex-row md:items-center justify-between gap-2.5 gold-glow">
           <div class="flex flex-wrap items-center gap-2 min-w-0 text-xs">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zeus-gold text-zeus-bg font-extrabold shrink-0">
-              <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> 공지·일정
+              <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> 공지사항
             </span>
             ${ann.nextDateTime ? `
               <span class="font-bold text-white whitespace-nowrap">${escapeHtml(ann.nextContent)}</span>
@@ -16721,7 +16729,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             }
           } else if (!hasConquest && hasArcadia) {
             if (it.content === '아카디아 제전') {
-              return { ...it, title: '아카디아 제전 2회', time: '21:00', timeNote: '1차 시작' };
+              return { ...it, title: '아카디아 제전 2회', time: '21:00', timeNote: '' };
             }
             if (it.content === '길드레이드') {
               return { ...it, time: '제전 직후', forceTimeDisplay: true, timeNote: '제전 직후 → 레이드 분배' };
