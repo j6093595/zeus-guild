@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.49</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.50</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.49 · 12/28</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.50 · 12/29</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.49</span>
+        <span>v2.10.50</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-28 22:30 빌드</span>
+        <span class="text-slate-400">2026-12-29 11:28 빌드</span>
       </button>
     </footer>
   </main>
@@ -1514,7 +1514,8 @@
       admin: {
         guild: GUILDS.THEON,
         contentFilter: 'ALL',
-        memoFilter: 'AUTO',
+        memoFilter: 'ALL',
+        recordGuildFilter: 'ALL',
         recordCategory: 'ALL'
       },
       scan: {
@@ -3049,10 +3050,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.49';
-    const APP_BUILD_DATE = '2026-12-28 22:30';
+    const APP_VERSION = 'v2.10.50';
+    const APP_BUILD_DATE = '2026-12-29 11:28';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.50',
+        date: '2026-12-29 11:28',
+        type: '버그 수정',
+        title: '길드 오버뷰 레이드 기록·메모장 독립 [전체] 필터 기본화 및 저장 즉시 노출 보정',
+        items: [
+          '테온 탭을 보고 있을 때도 엘피스·공통 레이드 클리어 기록과 운영진 메모가 바로 보이도록 기본 필터를 [전체]로 변경',
+          '레이드 기록 카드에 독립 [전체 / 테온 / 엘피스] 필터 추가, 메모장에서 자동 숨김 필터(AUTO) 제거 및 전체 건수(예: 1 / 전체 2) 표기',
+          '다른 길드 필터 상태에서 새 기록·메모를 저장/수정하면 자동으로 [전체] 필터로 완화해 방금 저장한 항목이 즉시 표시되도록 개선',
+          '필터 결과 0건일 때 전체 저장 건수 안내 및 [전체 기록 보기] / [전체 메모 보기] 원클릭 버튼 제공'
+        ]
+      },
       {
         ver: 'v2.10.49',
         date: '2026-12-28 22:30',
@@ -11167,10 +11180,11 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
     }
 
     function setAdminOverviewFilter(key, val) {
-      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'AUTO', recordCategory: 'ALL' };
+      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'ALL', recordGuildFilter: 'ALL', recordCategory: 'ALL' };
       if (key === 'guild' && ['ALL', GUILDS.THEON, GUILDS.ELPIS].includes(val)) uiState.admin.guild = val;
       if (key === 'contentFilter' && (val === 'ALL' || CONTENTS.includes(val))) uiState.admin.contentFilter = val;
-      if (key === 'memoFilter' && ['AUTO', 'ALL', GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(val)) uiState.admin.memoFilter = val;
+      if (key === 'memoFilter' && ['ALL', GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(val)) uiState.admin.memoFilter = val;
+      if (key === 'recordGuildFilter' && ['ALL', GUILDS.THEON, GUILDS.ELPIS].includes(val)) uiState.admin.recordGuildFilter = val;
       if (key === 'recordCategory' && (val === 'ALL' || ADMIN_RECORD_CATEGORIES.includes(val))) uiState.admin.recordCategory = val;
       renderAdminOverviewTab();
     }
@@ -11187,10 +11201,11 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         return;
       }
       if (!Array.isArray(appState.adminMemos)) appState.adminMemos = [];
+      const savedMemoGuild = [GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(guild) ? guild : '공통';
       const now = Date.now();
       appState.adminMemos.unshift({
         id: genId('memo'),
-        guild: [GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(guild) ? guild : '공통',
+        guild: savedMemoGuild,
         title,
         content,
         pinned,
@@ -11199,6 +11214,10 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         updatedAt: now
       });
       appState.adminMemos.sort((a, b) => (Number(b.pinned) - Number(a.pinned)) || (b.updatedAt - a.updatedAt));
+      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'ALL', recordGuildFilter: 'ALL', recordCategory: 'ALL' };
+      if (uiState.admin.memoFilter && uiState.admin.memoFilter !== 'ALL' && uiState.admin.memoFilter !== savedMemoGuild) {
+        uiState.admin.memoFilter = 'ALL';
+      }
       saveState();
       showToast('운영진 메모가 저장되었습니다.', 'success');
       renderAdminOverviewTab();
@@ -11281,6 +11300,11 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         });
       }
       appState.adminMemos.sort((a, b) => (Number(b.pinned) - Number(a.pinned)) || (b.updatedAt - a.updatedAt));
+      const savedMemoGuild = [GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(guild) ? guild : '공통';
+      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'ALL', recordGuildFilter: 'ALL', recordCategory: 'ALL' };
+      if (uiState.admin.memoFilter && uiState.admin.memoFilter !== 'ALL' && uiState.admin.memoFilter !== savedMemoGuild) {
+        uiState.admin.memoFilter = 'ALL';
+      }
       saveState();
       closeModal();
       showToast(existing ? '메모가 수정되었습니다.' : '운영진 메모가 저장되었습니다.', 'success');
@@ -11425,6 +11449,13 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         });
       }
       appState.guildRecords.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt - a.createdAt));
+      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'ALL', recordGuildFilter: 'ALL', recordCategory: 'ALL' };
+      if (uiState.admin.recordGuildFilter && uiState.admin.recordGuildFilter !== 'ALL' && uiState.admin.recordGuildFilter !== guild) {
+        uiState.admin.recordGuildFilter = 'ALL';
+      }
+      if (uiState.admin.recordCategory && uiState.admin.recordCategory !== 'ALL' && uiState.admin.recordCategory !== category) {
+        uiState.admin.recordCategory = 'ALL';
+      }
       saveState();
       closeModal();
       showToast(existing ? '기록이 수정되었습니다.' : `${guild} ${bossName} ${stage} 기록이 저장되었습니다!`, 'success');
@@ -11469,7 +11500,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
         return;
       }
 
-      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'AUTO', recordCategory: 'ALL' };
+      if (!uiState.admin) uiState.admin = { guild: GUILDS.THEON, contentFilter: 'ALL', memoFilter: 'ALL', recordGuildFilter: 'ALL', recordCategory: 'ALL' };
       const aState = uiState.admin;
       const theonM = computeAdminGuildMetrics(GUILDS.THEON);
       const elpisM = computeAdminGuildMetrics(GUILDS.ELPIS);
@@ -11582,20 +11613,14 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       const dailyRows = getAdminSessionSummaryRows(aState.guild, aState.contentFilter);
       const allRecords = Array.isArray(appState.guildRecords) ? appState.guildRecords : [];
       const hasGeosRecord = allRecords.some(r => r.guild === GUILDS.ELPIS && r.bossName.includes('게오스') && r.stage.includes('3'));
+      const effectiveRecordGuildFilter = ['ALL', GUILDS.THEON, GUILDS.ELPIS].includes(aState.recordGuildFilter) ? aState.recordGuildFilter : 'ALL';
       const visibleRecords = allRecords
-        .filter(r => isCompare || r.guild === aState.guild)
+        .filter(r => effectiveRecordGuildFilter === 'ALL' || r.guild === effectiveRecordGuildFilter)
         .filter(r => aState.recordCategory === 'ALL' || r.category === aState.recordCategory);
 
       const allMemos = Array.isArray(appState.adminMemos) ? appState.adminMemos : [];
-      const effectiveMemoFilter = aState.memoFilter || 'AUTO';
-      const visibleMemos = allMemos.filter(m => {
-        if (effectiveMemoFilter === 'ALL') return true;
-        if (effectiveMemoFilter === 'AUTO') {
-          if (isCompare) return true;
-          return m.guild === aState.guild || m.guild === '공통';
-        }
-        return m.guild === effectiveMemoFilter;
-      });
+      const effectiveMemoFilter = ['ALL', GUILDS.THEON, GUILDS.ELPIS, '공통'].includes(aState.memoFilter) ? aState.memoFilter : 'ALL';
+      const visibleMemos = allMemos.filter(m => effectiveMemoFilter === 'ALL' || m.guild === effectiveMemoFilter);
       const defQuickMemoGuild = isCompare ? '공통' : aState.guild;
 
       container.innerHTML = `
@@ -11702,7 +11727,7 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-                  <span>🏆</span> ${isCompare ? '전체' : escapeHtml(activeM.guild)} 레이드 클리어 · 주요 기록 (${visibleRecords.length})
+                  <span>🏆</span> 레이드 클리어 · 주요 기록 (${visibleRecords.length}${visibleRecords.length !== allRecords.length ? ` / 전체 ${allRecords.length}` : ''})
                 </h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">단계별 클리어, 최초 돌파, 드랍 아이템 및 주요 이력을 남겨두세요.</p>
               </div>
@@ -11715,13 +11740,23 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
               </button>
             ` : ''}
 
-            <div class="flex flex-wrap gap-1">
-              ${['ALL', ...ADMIN_RECORD_CATEGORIES].map(c => `<button type="button" onclick="setAdminOverviewFilter('recordCategory', '${c}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${aState.recordCategory === c ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50' : 'bg-zeus-bg text-slate-400 border-zeus-border hover:text-white'}">${c === 'ALL' ? '전체' : escapeHtml(c)}</button>`).join('')}
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex rounded-lg bg-zeus-bg p-0.5 border border-zeus-border gap-0.5">
+                ${[
+                  { id: 'ALL', label: `전체 (${allRecords.length})` },
+                  { id: GUILDS.THEON, label: `테온 (${allRecords.filter(r => r.guild === GUILDS.THEON).length})` },
+                  { id: GUILDS.ELPIS, label: `엘피스 (${allRecords.filter(r => r.guild === GUILDS.ELPIS).length})` }
+                ].map(f => `<button type="button" onclick="setAdminOverviewFilter('recordGuildFilter', '${f.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-bold transition ${effectiveRecordGuildFilter === f.id ? (f.id === GUILDS.ELPIS ? 'bg-indigo-500 text-white' : 'bg-zeus-gold text-zeus-bg') : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
+              </div>
+              <div class="flex flex-wrap gap-1">
+                ${['ALL', ...ADMIN_RECORD_CATEGORIES].map(c => `<button type="button" onclick="setAdminOverviewFilter('recordCategory', '${c}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${aState.recordCategory === c ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50' : 'bg-zeus-bg text-slate-400 border-zeus-border hover:text-white'}">${c === 'ALL' ? '전체' : escapeHtml(c)}</button>`).join('')}
+              </div>
             </div>
 
             ${visibleRecords.length === 0 ? `
-              <div class="py-7 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border">
-                아직 등록된 기록이 없습니다. [+ 기록 추가] 버튼으로 클리어 이력을 남겨 보세요.
+              <div class="py-7 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border space-y-2">
+                <div>${allRecords.length > 0 ? `현재 필터에 맞는 기록이 없습니다. (전체 ${allRecords.length}건 저장됨)` : '아직 등록된 기록이 없습니다. [+ 기록 추가] 버튼으로 클리어 이력을 남겨 보세요.'}</div>
+                ${allRecords.length > 0 ? `<button type="button" onclick="setAdminOverviewFilter('recordGuildFilter', 'ALL'); setAdminOverviewFilter('recordCategory', 'ALL');" class="px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 font-bold">전체 기록 보기</button>` : ''}
               </div>
             ` : `
               <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
@@ -11755,18 +11790,17 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-                  <span>📝</span> 운영진 메모장 (${visibleMemos.length})
+                  <span>📝</span> 운영진 메모장 (${visibleMemos.length}${visibleMemos.length !== allMemos.length ? ` / 전체 ${allMemos.length}` : ''})
                 </h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">운영진 인수인계, 공지 초안, 다음 주 목표 등을 자유롭게 적어두세요.</p>
               </div>
               <div class="flex flex-wrap gap-1">
                 ${[
-                  { id: 'AUTO', label: isCompare ? '전체' : `${activeM.guild}+공통` },
-                  { id: 'ALL', label: '전체' },
+                  { id: 'ALL', label: `전체 (${allMemos.length})` },
                   { id: GUILDS.THEON, label: '테온' },
                   { id: GUILDS.ELPIS, label: '엘피스' },
                   { id: '공통', label: '공통' }
-                ].filter((f, idx, arr) => !(isCompare && f.id === 'AUTO')).map(f => `<button type="button" onclick="setAdminOverviewFilter('memoFilter', '${f.id}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${effectiveMemoFilter === f.id ? 'bg-sky-500/20 text-sky-200 border-sky-400/50' : 'bg-zeus-bg text-slate-400 border-zeus-border hover:text-white'}">${f.label}</button>`).join('')}
+                ].map(f => `<button type="button" onclick="setAdminOverviewFilter('memoFilter', '${f.id}')" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${effectiveMemoFilter === f.id ? 'bg-sky-500/20 text-sky-200 border-sky-400/50' : 'bg-zeus-bg text-slate-400 border-zeus-border hover:text-white'}">${f.label}</button>`).join('')}
               </div>
             </div>
 
@@ -11790,8 +11824,9 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </form>
 
             ${visibleMemos.length === 0 ? `
-              <div class="py-6 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border">
-                저장된 메모가 없습니다.
+              <div class="py-6 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border space-y-2">
+                <div>${allMemos.length > 0 ? `현재 필터에 맞는 메모가 없습니다. (전체 ${allMemos.length}건 저장됨)` : '저장된 메모가 없습니다.'}</div>
+                ${allMemos.length > 0 ? `<button type="button" onclick="setAdminOverviewFilter('memoFilter', 'ALL')" class="px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 font-bold">전체 메모 보기</button>` : ''}
               </div>
             ` : `
               <div class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
