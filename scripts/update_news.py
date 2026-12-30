@@ -2,7 +2,9 @@
 """Daily news & YouTube guide collector for the Zeus guild dashboard.
 
 Outputs ./news.json using only Python standard library modules:
-1. Official site (zeus.com2us.com/sitemap.xml + event roundup post)
+1. Official site: ongoing events (sitemap.xml + event roundup post), plus update
+   notices and announcements found by walking each board's nearbyPosts links
+   (the sitemap never lists those two boards)
 2. YouTube channel Atom RSS feeds (no API key needed)
 3. Optional YouTube Data API v3 search when YOUTUBE_API_KEY env var is set
 
@@ -36,6 +38,25 @@ MAX_OFFICIAL_ITEMS = 12
 MAX_YOUTUBE_ITEMS = 16
 MAX_AUTO_PER_CHANNEL = 3
 MAX_SITEMAP_POST_FETCH = 24
+MAX_BOARD_HOPS = 60
+MAX_BOARD_CURSORS = 5
+MAX_UPDATE_ITEMS = 2
+MAX_NOTICE_ITEMS = 3
+MAX_NOTICE_AGE_DAYS = 14
+
+# Starting posts for each board, used until news.json holds newer cursors
+BOARD_SEEDS: dict[str, list[str]] = {
+    "update": [
+        "d464c46f-5202-4702-9c5f-044e4ff54b91",  # 12/30(수) 업데이트 상세 안내
+        "f1c76330-2b2c-443d-9aec-5ee375283450",  # 12/23(수) 업데이트 상세 안내
+    ],
+    "notice": [
+        "745fb881-7b0f-4912-99f8-d3127a2a79fb",  # 1월 콘텐츠 일정 캘린더 공개
+        "b8110f9e-bda8-40f2-9d1d-3566a11e2e3a",  # 12/30(수) 신규 상품 안내
+    ],
+}
+NOTICE_KEYWORDS = ("일정", "캘린더", "쿠폰", "상품", "패키지", "서버 이전", "이벤트", "라이브", "방송", "사전 안내", "보상")
+NOTICE_SKIP_KEYWORDS = ("운영정책", "조치", "점검 안내")
 
 # Verified channel IDs for Zeus: God of Pride creators (RSS requires zero API key)
 YOUTUBE_CHANNELS: list[dict[str, Any]] = [
@@ -294,8 +315,113 @@ def load_existing() -> dict[str, Any]:
     return {"official": [], "youtube": []}
 
 
+def parse_nearby_posts(page: str) -> list[dict[str, Any]]:
+    """Return the neighbouring posts of the same board embedded in a post page."""
+    # The page data sits inside a JS string literal, so decode that literal first, then the JSON in it
+    marker = 'nearbyPosts\\":'
+    start = page.find(marker)
+    if start < 0:
+        return []
+    decoder = json.JSONDecoder(strict=False)
+    try:
+        literal, _end = decoder.raw_decode('"' + page[start + len(marker):])
+        rows, _end = decoder.raw_decode(literal.lstrip())
+    except ValueError as exc:
+        print(f"[warn] nearbyPosts parse failed: {exc}", file=sys.stderr)
+        return []
+    posts: list[dict[str, Any]] = []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        uid = str(row.get("publicId") or "")
+        title = html.unescape(str(row.get("title") or "")).strip()
+        if not POST_UUID_RE.fullmatch(f"/p/{uid}") or not title or not isinstance(row.get("id"), int):
+            continue
+        posts.append({"no": row["id"], "uid": uid, "title": title, "date": normalize_iso_date(row.get("createdAt"))})
+    return posts
+
+
+def walk_board(board: str, cursors: list[str]) -> list[dict[str, Any]]:
+    """Follow nearbyPosts from the last known post up to the newest one (newest first)."""
+    found: dict[str, dict[str, Any]] = {}
+    for anchor in dict.fromkeys([*cursors, *BOARD_SEEDS[board]]):
+        current = anchor
+        visited: set[str] = set()
+        while current not in visited and len(visited) < MAX_BOARD_HOPS:
+            visited.add(current)
+            try:
+                nearby = parse_nearby_posts(http_get(f"https://zeus.com2us.com/p/{current}", retries=1))
+            except Exception as exc:
+                print(f"[warn] {board} board post {current[:8]} fetch failed: {exc}", file=sys.stderr)
+                break
+            for post in nearby:
+                found[post["uid"]] = post
+            if nearby:
+                current = max(nearby, key=lambda x: x["no"])["uid"]
+        if found:
+            break
+    return sorted(found.values(), key=lambda x: x["no"], reverse=True)
+
+
+def update_post_item(post: dict[str, Any]) -> dict[str, Any]:
+    """Date an update notice by the patch day in its title (it is posted the night before)."""
+    iso_date, label = post["date"], short_date_label(post["date"])
+    m = re.search(r"(\d{1,2})월\s*(\d{1,2})일\s*(\([월화수목금토일]\))?", post["title"])
+    if m and iso_date:
+        year, month = int(iso_date[:4]), int(m.group(1))
+        if iso_date[5:7] == "12" and month == 1:
+            year += 1
+        iso_date = normalize_iso_date(f"{year}-{month}-{m.group(2)}") or iso_date
+        label = short_date_label(iso_date) + (m.group(3) or "")
+    return {
+        "id": f"off-{post['uid'][:8]}",
+        "tag": "업데이트",
+        "date": iso_date,
+        "dateLabel": label,
+        "title": re.sub(r"\s*\[[^\]]*내용\s*(?:추가|수정)[^\]]*\]\s*$", "", post["title"]),
+        "url": f"https://zeus.com2us.com/p/{post['uid']}",
+        "board": "update",
+    }
+
+
+def fetch_board_posts(existing: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, list[str]], dict[str, Any]]:
+    saved = existing.get("boards") if isinstance(existing.get("boards"), dict) else {}
+    cursors: dict[str, list[str]] = {}
+    items: list[dict[str, Any]] = []
+    stats: dict[str, Any] = {}
+    oldest = (dt.datetime.now(KST) - dt.timedelta(days=MAX_NOTICE_AGE_DAYS)).strftime("%Y-%m-%d")
+    for board in BOARD_SEEDS:
+        prev = [str(u) for u in saved.get(board) or [] if POST_UUID_RE.fullmatch(f"/p/{u}")]
+        posts = walk_board(board, prev)
+        cursors[board] = [p["uid"] for p in posts[:MAX_BOARD_CURSORS]] or prev
+        stats[f"{board}Posts"] = len(posts)
+        if board == "update":
+            updates = [p for p in posts if "업데이트" in p["title"] and "안내" in p["title"]]
+            items += [update_post_item(p) for p in updates[:MAX_UPDATE_ITEMS]]
+            continue
+        notices = [
+            p for p in posts
+            if p["date"] >= oldest
+            and any(k in p["title"] for k in NOTICE_KEYWORDS)
+            and not any(k in p["title"] for k in NOTICE_SKIP_KEYWORDS)
+        ]
+        items += [
+            {
+                "id": f"off-{p['uid'][:8]}",
+                "tag": "패키지" if any(k in p["title"] for k in ("상품", "패키지")) else "공지",
+                "date": p["date"],
+                "dateLabel": short_date_label(p["date"]),
+                "title": p["title"],
+                "url": f"https://zeus.com2us.com/p/{p['uid']}",
+                "board": "notice",
+            }
+            for p in notices[:MAX_NOTICE_ITEMS]
+        ]
+    return items, cursors, stats
+
+
 def fetch_official_posts() -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    stats: dict[str, Any] = {"sitemapOk": False, "roundupOk": False, "fetchedPosts": 0}
+    stats: dict[str, Any] = {"sitemapOk": False, "roundupOk": False, "eventsComplete": False, "fetchedPosts": 0}
     today_kst = dt.datetime.now(KST).strftime("%Y-%m-%d")
     uuids: list[str] = []
     seen: set[str] = set()
@@ -321,12 +447,14 @@ def fetch_official_posts() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         print(f"[warn] Events roundup fetch failed: {exc}", file=sys.stderr)
 
     posts: list[dict[str, Any]] = []
+    failed = 0
     for uid in uuids[:MAX_SITEMAP_POST_FETCH]:
         url = f"https://zeus.com2us.com/p/{uid}"
         try:
             page = http_get(url, retries=1)
         except Exception as exc:
             print(f"[warn] Official post {uid[:8]} fetch failed: {exc}", file=sys.stderr)
+            failed += 1
             continue
         ogt = re.search(r'property="og:title"\s+content="([^"]*)"', page)
         if not ogt:
@@ -354,6 +482,9 @@ def fetch_official_posts() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             }
         )
     stats["fetchedPosts"] = len(posts)
+    stats["eventsComplete"] = bool(
+        stats["sitemapOk"] and posts and not failed and len(uuids) <= MAX_SITEMAP_POST_FETCH
+    )
     return posts, stats
 
 
@@ -458,7 +589,13 @@ def fetch_youtube_api(api_key: str) -> tuple[list[dict[str, Any]], dict[str, Any
     return items, stats
 
 
-def merge_official(existing: list[dict[str, Any]], fetched: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def merge_official(
+    existing: list[dict[str, Any]],
+    fetched: list[dict[str, Any]],
+    board_items: list[dict[str, Any]] | None = None,
+    events_complete: bool = False,
+) -> list[dict[str, Any]]:
+    board_items = board_items or []
     by_key: dict[str, dict[str, Any]] = {}
 
     def key_of(item: dict[str, Any]) -> str:
@@ -491,6 +628,39 @@ def merge_official(existing: list[dict[str, Any]], fetched: list[dict[str, Any]]
             by_key[k] = merged
         else:
             by_key[k] = dict(item)
+
+    # The sitemap lists every ongoing event, so an event missing from it has ended
+    if events_complete:
+        live = {key_of(x) for x in fetched}
+        by_key = {
+            k: v for k, v in by_key.items()
+            if k in live or v.get("board") or v.get("tag") == "업데이트"
+        }
+
+    for board in ("update", "notice"):
+        fresh = [x for x in board_items if x.get("board") == board]
+        if not fresh:
+            continue
+        fresh_keys = {key_of(x) for x in fresh}
+        for k, v in list(by_key.items()):
+            stale = v.get("board") == board or (
+                board == "update" and v.get("tag") == "업데이트" and k not in {key_of(x) for x in fetched}
+            )
+            if stale and k not in fresh_keys:
+                del by_key[k]
+        for item in fresh:
+            prev = by_key.get(key_of(item)) or {}
+            # Keep a curated, more descriptive title when one exists for the same post
+            title = max(str(prev.get("title") or ""), item["title"], key=len) if board == "update" else item["title"]
+            by_key[key_of(item)] = {**item, "id": prev.get("id") or item["id"], "title": title}
+
+    # Only the newest update notice stays pinned on top
+    updates = [x for x in by_key.values() if x.get("tag") == "업데이트"]
+    newest = max(updates, key=lambda x: str(x.get("date") or ""), default=None)
+    for item in by_key.values():
+        item.pop("pinned", None)
+        if item is newest:
+            item["pinned"] = True
 
     merged_list = list(by_key.values())
     merged_list.sort(
@@ -569,6 +739,8 @@ def main() -> int:
     existing = load_existing()
 
     official_fetched, off_stats = fetch_official_posts()
+    board_items, board_cursors, board_stats = fetch_board_posts(existing)
+    off_stats.update(board_stats)
     yt_rss_fetched, rss_stats = fetch_youtube_rss()
 
     yt_api_key = os.environ.get("YOUTUBE_API_KEY", "").strip()
@@ -577,7 +749,12 @@ def main() -> int:
     if yt_api_key:
         yt_api_fetched, api_stats = fetch_youtube_api(yt_api_key)
 
-    official_merged = merge_official(existing.get("official") or [], official_fetched)
+    official_merged = merge_official(
+        existing.get("official") or [],
+        official_fetched,
+        board_items,
+        events_complete=bool(off_stats.get("eventsComplete")),
+    )
     youtube_merged = merge_youtube(existing.get("youtube") or [], yt_rss_fetched + yt_api_fetched)
 
     prev_official = existing.get("official") or []
@@ -594,6 +771,7 @@ def main() -> int:
             "youtubeRss": rss_stats,
             "youtubeApi": api_stats,
         },
+        "boards": board_cursors,
         "official": official_merged,
         "youtube": youtube_merged,
     }
