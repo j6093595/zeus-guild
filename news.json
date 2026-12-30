@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30 14:06",
+  "updatedAt": "2026-12-30 14:12",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
@@ -9,12 +9,12 @@
       "eventsComplete": true,
       "fetchedPosts": 15,
       "updatePosts": 3,
-      "noticePosts": 4
+      "noticePosts": 3
     },
     "youtubeRss": {
-      "channelsOk": 1,
+      "channelsOk": 0,
       "channelsTotal": 3,
-      "fetchedVideos": 3
+      "fetchedVideos": 0
     },
     "youtubeApi": {
       "apiUsed": false,
@@ -31,8 +31,7 @@
     "notice": [
       "9dd0ead6-5f28-4828-9aa0-7a63bcc433af",
       "745fb881-7b0f-4912-99f8-d3127a2a79fb",
-      "b8110f9e-bda8-40f2-9d1d-3566a11e2e3a",
-      "0eac8e42-0c32-4196-9344-4e8fa829540a"
+      "b8110f9e-bda8-40f2-9d1d-3566a11e2e3a"
     ]
   },
   "official": [
@@ -78,15 +77,6 @@
       "dateLabel": "12/29",
       "title": "1월 콘텐츠 일정 캘린더 공개",
       "url": "https://zeus.com2us.com/p/745fb881-7b0f-4912-99f8-d3127a2a79fb",
-      "board": "notice"
-    },
-    {
-      "id": "off-0eac8e42",
-      "tag": "패키지",
-      "date": "2026-12-29",
-      "dateLabel": "12/29",
-      "title": "한정, 멤버십 패키지 리뉴얼 안내 및 일부 상품 판매 종료 안내",
-      "url": "https://zeus.com2us.com/p/0eac8e42-0c32-4196-9344-4e8fa829540a",
       "board": "notice"
     },
     {
@@ -137,6 +127,14 @@
       "dateLabel": "12/15",
       "title": "메리 크리스마스! 산타클로스의 특별 지령 이벤트",
       "url": "https://zeus.com2us.com/p/9bc3f066-4438-4e36-8242-dd2a1888b768"
+    },
+    {
+      "id": "off-8cd278aa",
+      "tag": "이벤트",
+      "date": "2026-12-15",
+      "dateLabel": "12/15",
+      "title": "겨울밤의 축복! 14일 출석 이벤트",
+      "url": "https://zeus.com2us.com/p/8cd278aa-91aa-432b-9902-80a37e8261c2"
     }
   ],
   "youtube": [
