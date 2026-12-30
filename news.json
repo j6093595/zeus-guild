@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29 10:02",
+  "updatedAt": "2026-12-30 09:33",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
       "sitemapOk": true,
       "roundupOk": true,
-      "fetchedPosts": 19
+      "fetchedPosts": 16
     },
     "youtubeRss": {
       "channelsOk": 3,
@@ -28,6 +28,22 @@
       "title": "12/23(수) 업데이트 상세 안내 (서사시 신규 악장·점령전 시즌4·제전 시즌4·콜로세움 시즌5)",
       "url": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450",
       "pinned": true
+    },
+    {
+      "id": "off-b574602a",
+      "tag": "이벤트",
+      "date": "2026-12-30",
+      "dateLabel": "12/30",
+      "title": "아르콘 여러분께 전하는 새해 응원 이벤트",
+      "url": "https://zeus.com2us.com/p/b574602a-ccdf-41fb-a339-8b9e50c2f34c"
+    },
+    {
+      "id": "off-6810039d",
+      "tag": "임무",
+      "date": "2026-12-30",
+      "dateLabel": "12/30",
+      "title": "떡국을 바쳐라! 제우스의 새해 지령 이벤트",
+      "url": "https://zeus.com2us.com/p/6810039d-1881-41f8-94ab-2702acfae424"
     },
     {
       "id": "off-xmas-pkg",
@@ -100,25 +116,23 @@
       "dateLabel": "12/24~12/26",
       "title": "Google Play Points 윈터랜드 해피아워 (12/24~12/26 15:00~24:00 최대 5배)",
       "url": "https://zeus.com2us.com/p/9e692699-6b5c-45ee-9817-b5dc864ec764"
-    },
-    {
-      "id": "off-c22c285a",
-      "tag": "이벤트",
-      "date": "2026-12-16",
-      "dateLabel": "12/16",
-      "title": "10만 아르콘을 향해! 유튜브 구독자 달성 이벤트 [12/22 9.5만 달성]",
-      "url": "https://zeus.com2us.com/p/c22c285a-fc26-4351-a7eb-1509bf281906"
-    },
-    {
-      "id": "off-7e6375eb",
-      "tag": "이벤트",
-      "date": "2026-12-16",
-      "dateLabel": "12/16",
-      "title": "설원의 축제! 얼어붙은 성탄의 정원 이벤트",
-      "url": "https://zeus.com2us.com/p/7e6375eb-eaf7-4817-84d9-6af1c6ece7f4"
     }
   ],
   "youtube": [
+    {
+      "videoId": "gvInrNa0Ha4",
+      "category": "재화·공략",
+      "date": "2026-12-30",
+      "title": "패키지 종류가 많네요?? 분석 들어가봅시다~!! | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
+      "videoId": "hwV7dXn5UBo",
+      "category": "스펙업·서사시",
+      "date": "2026-12-29",
+      "title": "제우스 소통왕 오평리 등자ㅏㅏㅏㅏㅏㅏㅇ | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
     {
       "videoId": "e7oR5TkpQQI",
       "category": "스펙업·서사시",
@@ -176,20 +190,6 @@
       "title": "개발자 라이브 방송 · 점령전 시즌4 · 서사시 총정리",
       "channel": "직겜티비",
       "curated": true
-    },
-    {
-      "videoId": "_DVO2OhUsPo",
-      "category": "스펙업·서사시",
-      "date": "2026-12-15",
-      "title": "[제우스: 오만의 신] 80렙 오라클 7시 공식 라방 큰거오나요 기대됩니다",
-      "channel": "맛나는꼬꼬"
-    },
-    {
-      "videoId": "AX8EARAG8Xw",
-      "category": "업데이트",
-      "date": "2026-12-15",
-      "title": "[제우스: 오만의 신] 개발자 라이브 | 2026.12.15.",
-      "channel": "제우스: 오만의 신"
     },
     {
       "videoId": "5D6a_Y4_9cs",
