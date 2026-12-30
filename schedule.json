@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30 14:07",
+  "updatedAt": "2026-12-30 14:10",
   "schedule": "매일 09:00 KST 공식 업데이트 공지 자동 파싱",
   "source": {
     "title": "12월 30일(수) 업데이트 상세 안내",
@@ -33,6 +33,20 @@
       "time": "20:00",
       "raw": "1월 3일(일) 20:00",
       "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    },
+    {
+      "label": "점령전 시즌5 1차",
+      "date": "2027-01-24",
+      "time": "20:00",
+      "raw": "1월 24일(일)",
+      "sourceUrl": "https://zeus.com2us.com/p/745fb881-7b0f-4912-99f8-d3127a2a79fb"
+    },
+    {
+      "label": "점령전 시즌5 2차",
+      "date": "2027-01-31",
+      "time": "20:00",
+      "raw": "1월 31일(일)",
+      "sourceUrl": "https://zeus.com2us.com/p/745fb881-7b0f-4912-99f8-d3127a2a79fb"
     }
   ],
   "arcadia": [
@@ -85,6 +99,20 @@
       ],
       "raw": "1월 9일(토) 05:00 ~ 1월 11일(월) 04:59",
       "sourceUrl": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450"
+    },
+    {
+      "label": "1차 도전 기간",
+      "kind": "challenge",
+      "startDate": "2027-01-30",
+      "startTime": "",
+      "endDate": "2027-02-01",
+      "endTime": "",
+      "playDates": [
+        "2027-01-30",
+        "2027-01-31"
+      ],
+      "raw": "1월 30일(토) ~ 1월 31일(일)",
+      "sourceUrl": "https://zeus.com2us.com/p/745fb881-7b0f-4912-99f8-d3127a2a79fb"
     }
   ],
   "arcadiaGuildEvents": [
@@ -111,6 +139,18 @@
       "guild": "테온",
       "time": "21:00",
       "label": "2차 도전 기간"
+    },
+    {
+      "date": "2027-01-30",
+      "guild": "엘피스",
+      "time": "20:00",
+      "label": "1차 도전 기간"
+    },
+    {
+      "date": "2027-01-31",
+      "guild": "테온",
+      "time": "21:00",
+      "label": "1차 도전 기간"
     }
   ],
   "siege": [],

@@ -34,6 +34,27 @@ KST = dt.timezone(dt.timedelta(hours=9))
 SEED_UPDATE_URLS = [
     "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450",  # 12/23(수) 업데이트 상세 안내
 ]
+# Dates published only as an image (1월 콘텐츠 일정 캘린더), so they cannot be parsed.
+# An update notice that covers the same round replaces the entry here.
+# 점령전 uses the dashboard's fixed Sunday 20:00 rule; the calendar gives no times.
+CALENDAR_URL = "https://zeus.com2us.com/p/745fb881-7b0f-4912-99f8-d3127a2a79fb"
+CALENDAR_CONQUEST: list[dict[str, Any]] = [
+    {"label": "점령전 시즌5 1차", "date": "2027-01-24", "time": "20:00", "raw": "1월 24일(일)", "sourceUrl": CALENDAR_URL},
+    {"label": "점령전 시즌5 2차", "date": "2027-01-31", "time": "20:00", "raw": "1월 31일(일)", "sourceUrl": CALENDAR_URL},
+]
+CALENDAR_ARCADIA: list[dict[str, Any]] = [
+    {
+        "label": "1차 도전 기간",
+        "kind": "challenge",
+        "startDate": "2027-01-30",
+        "startTime": "",
+        "endDate": "2027-02-01",
+        "endTime": "",
+        "playDates": ["2027-01-30", "2027-01-31"],
+        "raw": "1월 30일(토) ~ 1월 31일(일)",
+        "sourceUrl": CALENDAR_URL,
+    },
+]
 DATE_KOR_RE = re.compile(r"(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\([월화수목금토일]\))?(?:\s*(\d{1,2}):(\d{2}))?")
 
 
@@ -272,6 +293,23 @@ def load_existing() -> dict[str, Any]:
         return {}
 
 
+def add_calendar_rounds(conquest: list[dict[str, Any]], arcadia: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Fill rounds known only from the calendar image; parsed notices always win."""
+    conquest = [c for c in conquest if c.get("sourceUrl") != CALENDAR_URL]
+    arcadia = [a for a in arcadia if a.get("sourceUrl") != CALENDAR_URL]
+    norm = lambda label: re.sub(r"\s+", "", str(label or ""))
+    known_dates = {c["date"] for c in conquest}
+    known_labels = {norm(c.get("label")) for c in conquest}
+    last_notice_end = max((a["endDate"] for a in arcadia), default="")
+    conquest += [
+        dict(c) for c in CALENDAR_CONQUEST
+        if c["date"] not in known_dates and norm(c["label"]) not in known_labels
+    ]
+    # A notice announces a whole 제전 season, so once one reaches this date the calendar is outdated
+    arcadia += [dict(a) for a in CALENDAR_ARCADIA if a["startDate"] >= last_notice_end]
+    return conquest, arcadia
+
+
 def main() -> int:
     now_kst = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     existing = load_existing()
@@ -324,8 +362,9 @@ def main() -> int:
         for s in parsed["siege"]:
             siege_by_key[f"{s['date']}|{s['label']}"] = s
 
-    conquest_list = sorted(conquest_by_key.values(), key=lambda x: (x["date"], x.get("time", "")))
-    arcadia_list = sorted(arcadia_by_key.values(), key=lambda x: (x["startDate"], x["endDate"]))
+    conquest_all, arcadia_all = add_calendar_rounds(list(conquest_by_key.values()), list(arcadia_by_key.values()))
+    conquest_list = sorted(conquest_all, key=lambda x: (x["date"], x.get("time", "")))
+    arcadia_list = sorted(arcadia_all, key=lambda x: (x["startDate"], x["endDate"]))
     siege_list = sorted(siege_by_key.values(), key=lambda x: (x["date"], x.get("time", "")))
 
     # Guild-specific Arcadia rule requested by admin:
