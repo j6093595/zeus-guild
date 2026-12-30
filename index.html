@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.62</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.63</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.62 · 12/29</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.63 · 12/30</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.62</span>
+        <span>v2.10.63</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-29 21:00 빌드</span>
+        <span class="text-slate-400">2026-12-30 10:45 빌드</span>
       </button>
     </footer>
   </main>
@@ -1240,6 +1240,14 @@
         latestPower: latest.power,
         latestDate: latest.date
       };
+    }
+
+    // 13만 이상 고투력 성장률 보정 가중치: 13만대 ×1.1, 14만대 ×1.2 ... 1만 구간당 +0.1x (최대 ×2.0)
+    function getHighPowerGrowthWeight(power) {
+      const pw = Number(power || 0);
+      if (!Number.isFinite(pw) || pw < 130000) return 1;
+      const steps = Math.floor((pw - 130000) / 10000) + 1;
+      return Number(Math.min(2.0, 1 + steps * 0.1).toFixed(2));
     }
 
     function createInitialState() {
@@ -3053,10 +3061,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.62';
-    const APP_BUILD_DATE = '2026-12-29 21:00';
+    const APP_VERSION = 'v2.10.63';
+    const APP_BUILD_DATE = '2026-12-30 10:45';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.63',
+        date: '2026-12-30 10:45',
+        type: '기능 개선',
+        title: '성장률 정체 반영 시 전투력 13만 이상 단계별 고투력 보정 가중치 적용',
+        items: [
+          '13만 이상 고투력 구간은 성장 폭이 자연스럽게 둔화되는 점을 반영해 1만 구간마다 반영 성장률 가중치를 +0.1x씩 단계적 부여 (13만대 ×1.1, 14만대 ×1.2, 15만대 ×1.3 ... 최대 ×2.0)',
+          '운영진 인사이트 [관심 필요인원]의 성장도 정체(40%) 점수·길드 평균 대비 상대 비교·사유 요약과 종합 현황 [성장도 정체 Top 5] 정렬에 동일하게 반영',
+          '보정 적용 대상(13만↑ 및 양수 성장)은 카드·세부현황 모달에 보정 배수(×1.x)와 반영 성장률을 투명하게 표시하며, 변동 없음(0%)은 실제 정체로 그대로 유지'
+        ]
+      },
       {
         ver: 'v2.10.62',
         date: '2026-12-29 21:00',
@@ -5835,7 +5854,12 @@
       const topGrowthIdSet = new Set(topGrowth10.map(x => x.m.id));
       const stagnant10 = [...growthRankPool]
         .filter(x => x.gw.diff >= 0 && x.gw.rate >= 0)
-        .sort((a, b) => (a.gw.rate - b.gw.rate) || (a.gw.diff - b.gw.diff) || (a.m.power - b.m.power))
+        .map(x => {
+          const growthWeight = getHighPowerGrowthWeight(x.m.power || x.gw.latestPower || x.gw.basePower || 0);
+          const effectiveRate = x.gw.diff > 0 ? Number((x.gw.rate * growthWeight).toFixed(2)) : x.gw.rate;
+          return { ...x, growthWeight, effectiveRate };
+        })
+        .sort((a, b) => (a.effectiveRate - b.effectiveRate) || (a.gw.rate - b.gw.rate) || (a.gw.diff - b.gw.diff) || (a.m.power - b.m.power))
         .filter(x => x.gw.diff === 0 || !topGrowthIdSet.has(x.m.id))
         .slice(0, 5);
       const maxTopRate = topGrowth10.length > 0 ? Math.max(0.01, topGrowth10[0].gw.rate) : 1;
@@ -5923,12 +5947,15 @@
         ? `<div class="py-7 px-3 text-center text-[11px] text-slate-500 leading-relaxed">날짜별 성장도 기록이 2건 이상 쌓이면<br/>자동으로 집계됩니다.</div>`
         : stagnant10.length === 0
           ? `<div class="py-6 px-3 text-center text-[11px] text-slate-500 leading-relaxed">정체 인원이 없습니다.<br/>(리세 등 -변동 제외 · 전원 상승 중)</div>`
-          : stagnant10.map(({ m, gw }, idx) => {
+          : stagnant10.map(({ m, gw, growthWeight, effectiveRate }, idx) => {
               const rateCls = gw.diff < 0 ? 'text-rose-400' : gw.diff === 0 ? 'text-slate-300' : 'text-amber-300';
               const rateText = gw.diff === 0 ? '0.00%' : `${gw.rate > 0 ? '+' : ''}${gw.rate.toFixed(2)}%`;
               const diffText = gw.diff === 0 ? '변동 없음' : `${gw.diff > 0 ? '+' : ''}${formatNumber(gw.diff)}`;
               const guildTag = activeGuildFilter === 'ALL'
                 ? `<span class="text-[9px] px-1 rounded bg-zeus-elevated text-slate-400 shrink-0">${escapeHtml(m.guild)}</span>`
+                : '';
+              const weightTag = growthWeight > 1 && gw.diff > 0
+                ? `<span class="px-1 py-0 rounded bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[9px] font-bold shrink-0" title="13만↑ 고투력 보정 ×${growthWeight.toFixed(1)} (반영 +${effectiveRate.toFixed(2)}%)">×${growthWeight.toFixed(1)}</span>`
                 : '';
               return `
                 <button type="button" onclick="openPowerTrendModal('${m.id}')" class="w-full text-left px-2.5 py-2 rounded-xl bg-zeus-bg/70 hover:bg-zeus-elevated/80 border border-zeus-border/60 hover:border-amber-500/40 transition group">
@@ -5940,7 +5967,7 @@
                           <span class="text-xs font-bold text-slate-100 group-hover:text-zeus-goldLight truncate">${escapeHtml(m.nickname)}</span>
                           ${guildTag}
                         </div>
-                        <div class="text-[10px] font-mono text-slate-500">${formatNumber(m.power)}</div>
+                        <div class="flex items-center gap-1 text-[10px] font-mono text-slate-500">${formatNumber(m.power)}${weightTag}</div>
                       </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -7060,7 +7087,7 @@
                       <i data-lucide="pause-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
                       <span class="truncate">성장도 정체 Top 5</span>
                     </h3>
-                    <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(guildScopeLabel)} · ${periodLabel} 낮은 순 · -변동(리세) 제외 · ${stagnant10.length}명</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(guildScopeLabel)} · ${periodLabel} 낮은 순 · -변동 제외 · 13만↑ 보정 · ${stagnant10.length}명</p>
                   </div>
                   <span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300 shrink-0">2건↑</span>
                 </div>
@@ -14896,6 +14923,14 @@ ${eList.map(m => m.nickname).join(', ')}`,
         }
 
         // 2) 성장도 상승 낮음/정체 점수 (전체 40% 비중 · 최대 40점 · 절대 기준 + 소속 길드 평균 대비 상대 기준 병행)
+        //    13만 이상 고투력 보정: 1만 구간당 반영 성장률 가중치 +0.1x (13만대 ×1.1, 14만대 ×1.2 ... 최대 ×2.0)
+        const growthWeight = getHighPowerGrowthWeight(m.power || gw.latestPower || gw.basePower || 0);
+        const effectiveGrowthRate = gw.hasData && gw.diff > 0
+          ? Number((gw.rate * growthWeight).toFixed(2))
+          : (gw.hasData ? gw.rate : 0);
+        const growthRateSuffix = growthWeight > 1 && gw.diff > 0
+          ? ` → 반영 +${effectiveGrowthRate.toFixed(2)}% (×${growthWeight.toFixed(1)})`
+          : '';
         let absGrowthScore = 0;
         let relGrowthScore = 0;
         let growthScore = 0;
@@ -14907,25 +14942,25 @@ ${eList.map(m => m.nickname).join(', ')}`,
           } else if (gw.diff < 0) {
             absGrowthScore = 30;
             growthNote = `일시 하락 (${gw.rate}%) · 프리셋 확인`;
-          } else if (gw.rate < 0.5) {
+          } else if (effectiveGrowthRate < 0.5) {
             absGrowthScore = 32;
-            growthNote = `상승 매우 낮음 (+${gw.rate}%)`;
-          } else if (gw.rate < 1.5) {
+            growthNote = `상승 매우 낮음 (+${gw.rate}%${growthRateSuffix})`;
+          } else if (effectiveGrowthRate < 1.5) {
             absGrowthScore = 24;
-            growthNote = `상승 낮음 (+${gw.rate}%)`;
-          } else if (gw.rate < 3.0) {
+            growthNote = `상승 낮음 (+${gw.rate}%${growthRateSuffix})`;
+          } else if (effectiveGrowthRate < 3.0) {
             absGrowthScore = 14;
-            growthNote = `보통 수준 (+${gw.rate}%)`;
-          } else if (gw.rate < 5.0) {
+            growthNote = `보통 수준 (+${gw.rate}%${growthRateSuffix})`;
+          } else if (effectiveGrowthRate < 5.0) {
             absGrowthScore = 5;
-            growthNote = `양호한 성장 (+${gw.rate}%)`;
+            growthNote = `양호한 성장 (+${gw.rate}%${growthRateSuffix})`;
           } else {
             absGrowthScore = 0;
-            growthNote = `우수 성장 (+${gw.rate}%)`;
+            growthNote = `우수 성장 (+${gw.rate}%${growthRateSuffix})`;
           }
 
           if (guildAvgGrowth !== null && guildAvgGrowth >= 2.0) {
-            const ratio = gw.rate / guildAvgGrowth;
+            const ratio = effectiveGrowthRate / guildAvgGrowth;
             if (gw.diff <= 0) relGrowthScore = 40;
             else if (ratio < 0.25) relGrowthScore = 35;
             else if (ratio < 0.45) relGrowthScore = 27;
@@ -14935,7 +14970,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
             if (relGrowthScore > absGrowthScore) {
               const pctOfAvg = Math.max(0, Math.round(ratio * 100));
-              growthNote = `길드 평균 대비 저성장 (+${gw.rate}% · 평균의 ${pctOfAvg}%)`;
+              growthNote = `길드 평균 대비 저성장 (+${gw.rate}%${growthRateSuffix} · 평균의 ${pctOfAvg}%)`;
             }
           }
           growthScore = Math.max(absGrowthScore, relGrowthScore);
@@ -15003,15 +15038,15 @@ ${eList.map(m => m.nickname).join(', ')}`,
         if (st.total > 0 && missedCount > 0) {
           reasons.push(`미참 ${missedCount}/${st.total}회${missedStreak >= 2 ? `(${missedStreak}연속)` : ''}`);
         }
-        if (gw.hasData && (gw.rate < 3 || growthScore >= 19)) {
-          reasons.push(gw.diff === 0 ? '성장 정체' : `${period === 'monthly' ? '월' : '주'} ${gw.diff > 0 ? '+' : ''}${gw.rate}%`);
+        if (gw.hasData && (effectiveGrowthRate < 3 || growthScore >= 19)) {
+          reasons.push(gw.diff === 0 ? '성장 정체' : `${period === 'monthly' ? '월' : '주'} ${gw.diff > 0 ? '+' : ''}${gw.rate}%${growthWeight > 1 && gw.diff > 0 ? `(×${growthWeight.toFixed(1)})` : ''}`);
         }
         if (isOfflineAlert) reasons.push(`미접속 ${offlineDays}일(경고)`);
 
         return {
           m, st, gw, period, guildAvgGrowth,
           absenceScore, ratePts, streakPts, missedCount, missedStreak,
-          growthScore, growthNote,
+          growthScore, growthNote, growthWeight, effectiveGrowthRate,
           offlineDays, offlineScore, isOfflineAlert, offlineSource, offlineDisplay,
           rawConnText, rawConnDate, parsedConn,
           lastPresentDate, daysSinceLastPresent,
@@ -15120,7 +15155,9 @@ ${eList.map(m => m.nickname).join(', ')}`,
               ${barHtml(item.growthScore, 40, 'bg-amber-400')}
               <div class="text-[11px] text-slate-300 leading-snug space-y-0.5">
                 <div>${periodLabel}: <strong class="${gw.hasData && gw.diff > 0 ? 'text-emerald-300' : gw.diff < 0 ? 'text-rose-300' : 'text-amber-300'} font-mono">${gw.hasData ? `${gw.diff > 0 ? '+' : ''}${formatNumber(gw.diff)} (${gw.diff > 0 ? '+' : ''}${gw.rate}%)` : '기록 대기'}</strong></div>
+                ${item.growthWeight > 1 ? `<div class="text-[10px] text-sky-300 font-mono">고투력 보정 ×${item.growthWeight.toFixed(1)}${gw.diff > 0 ? ` → 반영 +${item.effectiveGrowthRate.toFixed(2)}%` : ' (상승 시 적용)'}</div>` : ''}
                 <div class="text-[10px] text-slate-400">${escapeHtml(item.growthNote)}</div>
+                <div class="text-[10px] text-slate-500">고투력 보정: 13만↑ 1만 구간당 +0.1x (최대 ×2.0)</div>
                 ${item.guildAvgGrowth !== null ? `<div class="text-[10px] text-slate-500">${escapeHtml(m.guild)} 평균: +${item.guildAvgGrowth.toFixed(2)}%</div>` : ''}
                 ${gw.hasData ? `<div class="pt-0.5 flex flex-wrap gap-1">${renderPatchSpanBadge(gw.baseDate, gw.latestDate, true)}</div>` : ''}
               </div>
@@ -15255,7 +15292,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               ${care60Count > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 text-[10px] font-bold">안부 우선 ${care60Count}명</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[10px] text-slate-400 font-mono">전체 = 참여율 60%(연속가중) + 성장률 40% · 미접속 별도(3일↑ 경고)</span>
+              <span class="text-[10px] text-slate-400 font-mono">전체 = 참여율 60%(연속가중) + 성장률 40%(13만↑ 보정) · 미접속 별도(3일↑ 경고)</span>
               <select onchange="setCareSort(this.value)" aria-label="관심 인원 정렬" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-zeus-card border border-zeus-border text-[11px] font-semibold text-slate-200">
                 <option value="score_desc" ${careSort === 'score_desc' ? 'selected' : ''}>전체 점수 높은 순</option>
                 <option value="absence_desc" ${careSort === 'absence_desc' ? 'selected' : ''}>콘텐츠 미참 높은 순</option>
@@ -15298,12 +15335,12 @@ ${eList.map(m => m.nickname).join(', ')}`,
                   <div class="space-y-1">
                     <div class="w-full h-1.5 rounded-full bg-zeus-bg overflow-hidden flex">
                       <div class="h-full bg-rose-400" style="width:${absW}%" title="미참(60%) ${item.absenceScore}점 (비율 ${item.ratePts} + 연속 ${item.streakPts})"></div>
-                      <div class="h-full bg-amber-400" style="width:${groW}%" title="성장 정체(40%) ${item.growthScore}/40"></div>
+                      <div class="h-full bg-amber-400" style="width:${groW}%" title="성장 정체(40%) ${item.growthScore}/40${item.growthWeight > 1 && item.gw.diff > 0 ? ` · 13만↑ ×${item.growthWeight.toFixed(1)} (반영 +${item.effectiveGrowthRate.toFixed(2)}%)` : ''}"></div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-mono">
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-rose-300">미참 ${item.absenceScore}</span>
-                        <span class="text-amber-300">정체 ${item.growthScore}/40</span>
+                        <span class="text-amber-300">정체 ${item.growthScore}/40${item.growthWeight > 1 && item.gw.diff > 0 ? ` <span class="text-sky-300" title="13만↑ 고투력 보정 ×${item.growthWeight.toFixed(1)} (반영 +${item.effectiveGrowthRate.toFixed(2)}%)">×${item.growthWeight.toFixed(1)}</span>` : ''}</span>
                         <span class="${item.isOfflineAlert ? 'text-rose-200 font-bold' : 'text-sky-300'}">미접속(별도) ${item.offlineScore}점</span>
                       </div>
                       <span class="text-slate-400 font-sans">눌러서 세부현황 →</span>
@@ -15451,7 +15488,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               </h3>
               <p class="text-[11px] text-slate-400 mt-0.5">
                 ${insightView === 'care'
-                  ? '전체 점수는 콘텐츠 참여율(60%) + 성장률(40%)로 산정하며(AI=미접속 · 연속 누적 가중), 미접속 시간은 별도 점수 및 3일↑ 경고 알림으로 관리합니다.'
+                  ? '전체 점수는 콘텐츠 참여율(60%) + 성장률(40%, 13만↑ +0.1x/1만 보정)로 산정하며(AI=미접속 · 연속 누적 가중), 미접속 시간은 별도 점수 및 3일↑ 경고 알림으로 관리합니다.'
                   : '참여 급감(-30%p↓), 장기·연속 미참(25%↓·3연속↑, AI=미접속), 장기 미접속 경고(3일↑) 및 집결률을 자동 분석합니다.'}
               </p>
             </div>
