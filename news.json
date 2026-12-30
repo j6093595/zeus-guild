@@ -1,17 +1,20 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30 09:33",
+  "updatedAt": "2026-12-30 14:06",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
       "sitemapOk": true,
       "roundupOk": true,
-      "fetchedPosts": 16
+      "eventsComplete": true,
+      "fetchedPosts": 15,
+      "updatePosts": 3,
+      "noticePosts": 4
     },
     "youtubeRss": {
-      "channelsOk": 3,
+      "channelsOk": 1,
       "channelsTotal": 3,
-      "fetchedVideos": 9
+      "fetchedVideos": 3
     },
     "youtubeApi": {
       "apiUsed": false,
@@ -19,14 +22,28 @@
       "fetchedVideos": 0
     }
   },
+  "boards": {
+    "update": [
+      "d464c46f-5202-4702-9c5f-044e4ff54b91",
+      "f1c76330-2b2c-443d-9aec-5ee375283450",
+      "98612a9b-01f7-42e1-87b8-180369bba4ad"
+    ],
+    "notice": [
+      "9dd0ead6-5f28-4828-9aa0-7a63bcc433af",
+      "745fb881-7b0f-4912-99f8-d3127a2a79fb",
+      "b8110f9e-bda8-40f2-9d1d-3566a11e2e3a",
+      "0eac8e42-0c32-4196-9344-4e8fa829540a"
+    ]
+  },
   "official": [
     {
-      "id": "off-1223-update",
+      "id": "off-d464c46f",
       "tag": "업데이트",
-      "date": "2026-12-23",
-      "dateLabel": "12/23(수)",
-      "title": "12/23(수) 업데이트 상세 안내 (서사시 신규 악장·점령전 시즌4·제전 시즌4·콜로세움 시즌5)",
-      "url": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450",
+      "date": "2026-12-30",
+      "dateLabel": "12/30(수)",
+      "title": "12월 30일(수) 업데이트 상세 안내",
+      "url": "https://zeus.com2us.com/p/d464c46f-5202-4702-9c5f-044e4ff54b91",
+      "board": "update",
       "pinned": true
     },
     {
@@ -46,28 +63,31 @@
       "url": "https://zeus.com2us.com/p/6810039d-1881-41f8-94ab-2702acfae424"
     },
     {
-      "id": "off-xmas-pkg",
+      "id": "off-b8110f9e",
       "tag": "패키지",
-      "date": "2026-12-24",
-      "dateLabel": "12/24(목)",
-      "title": "12/24(목) 크리스마스 축제 패키지Ⅰ·Ⅱ 안내",
-      "url": "https://zeus.com2us.com/p/42b772d6-b7e1-49b9-8e6f-abd755e6302d"
+      "date": "2026-12-29",
+      "dateLabel": "12/29",
+      "title": "12월 30일(수) 신규 상품 안내",
+      "url": "https://zeus.com2us.com/p/b8110f9e-bda8-40f2-9d1d-3566a11e2e3a",
+      "board": "notice"
     },
     {
-      "id": "off-06772a1b",
-      "tag": "이벤트",
-      "date": "2026-12-24",
-      "dateLabel": "12/24",
-      "title": "크리스마스 기념 특별 접속 보상 이벤트",
-      "url": "https://zeus.com2us.com/p/06772a1b-c7e6-4937-9564-c878760995a6"
+      "id": "off-745fb881",
+      "tag": "공지",
+      "date": "2026-12-29",
+      "dateLabel": "12/29",
+      "title": "1월 콘텐츠 일정 캘린더 공개",
+      "url": "https://zeus.com2us.com/p/745fb881-7b0f-4912-99f8-d3127a2a79fb",
+      "board": "notice"
     },
     {
-      "id": "off-xmas-comment",
-      "tag": "이벤트",
-      "date": "2026-12-23",
-      "dateLabel": "~12/29 23:59",
-      "title": "제우스에도 크리스마스가 왔어요! 댓글 이벤트 (~12/29 23:59)",
-      "url": "https://zeus.com2us.com/p/6ee91847-9394-4b92-a97f-12a3810b6219"
+      "id": "off-0eac8e42",
+      "tag": "패키지",
+      "date": "2026-12-29",
+      "dateLabel": "12/29",
+      "title": "한정, 멤버십 패키지 리뉴얼 안내 및 일부 상품 판매 종료 안내",
+      "url": "https://zeus.com2us.com/p/0eac8e42-0c32-4196-9344-4e8fa829540a",
+      "board": "notice"
     },
     {
       "id": "off-santa-hat",
@@ -86,36 +106,37 @@
       "url": "https://zeus.com2us.com/p/cdb831ce-c388-442f-9f83-6c2768b19146"
     },
     {
-      "id": "off-f365af77",
+      "id": "off-1223-update",
+      "tag": "업데이트",
+      "date": "2026-12-23",
+      "dateLabel": "12/23(수)",
+      "title": "12/23(수) 업데이트 상세 안내 (서사시 신규 악장·점령전 시즌4·제전 시즌4·콜로세움 시즌5)",
+      "url": "https://zeus.com2us.com/p/f1c76330-2b2c-443d-9aec-5ee375283450",
+      "board": "update"
+    },
+    {
+      "id": "off-7e6375eb",
       "tag": "이벤트",
-      "date": "2026-12-23",
-      "dateLabel": "12/23",
-      "title": "크리스마스의 축복! 아이템 드롭률 UP 핫타임 이벤트",
-      "url": "https://zeus.com2us.com/p/f365af77-e28b-47cd-aa38-448b96c74b46"
+      "date": "2026-12-16",
+      "dateLabel": "12/16",
+      "title": "설원의 축제! 얼어붙은 성탄의 정원 이벤트",
+      "url": "https://zeus.com2us.com/p/7e6375eb-eaf7-4817-84d9-6af1c6ece7f4"
     },
     {
-      "id": "off-58fb7624",
-      "tag": "이벤트",
-      "date": "2026-12-23",
-      "dateLabel": "12/23",
-      "title": "메리 크리스마스! 매일 선물 이벤트",
-      "url": "https://zeus.com2us.com/p/58fb7624-e178-4425-af01-5ec4edff5bdd"
+      "id": "off-d206f928",
+      "tag": "임무",
+      "date": "2026-12-15",
+      "dateLabel": "12/15",
+      "title": "한계를 돌파하라! 시련의 전당 정복 지령 이벤트",
+      "url": "https://zeus.com2us.com/p/d206f928-c348-43bd-9f8e-8af77370a6ae"
     },
     {
-      "id": "off-100day-events",
-      "tag": "만료 주의",
-      "date": "2026-12-23",
-      "dateLabel": "~12/30 05:00",
-      "title": "100일 기념 이벤트 5종 — 기간제 소환권 만료 주의 (~12/30 05:00)",
-      "url": "https://zeus.com2us.com/p/adc17255-9ea4-4694-a155-a465d40b8020"
-    },
-    {
-      "id": "off-play-points",
-      "tag": "해피아워",
-      "date": "2026-12-22",
-      "dateLabel": "12/24~12/26",
-      "title": "Google Play Points 윈터랜드 해피아워 (12/24~12/26 15:00~24:00 최대 5배)",
-      "url": "https://zeus.com2us.com/p/9e692699-6b5c-45ee-9817-b5dc864ec764"
+      "id": "off-9bc3f066",
+      "tag": "임무",
+      "date": "2026-12-15",
+      "dateLabel": "12/15",
+      "title": "메리 크리스마스! 산타클로스의 특별 지령 이벤트",
+      "url": "https://zeus.com2us.com/p/9bc3f066-4438-4e36-8242-dd2a1888b768"
     }
   ],
   "youtube": [
