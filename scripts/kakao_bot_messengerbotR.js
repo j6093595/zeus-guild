@@ -313,6 +313,12 @@ function syncBossTimers(force) {
 // ---------------------------------------------------------------------------
 // 4. 테온 일일 콘텐츠 계산 (index.html / Discord 봇과 100% 동일 규칙)
 // ---------------------------------------------------------------------------
+function battleTitle(kind, entry) {
+  var label = String(entry.label || '').trim();
+  var title = label.indexOf(kind) === 0 ? label : (label ? kind + ' (' + label + ')' : kind);
+  return entry.tentative ? title + ' (참가 미정)' : title;
+}
+
 function buildTheonItemsForDate(isoDate, sched) {
   var dow = getKstParts(kstDateTimeToMs(isoDate, '12:00')).dow;
   var items = [];
@@ -350,11 +356,19 @@ function buildTheonItemsForDate(isoDate, sched) {
     }
   }
 
-  // 공성전 (향후 공식 일정 발표 시 자동 반영)
+  // 공성전·요새전: 점령전과 같은 콘텐츠로 보고, 일요일에는 아래 20시 순서에 넣음
+  var battles = [];
+  for (i = 0; i < conquestToday.length; i++) {
+    battles.push({ time: conquestToday[i].time || '20:00', title: battleTitle('점령전', conquestToday[i]) });
+  }
   for (i = 0; i < siegeToday.length; i++) {
-    var sl = String(siegeToday[i].label || '').trim();
-    var st = sl.indexOf('공성전') === 0 ? sl : (sl ? '공성전 (' + sl + ')' : '공성전');
-    items.push({ guild: siegeToday[i].guild || '테온', time: siegeToday[i].time || '20:00', title: st });
+    var sg = siegeToday[i].guild || '테온';
+    var sb = { guild: sg, time: siegeToday[i].time || '20:00', title: battleTitle('공성전', siegeToday[i]) };
+    if (dow === 0 && sg === '테온') {
+      battles.push(sb);
+    } else {
+      items.push(sb);
+    }
   }
 
   // 2) 일요일 테온 확정 순서
@@ -363,11 +377,10 @@ function buildTheonItemsForDate(isoDate, sched) {
   //    - 점령전 X + 제전 O : 21:00 아카디아 제전 2회 → 길드레이드 → 레이드 분배
   //    - 모두 없음         : 21:00 길드레이드 → 레이드 분배
   if (dow === 0) {
-    if (conquestToday.length > 0) {
-      var c = conquestToday[0];
-      var cl = String(c.label || '').trim();
-      var ct = cl.indexOf('점령전') === 0 ? cl : (cl ? '점령전 (' + cl + ')' : '점령전');
-      var cTime = c.time || '20:00';
+    if (battles.length > 0) {
+      var ct = battles[0].title;
+      for (i = 1; i < battles.length; i++) ct += ' → ' + battles[i].title;
+      var cTime = battles[0].time;
       if (theonArcadiaToday.length > 0) {
         var al = String(theonArcadiaToday[0].label || '도전 기간').trim();
         items.push({ guild: '테온', time: cTime, title: ct + ' → 아카디아 제전 2회 (' + al + ') → 길드레이드' });
@@ -387,10 +400,7 @@ function buildTheonItemsForDate(isoDate, sched) {
     }
   } else {
     for (i = 0; i < conquestToday.length; i++) {
-      var c2 = conquestToday[i];
-      var cl2 = String(c2.label || '').trim();
-      var ct2 = cl2.indexOf('점령전') === 0 ? cl2 : (cl2 ? '점령전 (' + cl2 + ')' : '점령전');
-      items.push({ guild: '테온', time: c2.time || '20:00', title: ct2 });
+      items.push({ guild: '테온', time: battles[i].time, title: battles[i].title });
     }
     for (i = 0; i < theonArcadiaToday.length; i++) {
       items.push({

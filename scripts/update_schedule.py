@@ -55,6 +55,11 @@ CALENDAR_ARCADIA: list[dict[str, Any]] = [
         "sourceUrl": CALENDAR_URL,
     },
 ]
+# 공성전·요새전: 같은 입찰로 갈리는 콘텐츠라 한 줄로 표시. 시각은 공식 규칙(일 20:00 전투 시작).
+# 참가가 정해지면 tentative를 False로 바꾸고, 참가하지 않으면 항목을 지운다.
+CALENDAR_SIEGE: list[dict[str, Any]] = [
+    {"label": "공성전·요새전", "date": "2027-01-10", "time": "20:00", "guild": "테온", "tentative": True, "raw": "1월 10일(일)", "sourceUrl": CALENDAR_URL},
+]
 DATE_KOR_RE = re.compile(r"(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월\s*(\d{1,2})\s*일(?:\([월화수목금토일]\))?(?:\s*(\d{1,2}):(\d{2}))?")
 
 
@@ -250,6 +255,8 @@ def parse_update_tables(decoded_page: str, url: str) -> dict[str, Any]:
                         "date": iso_date,
                         "time": f"{hh:02d}:{mm:02d}",
                         "raw": when,
+                        "guild": "테온",
+                        "tentative": True,
                         "sourceUrl": url,
                     }
                 )
@@ -310,6 +317,17 @@ def add_calendar_rounds(conquest: list[dict[str, Any]], arcadia: list[dict[str, 
     return conquest, arcadia
 
 
+def add_calendar_siege(siege: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Fill siege dates known only from the calendar image; a notice for the same week wins."""
+    siege = [s for s in siege if s.get("sourceUrl") != CALENDAR_URL]
+    known = [dt.date.fromisoformat(s["date"]) for s in siege]
+    for c in CALENDAR_SIEGE:
+        day = dt.date.fromisoformat(c["date"])
+        if not any(abs((day - k).days) < 7 for k in known):
+            siege.append(dict(c))
+    return siege
+
+
 def main() -> int:
     now_kst = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M")
     existing = load_existing()
@@ -365,7 +383,7 @@ def main() -> int:
     conquest_all, arcadia_all = add_calendar_rounds(list(conquest_by_key.values()), list(arcadia_by_key.values()))
     conquest_list = sorted(conquest_all, key=lambda x: (x["date"], x.get("time", "")))
     arcadia_list = sorted(arcadia_all, key=lambda x: (x["startDate"], x["endDate"]))
-    siege_list = sorted(siege_by_key.values(), key=lambda x: (x["date"], x.get("time", "")))
+    siege_list = sorted(add_calendar_siege(list(siege_by_key.values())), key=lambda x: (x["date"], x.get("time", "")))
 
     # Guild-specific Arcadia rule requested by admin:
     # Only weeks with a challenge period -> Elpis Sat 20:00 / Theon Sun 21:00
