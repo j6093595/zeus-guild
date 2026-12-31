@@ -443,11 +443,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
                 <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.64</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.65</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.64 · 12/30</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.65 · 12/31</button>
               </div>
             </div>
           </div>
@@ -540,9 +540,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.64</span>
+        <span>v2.10.65</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-30 14:21 빌드</span>
+        <span class="text-slate-400">2026-12-31 20:12 빌드</span>
       </button>
     </footer>
   </main>
@@ -3061,10 +3061,21 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.64';
-    const APP_BUILD_DATE = '2026-12-30 14:21';
+    const APP_VERSION = 'v2.10.65';
+    const APP_BUILD_DATE = '2026-12-31 20:12';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.10.65',
+        date: '2026-12-31 20:12',
+        type: '기능 개선',
+        title: '[길드 오버뷰] 맨 위에서 출석 이의신청·사전 불참 신청 바로 확인',
+        items: [
+          '스캔 탭에서만 볼 수 있던 출석 이의신청을 [길드 오버뷰] 맨 위에 추가하고, 그 자리에서 바로 [출석 인정]·[반려] 처리 가능',
+          '맨 아래에 있던 사전 불참 신청 관리(마스터 전용)를 이의신청 옆으로 이동 (휴대폰에서는 이의신청 바로 아래)',
+          '신청이 많아도 화면이 길어지지 않도록 목록 안에서 스크롤되게 정리'
+        ]
+      },
       {
         ver: 'v2.10.64',
         date: '2026-12-30 14:21',
@@ -11874,6 +11885,105 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
       });
     }
 
+    // 마스터 관리자 전용: 사전 불참 신청 관리 카드 (길드 오버뷰 최상단)
+    function renderAdminAbsenceBoxHtml() {
+      if (!isMasterAdmin()) return '';
+      const todayStr = getTodayStr();
+      const g = uiState.guide || { absenceGuildFilter: 'ALL', absenceShowPast: false };
+      const allAbsences = communityState.absences || [];
+      const filteredAbsences = allAbsences.filter(a => {
+        if (g.absenceGuildFilter !== 'ALL' && a.guild !== g.absenceGuildFilter) return false;
+        if (!g.absenceShowPast && a.date < todayStr) return false;
+        return true;
+      });
+      const upcomingCount = allAbsences.filter(a => a.date >= todayStr).length;
+      const pastCount = allAbsences.length - upcomingCount;
+      const absenceRowsHtml = filteredAbsences.length === 0 ? `
+        <div class="py-6 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border">
+          ${g.absenceShowPast ? '등록된 사전 불참 신청이 없습니다.' : '예정된 사전 불참 신청이 없습니다.'}
+        </div>
+      ` : filteredAbsences.map(a => {
+        const isPast = a.date < todayStr;
+        const stBadge = a.expectedStatus === 'ai'
+          ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[10px] font-bold">AI 모드</span>'
+          : a.expectedStatus === 'late'
+            ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-bold">지각 예정</span>'
+            : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">미참석</span>';
+        const gBadge = a.guild === GUILDS.THEON
+          ? 'bg-zeus-gold/15 text-zeus-goldLight'
+          : 'bg-indigo-500/15 text-indigo-300';
+        return `
+          <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isPast ? 'bg-zeus-bg/40 border-zeus-border/50 opacity-70' : a.acknowledged ? 'bg-emerald-950/15 border-emerald-500/30' : 'bg-zeus-bg border-zeus-border'}">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap text-xs">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${gBadge}">${escapeHtml(a.guild)}</span>
+                <strong class="text-white">${escapeHtml(a.nickname)}</strong>
+                <span class="font-mono text-slate-300">${escapeHtml(a.date)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-zeus-elevated text-slate-200 text-[10px] font-semibold">${escapeHtml(a.content)}</span>
+                ${stBadge}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="confirmDeleteAbsence('${escapeHtml(a.id)}')" class="min-h-[32px] px-3 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-rose-200 text-[11px] font-bold">취소</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <!-- 마스터 관리자 전용: 사전 불참 신청 관리 -->
+        <div id="admin-absence" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-sky-500/35 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                  <i data-lucide="calendar-off" class="w-4 h-4 text-sky-300"></i>
+                  <span>사전 불참 신청 관리 (${upcomingCount}건 예정)</span>
+                </h3>
+                <span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-[10px] font-bold text-rose-200">마스터 전용</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">길원이 종합 현황 시간표에서 신청한 내역이 실시간으로 모이며, 마스터 관리자만 열람·정리할 수 있습니다.</p>
+            </div>
+            <button type="button" onclick="openAbsenceRequestModal()" class="inline-flex items-center gap-1 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] font-extrabold self-start sm:self-auto whitespace-nowrap transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> 사전 불참 신청
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="inline-flex rounded-xl bg-zeus-bg p-0.5 border border-zeus-border">
+              ${[
+                { id: 'ALL', label: '전체' },
+                { id: GUILDS.THEON, label: '테온' },
+                { id: GUILDS.ELPIS, label: '엘피스' }
+              ].map(f => `
+                <button type="button" onclick="setGuideFilter('absenceGuildFilter', '${f.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${g.absenceGuildFilter === f.id ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">${f.label}</button>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input type="checkbox" ${g.absenceShowPast ? 'checked' : ''} onchange="setGuideFilter('absenceShowPast', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
+                <span>지난 일정 포함 (${pastCount})</span>
+              </label>
+              ${pastCount > 0 ? `
+                <button type="button" onclick="confirmCleanupPastAbsences()" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-[11px] font-bold">지난 신청 정리</button>
+              ` : ''}
+            </div>
+          </div>
+          <div class="space-y-2 max-h-[420px] overflow-y-auto">${absenceRowsHtml}</div>
+        </div>
+      `;
+    }
+
+    // 길드 오버뷰 최상단: 이의신청(관리자) + 사전 불참(마스터) 접수함
+    function renderAdminRequestInboxHtml() {
+      if (!isAdmin()) return '';
+      return `
+        <div id="admin-request-inbox" class="grid grid-cols-1 ${isMasterAdmin() ? 'xl:grid-cols-2' : ''} gap-4 items-start">
+          ${renderAttendanceAppealsBoxHtml('admin-appeals-box')}
+          ${renderAdminAbsenceBoxHtml()}
+        </div>
+      `;
+    }
+
     function renderAdminOverviewTab() {
       const container = document.getElementById('tab-admin');
       if (!container) return;
@@ -12038,6 +12148,8 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             <button type="button" onclick="openGuildRecordModal()" class="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-xs font-bold transition">+ 레이드·기록</button>
           </div>
         </div>
+
+        ${renderAdminRequestInboxHtml()}
 
         ${isCompare ? renderCompareHtml() : renderSingleKpiHtml(activeM)}
 
@@ -12248,92 +12360,6 @@ ${CLASS_ICON_PROMPT_GUIDE}`;
             </div>
           </div>
         </div>
-
-        ${isMasterAdmin() ? (() => {
-          const todayStr = getTodayStr();
-          const g = uiState.guide || { absenceGuildFilter: 'ALL', absenceShowPast: false };
-          const allAbsences = communityState.absences || [];
-          const filteredAbsences = allAbsences.filter(a => {
-            if (g.absenceGuildFilter !== 'ALL' && a.guild !== g.absenceGuildFilter) return false;
-            if (!g.absenceShowPast && a.date < todayStr) return false;
-            return true;
-          });
-          const upcomingCount = allAbsences.filter(a => a.date >= todayStr).length;
-          const pastCount = allAbsences.length - upcomingCount;
-          const absenceRowsHtml = filteredAbsences.length === 0 ? `
-            <div class="py-6 text-center text-xs text-slate-500 rounded-xl bg-zeus-bg/50 border border-dashed border-zeus-border">
-              ${g.absenceShowPast ? '등록된 사전 불참 신청이 없습니다.' : '예정된 사전 불참 신청이 없습니다.'}
-            </div>
-          ` : filteredAbsences.map(a => {
-            const isPast = a.date < todayStr;
-            const stBadge = a.expectedStatus === 'ai'
-              ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[10px] font-bold">AI 모드</span>'
-              : a.expectedStatus === 'late'
-                ? '<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/35 text-[10px] font-bold">지각 예정</span>'
-                : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[10px] font-bold">미참석</span>';
-            const gBadge = a.guild === GUILDS.THEON
-              ? 'bg-zeus-gold/15 text-zeus-goldLight'
-              : 'bg-indigo-500/15 text-indigo-300';
-            return `
-              <div class="p-3 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isPast ? 'bg-zeus-bg/40 border-zeus-border/50 opacity-70' : a.acknowledged ? 'bg-emerald-950/15 border-emerald-500/30' : 'bg-zeus-bg border-zeus-border'}">
-                <div class="space-y-1 min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${gBadge}">${escapeHtml(a.guild)}</span>
-                    <strong class="text-white">${escapeHtml(a.nickname)}</strong>
-                    <span class="font-mono text-slate-300">${escapeHtml(a.date)}</span>
-                    <span class="px-1.5 py-0.5 rounded bg-zeus-elevated text-slate-200 text-[10px] font-semibold">${escapeHtml(a.content)}</span>
-                    ${stBadge}
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="confirmDeleteAbsence('${escapeHtml(a.id)}')" class="min-h-[32px] px-3 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/35 text-rose-200 text-[11px] font-bold">취소</button>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          return `
-            <!-- 마스터 관리자 전용: 사전 불참 신청 관리 -->
-            <div id="admin-absence" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-sky-500/35 space-y-3.5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div>
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h3 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-                      <i data-lucide="calendar-off" class="w-4 h-4 text-sky-300"></i>
-                      <span>사전 불참 신청 관리 (${upcomingCount}건 예정)</span>
-                    </h3>
-                    <span class="px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-[10px] font-bold text-rose-200">마스터 전용</span>
-                  </div>
-                  <p class="text-[11px] text-slate-400 mt-0.5">길원이 종합 현황 시간표에서 신청한 내역이 실시간으로 모이며, 마스터 관리자만 열람·정리할 수 있습니다.</p>
-                </div>
-                <button type="button" onclick="openAbsenceRequestModal()" class="inline-flex items-center gap-1 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-gold hover:bg-zeus-goldLight text-zeus-bg text-[11px] font-extrabold self-start sm:self-auto whitespace-nowrap transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 사전 불참 신청
-                </button>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="inline-flex rounded-xl bg-zeus-bg p-0.5 border border-zeus-border">
-                  ${[
-                    { id: 'ALL', label: '전체' },
-                    { id: GUILDS.THEON, label: '테온' },
-                    { id: GUILDS.ELPIS, label: '엘피스' }
-                  ].map(f => `
-                    <button type="button" onclick="setGuideFilter('absenceGuildFilter', '${f.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${g.absenceGuildFilter === f.id ? 'bg-zeus-elevated text-zeus-goldLight border border-zeus-gold/40' : 'text-slate-400 hover:text-white'}">${f.label}</button>
-                  `).join('')}
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
-                    <input type="checkbox" ${g.absenceShowPast ? 'checked' : ''} onchange="setGuideFilter('absenceShowPast', this.checked)" class="w-3.5 h-3.5 accent-amber-400" />
-                    <span>지난 일정 포함 (${pastCount})</span>
-                  </label>
-                  ${pastCount > 0 ? `
-                    <button type="button" onclick="confirmCleanupPastAbsences()" class="px-2.5 py-1 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-300 text-[11px] font-bold">지난 신청 정리</button>
-                  ` : ''}
-                </div>
-              </div>
-              <div class="space-y-2">${absenceRowsHtml}</div>
-            </div>
-          `;
-        })() : ''}
       `;
       if (window.lucide) lucide.createIcons();
     }
@@ -14569,6 +14595,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       closeModal();
       showToast('출석 확인 요청이 등록되었습니다! 운영진 확인 후 반영됩니다.', 'success');
       if (uiState.activeTab === 'overview') renderOverviewTab();
+      if (uiState.activeTab === 'admin') renderAdminOverviewTab();
       if (uiState.activeTab === 'scan') renderScanTab();
     }
 
@@ -14628,18 +14655,18 @@ ${eList.map(m => m.nickname).join(', ')}`,
       `;
     }
 
-    function renderAttendanceAppealsBoxHtml() {
+    function renderAttendanceAppealsBoxHtml(boxId = 'scan-appeals-box') {
       const all = communityState.attendanceAppeals || [];
       const pending = all.filter(a => a.status === 'pending');
       const resolved = all.filter(a => a.status !== 'pending').slice(0, 5);
       const admin = isAdmin();
       return `
-        <div id="scan-appeals-box" class="p-5 rounded-2xl bg-zeus-card border ${pending.length > 0 ? 'border-sky-500/45' : 'border-zeus-border'} space-y-3">
+        <div id="${boxId}" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border ${pending.length > 0 ? 'border-sky-500/45' : 'border-zeus-border'} space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
                 <span>🙋</span> 출석 누락 확인 요청(이의신청) & 원클릭 보정함
-                ${pending.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-[11px] font-extrabold text-sky-200">대기 ${pending.length}건</span>` : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-300">미처리 없음</span>'}
+                ${pending.length > 0 ? `<span class="px-2 py-0.5 whitespace-nowrap shrink-0 rounded-full bg-sky-500/20 border border-sky-400/50 text-[11px] font-extrabold text-sky-200">대기 ${pending.length}건</span>` : '<span class="px-2 py-0.5 whitespace-nowrap shrink-0 rounded-full bg-emerald-500/15 text-[10px] font-bold text-emerald-300">미처리 없음</span>'}
               </h3>
               <p class="text-[11px] text-slate-400 mt-0.5">길드원이 [내 캐릭터 리포트 > 내 이력]에서 누락 확인을 요청하면 여기서 원클릭으로 출석 인정·점수 재집계할 수 있습니다.</p>
             </div>
@@ -14650,7 +14677,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               현재 확인 대기 중인 출석 이의신청이 없습니다.
             </div>
           ` : `
-            <div class="space-y-2">
+            <div class="space-y-2 max-h-[420px] overflow-y-auto">
               ${pending.map(a => `
                 <div class="p-3 rounded-xl bg-sky-950/20 border border-sky-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div class="min-w-0 space-y-0.5">
