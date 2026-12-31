@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30 14:12",
+  "updatedAt": "2026-12-31 09:32",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
@@ -9,12 +9,12 @@
       "eventsComplete": true,
       "fetchedPosts": 15,
       "updatePosts": 3,
-      "noticePosts": 3
+      "noticePosts": 4
     },
     "youtubeRss": {
-      "channelsOk": 0,
+      "channelsOk": 3,
       "channelsTotal": 3,
-      "fetchedVideos": 0
+      "fetchedVideos": 9
     },
     "youtubeApi": {
       "apiUsed": false,
@@ -29,6 +29,7 @@
       "98612a9b-01f7-42e1-87b8-180369bba4ad"
     ],
     "notice": [
+      "5da2538e-1346-427b-b245-99b27cae0730",
       "9dd0ead6-5f28-4828-9aa0-7a63bcc433af",
       "745fb881-7b0f-4912-99f8-d3127a2a79fb",
       "b8110f9e-bda8-40f2-9d1d-3566a11e2e3a"
