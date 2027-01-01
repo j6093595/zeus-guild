@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31 09:32",
+  "updatedAt": "2027-01-01 09:35",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
@@ -9,7 +9,7 @@
       "eventsComplete": true,
       "fetchedPosts": 15,
       "updatePosts": 3,
-      "noticePosts": 4
+      "noticePosts": 6
     },
     "youtubeRss": {
       "channelsOk": 3,
@@ -29,10 +29,11 @@
       "98612a9b-01f7-42e1-87b8-180369bba4ad"
     ],
     "notice": [
+      "7f724e61-e21c-45bc-a761-9dba353f5781",
+      "4b4a5789-d232-4d6d-831f-1ef378cd63f7",
+      "9b85022b-623b-414d-bca8-6a5fc8005884",
       "5da2538e-1346-427b-b245-99b27cae0730",
-      "9dd0ead6-5f28-4828-9aa0-7a63bcc433af",
-      "745fb881-7b0f-4912-99f8-d3127a2a79fb",
-      "b8110f9e-bda8-40f2-9d1d-3566a11e2e3a"
+      "9dd0ead6-5f28-4828-9aa0-7a63bcc433af"
     ]
   },
   "official": [
@@ -45,6 +46,15 @@
       "url": "https://zeus.com2us.com/p/d464c46f-5202-4702-9c5f-044e4ff54b91",
       "board": "update",
       "pinned": true
+    },
+    {
+      "id": "off-9b85022b",
+      "tag": "패키지",
+      "date": "2026-12-31",
+      "dateLabel": "12/31",
+      "title": "1월 1일(금) 신규 상품 안내",
+      "url": "https://zeus.com2us.com/p/9b85022b-623b-414d-bca8-6a5fc8005884",
+      "board": "notice"
     },
     {
       "id": "off-b574602a",
@@ -61,15 +71,6 @@
       "dateLabel": "12/30",
       "title": "떡국을 바쳐라! 제우스의 새해 지령 이벤트",
       "url": "https://zeus.com2us.com/p/6810039d-1881-41f8-94ab-2702acfae424"
-    },
-    {
-      "id": "off-b8110f9e",
-      "tag": "패키지",
-      "date": "2026-12-29",
-      "dateLabel": "12/29",
-      "title": "12월 30일(수) 신규 상품 안내",
-      "url": "https://zeus.com2us.com/p/b8110f9e-bda8-40f2-9d1d-3566a11e2e3a",
-      "board": "notice"
     },
     {
       "id": "off-745fb881",
@@ -140,6 +141,27 @@
   ],
   "youtube": [
     {
+      "videoId": "kYCrWYxVCvQ",
+      "category": "업데이트",
+      "date": "2026-12-31",
+      "title": "2027년 제대로 이갈았다!! 신규 클래스,전설 무기,월드 공성전 대공개 | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
+      "videoId": "U_S6XxI99iU",
+      "category": "스펙업·서사시",
+      "date": "2026-12-31",
+      "title": "무엇이든 물어보세요~! 제우스 공식 소통왕 오평리 등자ㅏㅏㅏㅏㅇ! | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
+      "videoId": "0PJRxF4xdZg",
+      "category": "직업·초보",
+      "date": "2026-12-31",
+      "title": "2027년도엔 리세가 더 쉬워집니다 ㄷㄷ | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
       "videoId": "gvInrNa0Ha4",
       "category": "재화·공략",
       "date": "2026-12-30",
@@ -181,27 +203,6 @@
       "title": "12/23 업데이트 무과금 필수 5가지 핵심 공략",
       "channel": "서거북TV",
       "curated": true
-    },
-    {
-      "videoId": "-aI__4N8QxM",
-      "category": "재화·공략",
-      "date": "2026-12-23",
-      "title": "12월 23일 신규 패키지, 지금 구매하면 후회합니다! 구매 전 필수 시청 | 제우스: 오만의 신",
-      "channel": "오평리"
-    },
-    {
-      "videoId": "XOWcrutZU1A",
-      "category": "스펙업·서사시",
-      "date": "2026-12-20",
-      "title": "[제우스: 오만의 신] 전섭 최초 오라클 피해 저항 22% 뮨 탄생🔥점령전 힐러 시점",
-      "channel": "맛나는꼬꼬"
-    },
-    {
-      "videoId": "xoZoIfSVMxA",
-      "category": "업데이트",
-      "date": "2026-12-16",
-      "title": "[제우스: 오만의 신] 80렙 오라클 업데이트 후 추가 찍먹 갑니다",
-      "channel": "맛나는꼬꼬"
     },
     {
       "videoId": "xDVME_cK804",
