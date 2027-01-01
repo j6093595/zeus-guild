@@ -4,6 +4,8 @@
 Environment variables:
   DISCORD_BOSS_WEBHOOK_URL  Required (unless --dry-run). Must be a Discord webhook URL.
   BOSS_ALERT_WINDOW_MIN     Alert window before spawn in minutes (default: 10 for cron jitter).
+  BOSS_ALERT_MAX_WAIT_SEC   Total time one run may wait for 5-minute marks (default: 360).
+  BOSS_ALERT_POLL_SEC       How often timers are re-read while waiting (default: 60).
   BOSS_ALERT_STATE_PATH     Path to JSON dedupe state file (default: .boss_alert_state.json).
   BOSS_ALERT_MENTION        Optional Discord mention text (e.g. "@everyone" or "<@&ROLE_ID>").
   BOSS_ALERT_TTS            Enable Discord webhook TTS flag for PC clients (default: "1").
@@ -203,7 +205,7 @@ def main() -> int:
         "--exact-wait",
         action="store_true",
         default=os.environ.get("BOSS_ALERT_EXACT_WAIT", "0") == "1",
-        help="Wait until exactly 5 minutes before spawn before sending (capped at 360s).",
+        help="Wait until exactly 5 minutes before spawn before sending (capped by BOSS_ALERT_MAX_WAIT_SEC).",
     )
     args = parser.parse_args()
 
@@ -246,48 +248,47 @@ def main() -> int:
         print(json.dumps([build_discord_payload(g, mention, dashboard_url, tts=tts_enabled) for g in groups], ensure_ascii=False, indent=2))
         return 0
 
-    # Wait precisely for the 5-minute mark per spawn group (bounded to protect job runtime)
+    # Wait for each group's 5-minute mark (bounded to protect job runtime). Timers are re-read every
+    # poll interval, so bosses added or re-timed during a long wait are still alerted on time.
     lead_ms = 5 * 60_000
+    poll_sec = max(5.0, float(os.environ.get("BOSS_ALERT_POLL_SEC", "60")))
     max_wait_sec = float(os.environ.get("BOSS_ALERT_MAX_WAIT_SEC", "360"))
     deadline = time.monotonic() + max_wait_sec
     sent_total = 0
+    waiting_for = ""
 
-    for idx, group in enumerate(groups):
-        target_fire_ms = group[0]["nextSpawnAt"] - lead_ms
+    while groups:
+        group = groups[0]
+        names = ", ".join(a["name"] for a in group)
         cur_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
-        wait_sec = (target_fire_ms - cur_ms) / 1000.0
-        slept_sec = 0.0
+        wait_sec = (group[0]["nextSpawnAt"] - lead_ms - cur_ms) / 1000.0
 
         if args.exact_wait and wait_sec > 2.0:
             remaining_budget = deadline - time.monotonic()
-            if remaining_budget <= 0 or wait_sec > remaining_budget:
-                print(f"[defer] Wait {wait_sec:.0f}s exceeds budget ({remaining_budget:.0f}s); deferring: {', '.join(a['name'] for a in group)}")
+            if wait_sec > remaining_budget:
+                print(f"[defer] Wait {wait_sec:.0f}s exceeds budget ({remaining_budget:.0f}s); deferring: {names}", flush=True)
                 break
-            slept_sec = wait_sec
-            time.sleep(slept_sec)
-
-        # Re-check Firestore after a wait in case an admin updated or deleted a boss timer
-        send_group = group
-        now_send_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
-        if slept_sec > 15.0:
-            fresh_bosses = fetch_boss_timers()
-            fresh_alerts = find_upcoming_bosses(fresh_bosses, now_send_ms, args.window_min, sent_keys)
-            fresh_by_key = {a["key"]: a for a in fresh_alerts}
-            send_group = [fresh_by_key[a["key"]] for a in group if a["key"] in fresh_by_key]
-            if not send_group:
-                print(f"[skip] Timer changed or spawned during wait: {', '.join(a['name'] for a in group)}")
-                continue
+            if waiting_for != group[0]["key"]:
+                waiting_for = group[0]["key"]
+                print(f"[wait] {names}: alert in {wait_sec:.0f}s (spawn {group[0]['spawnTimeKst']} KST)", flush=True)
+            time.sleep(min(wait_sec, poll_sec))
         else:
-            for a in send_group:
-                a["remainMin"] = max(1, round((a["nextSpawnAt"] - now_send_ms) / 60_000))
+            payload = build_discord_payload(group, mention, dashboard_url, tts=tts_enabled)
+            post_discord_webhook(webhook_url, payload)
+            for a in group:
+                sent_keys[a["key"]] = cur_ms
+            save_sent_keys(state_path, sent_keys)
+            sent_total += len(group)
+            print(f"[ok] Sent Discord alert (tts={tts_enabled}): {payload['content']}", flush=True)
 
-        payload = build_discord_payload(send_group, mention, dashboard_url, tts=tts_enabled)
-        post_discord_webhook(webhook_url, payload)
-        for a in send_group:
-            sent_keys[a["key"]] = now_send_ms
-        save_sent_keys(state_path, sent_keys)
-        sent_total += len(send_group)
-        print(f"[ok] Sent Discord alert (tts={tts_enabled}): {payload['content']}")
+        try:
+            bosses = fetch_boss_timers()
+        except Exception as exc:  # keep the last known timers through a brief network failure
+            print(f"[warn] Timer refresh failed, using last known timers: {exc}", file=sys.stderr, flush=True)
+        now_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+        groups = group_alerts_by_spawn(
+            find_upcoming_bosses(bosses, now_ms, args.window_min, sent_keys), group_gap_ms=60_000
+        )
 
     if sent_total == 0:
         save_sent_keys(state_path, sent_keys)

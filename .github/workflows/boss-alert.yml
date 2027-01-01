@@ -2,7 +2,8 @@ name: Boss Spawn Discord Alert
 
 on:
   schedule:
-    # 5분마다 보스 출현 임박(기본 10분 이내) 여부 확인
+    # 5분마다 예약하지만 GitHub가 실제로는 40~120분 간격으로 실행하므로,
+    # 한 번 실행될 때 150분 앞까지 확인하고 출현 5분 전까지 대기했다가 발송
     - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   check-and-alert:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 165
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -44,8 +45,8 @@ jobs:
         id: check
         env:
           DISCORD_BOSS_WEBHOOK_URL: ${{ secrets.DISCORD_BOSS_WEBHOOK_URL }}
-          BOSS_ALERT_WINDOW_MIN: '48'
-          BOSS_ALERT_MAX_WAIT_SEC: '2600'
+          BOSS_ALERT_WINDOW_MIN: '150'
+          BOSS_ALERT_MAX_WAIT_SEC: '9000'
           BOSS_ALERT_EXACT_WAIT: '1'
           BOSS_ALERT_STATE_PATH: .boss_alert_state.json
           BOSS_ALERT_MENTION: ${{ secrets.BOSS_ALERT_MENTION }}
@@ -57,8 +58,9 @@ jobs:
             python3 scripts/boss_alert_discord.py
             echo "should_save=false" >> "$GITHUB_OUTPUT"
           else
-            python3 scripts/boss_alert_discord.py
+            # 도중에 실패해도 이미 보낸 기록은 저장해 중복 알림을 막음
             echo "should_save=true" >> "$GITHUB_OUTPUT"
+            python3 scripts/boss_alert_discord.py
           fi
 
       - name: Save dedupe state cache
