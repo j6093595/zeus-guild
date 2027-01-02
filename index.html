@@ -705,11 +705,11 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="zeus-brand text-lg sm:text-2xl leading-tight text-white truncate">제우스 길드</h1>
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-400 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-zeus-elevated hover:bg-slate-700 text-slate-300 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.12.0</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-zeus-elevated hover:bg-slate-700 text-slate-300 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.12.1</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-zeus-elevated hover:bg-slate-700 text-[10px] font-mono font-bold text-slate-300 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.12.0 · 01/02</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-zeus-elevated hover:bg-slate-700 text-[10px] font-mono font-bold text-slate-300 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.12.1 · 01/02</button>
               </div>
             </div>
           </div>
@@ -802,9 +802,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.12.0</span>
+        <span>v2.12.1</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2027-01-02 13:38 빌드</span>
+        <span class="text-slate-400">2027-01-02 14:28 빌드</span>
       </button>
     </footer>
   </main>
@@ -3331,10 +3331,19 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.12.0';
-    const APP_BUILD_DATE = '2027-01-02 13:38';
+    const APP_VERSION = 'v2.12.1';
+    const APP_BUILD_DATE = '2027-01-02 14:28';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.12.1',
+        date: '2027-01-02 14:28',
+        type: '버그 수정',
+        title: '[주간 결산 카드] MVP 5칸이 미집계로 나오던 오류 수정',
+        items: [
+          '[종합 현황 > 주간 결산 카드(PNG)] 개근왕·폭풍성장왕·순위 도약왕·올라운더·꾸준성장왕에 명예의 전당과 같은 길원과 기록을 표시'
+        ]
+      },
       {
         ver: 'v2.12.0',
         date: '2027-01-02 13:38',
@@ -16206,11 +16215,11 @@ ${eList.map(m => m.nickname).join(', ')}`,
       ctx.fillText('🏆 MVP 명예의 전당', 52, 356);
 
       const mvpItems = mvps ? [
-        { title: '👑 개근왕', name: mvps.attendanceKing?.m?.nickname || '-', sub: mvps.attendanceKing ? `${mvps.attendanceKing.st.score}점 (${mvps.attendanceKing.st.present}/${mvps.attendanceKing.st.total})` : '미집계', accent: '#fbbf24' },
-        { title: '⚡ 폭풍성장왕', name: mvps.growthKing?.m?.nickname || '-', sub: mvps.growthKing ? `+${mvps.growthKing.gw.rate.toFixed(2)}% (+${formatNumber(mvps.growthKing.gw.diff)})` : '미집계', accent: '#34d399' },
-        { title: '🚀 순위 도약왕', name: mvps.rankClimber?.m?.nickname || '-', sub: mvps.rankClimber ? `+${mvps.rankClimber.rankGain}계단 상승` : '미집계', accent: '#38bdf8' },
-        { title: '🌟 이주의 올라운더', name: mvps.allRounder?.m?.nickname || '-', sub: mvps.allRounder ? `참여 ${mvps.allRounder.st.score}점 · +${mvps.allRounder.gw.rate.toFixed(1)}%` : '미집계', accent: '#c084fc' },
-        { title: '🌱 꾸준성장왕', name: mvps.steadyGrower?.m?.nickname || '-', sub: mvps.steadyGrower ? `${mvps.steadyGrower.steadyStreak}회 연속↑` : '미집계', accent: '#4ade80' }
+        { title: '👑 개근왕', name: mvps.attend?.m?.nickname || '-', sub: mvps.attend ? `${mvps.attend.st.score}점 (${mvps.attend.st.present}/${mvps.attend.st.total})` : '미집계', accent: '#fbbf24' },
+        { title: '⚡ 폭풍성장왕', name: mvps.rate?.m?.nickname || '-', sub: mvps.rate ? `+${mvps.rate.gw.rate.toFixed(2)}% (+${formatNumber(mvps.rate.gw.diff)})` : '미집계', accent: '#34d399' },
+        { title: '🚀 순위 도약왕', name: mvps.rankJump?.m?.nickname || '-', sub: mvps.rankJump ? `+${mvps.rankJump.rankDelta}계단 상승` : '미집계', accent: '#38bdf8' },
+        { title: '🌟 이주의 올라운더', name: mvps.allrounder?.m?.nickname || '-', sub: mvps.allrounder ? `참여 ${mvps.allrounder.st.score}점 · +${mvps.allrounder.gw.rate.toFixed(1)}%` : '미집계', accent: '#c084fc' },
+        { title: '🌱 꾸준성장왕', name: mvps.steady?.m?.nickname || '-', sub: mvps.steady ? `${mvps.steady.steadyStreak}회 연속↑` : '미집계', accent: '#4ade80' }
       ] : [];
 
       mvpItems.forEach((item, i) => {
