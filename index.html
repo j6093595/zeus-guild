@@ -9,7 +9,7 @@
   <!-- Google Fonts: Noto Sans KR & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -19,15 +19,18 @@
         extend: {
           fontFamily: {
             sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+            mono: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
           },
+          borderRadius: { lg: '7px', xl: '10px', '2xl': '14px' },
           colors: {
+            slate: { 500: '#8396ab', 600: '#6f8297' },
             zeus: {
-              bg: '#0f131a',
-              card: '#171c26',
-              elevated: '#1e2533',
-              border: '#283142',
-              gold: '#d4af37',
-              goldLight: '#f3d576',
+              bg: '#0c1824',
+              card: '#122130',
+              elevated: '#1b2f42',
+              border: '#22364a',
+              gold: '#d9b450',
+              goldLight: '#f2d98a',
               goldDark: '#9e7f1f',
             }
           }
@@ -38,14 +41,14 @@
   <style>
     :root {
       color-scheme: dark;
-      --zeus-bg: #0d1118;
-      --zeus-surface: #151b26;
-      --zeus-card: #171d29;
-      --zeus-elevated: #1f2736;
-      --zeus-border: #2a3447;
-      --zeus-border-strong: #39465f;
-      --zeus-gold: #d4af37;
-      --zeus-gold-light: #f3d576;
+      --zeus-bg: #0a1520;
+      --zeus-surface: #0f1c29;
+      --zeus-card: #122130;
+      --zeus-elevated: #1b2f42;
+      --zeus-border: #22364a;
+      --zeus-border-strong: #344e66;
+      --zeus-gold: #d9b450;
+      --zeus-gold-light: #f2d98a;
       --zeus-gold-glow: rgba(212, 175, 55, 0.22);
     }
     html {
@@ -66,12 +69,8 @@
       -webkit-text-size-adjust: 100%;
     }
     body {
-      background-color: #0d1118;
-      background-image:
-        radial-gradient(ellipse 80% 420px at 50% -120px, rgba(212, 175, 55, 0.085), transparent 70%),
-        radial-gradient(ellipse 55% 360px at 100% 0%, rgba(99, 102, 241, 0.05), transparent 65%);
-      background-attachment: fixed;
-      color: #e6ecf5;
+      background-color: #0a1520;
+      color: #e3e9ec;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
       line-height: 1.58;
       -webkit-tap-highlight-color: rgba(212, 175, 55, 0.16);
@@ -112,10 +111,7 @@
         0 8px 24px -16px rgba(0, 0, 0, 0.72);
     }
     .zeus-header {
-      background: linear-gradient(180deg, rgba(13, 17, 24, 0.96) 0%, rgba(15, 20, 29, 0.92) 100%);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.85);
+      background: #0e1b28;
     }
     /* 탭 전환 및 모달 애니메이션 */
     @keyframes tabPanelFadeIn {
@@ -199,35 +195,23 @@
       position: relative;
       min-height: 36px;
     }
-    .desktop-tab-btn:hover {
-      background: rgba(31, 39, 54, 0.85);
-      border-color: rgba(57, 70, 95, 0.7);
-    }
+    .desktop-tab-btn:hover { color: #fff; }
     .tab-active {
-      background: linear-gradient(180deg, rgba(212, 175, 55, 0.22) 0%, rgba(212, 175, 55, 0.08) 100%);
-      border-color: rgba(212, 175, 55, 0.78) !important;
-      color: #f8e296 !important;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 240, 185, 0.16),
-        0 4px 14px -8px rgba(212, 175, 55, 0.65);
+      color: #f2d98a !important;
     }
     .desktop-tab-btn.tab-active::after {
       content: '';
       position: absolute;
-      left: 22%;
-      right: 22%;
+      left: 0.625rem;
+      right: 0.625rem;
       bottom: -1px;
-      height: 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, #f3d576, transparent);
+      height: 3px;
+      background: #d9b450;
     }
     /* 모바일 하단 내비게이션 바 (터치 영역·가독성·활성 바) */
     .mobile-bottom-nav {
-      background: linear-gradient(180deg, rgba(16, 21, 30, 0.96) 0%, rgba(11, 15, 22, 0.98) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: #0e1b28;
       padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
-      box-shadow: 0 -10px 28px -12px rgba(0, 0, 0, 0.85);
     }
     .mobile-bottom-scroll {
       scroll-snap-type: x proximity;
@@ -240,12 +224,6 @@
       min-height: 50px;
       border-radius: 12px;
     }
-    .mobile-tab-btn.tab-active {
-      background: linear-gradient(180deg, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0.08) 100%);
-      border-color: rgba(212, 175, 55, 0.5) !important;
-      color: #f8e296 !important;
-      box-shadow: 0 4px 14px -8px rgba(212, 175, 55, 0.6);
-    }
     .mobile-tab-btn.tab-active::before {
       content: '';
       position: absolute;
@@ -253,8 +231,7 @@
       left: 26%;
       right: 26%;
       height: 2.5px;
-      border-radius: 0 0 999px 999px;
-      background: #f3d576;
+      background: #d9b450;
     }
     .mobile-tab-btn span {
       font-size: 0.66rem !important;
@@ -383,7 +360,7 @@
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #0d1118;
+      background: #0a1520;
     }
     ::-webkit-scrollbar-thumb {
       background: #2b3548;
@@ -396,6 +373,161 @@
       box-shadow:
         inset 0 1px 0 rgba(255, 240, 185, 0.08),
         0 0 22px rgba(212, 175, 55, 0.14);
+    }
+    /* =====================================================================
+       디자인 시스템 v2.11 · 에게해의 밤(배경) / 대리석(글자) / 금(오늘·선택·테온)
+       - 금색은 '오늘', '선택됨', '테온'에만 쓴다. 장식용 금색 테두리·광택은 쓰지 않는다.
+       - 제목과 큰 시각은 Hahmlet, 본문과 숫자는 Noto Sans KR.
+       - 패널 안에는 상자를 또 넣지 않고 얇은 구분선(.row-line)으로 나눈다.
+       ===================================================================== */
+    main h2,
+    .zeus-brand,
+    .zeus-title,
+    .zeus-num {
+      font-family: 'Hahmlet', 'Noto Sans KR', serif;
+      font-weight: 700;
+    }
+    .tab-panel h2,
+    .tab-panel h2[class] {
+      font-weight: 700;
+      font-size: 1.125rem !important;
+      line-height: 1.4 !important;
+      color: #f2f5f4;
+      letter-spacing: -0.02em;
+    }
+    .tab-panel .zeus-title {
+      font-weight: 700;
+      font-size: 1rem !important;
+      line-height: 1.4 !important;
+      color: #f2f5f4;
+      letter-spacing: -0.02em;
+    }
+    @media (min-width: 640px) {
+      .tab-panel h2,
+      .tab-panel h2[class] { font-size: 1.25rem !important; }
+    }
+    main h2 > svg,
+    .zeus-title > svg {
+      color: #7f96a8 !important;
+    }
+    .zeus-num {
+      letter-spacing: -0.03em;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    /* 패널: 그림자·광택 대신 면의 밝기로만 구분 */
+    main .bg-zeus-card { box-shadow: none; }
+    .gold-glow { box-shadow: none; }
+    .bg-gradient-to-r.from-zeus-gold {
+      background-image: none;
+      background-color: #d9b450;
+    }
+    main .bg-gradient-to-b.from-zeus-card,
+    main .bg-gradient-to-br.from-zeus-card,
+    main .bg-gradient-to-r.from-zeus-card {
+      background-image: none;
+      background-color: #122130;
+    }
+    main .rounded-2xl.border-zeus-gold\/25,
+    main .rounded-2xl.border-zeus-gold\/30,
+    main .rounded-2xl.border-zeus-gold\/35,
+    main .rounded-2xl.border-zeus-gold\/40,
+    main .rounded-2xl.border-zeus-gold\/45 {
+      border-color: #22364a;
+    }
+    .row-line {
+      border-bottom: 1px solid rgba(52, 78, 102, 0.45);
+      border-radius: 0;
+    }
+    .row-line:last-child { border-bottom-color: transparent; }
+    button.row-line:hover { background-color: rgba(28, 47, 66, 0.7); }
+    .mvp-cell {
+      background-color: #122130;
+      padding: 0.875rem 1rem;
+    }
+    .mvp-cell.cursor-pointer:hover { background-color: #172a3c; }
+
+    /* 오늘의 일정: 이 화면의 주인공. 그리스 뇌문(雷文) 띠는 여기에만 쓴다. */
+    .today-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 14px;
+      background-color: #172a3c;
+      padding: 2.2rem 1rem 1rem;
+    }
+    .today-hero::before {
+      content: '';
+      position: absolute;
+      inset: 9px 1rem auto 1rem;
+      height: 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M0 11.5H13.5V3H4V8.5H9.5M13.5 11.5H16' fill='none' stroke='%23d9b450' stroke-opacity='.8' stroke-width='1.25'/%3E%3C/svg%3E") left center / 16px 14px;
+      background-repeat: round no-repeat;
+    }
+    .today-list > li + li { border-top: 1px solid rgba(120, 150, 176, 0.2); }
+    .today-time {
+      font-size: 2rem;
+      line-height: 1.1;
+      color: #f2d98a;
+    }
+    .today-time.is-after {
+      font-size: 1.0625rem;
+      line-height: 1.35;
+    }
+    @media (min-width: 768px) {
+      .today-hero { padding: 2.5rem 1.5rem 1.35rem; }
+      .today-hero::before { left: 1.5rem; right: 1.5rem; top: 11px; }
+      .today-list { display: flex; flex-wrap: wrap; row-gap: 1rem; }
+      .today-list > li { padding-right: 2.25rem; }
+      .today-list > li + li {
+        border-top: 0;
+        border-left: 1px solid rgba(120, 150, 176, 0.25);
+        padding-left: 2.25rem;
+      }
+      .today-time { font-size: 2.5rem; }
+      .today-time.is-after { font-size: 1.25rem; }
+    }
+
+    /* 길드 색 표시: 점 + 이름 */
+    .guild-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .guild-mark::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+    .guild-theon { color: #f2d98a; }
+    .guild-elpis { color: #a9b8ff; }
+    .guild-common { color: #fda4af; }
+
+    /* 주간 시간표: 휴대폰은 요일이 왼쪽에 서는 장부, 넓은 화면은 7열 */
+    .week-day + .week-day { border-top: 1px solid rgba(52, 78, 102, 0.55); }
+    .week-day.is-today { background-color: rgba(217, 180, 80, 0.1); }
+    .week-dow {
+      font-family: 'Hahmlet', 'Noto Sans KR', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1.2;
+    }
+    .week-item + .week-item { border-top: 1px solid rgba(52, 78, 102, 0.35); }
+    @media (min-width: 1280px) {
+      .week-day + .week-day {
+        border-top: 0;
+        border-left: 1px solid rgba(52, 78, 102, 0.55);
+      }
+    }
+
+    @media (max-width: 767px) {
+      /* 휴대폰에서는 상단 영역을 고정하지 않아 내용이 보이는 높이를 넓힌다 (이동은 하단 메뉴) */
+      header.zeus-header { position: relative; }
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -436,25 +568,25 @@
         <!-- Brand -->
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-zeus-goldLight via-zeus-gold to-zeus-goldDark flex items-center justify-center shadow-lg gold-glow shrink-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-zeus-gold flex items-center justify-center shrink-0">
               <i data-lucide="crown" class="w-5 h-5 sm:w-6 sm:h-6 text-zeus-bg"></i>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white truncate">제우스 길드</h1>
-                <span class="px-2 py-0.5 text-[10px] sm:text-[11px] font-bold rounded-full bg-zeus-gold/15 text-zeus-goldLight border border-zeus-gold/40 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/35 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.10.65</button>
+                <h1 class="zeus-brand text-lg sm:text-2xl leading-tight text-white truncate">제우스 길드</h1>
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-400 whitespace-nowrap shrink-0">테온 & 엘피스</span>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-zeus-elevated hover:bg-slate-700 text-slate-300 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.11.0</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/35 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.10.65 · 12/31</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-zeus-elevated hover:bg-slate-700 text-[10px] font-mono font-bold text-slate-300 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.11.0 · 01/02</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Latest Updated Record (Center Header) -->
-        <div id="header-latest-record" class="hidden md:flex items-center justify-center flex-1 min-w-0 px-2"></div>
+        <div id="header-latest-record" class="hidden lg:flex items-center justify-center flex-1 min-w-0 px-2"></div>
 
         <!-- Sync Status & Auth Controls -->
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
@@ -474,49 +606,49 @@
       </div>
 
       <!-- Main Navigation Tabs (Desktop/Tablet) -->
-      <nav class="desktop-nav-shell hidden md:flex flex-wrap gap-1.5 pb-2.5 pt-1 border-t border-zeus-border/50" id="main-tabs" aria-label="메인 메뉴">
-        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+      <nav class="desktop-nav-shell hidden md:flex flex-wrap border-t border-zeus-border" id="main-tabs" aria-label="메인 메뉴">
+        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 hidden"></i>
           <span>종합 현황 & 참여율</span>
         </button>
-        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="scroll-text" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="guide" onclick="switchTab('guide')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="scroll-text" class="w-4 h-4 shrink-0 hidden"></i>
           <span>회칙</span>
         </button>
-        <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="boss" onclick="switchTab('boss')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="timer" class="w-4 h-4 shrink-0 hidden"></i>
           <span>보스 타이머</span>
         </button>
-        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="etherion" onclick="switchTab('etherion')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0 hidden"></i>
           <span>에테리온 추천</span>
         </button>
-        <button data-tab="thread" onclick="switchTab('thread')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="gem" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="thread" onclick="switchTab('thread')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="gem" class="w-4 h-4 shrink-0 hidden"></i>
           <span>실타래 가성비</span>
         </button>
-        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="palette" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="profile" onclick="switchTab('profile')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="palette" class="w-4 h-4 shrink-0 hidden"></i>
           <span>프로필 제작소</span>
         </button>
-        <button data-tab="news" onclick="switchTab('news')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="newspaper" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="news" onclick="switchTab('news')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="newspaper" class="w-4 h-4 shrink-0 hidden"></i>
           <span>공략 · 새소식</span>
         </button>
-        <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="swords" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="skills" onclick="switchTab('skills')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="swords" class="w-4 h-4 shrink-0 hidden"></i>
           <span>길드레이드 스킬 분배</span>
         </button>
-        <button data-tab="swap" onclick="switchTab('swap')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="swap" onclick="switchTab('swap')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0 hidden"></i>
           <span>테온 ↔ 엘피스 교체 센터</span>
         </button>
-        <button type="button" id="desktop-admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" class="tab-btn desktop-tab-btn hidden items-center gap-1.5 px-3 py-2 rounded-xl border border-zeus-gold/30 text-[13px] font-semibold whitespace-nowrap transition text-zeus-goldLight hover:text-white hover:bg-zeus-gold/10">
-          <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+        <button type="button" id="desktop-admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" class="tab-btn desktop-tab-btn hidden items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-zeus-goldLight hover:text-white">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0 hidden"></i>
           <span>길드 오버뷰</span>
         </button>
-        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-3 py-2 rounded-xl border border-transparent text-[13px] font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
-          <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
+        <button data-tab="scan" onclick="switchTab('scan')" class="tab-btn desktop-tab-btn flex items-center gap-1.5 px-2.5 py-2.5 text-[13px] min-[1400px]:text-sm font-semibold whitespace-nowrap transition text-slate-400 hover:text-white">
+          <i data-lucide="camera" class="w-4 h-4 shrink-0 hidden"></i>
           <span>스크린샷 분석 & 출석</span>
         </button>
       </nav>
@@ -540,9 +672,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.10.65</span>
+        <span>v2.11.0</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2026-12-31 20:12 빌드</span>
+        <span class="text-slate-400">2027-01-02 12:27 빌드</span>
       </button>
     </footer>
   </main>
@@ -591,7 +723,7 @@
         <i data-lucide="arrow-left-right" class="w-[19px] h-[19px] shrink-0"></i>
         <span class="font-bold whitespace-nowrap">교체</span>
       </button>
-      <button type="button" id="mobile-admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" class="tab-btn mobile-tab-btn hidden shrink-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-zeus-gold/30 text-zeus-goldLight hover:text-white transition">
+      <button type="button" id="mobile-admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" class="tab-btn mobile-tab-btn hidden shrink-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 px-1.5 border border-transparent text-zeus-goldLight hover:text-white transition">
         <i data-lucide="shield-check" class="w-[19px] h-[19px] shrink-0"></i>
         <span class="font-bold whitespace-nowrap">오버뷰</span>
       </button>
@@ -3061,10 +3193,23 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.10.65';
-    const APP_BUILD_DATE = '2026-12-31 20:12';
+    const APP_VERSION = 'v2.11.0';
+    const APP_BUILD_DATE = '2027-01-02 12:27';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.11.0',
+        date: '2027-01-02 12:27',
+        type: 'UI/UX 개선',
+        title: '화면 디자인 정돈: 오늘의 일정이 가장 먼저, 크게 보이도록 개선',
+        items: [
+          '[오늘의 일정] 시작 시각을 크게 표시하고, [주간 시간표]는 요일이 왼쪽에 서는 형태로 바꿔 휴대폰에서 더 짧고 읽기 쉽게 정리',
+          '공식 시즌 일정 연동 안내를 주간 시간표 아래로 옮겨 요일별 일정이 먼저 보이도록 변경',
+          '겹겹이 쌓인 상자와 금색 테두리를 줄이고, 금색은 오늘·선택된 메뉴·테온 표시 위주로 사용',
+          '제목 글꼴과 숫자 글꼴, 배경색, 흐린 글자의 밝기를 전체 탭에 맞춰 통일하고 PC 상단 메뉴를 간결하게 정리',
+          '휴대폰에서 상단 영역이 화면을 계속 가리지 않도록 스크롤 시 함께 올라가게 변경 (메뉴 이동은 하단 바 이용)'
+        ]
+      },
       {
         ver: 'v2.10.65',
         date: '2026-12-31 20:12',
@@ -5052,7 +5197,7 @@
                 <i data-lucide="bar-chart-3" class="w-4 h-4 text-zeus-gold shrink-0"></i>
                 <span>${escapeHtml(guildScopeLabel)} 직업 분포 · 전투력 구간 통계</span>
               </h2>
-              <span class="px-2 py-0.5 rounded-full bg-zeus-bg border border-zeus-border text-[10px] font-mono text-slate-300 whitespace-nowrap">${stats.total}명 · 평균 투력 ${formatNumber(stats.avgGuildPower)}</span>
+              <span class="text-xs text-slate-400 whitespace-nowrap">${stats.total}명 · 평균 투력 ${formatNumber(stats.avgGuildPower)}</span>
               ${myRelRank ? `<span class="px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-[10px] font-extrabold text-indigo-200">🏆 ${escapeHtml(myRelRank.badgeText)}</span>` : ''}
             </div>
             <button type="button" onclick="toggleClassStatsPanel()" class="min-h-[32px] px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition shrink-0">
@@ -5064,11 +5209,11 @@
               <!-- ① 직업별 인원 · 비율 · 평균 투력 -->
               <div class="space-y-2.5">
                 <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                  <h3 class="text-xs font-extrabold text-slate-200 break-keep">직업별 분포 (${activeClassCount}개 직업 활동 중)</h3>
+                  <h3 class="text-sm font-bold text-slate-100 break-keep">직업별 분포 (${activeClassCount}개 직업 활동 중)</h3>
                   <span class="text-[10px] text-slate-400 whitespace-nowrap">평균 투력 · 눌러서 명단</span>
                 </div>
                 ${stats.total === 0 ? `<div class="py-6 text-center text-xs text-slate-500">등록된 길원 데이터가 없습니다.</div>` : `
-                  <div class="space-y-2">
+                  <div class="space-y-0.5">
                     ${stats.classRows.map(r => {
                       const barW = r.count > 0 ? Math.max(4, Math.round((r.count / stats.maxClassCount) * 100)) : 0;
                       const isMyJob = myCls && r.jobClass === myCls;
@@ -5076,7 +5221,7 @@
                       const isExpanded = hasMembers && expandedClass === r.jobClass;
                       const wrapperCls = isExpanded
                         ? (isMyJob ? 'bg-indigo-950/35 border-indigo-400/80 ring-1 ring-indigo-400/35' : 'bg-zeus-bg/85 border-zeus-gold/65 ring-1 ring-zeus-gold/25')
-                        : (isMyJob ? 'bg-indigo-950/35 border-indigo-400/50 hover:border-indigo-300/80' : (hasMembers ? 'bg-zeus-bg/75 border-zeus-border/70 hover:border-slate-500/80' : 'bg-zeus-bg/50 border-zeus-border/50 opacity-75'));
+                        : (isMyJob ? 'bg-indigo-950/35 border-indigo-400/50 hover:border-indigo-300/80' : (hasMembers ? 'border-transparent' : 'border-transparent opacity-60'));
                       return `
                         <div class="rounded-xl border transition overflow-hidden ${wrapperCls}">
                           <button type="button" ${hasMembers ? `data-cls="${escapeHtml(r.jobClass)}" onclick="toggleExpandedClassStat(this.dataset.cls)" aria-expanded="${isExpanded ? 'true' : 'false'}"` : 'disabled aria-expanded="false"'} class="w-full p-2 text-left transition ${hasMembers ? 'cursor-pointer hover:bg-zeus-elevated/45' : 'cursor-default'}">
@@ -5092,7 +5237,7 @@
                                 ${hasMembers ? `<span class="text-[9px] ${isExpanded ? 'text-zeus-goldLight' : 'text-slate-500'} shrink-0" aria-hidden="true">${isExpanded ? '▲' : '▼'}</span>` : ''}
                               </div>
                             </div>
-                            <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+                            <div class="w-full h-1.5 rounded-full bg-zeus-bg overflow-hidden">
                               <div class="h-full rounded-full ${r.barCls} transition-all" style="width:${barW}%"></div>
                             </div>
                           </button>
@@ -5107,18 +5252,18 @@
               <!-- ② 전투력 구간별 분포표 -->
               <div class="space-y-2.5">
                 <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                  <h3 class="text-xs font-extrabold text-slate-200 break-keep">전투력 구간 분포</h3>
+                  <h3 class="text-sm font-bold text-slate-100 break-keep">전투력 구간 분포</h3>
                   <span class="text-[10px] text-slate-400 whitespace-nowrap">자동 구간 · 눌러서 명단</span>
                 </div>
                 ${stats.powerBuckets.length === 0 ? `<div class="py-6 text-center text-xs text-slate-500">전투력 기록이 있는 길원이 없습니다.</div>` : `
-                  <div class="space-y-2">
+                  <div class="space-y-0.5">
                     ${stats.powerBuckets.map(b => {
                       const barW = b.count > 0 ? Math.max(4, Math.round((b.count / stats.maxBucketCount) * 100)) : 0;
                       const hasMembers = b.count > 0;
                       const isExpanded = hasMembers && expandedBucket === b.key;
                       const wrapperCls = isExpanded
                         ? (b.isMyBucket ? 'bg-zeus-gold/10 border-zeus-gold/85 ring-1 ring-zeus-gold/35' : 'bg-zeus-bg/85 border-sky-400/70 ring-1 ring-sky-400/25')
-                        : (b.isMyBucket ? 'bg-zeus-gold/10 border-zeus-gold/55 hover:border-zeus-gold/80' : (hasMembers ? 'bg-zeus-bg/75 border-zeus-border/70 hover:border-slate-500/80' : 'bg-zeus-bg/50 border-zeus-border/50 opacity-75'));
+                        : (b.isMyBucket ? 'bg-zeus-gold/10 border-zeus-gold/55 hover:border-zeus-gold/80' : (hasMembers ? 'border-transparent' : 'border-transparent opacity-60'));
                       return `
                         <div class="rounded-xl border transition overflow-hidden ${wrapperCls}">
                           <button type="button" ${hasMembers ? `data-bucket="${escapeHtml(b.key)}" onclick="toggleExpandedPowerBucket(this.dataset.bucket)" aria-expanded="${isExpanded ? 'true' : 'false'}"` : 'disabled aria-expanded="false"'} class="w-full p-2.5 text-left transition ${hasMembers ? 'cursor-pointer hover:bg-zeus-elevated/45' : 'cursor-default'}">
@@ -5133,7 +5278,7 @@
                               </div>
                             </div>
                             <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden">
-                              <div class="h-full rounded-full ${b.isMyBucket ? 'bg-gradient-to-r from-zeus-gold to-amber-300' : 'bg-sky-400/80'}" style="width:${barW}%"></div>
+                              <div class="h-full rounded-full ${b.isMyBucket ? 'bg-zeus-gold' : 'bg-sky-400/80'}" style="width:${barW}%"></div>
                             </div>
                           </button>
                           ${isExpanded ? renderStatsMemberAccordionHtml(b.members, { showGuild: showGuildBadge, showClass: true, pinnedId, gridClass: 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-1' }) : ''}
@@ -5580,64 +5725,47 @@
       const todaySunChainText = showSunChain ? getTheonSundayChainText(todayStr, schedData) : '';
 
       return `
-        <div id="overview-today-schedule" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-zeus-gold/10 via-zeus-card to-zeus-card border border-zeus-gold/45 space-y-3 gold-glow">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zeus-gold text-zeus-bg text-[11px] font-extrabold shrink-0">
-                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> 오늘의 일정
-              </span>
-              <span class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(formatShortKoDate(todayStr))}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${items.length > 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-zeus-bg text-slate-400 border-zeus-border'}">
-                ${escapeHtml(scopeLabel)} · ${items.length > 0 ? `${items.length}건` : '일정 없음'}
-              </span>
+        <div id="overview-today-schedule" class="today-hero">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
+              <h2>오늘의 일정</h2>
+              <span class="text-sm font-semibold text-slate-200">${escapeHtml(formatShortKoDate(todayStr))}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(scopeLabel)} ${items.length > 0 ? `${items.length}건` : '일정 없음'}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button type="button" onclick="document.getElementById('overview-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="min-h-[30px] px-2.5 py-1 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border text-slate-300 hover:text-white text-[11px] font-bold transition">주간 표 ↓</button>
-            </div>
+            <button type="button" onclick="document.getElementById('overview-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="min-h-[32px] px-2.5 rounded-lg bg-zeus-bg/60 hover:bg-zeus-bg text-slate-200 hover:text-white text-[11px] font-bold whitespace-nowrap shrink-0 transition">주간 표 ↓</button>
           </div>
 
           ${items.length === 0 ? `
-            <div class="px-3 py-2.5 rounded-xl bg-zeus-bg/70 border border-zeus-border/70 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
-              <span>오늘은 ${escapeHtml(scopeLabel)} 정기 길드 일정이 없습니다.</span>
-              ${hiddenNotes.length > 0 ? `<span class="text-[11px] text-slate-500">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</span>` : ''}
-            </div>
+            <p class="mt-2 text-sm text-slate-300 break-keep">오늘은 ${escapeHtml(scopeLabel)} 정기 길드 일정이 없습니다.</p>
           ` : `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <ul class="today-list mt-1.5 md:mt-4">
               ${items.map(it => {
-                const isCommon = it.guild === '공통';
-                const isTheon = it.guild === GUILDS.THEON;
-                const gBadge = isCommon
-                  ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
-                  : isTheon
-                    ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
-                    : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
+                const guildCls = it.guild === '공통' ? 'guild-common' : it.guild === GUILDS.THEON ? 'guild-theon' : 'guild-elpis';
                 const isActiveSeason = it._st.tracked && it._st.isActive;
                 const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
-                const accentBar = isCommon
-                  ? 'border-l-rose-400/80'
-                  : isTheon
-                    ? 'border-l-zeus-gold/80'
-                    : 'border-l-indigo-400/80';
+                const isClock = /^\d/.test(String(timeDisplay || ''));
                 return `
-                  <div class="p-2.5 rounded-xl border border-l-[3px] ${accentBar} ${isActiveSeason ? 'bg-zeus-card border-emerald-500/45' : 'bg-zeus-bg/90 border-zeus-border/80'} space-y-1">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold border leading-none whitespace-nowrap ${gBadge}">${escapeHtml(it.guild)}</span>
-                      <span class="text-[11px] font-mono font-bold text-zeus-goldLight whitespace-nowrap">${escapeHtml(timeDisplay)}</span>
-                      <span class="text-xs sm:text-sm font-extrabold text-white break-keep">${escapeHtml(it.title)}</span>
-                      ${isActiveSeason ? `<span class="px-1.5 py-0.5 rounded ${it._st.tentative ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'} border text-[9px] font-bold whitespace-nowrap">${it._st.tentative ? '⏳' : '✅'} ${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
+                  <li class="py-2.5 md:py-0 grid grid-cols-[5.75rem_minmax(0,1fr)] md:block items-center gap-x-3">
+                    <div class="zeus-num today-time ${isClock ? '' : 'is-after'}">${escapeHtml(timeDisplay)}</div>
+                    <div class="min-w-0 md:mt-1.5">
+                      <div class="text-base sm:text-lg font-bold text-white leading-snug break-keep">${escapeHtml(it.title)}</div>
+                      <div class="flex items-center gap-x-2.5 gap-y-0.5 flex-wrap mt-0.5">
+                        <span class="guild-mark ${guildCls}">${escapeHtml(it.guild)}</span>
+                        ${isActiveSeason ? `<span class="text-xs font-semibold ${it._st.tentative ? 'text-amber-300' : 'text-emerald-300'}">${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
+                        ${it.timeNote ? `<span class="text-xs ${it.optional ? 'text-amber-300' : 'text-slate-400'} break-keep">${escapeHtml(it.timeNote)}</span>` : ''}
+                      </div>
                     </div>
-                    ${it.timeNote ? `<div class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'} break-keep">${escapeHtml(it.timeNote)}</div>` : ''}
-                  </div>
+                  </li>
                 `;
               }).join('')}
-            </div>
-            ${(hiddenNotes.length > 0 || showSunChain) ? `
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-400">
-                ${showSunChain ? `<span><strong class="text-zeus-goldLight">오늘 테온 연계:</strong> ${escapeHtml(todaySunChainText)}</span>` : '<span></span>'}
-                ${hiddenNotes.length > 0 ? `<span class="text-slate-500">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</span>` : ''}
-              </div>
-            ` : ''}
+            </ul>
           `}
+          ${(hiddenNotes.length > 0 || (showSunChain && items.length > 0)) ? `
+            <div class="mt-2 md:mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 break-keep">
+              ${showSunChain && items.length > 0 ? `<span><strong class="text-zeus-goldLight">오늘 테온 연계:</strong> ${escapeHtml(todaySunChainText)}</span>` : ''}
+              ${hiddenNotes.length > 0 ? `<span>${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</span>` : ''}
+            </div>
+          ` : ''}
         </div>
       `;
     }
@@ -5676,71 +5804,41 @@
           }
         }
         if (isToday) todayActiveCount = items.length;
+        const dowCls = isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-100';
+        const dateLabel = nextDate.slice(5).split('-').map(Number).join('/');
         return `
-          <div class="p-2.5 sm:p-3 rounded-2xl border flex flex-col justify-between gap-2 transition ${isToday ? 'bg-zeus-gold/10 border-zeus-gold gold-glow' : 'bg-zeus-bg/80 border-zeus-border'}">
-            ${items.length === 0 ? `
-              <div class="flex xl:flex-col items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 xl:w-full xl:justify-between xl:pb-1.5 xl:border-b ${isToday ? 'xl:border-zeus-gold/40' : 'xl:border-zeus-border/60'}">
-                  <span class="text-xs font-extrabold whitespace-nowrap ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.full}</span>
-                  ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold leading-none">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span>`}
-                </div>
-                <span class="text-[11px] text-slate-500 xl:py-4 xl:text-center">정기 일정 없음</span>
-              </div>
-            ` : `
-              <div class="space-y-1.5 xl:space-y-2">
-                <div class="flex items-center justify-between pb-1 border-b ${isToday ? 'border-zeus-gold/40' : 'border-zeus-border/60'}">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-extrabold whitespace-nowrap ${isToday ? 'text-zeus-goldLight' : wd.idx === 0 ? 'text-rose-300' : wd.idx === 6 ? 'text-sky-300' : 'text-slate-200'}">${wd.full}</span>
-                    ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-zeus-gold text-zeus-bg text-[9px] font-extrabold leading-none">TODAY</span>' : `<span class="text-[10px] font-mono text-slate-500 xl:hidden">${nextDate.slice(5)}</span>`}
-                  </div>
-                  ${isToday ? `<span class="text-[10px] font-bold text-zeus-goldLight xl:hidden">${items.length}건</span>` : `<span class="hidden xl:inline text-[10px] font-mono text-slate-500">${nextDate.slice(5)}</span><span class="text-[10px] font-semibold text-slate-500 xl:hidden">${items.length}건</span>`}
-                </div>
-                <div class="space-y-1.5">
-                  ${items.map(it => {
-                    const isCommon = it.guild === '공통';
-                    const isTheon = it.guild === GUILDS.THEON;
-                    const gBadge = isCommon
-                      ? 'bg-rose-500/15 text-rose-300 border-rose-500/40'
-                      : isTheon
-                        ? 'bg-zeus-gold/15 text-zeus-goldLight border-zeus-gold/40'
-                        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40';
-                    const accentBar = isCommon
-                      ? 'border-l-rose-400/80'
-                      : isTheon
-                        ? 'border-l-zeus-gold/80'
-                        : 'border-l-indigo-400/80';
-                    const isActiveSeason = it._st.tracked && it._st.isActive;
-                    const cardCls = isActiveSeason
-                      ? `bg-zeus-card border-emerald-500/45 border-l-[3px] ${accentBar}`
-                      : `bg-zeus-card border-zeus-border/80 border-l-[3px] ${accentBar}`;
-                    const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
-                    const canApplyAbsence = it.content !== '항아리 보스' && it.content !== '침공 보스';
-                    return `
-                      <div class="px-2.5 py-2 xl:p-2 rounded-xl border ${cardCls} flex xl:flex-col items-center xl:items-stretch justify-between gap-2 xl:gap-1.5">
-                        <div class="min-w-0 flex-1 space-y-0.5 xl:space-y-1">
-                          <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold border leading-none whitespace-nowrap ${gBadge}">${escapeHtml(it.guild)}</span>
-                            <span class="text-[11px] font-mono font-bold text-zeus-goldLight whitespace-nowrap">${escapeHtml(timeDisplay)}</span>
-                            <span class="text-xs font-extrabold text-white leading-tight break-keep xl:hidden">${escapeHtml(it.title)}</span>
-                          </div>
-                          <div class="hidden xl:block text-xs font-bold text-white leading-tight break-keep">${escapeHtml(it.title)}</div>
-                          ${(isActiveSeason || it.timeNote) ? `
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                              ${isActiveSeason ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded ${it._st.tentative ? 'bg-amber-500/15 text-amber-300 border-amber-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'} border text-[9.5px] font-bold leading-none whitespace-nowrap">${it._st.tentative ? '⏳' : '✅'} ${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
-                              ${it.timeNote ? `<span class="text-[10px] ${it.optional ? 'text-amber-300' : 'text-slate-400'} break-keep">${escapeHtml(it.timeNote)}</span>` : ''}
-                            </div>
-                          ` : ''}
-                        </div>
-                        ${canApplyAbsence
-                          ? `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="min-h-[30px] xl:w-full px-2.5 xl:py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/55 text-[11px] font-semibold text-rose-200 hover:text-white whitespace-nowrap shrink-0 transition">불참 신청</button>`
-                          : ''}
+          <div class="week-day ${isToday ? 'is-today' : ''} px-3 sm:px-4 xl:px-2.5 py-1 xl:py-3 grid grid-cols-[2.75rem_minmax(0,1fr)] xl:grid-cols-1 xl:content-start gap-x-2 xl:gap-y-1.5">
+            <div class="py-2 xl:py-0 xl:flex xl:items-baseline xl:gap-1.5">
+              <div class="week-dow ${dowCls}"><span aria-hidden="true">${wd.short}</span><span class="sr-only">${wd.full}</span></div>
+              <div class="text-[11px] whitespace-nowrap ${isToday ? 'font-bold text-zeus-goldLight' : 'text-slate-400'}">${isToday ? '오늘' : dateLabel}</div>
+            </div>
+            <div class="min-w-0 self-center xl:self-start">
+              ${items.length === 0 ? `<div class="py-2 text-xs text-slate-500">정기 일정 없음</div>` : items.map(it => {
+                const guildCls = it.guild === '공통' ? 'guild-common' : it.guild === GUILDS.THEON ? 'guild-theon' : 'guild-elpis';
+                const isActiveSeason = it._st.tracked && it._st.isActive;
+                const timeDisplay = it.forceTimeDisplay ? it.time : ((isActiveSeason && it._st.time) ? it._st.time : it.time);
+                const canApplyAbsence = it.content !== '항아리 보스' && it.content !== '침공 보스';
+                return `
+                  <div class="week-item py-2 flex xl:flex-col items-center xl:items-stretch justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="flex xl:block items-baseline gap-x-2 flex-wrap">
+                        <span class="text-sm font-bold text-zeus-goldLight tabular-nums whitespace-nowrap xl:block">${escapeHtml(timeDisplay)}</span>
+                        <span class="text-sm font-bold text-white leading-snug break-keep xl:block">${escapeHtml(it.title)}</span>
                       </div>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            `}
-            ${hiddenNotes.length > 0 ? `<div class="pt-1 border-t border-zeus-border/40 text-[10px] text-slate-500 leading-snug text-center break-keep">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</div>` : ''}
+                      <div class="flex items-center gap-x-2 gap-y-0.5 flex-wrap mt-0.5">
+                        <span class="guild-mark ${guildCls}">${escapeHtml(it.guild)}</span>
+                        ${isActiveSeason ? `<span class="text-[11px] font-semibold ${it._st.tentative ? 'text-amber-300' : 'text-emerald-300'} break-keep">${escapeHtml(it._st.roundLabel || it._st.badge)}</span>` : ''}
+                        ${it.timeNote ? `<span class="text-[11px] ${it.optional ? 'text-amber-300' : 'text-slate-400'} break-keep">${escapeHtml(it.timeNote)}</span>` : ''}
+                      </div>
+                    </div>
+                    ${canApplyAbsence
+                      ? `<button type="button" onclick="openAbsenceRequestModal({ guild: '${it.guild}', date: '${nextDate}', content: '${escapeHtml(it.content)}' })" class="min-h-[34px] xl:min-h-[30px] xl:w-full px-2.5 rounded-lg hover:bg-rose-500/15 border border-rose-400/55 text-[11px] font-semibold text-rose-200 hover:text-white whitespace-nowrap shrink-0 transition">불참 신청</button>`
+                      : ''}
+                  </div>
+                `;
+              }).join('')}
+              ${hiddenNotes.length > 0 ? `<div class="pb-2 text-[11px] text-slate-500 leading-snug break-keep">${hiddenNotes.map(n => escapeHtml(n)).join(' · ')}</div>` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -5771,35 +5869,25 @@
                   { id: 'ALL', label: '전체' },
                   { id: GUILDS.THEON, label: '테온' },
                   { id: GUILDS.ELPIS, label: '엘피스' }
-                ].map(f => `<button type="button" onclick="setOverviewScheduleGuild('${f.id}')" class="min-h-[30px] px-3 py-1 rounded-lg text-[11px] font-bold transition ${guildFilter === f.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
+                ].map(f => `<button type="button" onclick="setOverviewScheduleGuild('${f.id}')" class="min-h-[30px] px-2 sm:px-3 py-1 rounded-lg text-[11px] font-bold transition ${guildFilter === f.id ? 'bg-zeus-gold text-zeus-bg shadow' : 'text-slate-400 hover:text-white'}">${f.label}</button>`).join('')}
               </div>
-              <button type="button" onclick="openWeeklyScheduleCardModal()" class="inline-flex items-center gap-1 min-h-[34px] px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold whitespace-nowrap transition" title="주간 시간표를 카톡 공지용 PNG 사진으로 저장·복사">
-                <i data-lucide="image" class="w-3.5 h-3.5"></i> 카톡 공지 이미지
+              <button type="button" onclick="openWeeklyScheduleCardModal()" class="inline-flex items-center gap-1 min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-slate-200 text-[11px] font-bold whitespace-nowrap transition" title="주간 시간표를 카톡 공지용 PNG 사진으로 저장·복사">
+                <i data-lucide="image" class="w-3.5 h-3.5 hidden sm:block"></i> 카톡 공지 이미지
               </button>
-              <button type="button" onclick="toggleOverviewSchedulePanel()" class="min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
+              <button type="button" onclick="toggleOverviewSchedulePanel()" class="min-h-[34px] px-2.5 sm:px-3 py-1.5 rounded-xl bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition">
                 ${open ? '접기 ▲' : '펼치기 ▼'}
               </button>
             </div>
           </div>
 
           ${open ? `
-            <div class="p-3 sm:p-4 space-y-3 sm:space-y-4">
-              ${renderOfficialSeasonBannerHtml(todayStr, schedData)}
-
-              <div class="grid grid-cols-1 xl:grid-cols-7 gap-2">${cardsHtml}</div>
-
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
-                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300 leading-snug break-keep">
-                  <strong class="text-zeus-goldLight">테온 일요일 연계 (${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainText)}
-                </div>
-                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300 leading-snug break-keep">
-                  <strong class="text-indigo-300">엘피스 월요일 연계:</strong> 성물 방어전(20:00) → 길드레이드(20:00) 순차 진행 (없는 콘텐츠 제외)
-                </div>
-                <div class="px-3 py-2 rounded-xl bg-zeus-bg border border-zeus-border text-slate-300 leading-snug break-keep">
-                  <strong class="text-emerald-300">필드보스 우선:</strong> 미룰 수 없는 길드 콘텐츠 외에 시간이 겹치면 필드보스 먼저 진행
-                </div>
-              </div>
-            </div>
+            <div class="xl:grid xl:grid-cols-7">${cardsHtml}</div>
+            <ul class="px-4 sm:px-5 py-3 border-t border-zeus-border text-xs text-slate-300 leading-relaxed break-keep grid grid-cols-1 lg:grid-cols-3 gap-x-6 gap-y-1.5">
+              <li><strong class="text-zeus-goldLight">테온 일요일 연계 (${escapeHtml(formatShortKoDate(nextSunDate))}):</strong> ${escapeHtml(sunChainText)}</li>
+              <li><strong class="text-indigo-300">엘피스 월요일 연계:</strong> 성물 방어전(20:00) → 길드레이드(20:00) 순차 진행 (없는 콘텐츠 제외)</li>
+              <li><strong class="text-slate-100">필드보스 우선:</strong> 미룰 수 없는 길드 콘텐츠 외에 시간이 겹치면 필드보스 먼저 진행</li>
+            </ul>
+            ${renderOfficialSeasonBannerHtml(todayStr, schedData)}
           ` : ''}
         </div>
       `;
@@ -5899,12 +5987,12 @@
         ? `<div class="py-7 px-3 text-center text-[11px] text-slate-500 leading-relaxed">참여(접속 중) 기록이 있는 인원이 아직 없습니다.</div>`
         : topParticipation10.map(({ m, total, present, score, presentStreak }, idx) => {
             const barColor = score >= 80
-              ? 'from-zeus-gold to-emerald-400'
+              ? 'bg-emerald-400'
               : score >= appState.settings.threshold
-                ? 'from-amber-500 to-zeus-gold'
-                : 'from-rose-500 to-amber-400';
+                ? 'bg-zeus-gold'
+                : 'bg-rose-400';
             const scoreCls = score >= 80
-              ? 'text-zeus-goldLight'
+              ? 'text-emerald-300'
               : score >= appState.settings.threshold
                 ? 'text-amber-300'
                 : 'text-rose-300';
@@ -5912,7 +6000,7 @@
               ? `<span class="text-[9px] px-1 rounded bg-zeus-elevated text-slate-400 shrink-0">${escapeHtml(m.guild)}</span>`
               : '';
             return `
-              <button type="button" onclick="openMemberDetailModal('${m.id}')" class="w-full text-left px-2.5 py-2 rounded-xl bg-zeus-bg/70 hover:bg-zeus-elevated/80 border border-zeus-border/60 hover:border-zeus-gold/50 transition group space-y-1">
+              <button type="button" onclick="openMemberDetailModal('${m.id}')" class="w-full text-left row-line px-1.5 py-2 transition group space-y-1">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
                     ${renderRankBadge(idx, 'top')}
@@ -5926,7 +6014,7 @@
                 </div>
                 <div class="flex items-center gap-2 pl-6">
                   <div class="flex-1 h-1.5 rounded-full bg-zeus-elevated overflow-hidden">
-                    <div class="h-full rounded-full bg-gradient-to-r ${barColor}" style="width:${Math.max(0, Math.min(100, score))}%"></div>
+                    <div class="h-full rounded-full ${barColor}" style="width:${Math.max(0, Math.min(100, score))}%"></div>
                   </div>
                   <span class="text-[10px] font-mono text-slate-400 shrink-0">${present}/${total}회</span>
                 </div>
@@ -5944,7 +6032,7 @@
                 ? `<span class="text-[9px] px-1 rounded bg-zeus-elevated text-slate-400 shrink-0">${escapeHtml(m.guild)}</span>`
                 : '';
               return `
-                <button type="button" onclick="openPowerTrendModal('${m.id}')" class="w-full text-left px-2.5 py-2 rounded-xl bg-zeus-bg/70 hover:bg-zeus-elevated/80 border border-zeus-border/60 hover:border-emerald-500/40 transition group space-y-1">
+                <button type="button" onclick="openPowerTrendModal('${m.id}')" class="w-full text-left row-line px-1.5 py-2 transition group space-y-1">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
                       ${renderRankBadge(idx, 'top')}
@@ -5957,7 +6045,7 @@
                   </div>
                   <div class="flex items-center gap-2 pl-6">
                     <div class="flex-1 h-1.5 rounded-full bg-zeus-elevated overflow-hidden">
-                      <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-zeus-gold" style="width:${barPct}%"></div>
+                      <div class="h-full rounded-full bg-emerald-400" style="width:${barPct}%"></div>
                     </div>
                     <span class="text-[10px] font-mono text-slate-400 shrink-0">+${formatNumber(gw.diff)}</span>
                   </div>
@@ -5980,7 +6068,7 @@
                 ? `<span class="px-1 py-0 rounded bg-sky-500/15 border border-sky-400/35 text-sky-300 text-[9px] font-bold shrink-0" title="13만↑ 고투력 보정 ×${growthWeight.toFixed(1)} (반영 +${effectiveRate.toFixed(2)}%)">×${growthWeight.toFixed(1)}</span>`
                 : '';
               return `
-                <button type="button" onclick="openPowerTrendModal('${m.id}')" class="w-full text-left px-2.5 py-2 rounded-xl bg-zeus-bg/70 hover:bg-zeus-elevated/80 border border-zeus-border/60 hover:border-amber-500/40 transition group">
+                <button type="button" onclick="openPowerTrendModal('${m.id}')" class="w-full text-left row-line px-1.5 py-2 transition group">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
                       ${renderRankBadge(idx, 'stagnant')}
@@ -6179,10 +6267,10 @@
       const annCd = formatCountdownBadge(ann.nextDateTime);
       const annDateDisplay = formatScheduleDisplay(ann.nextDateTime);
       const announcementBannerHtml = hasAnnouncement ? `
-        <div class="px-4 py-3 rounded-2xl bg-gradient-to-r from-zeus-gold/15 via-zeus-card to-zeus-card border border-zeus-gold/45 flex flex-col md:flex-row md:items-center justify-between gap-2.5 gold-glow">
+        <div class="px-4 py-3 rounded-2xl bg-zeus-card flex flex-col md:flex-row md:items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2 min-w-0 text-xs">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zeus-gold text-zeus-bg font-extrabold shrink-0">
-              <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> 공지사항
+            <span class="inline-flex items-center gap-1.5 text-zeus-goldLight font-extrabold shrink-0">
+              <i data-lucide="megaphone" class="w-4 h-4"></i> 공지사항
             </span>
             ${ann.nextDateTime ? `
               <span class="font-bold text-white whitespace-nowrap">${escapeHtml(ann.nextContent)}</span>
@@ -6190,7 +6278,7 @@
               ${annCd ? `<span id="announcement-countdown" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono font-extrabold border whitespace-nowrap ${annCd.cls}">${escapeHtml(annCd.text)}</span>` : ''}
             ` : ''}
             ${ann.location ? `<span class="px-2 py-0.5 rounded-md bg-zeus-bg/80 border border-zeus-border text-[11px] text-slate-300 whitespace-nowrap">📍 ${escapeHtml(ann.location)}</span>` : ''}
-            ${ann.text ? `<span class="text-slate-100 font-medium break-words">${ann.nextDateTime ? '· ' : ''}${escapeHtml(ann.text)}</span>` : ''}
+            ${ann.text ? `<span class="text-sm text-slate-100 font-medium break-words break-keep">${ann.nextDateTime ? '· ' : ''}${escapeHtml(ann.text)}</span>` : ''}
           </div>
           ${adminMode ? `
             <button type="button" onclick="openAnnouncementModal()" class="self-start md:self-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-zeus-goldLight shrink-0 transition">
@@ -6266,7 +6354,7 @@
           }
         }
         myCardHtml = `
-          <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-950/50 via-zeus-card to-zeus-card border border-indigo-400/35 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="p-4 rounded-2xl bg-zeus-card border border-indigo-400/35 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex items-start sm:items-center gap-3 min-w-0">
               <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center shrink-0">
                 <i data-lucide="user-check" class="w-5 h-5 text-indigo-300"></i>
@@ -6343,13 +6431,13 @@
         if (!member) return '';
         const wk = getCurrentWeekKey();
         return `
-          <div class="flex flex-wrap items-center gap-1.5 pt-2.5 mt-2.5 border-t border-white/5" onclick="event.stopPropagation()">
+          <div class="flex flex-wrap items-center gap-1 mt-2" onclick="event.stopPropagation()">
             <span class="text-[10px] text-slate-400 mr-0.5">응원</span>
             ${CHEER_EMOJIS.map(em => {
               const key = `${wk}_${slot}_${member.id}_${em}`;
               const cnt = Number(communityState.cheers?.[key] || 0);
               const mine = Boolean(myCheersMap[key]);
-              return `<button type="button" onclick="event.stopPropagation(); toggleMvpCheer('${slot}', '${member.id}', '${em}')" class="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full text-[11px] font-mono border transition ${mine ? 'bg-zeus-gold/25 border-zeus-gold text-zeus-goldLight shadow-sm' : 'bg-zeus-bg/80 border-zeus-border text-slate-200 hover:border-slate-500 hover:bg-zeus-elevated'}" title="${escapeHtml(member.nickname)}님에게 ${em} 응원">${em}<span>${cnt}</span></button>`;
+              return `<button type="button" onclick="event.stopPropagation(); toggleMvpCheer('${slot}', '${member.id}', '${em}')" class="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-full text-[11px] font-mono border transition ${mine ? 'bg-zeus-gold/25 border-zeus-gold text-zeus-goldLight shadow-sm' : 'bg-transparent border-zeus-border text-slate-300 hover:border-slate-500 hover:bg-zeus-elevated'}" title="${escapeHtml(member.nickname)}님에게 ${em} 응원">${em}<span>${cnt}</span></button>`;
             }).join('')}
           </div>
         `;
@@ -6372,10 +6460,10 @@
       };
 
       const mvpPodiumHtml = `
-        <div class="rounded-2xl bg-gradient-to-b from-zeus-card to-zeus-bg/90 border border-zeus-gold/30 p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-2xl bg-zeus-card border border-zeus-border overflow-hidden">
+          <div class="p-4 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2.5">
-              <h2 class="text-xs sm:text-sm font-extrabold text-zeus-goldLight flex items-center gap-1.5">
+              <h2 class="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5">
                 <i data-lucide="trophy" class="w-4 h-4 text-zeus-gold"></i>
                 <span>${escapeHtml(guildScopeLabel)} MVP 명예의 전당</span>
               </h2>
@@ -6387,7 +6475,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] text-slate-400">${periodLabel} · ${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'}</span>
-              <button type="button" onclick="openWeeklyGuildReportCardModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-[11px] font-extrabold text-indigo-200 transition" title="이번 주 길드 결산 카드를 PNG 이미지로 저장·공유">
+              <button type="button" onclick="openWeeklyGuildReportCardModal()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zeus-elevated hover:bg-slate-700 border border-zeus-border text-[11px] font-bold text-slate-200 transition" title="이번 주 길드 결산 카드를 PNG 이미지로 저장·공유">
                 📸 주간 결산 카드(PNG)
               </button>
               ${adminMode ? `
@@ -6397,9 +6485,9 @@
               ` : ''}
             </div>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-zeus-border pt-px">
             <!-- 개근왕 -->
-            <div ${mvpAttend ? `onclick="openMemberDetailModal('${mvpAttend.m.id}')"` : ''} class="${mvpAttend ? 'cursor-pointer hover:border-zeus-gold/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-zeus-gold/15 via-zeus-elevated/60 to-zeus-bg border border-zeus-gold/35 transition flex flex-col justify-between">
+            <div ${mvpAttend ? `onclick="openMemberDetailModal('${mvpAttend.m.id}')"` : ''} class="${mvpAttend ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
               <div>
                 <div class="text-[11px] font-bold text-zeus-goldLight flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>👑 개근왕</span><span class="text-slate-400 font-medium">· 참여율 1위</span>
@@ -6417,7 +6505,7 @@
                     ` : `<div class="text-xs text-slate-500 mt-1">참여 기록 대기 중</div>`}
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-xl font-mono font-extrabold whitespace-nowrap ${mvpAttend ? 'text-zeus-goldLight' : 'text-slate-600'}">${mvpAttend ? `${mvpAttend.st.score}점` : '-'}</div>
+                    <div class="zeus-num text-2xl whitespace-nowrap ${mvpAttend ? 'text-zeus-goldLight' : 'text-slate-600'}">${mvpAttend ? `${mvpAttend.st.score}점` : '-'}</div>
                   </div>
                 </div>
               </div>
@@ -6425,7 +6513,7 @@
             </div>
 
             <!-- 폭풍성장왕 -->
-            <div ${mvpRate ? `onclick="openPowerTrendModal('${mvpRate.m.id}')"` : ''} class="${mvpRate ? 'cursor-pointer hover:border-emerald-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-emerald-500/15 via-zeus-elevated/60 to-zeus-bg border border-emerald-500/35 transition flex flex-col justify-between">
+            <div ${mvpRate ? `onclick="openPowerTrendModal('${mvpRate.m.id}')"` : ''} class="${mvpRate ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
               <div>
                 <div class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 flex-wrap break-keep">
                   <span class="whitespace-nowrap">⚡ 폭풍성장왕</span><span class="text-slate-400 font-medium whitespace-nowrap">· 상승률 1위</span>
@@ -6443,7 +6531,7 @@
                     ` : `<div class="text-xs text-slate-500 mt-1">기록 2건↑ 누적 대기</div>`}
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-xl font-mono font-extrabold whitespace-nowrap ${mvpRate ? 'text-emerald-400' : 'text-slate-600'}">${mvpRate ? `+${mvpRate.gw.rate.toFixed(2)}%` : '-'}</div>
+                    <div class="zeus-num text-2xl whitespace-nowrap ${mvpRate ? 'text-emerald-400' : 'text-slate-600'}">${mvpRate ? `+${mvpRate.gw.rate.toFixed(2)}%` : '-'}</div>
                   </div>
                 </div>
               </div>
@@ -6451,9 +6539,9 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-zeus-border pt-px">
             <!-- 순위 도약왕 -->
-            <div ${mvpRankJump ? `onclick="openPowerTrendModal('${mvpRankJump.m.id}')"` : ''} class="${mvpRankJump ? 'cursor-pointer hover:border-sky-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-sky-500/15 via-zeus-elevated/60 to-zeus-bg border border-sky-500/35 transition flex flex-col justify-between">
+            <div ${mvpRankJump ? `onclick="openPowerTrendModal('${mvpRankJump.m.id}')"` : ''} class="${mvpRankJump ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
               <div>
                 <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>🚀 순위 도약왕</span><span class="text-slate-400 font-medium">· 순위 상승 1위</span>
@@ -6470,7 +6558,7 @@
                     ` : `<div class="text-xs text-slate-500 mt-1">순위 변동 데이터 대기</div>`}
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-lg sm:text-xl font-mono font-extrabold whitespace-nowrap ${mvpRankJump ? 'text-sky-300' : 'text-slate-600'}">${mvpRankJump ? `+${mvpRankJump.rankDelta}계단` : '-'}</div>
+                    <div class="zeus-num text-2xl whitespace-nowrap ${mvpRankJump ? 'text-sky-300' : 'text-slate-600'}">${mvpRankJump ? `+${mvpRankJump.rankDelta}계단` : '-'}</div>
                   </div>
                 </div>
               </div>
@@ -6478,7 +6566,7 @@
             </div>
 
             <!-- 이주의 올라운더 -->
-            <div ${mvpAllrounder ? `onclick="openMemberDetailModal('${mvpAllrounder.m.id}')"` : ''} class="${mvpAllrounder ? 'cursor-pointer hover:border-violet-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-violet-500/15 via-zeus-elevated/60 to-zeus-bg border border-violet-500/35 transition flex flex-col justify-between">
+            <div ${mvpAllrounder ? `onclick="openMemberDetailModal('${mvpAllrounder.m.id}')"` : ''} class="${mvpAllrounder ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
               <div>
                 <div class="text-[11px] font-bold text-violet-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>🌟 이주의 올라운더</span><span class="text-slate-400 font-medium">· 참여+성장</span>
@@ -6495,7 +6583,7 @@
                     ` : `<div class="text-xs text-slate-500 mt-1">참여·성장 기록 대기</div>`}
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-lg sm:text-xl font-mono font-extrabold whitespace-nowrap ${mvpAllrounder ? 'text-violet-300' : 'text-slate-600'}">${mvpAllrounder ? `${mvpAllrounder.comboScore}점` : '-'}</div>
+                    <div class="zeus-num text-2xl whitespace-nowrap ${mvpAllrounder ? 'text-violet-300' : 'text-slate-600'}">${mvpAllrounder ? `${mvpAllrounder.comboScore}점` : '-'}</div>
                   </div>
                 </div>
               </div>
@@ -6503,7 +6591,7 @@
             </div>
 
             <!-- 꾸준성장왕 -->
-            <div ${mvpSteady ? `onclick="openPowerTrendModal('${mvpSteady.m.id}')"` : ''} class="${mvpSteady ? 'cursor-pointer hover:border-amber-400/70' : ''} p-3.5 rounded-xl bg-gradient-to-br from-amber-500/15 via-zeus-elevated/60 to-zeus-bg border border-amber-500/35 transition flex flex-col justify-between">
+            <div ${mvpSteady ? `onclick="openPowerTrendModal('${mvpSteady.m.id}')"` : ''} class="${mvpSteady ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
               <div>
                 <div class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>🌱 꾸준성장왕</span><span class="text-slate-400 font-medium">· 연속 성장 1위</span>
@@ -6520,7 +6608,7 @@
                     ` : `<div class="text-xs text-slate-500 mt-1">연속 상승 기록 대기</div>`}
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-lg sm:text-xl font-mono font-extrabold whitespace-nowrap ${mvpSteady ? 'text-amber-300' : 'text-slate-600'}">${mvpSteady ? `${mvpSteady.steadyStreak}연속↑` : '-'}</div>
+                    <div class="zeus-num text-2xl whitespace-nowrap ${mvpSteady ? 'text-amber-300' : 'text-slate-600'}">${mvpSteady ? `${mvpSteady.steadyStreak}연속↑` : '-'}</div>
                   </div>
                 </div>
               </div>
@@ -6646,7 +6734,7 @@
       const skillLogRowsHtml = recentSkillLogs.length === 0
         ? `<div class="py-8 text-center text-xs text-slate-500 leading-relaxed">아직 분배 완료된 스킬 기록이 없습니다.<br/><span class="text-[11px]">스킬 분배 탭에서 완료 체크 시 자동으로 표시됩니다.</span></div>`
         : recentSkillLogs.map(log => `
-            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zeus-bg/70 border border-zeus-border/60 text-xs">
+            <div class="flex items-center justify-between gap-2 row-line px-1.5 py-2 text-xs">
               <div class="flex items-center gap-2 min-w-0">
                 ${renderClassBadge(log.jobClass, true)}
                 <div class="min-w-0">
@@ -6834,12 +6922,11 @@
       const weeklyHighlightsHtml = `
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <!-- 폭풍 성장왕 TOP 3 (+Δ 투력 상승폭) -->
-          <div class="rounded-2xl bg-zeus-card border border-emerald-500/30 p-4 space-y-3">
+          <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-base leading-none">🚀</span>
                 <div class="min-w-0">
-                  <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate">${escapeHtml(guildScopeLabel)} ${period === 'monthly' ? '월간' : '주간'} 폭풍 성장왕 TOP 3</h3>
+                  <h3 class="zeus-title text-white truncate">${escapeHtml(guildScopeLabel)} ${period === 'monthly' ? '월간' : '주간'} 폭풍 성장왕 TOP 3</h3>
                   <p class="text-[11px] text-slate-400">전투력 순수 상승폭(+Δ) 기준 · 클릭해 성장 그래프 보기</p>
                 </div>
               </div>
@@ -6863,9 +6950,9 @@
                 전투력 기록이 2회 이상 누적되면 폭풍 성장왕 TOP 3가 자동 집계됩니다.
               </div>
             ` : `
-              <div class="space-y-2">
+              <div>
                 ${growthTop3.map((x, idx) => `
-                  <button type="button" onclick="openPowerTrendModal('${x.m.id}')" class="w-full text-left px-3 py-2.5 rounded-xl bg-zeus-bg/85 hover:bg-zeus-elevated/80 border ${idx === 0 ? 'border-emerald-400/45 ring-1 ring-emerald-400/20' : 'border-zeus-border/80'} transition flex items-center justify-between gap-2">
+                  <button type="button" onclick="openPowerTrendModal('${x.m.id}')" class="w-full text-left row-line px-1.5 py-2.5 transition flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                       <span class="text-base shrink-0">${medals[idx] || (idx + 1)}</span>
                       <div class="min-w-0">
@@ -6892,12 +6979,11 @@
           </div>
 
           <!-- 연속 개근 스트릭 보드 -->
-          <div class="rounded-2xl bg-zeus-card border border-amber-500/30 p-4 space-y-3">
+          <div class="rounded-2xl bg-zeus-card border border-zeus-border p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-base leading-none">🏅</span>
                 <div class="min-w-0">
-                  <h3 class="text-xs sm:text-sm font-extrabold text-zeus-goldLight truncate">${escapeHtml(guildScopeLabel)} 연속 개근 스트릭</h3>
+                  <h3 class="zeus-title text-white truncate">${escapeHtml(guildScopeLabel)} 연속 개근 스트릭</h3>
                   <p class="text-[11px] text-slate-400">최근 길드 콘텐츠 연속 직접 참여 기록</p>
                 </div>
               </div>
@@ -6913,9 +6999,9 @@
                 2회 이상 연속 참여 기록이 쌓이면 개근 스트릭 명단이 표시됩니다.
               </div>
             ` : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
                 ${streakTopList.map((x, idx) => `
-                  <button type="button" onclick="openMemberDetailModal('${x.m.id}')" class="text-left px-2.5 py-2 rounded-xl bg-zeus-bg/85 hover:bg-zeus-elevated/80 border border-zeus-border/80 transition flex items-center justify-between gap-2">
+                  <button type="button" onclick="openMemberDetailModal('${x.m.id}')" class="text-left row-line px-1.5 py-2 transition flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0">
                       <span class="text-[11px] font-mono font-bold text-slate-500 w-4 text-center shrink-0">${idx + 1}</span>
                       <span class="text-xs font-extrabold text-white truncate">${escapeHtml(x.m.nickname)}</span>
@@ -6968,45 +7054,42 @@
         </div>
 
         <!-- KPI Cards (2x2 on mobile, 4-col on desktop) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-zeus-gold/35 transition min-w-0">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-zeus-border bg-zeus-border">
+          <div class="p-3.5 sm:px-5 sm:py-4 bg-zeus-card min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">길드 인원</span>
-              <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zeus-gold shrink-0"></i>
             </div>
             <div class="flex items-baseline gap-1.5 flex-wrap">
-              <span class="text-xl sm:text-2xl font-extrabold text-white font-mono">${kpiGuildCount}명</span>
+              <span class="zeus-num text-2xl sm:text-3xl text-white">${kpiGuildCount}명</span>
               <span class="text-[10px] sm:text-xs text-slate-400">${kpiGuildTag}</span>
             </div>
             <div class="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">${kpiGuildSubHtml}</div>
           </div>
 
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-emerald-500/35 transition min-w-0">
+          <div class="p-3.5 sm:px-5 sm:py-4 bg-zeus-card min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">${escapeHtml(guildScopeLabel)} 평균 참여율</span>
-              <i data-lucide="activity" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0"></i>
             </div>
             <div class="flex items-baseline gap-1.5 flex-wrap">
-              <span class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono">${avgScore}점</span>
+              <span class="zeus-num text-2xl sm:text-3xl text-emerald-300">${avgScore}점</span>
               <span class="text-[10px] sm:text-xs text-slate-400">/ 100</span>
             </div>
             <div class="text-[11px] sm:text-xs text-slate-400 mt-1 truncate">집계 <strong class="text-white">${scopedSessions.length}회</strong> <span class="hidden sm:inline">(${appState.settings.includeSiege ? '공성전 포함' : '공성전 제외'})</span></div>
           </div>
 
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-amber-500/35 transition min-w-0">
+          <div class="p-3.5 sm:px-5 sm:py-4 bg-zeus-card min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">${escapeHtml(guildScopeLabel)} 참여 등급</span>
-              <i data-lucide="award" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 shrink-0"></i>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
-              <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-extrabold font-mono">상 ${highCnt}</span>
-              <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-extrabold font-mono">중 ${midCnt}</span>
-              <span class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-extrabold font-mono">하 ${lowCnt}</span>
+            <div class="flex items-baseline gap-2.5 sm:gap-4">
+              <span class="zeus-num text-lg sm:text-2xl text-emerald-300 whitespace-nowrap">상 ${highCnt}</span>
+              <span class="zeus-num text-lg sm:text-2xl text-amber-300 whitespace-nowrap">중 ${midCnt}</span>
+              <span class="zeus-num text-lg sm:text-2xl text-rose-300 whitespace-nowrap">하 ${lowCnt}</span>
             </div>
             <div class="text-[10px] sm:text-[11px] text-slate-400 mt-1.5 truncate">상 80↑ · 중 ${appState.settings.threshold}↑</div>
           </div>
 
-          <div class="p-3.5 sm:p-4 rounded-2xl bg-zeus-card border border-zeus-border hover:border-zeus-gold/35 transition min-w-0">
+          <div class="p-3.5 sm:px-5 sm:py-4 bg-zeus-card min-w-0">
             <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-400 mb-1 sm:mb-1.5 gap-1">
               <span class="truncate">${escapeHtml(guildScopeLabel)} 상승률</span>
               <div class="inline-flex rounded-lg bg-zeus-bg p-0.5 border border-zeus-border shrink-0">
@@ -7015,7 +7098,7 @@
               </div>
             </div>
             <div class="flex items-baseline gap-1.5">
-              <span class="text-xl sm:text-2xl font-extrabold font-mono truncate ${avgGrowthRate === null ? 'text-slate-400' : Number(avgGrowthRate) >= 0 ? 'text-zeus-goldLight' : 'text-rose-400'}">
+              <span class="zeus-num text-2xl sm:text-3xl truncate ${avgGrowthRate === null ? 'text-slate-400' : Number(avgGrowthRate) >= 0 ? 'text-emerald-300' : 'text-rose-400'}">
                 ${avgGrowthRate === null ? '대기 중' : `${Number(avgGrowthRate) > 0 ? '+' : ''}${avgGrowthRate}%`}
               </span>
             </div>
@@ -7059,7 +7142,7 @@
               <div class="p-3.5 rounded-2xl bg-zeus-card border border-zeus-gold/30 space-y-2.5 md:col-span-2 lg:col-span-1">
                 <div class="flex items-start justify-between gap-2 pb-2 border-b border-zeus-border/70">
                   <div class="min-w-0">
-                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <h3 class="zeus-title text-white flex items-center gap-1.5">
                       <i data-lucide="award" class="w-4 h-4 text-zeus-gold shrink-0"></i>
                       <span class="truncate">콘텐츠 참여도 Top 10</span>
                     </h3>
@@ -7070,7 +7153,7 @@
                     ${contentFilterOptions.map(c => `<option value="${c}" ${activeContentFilter === c ? 'selected' : ''}>${c}</option>`).join('')}
                   </select>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-1.5">${topParticipationRowsHtml}</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 md:gap-x-4 lg:gap-x-0">${topParticipationRowsHtml}</div>
                 ${topParticipation10.length > 0 ? `
                   <button type="button" onclick="setOverviewFilter('sortBy', 'score_desc')" class="w-full py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/70 text-[11px] font-semibold text-zeus-goldLight transition">
                     표에서 참여율 높은 순 정렬 →
@@ -7082,7 +7165,7 @@
               <div class="p-3.5 rounded-2xl bg-zeus-card border border-zeus-border space-y-2.5">
                 <div class="flex items-start justify-between gap-2 pb-2 border-b border-zeus-border/70">
                   <div class="min-w-0">
-                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <h3 class="zeus-title text-white flex items-center gap-1.5">
                       <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400 shrink-0"></i>
                       <span class="truncate">성장도 상승률 Top 5</span>
                     </h3>
@@ -7093,7 +7176,7 @@
                     <button type="button" onclick="setPowerPeriod('monthly')" class="px-1.5 py-0.5 rounded text-[10px] font-bold transition ${period === 'monthly' ? 'bg-zeus-gold text-zeus-bg' : 'text-slate-400 hover:text-white'}">월</button>
                   </div>
                 </div>
-                <div class="space-y-1.5">${topGrowthRowsHtml}</div>
+                <div>${topGrowthRowsHtml}</div>
                 ${growthRankPool.length > 0 ? `
                   <button type="button" onclick="setOverviewFilter('sortBy', 'growth_rate_desc')" class="w-full py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/70 text-[11px] font-semibold text-emerald-300 transition">
                     표에서 상승률 높은 순 정렬 →
@@ -7105,7 +7188,7 @@
               <div class="p-3.5 rounded-2xl bg-zeus-card border border-zeus-border space-y-2.5">
                 <div class="flex items-start justify-between gap-2 pb-2 border-b border-zeus-border/70">
                   <div class="min-w-0">
-                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <h3 class="zeus-title text-white flex items-center gap-1.5">
                       <i data-lucide="pause-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
                       <span class="truncate">성장도 정체 Top 5</span>
                     </h3>
@@ -7113,7 +7196,7 @@
                   </div>
                   <span class="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-300 shrink-0">2건↑</span>
                 </div>
-                <div class="space-y-1.5">${stagnantRowsHtml}</div>
+                <div>${stagnantRowsHtml}</div>
                 ${growthRankPool.length > 0 ? `
                   <button type="button" onclick="setOverviewFilter('sortBy', 'growth_rate_asc')" class="w-full py-1.5 rounded-lg bg-zeus-bg hover:bg-zeus-elevated border border-zeus-border/70 text-[11px] font-semibold text-amber-300 transition">
                     표에서 정체순 정렬 →
@@ -7130,7 +7213,7 @@
               <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border flex flex-col justify-between">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-3">
-                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <h3 class="zeus-title text-white flex items-center gap-1.5">
                       <i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-400"></i>
                       <span>${escapeHtml(guildScopeLabel)} 콘텐츠별 참여율</span>
                     </h3>
@@ -7144,13 +7227,13 @@
               <div class="p-4 rounded-2xl bg-zeus-card border border-zeus-border flex flex-col justify-between space-y-3">
                 <div class="space-y-2.5">
                   <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                    <h3 class="zeus-title text-white flex items-center gap-1.5">
                       <i data-lucide="sparkles" class="w-4 h-4 text-zeus-gold"></i>
                       <span>${escapeHtml(guildScopeLabel)} 최근 스킬 분배 명예 로그</span>
                     </h3>
                     <button type="button" onclick="switchTab('skills')" class="text-[11px] font-bold text-zeus-goldLight hover:underline">분배 탭 →</button>
                   </div>
-                  <div class="space-y-1.5">${skillLogRowsHtml}</div>
+                  <div>${skillLogRowsHtml}</div>
                 </div>
                 ${allSkillLogs.length > 0 ? `<div class="text-[10px] text-slate-500 text-right">누적 완료 ${allSkillLogs.length}건 · 최신 6건 표시</div>` : ''}
               </div>
@@ -14212,7 +14295,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       const soonCount = bosses.filter(b => b.state === 'soon').length;
 
       return `
-        <div id="guide-boss-timer" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-rose-500/35 space-y-3.5">
+        <div id="guide-boss-timer" class="p-4 sm:p-5 rounded-2xl bg-zeus-card border border-zeus-border space-y-3.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
@@ -14248,7 +14331,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                 : b.state === 'spawned'
                   ? 'border-rose-400/60 bg-rose-950/20'
                   : b.state === 'upcoming'
-                    ? 'border-emerald-500/35 bg-zeus-bg/90 hover:border-emerald-400/55'
+                    ? 'border-zeus-border bg-zeus-bg/70'
                     : 'border-zeus-border bg-zeus-bg/75';
               const statusHtml = b.state === 'soon'
                 ? `<span class="text-amber-300 font-extrabold text-sm sm:text-base whitespace-nowrap">🔥 ${formatDurationHMS(b.remainMs)} 남음</span>`
@@ -16582,8 +16665,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="text-sm sm:text-base font-extrabold text-zeus-goldLight flex items-center gap-1.5">
-                  <span>✨</span> 사념 황금시간
+                <h2 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-1.5">
+                  사념 황금시간
                 </h2>
                 <span class="px-2 py-0.5 rounded-full bg-zeus-bg/90 border border-zeus-border text-[10px] font-bold text-slate-200">하루 ${gt.visitsPerDay}회 · 전체 ${gt.totalDailyEchoes}개 올클리어</span>
                 ${statusBanner}
@@ -16596,8 +16679,8 @@ ${eList.map(m => m.nickname).join(', ')}`,
             ${gt.windows.map((w, idx) => {
               const cardCls = w.isNow
                 ? 'bg-emerald-950/30 border-emerald-400/65 shadow-[0_0_18px_-10px_rgba(52,211,153,0.55)]'
-                : 'bg-zeus-gold/10 border-zeus-gold/45';
-              const tagCls = 'bg-zeus-gold/20 text-zeus-goldLight border-zeus-gold/45';
+                : 'bg-zeus-bg border-zeus-border';
+              const tagCls = 'bg-zeus-elevated text-slate-200 border-zeus-border';
               const tagLabel = w.isFull ? `${gt.totalBosses}종 전부 · 황금시간` : `${w.count}종 · 황금시간`;
               return `
                 <div class="p-3 rounded-xl border ${cardCls} space-y-1.5">
@@ -16608,7 +16691,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
                       : `<span class="text-[10px] font-mono text-slate-400">${idx + 1}회차</span>`}
                   </div>
                   <div class="flex items-baseline gap-2">
-                    <span class="text-xl font-mono font-black ${w.isNow ? 'text-emerald-200' : 'text-zeus-goldLight'}">${escapeHtml(w.recHm)}</span>
+                    <span class="zeus-num text-3xl ${w.isNow ? 'text-emerald-200' : 'text-zeus-goldLight'}">${escapeHtml(w.recHm)}</span>
                     <span class="text-[11px] font-semibold text-slate-400">추천 접속</span>
                   </div>
                   <div class="text-[11px] font-mono text-slate-300">${escapeHtml(w.startHm)} ~ ${escapeHtml(w.endHm)} <span class="text-slate-500">(${w.durationMin}분)</span></div>
@@ -16900,23 +16983,23 @@ ${eList.map(m => m.nickname).join(', ')}`,
 
       // 시즌 배지
       const seasonPillsHtml = (sched.seasons || []).length === 0 ? '' : `
-        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-zeus-border/60">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2.5 border-t border-zeus-border/60">
           <span class="text-[10px] font-bold text-slate-500 mr-0.5">진행 시즌</span>
           ${(sched.seasons || []).map(s => {
             const endTxt = extractShortEndDate(s.period);
-            return `<span class="px-2 py-0.5 rounded-full bg-zeus-card border border-zeus-border text-[10px] text-slate-300">${escapeHtml(s.name)} <strong class="text-white">${escapeHtml(s.season)}</strong>${endTxt ? ` <span class="text-slate-500 font-mono">(${escapeHtml(endTxt)})</span>` : ''}</span>`;
+            return `<span class="text-[11px] text-slate-300">${escapeHtml(s.name)} <strong class="text-white">${escapeHtml(s.season)}</strong>${endTxt ? ` <span class="text-slate-500 font-mono">(${escapeHtml(endTxt)})</span>` : ''}</span>`;
           }).join('')}
         </div>
       `;
 
       return `
-        <div class="p-3.5 rounded-2xl bg-zeus-bg/90 border border-zeus-gold/25 space-y-2.5">
+        <div class="px-4 sm:px-5 py-3.5 border-t border-zeus-border bg-zeus-bg/50 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <span class="inline-flex items-center gap-1 text-xs font-extrabold text-zeus-goldLight">
-                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> 공식 시즌 일정 연동
+              <span class="inline-flex items-center gap-1 text-sm font-bold text-slate-100">
+                <i data-lucide="calendar-check" class="w-4 h-4 text-slate-400"></i> 공식 시즌 일정 연동
               </span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${liveScheduleState.isFallback ? 'bg-slate-800 text-slate-300 border border-slate-600/60' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'}">${freshnessLabel}</span>
+              <span class="text-[11px] font-semibold ${liveScheduleState.isFallback ? 'text-slate-400' : 'text-emerald-300'}">${freshnessLabel}</span>
             </div>
             <div class="flex items-center gap-1.5">
               ${safeSrcUrl ? `<a href="${escapeHtml(safeSrcUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-zeus-card hover:bg-zeus-elevated border border-zeus-border text-[10px] font-semibold text-slate-300 hover:text-white transition truncate max-w-[200px]" title="${escapeHtml(srcTitle)}">${escapeHtml(srcTitle)}<i data-lucide="external-link" class="w-3 h-3 shrink-0"></i></a>` : ''}
@@ -16926,24 +17009,24 @@ ${eList.map(m => m.nickname).join(', ')}`,
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div class="p-2.5 rounded-xl bg-zeus-card/65 border border-zeus-border/80">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3">
+            <div>
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] font-extrabold text-white">점령전</span>
+                <span class="text-xs font-bold text-white">점령전</span>
                 <span class="text-[9px] text-slate-400">테온 일 20:00 고정</span>
               </div>
               ${conquestSummaryHtml}
             </div>
-            <div class="p-2.5 rounded-xl bg-zeus-card/65 border border-zeus-border/80">
+            <div>
               <div class="flex items-center justify-between gap-1 flex-wrap">
-                <span class="text-[11px] font-extrabold text-white">아카디아 제전</span>
+                <span class="text-xs font-bold text-white">아카디아 제전</span>
                 ${curArcBadge}
               </div>
               ${arcEventsHtml}
             </div>
-            <div class="p-2.5 rounded-xl bg-zeus-card/65 border border-zeus-border/80">
+            <div>
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[11px] font-extrabold text-white">공성전·요새전</span>
+                <span class="text-xs font-bold text-white">공성전·요새전</span>
                 <span class="text-[9px] text-slate-400">테온 일 20:00</span>
               </div>
               ${siegeHtml}
