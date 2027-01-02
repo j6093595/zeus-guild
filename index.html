@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,7 +9,7 @@
   <!-- Google Fonts: Noto Sans KR & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -23,15 +23,30 @@
           },
           borderRadius: { lg: '7px', xl: '10px', '2xl': '14px' },
           colors: {
-            slate: { 500: '#8396ab', 600: '#6f8297' },
+            // 밝은 테마: 글자용 밝은 단계(100~400)는 진한 색으로, 배경용 어두운 단계(900~950)는 연한 색으로 뒤집어 둔다.
+            white: '#24304d',
+            slate: { 100: '#3a3442', 200: '#4a4350', 300: '#584f5b', 400: '#62575f', 500: '#746870', 600: '#8a7c82', 700: '#ecd9cd', 800: '#efdfd5', 900: '#f3e6dd', 950: '#f3e6dd' },
+            emerald: { 100: '#0c5f42', 200: '#0c5f42', 300: '#0f664a', 400: '#137052', 500: '#178460', 600: '#137052', 700: '#137052', 900: '#d5efe2', 950: '#d5efe2' },
+            rose: { 100: '#a22f45', 200: '#a22f45', 300: '#b2374c', 400: '#b8384f', 500: '#c43f58', 600: '#b8384f', 700: '#b8384f', 900: '#fbdde0', 950: '#fbdde0' },
+            amber: { 100: '#7a4b06', 200: '#7a4b06', 300: '#80500a', 400: '#a0670a', 500: '#cf9226', 600: '#a0670a', 700: '#a0670a', 900: '#fae7c0', 950: '#fae7c0' },
+            indigo: { 100: '#4343b4', 200: '#4343b4', 300: '#4b4bb8', 400: '#4b4bb8', 500: '#5f5fd4', 600: '#4b4bb8', 700: '#4b4bb8', 900: '#e1e1fa', 950: '#e1e1fa' },
+            sky: { 100: '#175a90', 200: '#175a90', 300: '#1a6299', 400: '#1e6fae', 500: '#2a7bb9', 600: '#1e6fae', 700: '#1e6fae', 900: '#d9eaf8', 950: '#d9eaf8' },
+            purple: { 100: '#6b3699', 200: '#6b3699', 300: '#7440a6', 400: '#7a3fb0', 500: '#9258c0', 600: '#7a3fb0', 700: '#7a3fb0', 900: '#ecdcf7', 950: '#ecdcf7' },
+            violet: { 100: '#5c35a8', 200: '#5c35a8', 300: '#6540b4', 400: '#6b3fc0', 500: '#8159d0', 600: '#6b3fc0', 700: '#6b3fc0', 900: '#e6defa', 950: '#e6defa' },
+            pink: { 100: '#a02f6e', 200: '#a02f6e', 300: '#aa3776', 400: '#b83a80', 500: '#cf5596', 600: '#b83a80', 700: '#b83a80', 900: '#fadcea', 950: '#fadcea' },
+            cyan: { 100: '#0c6676', 200: '#0c6676', 300: '#12707f', 400: '#0f7f92', 500: '#2b9fb4', 600: '#0f7f92', 700: '#0f7f92', 900: '#d3eef2', 950: '#d3eef2' },
+            teal: { 100: '#0c6a62', 200: '#0c6a62', 300: '#12736a', 400: '#0f7f74', 500: '#1f9a8d', 600: '#0f7f74', 700: '#0f7f74', 900: '#d3efec', 950: '#d3efec' },
+            red: { 100: '#a5301f', 200: '#a5301f', 300: '#ae3a2b', 400: '#c0392b', 500: '#d4523f', 600: '#c0392b', 700: '#c0392b', 900: '#fbdeda', 950: '#fbdeda' },
+            orange: { 100: '#96480f', 200: '#96480f', 300: '#9c4d14', 400: '#b85a14', 500: '#d9782c', 600: '#b85a14', 700: '#b85a14', 900: '#fbe3cf', 950: '#fbe3cf' },
+            blue: { 100: '#234f9a', 200: '#234f9a', 300: '#2c58a2', 400: '#2a5fb8', 500: '#477bd0', 600: '#2a5fb8', 700: '#2a5fb8', 900: '#dbe6f8', 950: '#dbe6f8' },
             zeus: {
-              bg: '#0c1824',
-              card: '#122130',
-              elevated: '#1b2f42',
-              border: '#22364a',
-              gold: '#d9b450',
-              goldLight: '#f2d98a',
-              goldDark: '#9e7f1f',
+              bg: '#f8ede6',
+              card: '#fffaf6',
+              elevated: '#f3e4da',
+              border: '#e8d4c7',
+              gold: '#24406e',
+              goldLight: '#24406e',
+              goldDark: '#1a3059',
             }
           }
         }
@@ -40,15 +55,15 @@
   </script>
   <style>
     :root {
-      color-scheme: dark;
-      --zeus-bg: #0a1520;
-      --zeus-surface: #0f1c29;
-      --zeus-card: #122130;
-      --zeus-elevated: #1b2f42;
-      --zeus-border: #22364a;
-      --zeus-border-strong: #344e66;
-      --zeus-gold: #d9b450;
-      --zeus-gold-light: #f2d98a;
+      color-scheme: light;
+      --zeus-bg: #f3dfd5;
+      --zeus-surface: #f8ede6;
+      --zeus-card: #fffaf6;
+      --zeus-elevated: #f3e4da;
+      --zeus-border: #e8d4c7;
+      --zeus-border-strong: #d3b9a8;
+      --zeus-gold: #24406e;
+      --zeus-gold-light: #24406e;
       --zeus-gold-glow: rgba(212, 175, 55, 0.22);
     }
     html {
@@ -69,8 +84,8 @@
       -webkit-text-size-adjust: 100%;
     }
     body {
-      background-color: #0a1520;
-      color: #e3e9ec;
+      background-color: #f3dfd5;
+      color: #4a4350;
       font-family: 'Noto Sans KR', 'Inter', sans-serif;
       line-height: 1.58;
       -webkit-tap-highlight-color: rgba(212, 175, 55, 0.16);
@@ -101,7 +116,7 @@
     input:focus-visible,
     select:focus-visible,
     textarea:focus-visible {
-      outline: 2px solid rgba(243, 213, 118, 0.72);
+      outline: 2px solid rgba(36, 64, 110, 0.7);
       outline-offset: 2px;
     }
     /* 다크 카드 계층감 (미세한 상단 하이라이트 + 부드러운 입체 그림자) */
@@ -111,7 +126,8 @@
         0 8px 24px -16px rgba(0, 0, 0, 0.72);
     }
     .zeus-header {
-      background: #0e1b28;
+      background: transparent;
+      border-color: transparent;
     }
     /* 탭 전환 및 모달 애니메이션 */
     @keyframes tabPanelFadeIn {
@@ -148,7 +164,7 @@
       animation: modalCardIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.06),
-        0 24px 60px -16px rgba(0, 0, 0, 0.88);
+        0 24px 60px -16px rgba(40, 25, 20, 0.6);
     }
     /* 슬라이더 커스텀 디자인 (에테리온/기준점수 모바일 조작감 향상) */
     input[type="range"] {
@@ -160,17 +176,17 @@
       width: 20px;
       height: 20px;
       border-radius: 999px;
-      background: #f3d576;
-      border: 2px solid #0d1118;
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 2px 6px rgba(0, 0, 0, 0.5);
+      background: #24406e;
+      border: 2px solid #fffaf6;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 2px 6px rgba(80, 45, 25, 0.35);
     }
     input[type="range"]::-moz-range-thumb {
       width: 20px;
       height: 20px;
       border-radius: 999px;
-      background: #f3d576;
-      border: 2px solid #0d1118;
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 2px 6px rgba(0, 0, 0, 0.5);
+      background: #24406e;
+      border: 2px solid #fffaf6;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 2px 6px rgba(80, 45, 25, 0.35);
     }
     /* 가로 스크롤 테이블/칩 영역 터치 부드러움 및 스크롤 힌트 */
     .overflow-x-auto {
@@ -195,9 +211,8 @@
       position: relative;
       min-height: 36px;
     }
-    .desktop-tab-btn:hover { color: #fff; }
-    .tab-active {
-      color: #f2d98a !important;
+        .tab-active {
+      color: #24406e !important;
     }
     .desktop-tab-btn.tab-active::after {
       content: '';
@@ -206,11 +221,11 @@
       right: 0.625rem;
       bottom: -1px;
       height: 3px;
-      background: #d9b450;
+      background: #ffe3a3;
     }
     /* 모바일 하단 내비게이션 바 (터치 영역·가독성·활성 바) */
     .mobile-bottom-nav {
-      background: #0e1b28;
+      background: #fffaf6;
       padding-bottom: max(0.45rem, env(safe-area-inset-bottom));
     }
     .mobile-bottom-scroll {
@@ -231,7 +246,7 @@
       left: 26%;
       right: 26%;
       height: 2.5px;
-      background: #d9b450;
+      background: #c98a1e;
     }
     .mobile-tab-btn span {
       font-size: 0.66rem !important;
@@ -254,10 +269,10 @@
         background-attachment: scroll;
       }
       .text-slate-500 {
-        color: #9aa8be;
+        color: #746870;
       }
       .text-slate-600 {
-        color: #7c8ca3;
+        color: #8a7c82;
       }
       main input[type="text"],
       main input[type="number"],
@@ -324,12 +339,12 @@
       width: 44px;
       height: 44px;
       border-radius: 999px;
-      background: rgba(23, 29, 41, 0.92);
-      border: 1px solid rgba(212, 175, 55, 0.48);
-      color: #f3d576;
+      background: rgba(36, 64, 110, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: #fff;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 10px 24px -8px rgba(80, 45, 25, 0.6);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -344,7 +359,7 @@
       transform: translateY(0) scale(1);
     }
     .scroll-top-btn:hover {
-      background: rgba(212, 175, 55, 0.18);
+      background: #1a3059;
       border-color: rgba(243, 213, 118, 0.85);
     }
     @media (max-width: 767px) {
@@ -360,14 +375,14 @@
       height: 8px;
     }
     ::-webkit-scrollbar-track {
-      background: #0a1520;
+      background: #f3e4da;
     }
     ::-webkit-scrollbar-thumb {
-      background: #2b3548;
+      background: #cfb4a3;
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #d4af37;
+      background: #24406e;
     }
     .gold-glow {
       box-shadow:
@@ -375,16 +390,15 @@
         0 0 22px rgba(212, 175, 55, 0.14);
     }
     /* =====================================================================
-       디자인 시스템 v2.11 · 에게해의 밤(배경) / 대리석(글자) / 금(오늘·선택·테온)
-       - 금색은 '오늘', '선택됨', '테온'에만 쓴다. 장식용 금색 테두리·광택은 쓰지 않는다.
-       - 제목과 큰 시각은 Hahmlet, 본문과 숫자는 Noto Sans KR.
+       화면 구조 v2.11 (색은 아래 v2.12 밝은 테마 기준)
+       - 제목과 큰 시각은 Noto Serif KR, 본문과 숫자는 Noto Sans KR.
        - 패널 안에는 상자를 또 넣지 않고 얇은 구분선(.row-line)으로 나눈다.
        ===================================================================== */
     main h2,
     .zeus-brand,
     .zeus-title,
     .zeus-num {
-      font-family: 'Hahmlet', 'Noto Sans KR', serif;
+      font-family: 'Noto Serif KR', 'Noto Sans KR', serif;
       font-weight: 700;
     }
     .tab-panel h2,
@@ -392,14 +406,14 @@
       font-weight: 700;
       font-size: 1.125rem !important;
       line-height: 1.4 !important;
-      color: #f2f5f4;
+      color: #24304d;
       letter-spacing: -0.02em;
     }
     .tab-panel .zeus-title {
       font-weight: 700;
       font-size: 1rem !important;
       line-height: 1.4 !important;
-      color: #f2f5f4;
+      color: #24304d;
       letter-spacing: -0.02em;
     }
     @media (min-width: 640px) {
@@ -408,7 +422,7 @@
     }
     main h2 > svg,
     .zeus-title > svg {
-      color: #7f96a8 !important;
+      color: #b27712 !important;
     }
     .zeus-num {
       letter-spacing: -0.03em;
@@ -419,54 +433,42 @@
     .gold-glow { box-shadow: none; }
     .bg-gradient-to-r.from-zeus-gold {
       background-image: none;
-      background-color: #d9b450;
+      background-color: #24406e;
     }
     main .bg-gradient-to-b.from-zeus-card,
     main .bg-gradient-to-br.from-zeus-card,
     main .bg-gradient-to-r.from-zeus-card {
       background-image: none;
-      background-color: #122130;
+      background-color: #fffaf6;
     }
     main .rounded-2xl.border-zeus-gold\/25,
     main .rounded-2xl.border-zeus-gold\/30,
     main .rounded-2xl.border-zeus-gold\/35,
     main .rounded-2xl.border-zeus-gold\/40,
     main .rounded-2xl.border-zeus-gold\/45 {
-      border-color: #22364a;
+      border-color: #e8d4c7;
     }
     .row-line {
-      border-bottom: 1px solid rgba(52, 78, 102, 0.45);
+      border-bottom: 1px solid #efe0d6;
       border-radius: 0;
     }
     .row-line:last-child { border-bottom-color: transparent; }
-    button.row-line:hover { background-color: rgba(28, 47, 66, 0.7); }
+    button.row-line:hover { background-color: #f8ede6; }
     .mvp-cell {
-      background-color: #122130;
+      background-color: #fffaf6;
       padding: 0.875rem 1rem;
     }
-    .mvp-cell.cursor-pointer:hover { background-color: #172a3c; }
+    .mvp-cell.cursor-pointer:hover { background-color: #fdf3ea; }
 
-    /* 오늘의 일정: 이 화면의 주인공. 그리스 뇌문(雷文) 띠는 여기에만 쓴다. */
+    /* 오늘의 일정: 이 화면의 주인공. */
     .today-hero {
       position: relative;
-      overflow: hidden;
-      border-radius: 14px;
-      background-color: #172a3c;
-      padding: 2.2rem 1rem 1rem;
-    }
-    .today-hero::before {
-      content: '';
-      position: absolute;
-      inset: 9px 1rem auto 1rem;
-      height: 14px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M0 11.5H13.5V3H4V8.5H9.5M13.5 11.5H16' fill='none' stroke='%23d9b450' stroke-opacity='.8' stroke-width='1.25'/%3E%3C/svg%3E") left center / 16px 14px;
-      background-repeat: round no-repeat;
     }
     .today-list > li + li { border-top: 1px solid rgba(120, 150, 176, 0.2); }
     .today-time {
       font-size: 2rem;
       line-height: 1.1;
-      color: #f2d98a;
+      color: #1d3157;
     }
     .today-time.is-after {
       font-size: 1.0625rem;
@@ -474,7 +476,6 @@
     }
     @media (min-width: 768px) {
       .today-hero { padding: 2.5rem 1.5rem 1.35rem; }
-      .today-hero::before { left: 1.5rem; right: 1.5rem; top: 11px; }
       .today-list { display: flex; flex-wrap: wrap; row-gap: 1rem; }
       .today-list > li { padding-right: 2.25rem; }
       .today-list > li + li {
@@ -504,24 +505,24 @@
       background: currentColor;
       transform: rotate(45deg);
     }
-    .guild-theon { color: #f2d98a; }
-    .guild-elpis { color: #a9b8ff; }
-    .guild-common { color: #fda4af; }
+    .guild-theon { color: #8f5a08; }
+    .guild-elpis { color: #4b4bb8; }
+    .guild-common { color: #b2374c; }
 
     /* 주간 시간표: 휴대폰은 요일이 왼쪽에 서는 장부, 넓은 화면은 7열 */
-    .week-day + .week-day { border-top: 1px solid rgba(52, 78, 102, 0.55); }
-    .week-day.is-today { background-color: rgba(217, 180, 80, 0.1); }
+    .week-day + .week-day { border-top: 1px solid #efe0d6; }
+    .week-day.is-today { background-color: #ffeecb; }
     .week-dow {
-      font-family: 'Hahmlet', 'Noto Sans KR', serif;
+      font-family: 'Noto Serif KR', 'Noto Sans KR', serif;
       font-weight: 700;
       font-size: 1.25rem;
       line-height: 1.2;
     }
-    .week-item + .week-item { border-top: 1px solid rgba(52, 78, 102, 0.35); }
+    .week-item + .week-item { border-top: 1px solid #efe0d6; }
     @media (min-width: 1280px) {
       .week-day + .week-day {
         border-top: 0;
-        border-left: 1px solid rgba(52, 78, 102, 0.55);
+        border-left: 1px solid #efe0d6;
       }
     }
 
@@ -529,6 +530,134 @@
       /* 휴대폰에서는 상단 영역을 고정하지 않아 내용이 보이는 높이를 넓힌다 (이동은 하단 메뉴) */
       header.zeus-header { position: relative; }
     }
+    /* =====================================================================
+       하늘 위 올림포스 v2.12 · 밝은 테마
+       - 상단 그림(assets/olympos-*.webp)은 #scene 한 곳에서만 깐다.
+       - 남색 = 선택·버튼, 황금 = 오늘·기록, 크림 = 배경과 카드.
+       - 직업 문장은 assets/class-emblems.webp 한 장에서 위치로 골라 쓴다.
+       ===================================================================== */
+    body, body.bg-zeus-bg { position: relative; background-color: #f3dfd5; }
+    #scene {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 300px;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, #4a70a8 0, rgba(74, 112, 168, 0.72) 32%, rgba(74, 112, 168, 0) 62%),
+        linear-gradient(180deg, rgba(243, 223, 213, 0) 52%, #f3dfd5 100%),
+        url("assets/olympos-m.webp") center 6% / 100% auto no-repeat #8fa9cf;
+    }
+    main { position: relative; z-index: 1; }
+    body:has(#tab-overview:not(.hidden)) #scene { height: calc(148px + 132.7vw); background: linear-gradient(180deg, #4a70a8 50%, #f3dfd5 50%); }
+    body:has(#tab-overview:not(.hidden)) #scene::after {
+      content: '';
+      position: absolute;
+      inset: 148px 0 0 0;
+      /* 그림 비율(1760:2336)에 맞춘 높이: 그림이 끝나는 곳에서 바탕색으로 이어진다 */
+      background:
+        radial-gradient(70% 42% at 0 66%, rgba(255, 236, 214, 0.7) 0, rgba(255, 236, 214, 0) 100%),
+        linear-gradient(180deg, #4a70a8 0, rgba(74, 112, 168, 0.5) 9%, rgba(74, 112, 168, 0) 26%, rgba(243, 223, 213, 0) 70%, #f3dfd5 99%),
+        url("assets/olympos-m.webp") center top / 100% auto no-repeat;
+    }
+    @media (min-width: 768px) {
+      #scene {
+        height: 380px;
+        background:
+          linear-gradient(180deg, #41659c 0, rgba(65, 101, 156, 0.78) 30%, rgba(65, 101, 156, 0) 62%),
+          linear-gradient(180deg, rgba(243, 223, 213, 0) 50%, #f3dfd5 100%),
+          url("assets/olympos-w.webp") center 8% / cover no-repeat #8fa9cf;
+      }
+      body:has(#tab-overview:not(.hidden)) #scene { height: 700px; background: #41659c; }
+      body:has(#tab-overview:not(.hidden)) #scene::after {
+        inset: 0;
+        background:
+          radial-gradient(48% 46% at 0 66%, rgba(255, 236, 214, 0.65) 0, rgba(255, 236, 214, 0) 100%),
+          linear-gradient(180deg, #41659c 0, rgba(65, 101, 156, 0.72) 17%, rgba(65, 101, 156, 0) 34%, rgba(243, 223, 213, 0) 66%, #f3dfd5 97%),
+          url("assets/olympos-w.webp") right 20% / cover no-repeat;
+      }
+    }
+
+    /* 상단 메뉴: 하늘 위에 얹힌 흰 글자 */
+    .zeus-brand, .zeus-brand[class] { color: #fff; }
+    .zeus-header .text-slate-400:not(button):not(.keep) { color: #eef4fd; }
+    .zeus-header .bg-zeus-card.text-slate-400[class], .zeus-header #header-latest-record .text-slate-400[class] { color: #6b6068; }
+    .zeus-header, .zeus-header[class] { border-color: transparent; }
+    #font-scale-controls button:not(.bg-zeus-gold) { color: #6b6068; }
+    .zeus-header .bg-rose-950\/60 { background-color: #fbdde0; }
+    .desktop-nav-shell { border-color: rgba(255, 255, 255, 0.28); }
+    .desktop-tab-btn, .desktop-tab-btn[class] { color: #f3f7fd; }
+    .desktop-tab-btn:hover { color: #ffe3a3; }
+    .desktop-tab-btn.tab-active, .desktop-tab-btn.tab-active[class] { color: #ffe3a3 !important; }
+
+    /* 카드: 테두리 대신 노을빛 그림자로 띄운다 */
+    main .rounded-2xl.bg-zeus-card {
+      border-color: transparent;
+      border-radius: 20px;
+      box-shadow: 0 14px 34px -18px rgba(120, 70, 40, 0.45);
+    }
+
+    /* 진한 단추 위 글자 */
+    :is(.bg-emerald-600\/90, .bg-orange-500\/90, .bg-rose-500, .bg-rose-500\/90, .bg-rose-600, .bg-rose-600\/90, .bg-orange-600\/90, .bg-indigo-500, .bg-emerald-600, .bg-black\/75).text-white,
+    .text-slate-950, .text-slate-950[class] { color: #fff; }
+
+    /* 오늘의 일정: 그림 위에 바로 놓는다 */
+    .today-hero h2[class], .today-hero h2 { font-size: 1.45rem !important; }
+    .today-hero * { text-shadow: 0 0 10px rgba(255, 244, 225, 0.95), 0 0 2px rgba(255, 244, 225, 0.8); }
+    .today-hero button, .today-hero button * { text-shadow: none; }
+    @media (max-width: 767px) {
+      .today-hero { padding: 150px 4px 46px; }
+      .today-hero > div:first-child > div { max-width: 190px; }
+      .today-hero > div:first-child h2 { width: 100%; }
+      .today-hero > div:first-child > button { position: absolute; right: 4px; bottom: 8px; }
+      .today-list > li { display: block; max-width: 15rem; }
+      .today-list > li:first-child .today-time:not(.is-after) { font-size: 3.6rem; line-height: 1.05; }
+      .today-list > li:first-child .text-base { font-size: 1.3rem; }
+      .today-list > li + li { border-top-color: rgba(36, 64, 110, 0.18); }
+    }
+    @media (min-width: 768px) {
+      .today-hero { padding: 7.5rem 0.25rem 5.5rem; min-height: 400px; }
+      .today-hero h2[class], .today-hero h2 { font-size: 1.9rem !important; }
+      .today-hero > div:first-child { justify-content: flex-start; align-items: center; gap: 1.25rem; }
+      .today-list > li + li { border-left-color: rgba(36, 64, 110, 0.25); }
+      .today-list > li:first-child .today-time:not(.is-after) { font-size: 5rem; line-height: 1; }
+      .today-list { align-items: flex-end; max-width: 62%; }
+    }
+    @media (min-width: 768px) and (max-width: 1099px) {
+      body:has(#tab-overview:not(.hidden)) #scene::after {
+        background:
+          radial-gradient(64% 58% at 0 62%, rgba(255, 240, 224, 0.94) 30%, rgba(255, 240, 224, 0) 100%),
+          linear-gradient(180deg, #41659c 0, rgba(65, 101, 156, 0.72) 20%, rgba(65, 101, 156, 0) 36%, rgba(243, 223, 213, 0) 66%, #f3dfd5 97%),
+          url("assets/olympos-w.webp") right 20% / cover no-repeat;
+      }
+      .today-hero { padding-top: 5.5rem; padding-bottom: 3rem; }
+      .today-list > li:first-child { width: 100%; }
+      .today-list > li:nth-child(2) { border-left: 0; padding-left: 0; }
+    }
+    main .notice-pill.bg-zeus-card {
+      background-color: rgba(255, 250, 246, 0.88);
+      box-shadow: none;
+    }
+
+    /* 옅은 강조 면은 회색빛 남색 대신 꿀빛으로 */
+    .bg-zeus-gold\/10[class], .bg-zeus-gold\/15[class] { background-color: #fdf0d5; }
+    .bg-zeus-gold\/20[class], .bg-zeus-gold\/25[class] { background-color: #fbe6ba; }
+    :is(.border-zeus-gold\/25, .border-zeus-gold\/30, .border-zeus-gold\/35, .border-zeus-gold\/40, .border-zeus-gold\/45, .border-zeus-gold\/50, .border-zeus-gold\/55, .border-zeus-gold\/60)[class] { border-color: rgba(201, 145, 40, 0.5); }
+    .mvp-cell .zeus-num[class]:not(.text-slate-600) { color: #a0670a; }
+
+    /* 직업 문장 */
+    .class-emblem {
+      display: inline-block;
+      flex: none;
+      width: var(--s, 62px);
+      height: var(--s, 62px);
+      border-radius: 50%;
+      background: url("assets/class-emblems.webp") calc(var(--i) * 100% / 7) 0 / 800% 100%;
+      box-shadow: 0 4px 10px -4px rgba(60, 35, 15, 0.55);
+    }
+    .mvp-cell { position: relative; }
+    .mvp-cell > .class-emblem { position: absolute; left: 1rem; top: 1.15rem; }
+    .mvp-cell:has(> .class-emblem) { padding-left: 5.9rem; }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -549,13 +678,14 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-zeus-bg text-slate-200 antialiased selection:bg-zeus-gold/30 selection:text-zeus-goldLight">
+<body class="min-h-screen bg-zeus-bg text-slate-200 antialiased selection:bg-zeus-gold/20 selection:text-zeus-goldLight">
+  <div id="scene" aria-hidden="true"></div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed bottom-20 md:bottom-5 left-3 right-3 md:left-auto md:right-5 z-50 flex flex-col gap-2 md:max-w-sm pointer-events-none"></div>
 
   <!-- Custom Modal Container -->
-  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4" onclick="handleBackdropClick(event)">
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4" onclick="handleBackdropClick(event)">
     <div id="modal-content" class="bg-zeus-card border border-zeus-border rounded-2xl max-w-2xl w-full max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto shadow-2xl">
       <!-- Dynamic Modal Body -->
     </div>
@@ -575,18 +705,18 @@
               <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <h1 class="zeus-brand text-lg sm:text-2xl leading-tight text-white truncate">제우스 길드</h1>
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-400 whitespace-nowrap shrink-0">테온 & 엘피스</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-zeus-elevated hover:bg-slate-700 text-slate-300 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.11.0</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="sm:hidden px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-zeus-elevated hover:bg-slate-700 text-slate-300 whitespace-nowrap shrink-0" title="현재 대시보드 버전 · 클릭하여 업데이트 내역 보기">v2.12.0</button>
               </div>
               <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400 mt-0.5">
                 <span>제우스: 오만의 신</span>
-                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-zeus-elevated hover:bg-slate-700 text-[10px] font-mono font-bold text-slate-300 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.11.0 · 01/02</button>
+                <button type="button" onclick="openVersionHistoryModal()" class="px-2 py-0.5 rounded-md bg-zeus-elevated hover:bg-slate-700 text-[10px] font-mono font-bold text-slate-300 transition cursor-pointer" title="클릭하여 대시보드 버전 및 업데이트 내역 확인">v2.12.0 · 01/02</button>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Latest Updated Record (Center Header) -->
-        <div id="header-latest-record" class="hidden lg:flex items-center justify-center flex-1 min-w-0 px-2"></div>
+        <div id="header-latest-record" class="hidden xl:flex items-center justify-center flex-1 min-w-0 px-2"></div>
 
         <!-- Sync Status & Auth Controls -->
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2">
@@ -672,9 +802,9 @@
       <span>제우스 길드 (테온 & 엘피스) 대시보드</span>
       <button type="button" onclick="openVersionHistoryModal()" class="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1.5 rounded-xl bg-zeus-card/90 hover:bg-zeus-elevated border border-zeus-border text-slate-200 hover:text-white font-mono transition">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        <span>v2.11.0</span>
+        <span>v2.12.0</span>
         <span class="text-slate-500">·</span>
-        <span class="text-slate-400">2027-01-02 12:27 빌드</span>
+        <span class="text-slate-400">2027-01-02 13:38 빌드</span>
       </button>
     </footer>
   </main>
@@ -963,6 +1093,14 @@
       return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border whitespace-nowrap ${meta.cls}">${escapeHtml(label)}</span>`;
     }
 
+    // 직업 문장 그림(assets/class-emblems.webp)의 순서. 여기에 없는 직업은 문장 없이 표시된다.
+    const CLASS_EMBLEM_ORDER = ['나이트', '버서커', '어쌔신', '레인저', '엘리멘탈리스트', '오라클', '블레스드', '아티산'];
+
+    function renderClassEmblem(jobClass, size = 62) {
+      const idx = CLASS_EMBLEM_ORDER.indexOf(normalizeClass(jobClass));
+      return idx < 0 ? '' : `<span class="class-emblem" style="--i:${idx};--s:${size}px" aria-hidden="true"></span>`;
+    }
+
     function sha256(str) {
       const utf8 = unescape(encodeURIComponent(str));
       const words = [];
@@ -1202,7 +1340,7 @@
         shortLabel: '12/23 패치',
         title: '12/23(수) 막기 피해 저항·증폭 성장도 반영 비율 상향',
         detail: '실제 능력치는 동일하며 전투력/성장도 표기 수치만 상향 반영되었습니다. 해당 날짜를 걸친 상승폭은 패치 보정분이 포함될 수 있습니다.',
-        color: '#38bdf8'
+        color: '#1a6299'
       }
     ];
 
@@ -3193,10 +3331,22 @@
       if (typeof fn === 'function') fn();
     }
 
-    const APP_VERSION = 'v2.11.0';
-    const APP_BUILD_DATE = '2027-01-02 12:27';
+    const APP_VERSION = 'v2.12.0';
+    const APP_BUILD_DATE = '2027-01-02 13:38';
     let versionHistoryFilter = 'all';
     const APP_CHANGELOG = [
+      {
+        ver: 'v2.12.0',
+        date: '2027-01-02 13:38',
+        type: 'UI/UX 개선',
+        title: '새 화면 \'하늘 위 올림포스\': 그림과 직업 문장을 넣은 밝은 디자인',
+        items: [
+          '[종합 현황] 상단에 올림포스 신전 그림을 깔고, 그 위에 오늘의 일정 시각을 크게 표시',
+          '[명예의 전당 · 직업 분포] 직업별 문장 그림 8종 추가',
+          '전체 탭과 팝업을 밝은 크림색 바탕과 남색 글자로 변경',
+          '버튼, 표, 그래프 색을 밝은 바탕에서 잘 읽히도록 조정'
+        ]
+      },
       {
         ver: 'v2.11.0',
         date: '2027-01-02 12:27',
@@ -5227,6 +5377,7 @@
                           <button type="button" ${hasMembers ? `data-cls="${escapeHtml(r.jobClass)}" onclick="toggleExpandedClassStat(this.dataset.cls)" aria-expanded="${isExpanded ? 'true' : 'false'}"` : 'disabled aria-expanded="false"'} class="w-full p-2 text-left transition ${hasMembers ? 'cursor-pointer hover:bg-zeus-elevated/45' : 'cursor-default'}">
                             <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
                               <div class="flex items-center gap-1.5 min-w-0">
+                                ${renderClassEmblem(r.jobClass, 26)}
                                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${r.cls} shrink-0">${escapeHtml(r.short)}</span>
                                 ${isMyJob ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[9px] font-extrabold whitespace-nowrap shrink-0">내 직업</span>' : ''}
                                 <span class="font-mono font-bold text-white shrink-0">${r.count}명</span>
@@ -5732,7 +5883,7 @@
               <span class="text-sm font-semibold text-slate-200">${escapeHtml(formatShortKoDate(todayStr))}</span>
               <span class="text-xs text-slate-400">${escapeHtml(scopeLabel)} ${items.length > 0 ? `${items.length}건` : '일정 없음'}</span>
             </div>
-            <button type="button" onclick="document.getElementById('overview-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="min-h-[32px] px-2.5 rounded-lg bg-zeus-bg/60 hover:bg-zeus-bg text-slate-200 hover:text-white text-[11px] font-bold whitespace-nowrap shrink-0 transition">주간 표 ↓</button>
+            <button type="button" onclick="document.getElementById('overview-schedule')?.scrollIntoView({ behavior: 'smooth', block: 'start' })" class="min-h-[32px] px-2.5 rounded-lg bg-zeus-card/85 hover:bg-zeus-card text-slate-200 hover:text-white text-[11px] font-bold whitespace-nowrap shrink-0 transition">주간 표 ↓</button>
           </div>
 
           ${items.length === 0 ? `
@@ -6267,7 +6418,7 @@
       const annCd = formatCountdownBadge(ann.nextDateTime);
       const annDateDisplay = formatScheduleDisplay(ann.nextDateTime);
       const announcementBannerHtml = hasAnnouncement ? `
-        <div class="px-4 py-3 rounded-2xl bg-zeus-card flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="notice-pill px-4 py-2.5 rounded-2xl bg-zeus-card flex flex-col md:flex-row md:items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2 min-w-0 text-xs">
             <span class="inline-flex items-center gap-1.5 text-zeus-goldLight font-extrabold shrink-0">
               <i data-lucide="megaphone" class="w-4 h-4"></i> 공지사항
@@ -6488,6 +6639,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-zeus-border pt-px">
             <!-- 개근왕 -->
             <div ${mvpAttend ? `onclick="openMemberDetailModal('${mvpAttend.m.id}')"` : ''} class="${mvpAttend ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
+              ${mvpAttend ? renderClassEmblem(mvpAttend.m.jobClass) : ''}
               <div>
                 <div class="text-[11px] font-bold text-zeus-goldLight flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>👑 개근왕</span><span class="text-slate-400 font-medium">· 참여율 1위</span>
@@ -6514,6 +6666,7 @@
 
             <!-- 폭풍성장왕 -->
             <div ${mvpRate ? `onclick="openPowerTrendModal('${mvpRate.m.id}')"` : ''} class="${mvpRate ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
+              ${mvpRate ? renderClassEmblem(mvpRate.m.jobClass) : ''}
               <div>
                 <div class="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5 flex-wrap break-keep">
                   <span class="whitespace-nowrap">⚡ 폭풍성장왕</span><span class="text-slate-400 font-medium whitespace-nowrap">· 상승률 1위</span>
@@ -6542,6 +6695,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-zeus-border pt-px">
             <!-- 순위 도약왕 -->
             <div ${mvpRankJump ? `onclick="openPowerTrendModal('${mvpRankJump.m.id}')"` : ''} class="${mvpRankJump ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
+              ${mvpRankJump ? renderClassEmblem(mvpRankJump.m.jobClass) : ''}
               <div>
                 <div class="text-[11px] font-bold text-sky-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>🚀 순위 도약왕</span><span class="text-slate-400 font-medium">· 순위 상승 1위</span>
@@ -6567,6 +6721,7 @@
 
             <!-- 이주의 올라운더 -->
             <div ${mvpAllrounder ? `onclick="openMemberDetailModal('${mvpAllrounder.m.id}')"` : ''} class="${mvpAllrounder ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
+              ${mvpAllrounder ? renderClassEmblem(mvpAllrounder.m.jobClass) : ''}
               <div>
                 <div class="text-[11px] font-bold text-violet-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>🌟 이주의 올라운더</span><span class="text-slate-400 font-medium">· 참여+성장</span>
@@ -6592,6 +6747,7 @@
 
             <!-- 꾸준성장왕 -->
             <div ${mvpSteady ? `onclick="openPowerTrendModal('${mvpSteady.m.id}')"` : ''} class="${mvpSteady ? 'cursor-pointer' : ''} mvp-cell transition flex flex-col justify-between">
+              ${mvpSteady ? renderClassEmblem(mvpSteady.m.jobClass) : ''}
               <div>
                 <div class="text-[11px] font-bold text-amber-300 flex items-center gap-1.5 break-keep whitespace-nowrap">
                   <span>🌱 꾸준성장왕</span><span class="text-slate-400 font-medium">· 연속 성장 1위</span>
@@ -6688,14 +6844,14 @@
             <svg viewBox="0 0 ${w} ${h}" class="w-full h-16">
               <defs>
                 <linearGradient id="trendSparkFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.3" />
-                  <stop offset="100%" stop-color="#34d399" stop-opacity="0.02" />
+                  <stop offset="0%" stop-color="#17795a" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#17795a" stop-opacity="0.02" />
                 </linearGradient>
               </defs>
-              <line x1="${px}" y1="${py + ph * (1 - appState.settings.threshold / 100)}" x2="${w - px}" y2="${py + ph * (1 - appState.settings.threshold / 100)}" stroke="#d4af37" stroke-opacity="0.35" stroke-dasharray="3,3" />
+              <line x1="${px}" y1="${py + ph * (1 - appState.settings.threshold / 100)}" x2="${w - px}" y2="${py + ph * (1 - appState.settings.threshold / 100)}" stroke="#b27712" stroke-opacity="0.35" stroke-dasharray="3,3" />
               <path d="${area}" fill="url(#trendSparkFill)" />
-              <polyline points="${line}" fill="none" stroke="#34d399" stroke-width="2" stroke-linejoin="round" />
-              ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#0f131a" stroke="#34d399" stroke-width="1.8"><title>${escapeHtml(p.date)} ${escapeHtml(p.content)}: ${p.pct}% (${p.present}/${p.total}명)</title></circle>`).join('')}
+              <polyline points="${line}" fill="none" stroke="#17795a" stroke-width="2" stroke-linejoin="round" />
+              ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#fffaf6" stroke="#17795a" stroke-width="1.8"><title>${escapeHtml(p.date)} ${escapeHtml(p.content)}: ${p.pct}% (${p.present}/${p.total}명)</title></circle>`).join('')}
             </svg>
           </div>
         `;
@@ -7743,24 +7899,24 @@
           <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-48">
             <defs>
               <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#d4af37" stop-opacity="0.35" />
-                <stop offset="100%" stop-color="#d4af37" stop-opacity="0.02" />
+                <stop offset="0%" stop-color="#b27712" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#b27712" stop-opacity="0.02" />
               </linearGradient>
             </defs>
-            <line x1="${padL}" y1="${padT}" x2="${svgW - padR}" y2="${padT}" stroke="#283142" stroke-dasharray="3,3" />
-            <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#283142" />
+            <line x1="${padL}" y1="${padT}" x2="${svgW - padR}" y2="${padT}" stroke="#e8d4c7" stroke-dasharray="3,3" />
+            <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#e8d4c7" />
             ${patchLinesSvg}
-            <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${formatNumber(maxP)}</text>
-            <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${formatNumber(minP)}</text>
+            <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="#685d66" font-size="10">${formatNumber(maxP)}</text>
+            <text x="${padL - 8}" y="${padT + plotH + 4}" text-anchor="end" fill="#685d66" font-size="10">${formatNumber(minP)}</text>
             <path d="${areaPath}" fill="url(#goldArea)" />
-            <polyline points="${polyline}" fill="none" stroke="#f3d576" stroke-width="2.5" stroke-linejoin="round" />
+            <polyline points="${polyline}" fill="none" stroke="#24406e" stroke-width="2.5" stroke-linejoin="round" />
             ${coords.map(c => `
-              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#0f131a" stroke="#f3d576" stroke-width="2">
+              <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#fffaf6" stroke="#24406e" stroke-width="2">
                 <title>${c.date}: ${formatNumber(c.power)}${c.clamped ? ` (기존 유지 · 원본 ${formatNumber(c.rawPower)})` : ''}</title>
               </circle>
             `).join('')}
-            <text x="${coords[0].x}" y="${svgH - 8}" text-anchor="start" fill="#94a3b8" font-size="10">${coords[0].date}</text>
-            <text x="${coords[coords.length - 1].x}" y="${svgH - 8}" text-anchor="end" fill="#94a3b8" font-size="10">${coords[coords.length - 1].date}</text>
+            <text x="${coords[0].x}" y="${svgH - 8}" text-anchor="start" fill="#685d66" font-size="10">${coords[0].date}</text>
+            <text x="${coords[coords.length - 1].x}" y="${svgH - 8}" text-anchor="end" fill="#685d66" font-size="10">${coords[coords.length - 1].date}</text>
           </svg>
         `;
       } else {
@@ -18975,7 +19131,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
           const active = (mask & (1 << i)) !== 0;
           linesSvg.push(`
             <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}"
-              stroke="${active ? '#f5c451' : '#334155'}"
+              stroke="${active ? '#f5c451' : '#4a628f'}"
               stroke-width="${active ? 3.5 : 2}"
               stroke-linecap="round"
               opacity="${active ? '0.95' : '0.55'}" />
@@ -18994,29 +19150,29 @@ ${eList.map(m => m.nickname).join(', ')}`,
               <title>${escapeHtml(circuit.name)} · ${escapeHtml(branch.label)} ${i + 1}단계: ${escapeHtml(node.stat)} +${node.val} (소모 ${circuit.costPerNode}P / 투력 +${growth})</title>
               ${active ? `<circle cx="${pt.x}" cy="${pt.y}" r="26" fill="rgba(245, 196, 81, 0.16)" />` : ''}
               <circle cx="${pt.x}" cy="${pt.y}" r="21"
-                fill="${active ? '#1d2433' : '#111622'}"
-                stroke="${active ? '#f5c451' : '#475569'}"
+                fill="${active ? '#223c73' : '#1b3160'}"
+                stroke="${active ? '#f5c451' : '#6d86b5'}"
                 stroke-width="${active ? 2.8 : 1.8}" />
               <circle cx="${pt.x}" cy="${pt.y}" r="16.5"
                 fill="none"
                 stroke="${active ? 'rgba(253, 224, 71, 0.45)' : 'rgba(100, 116, 139, 0.25)'}"
                 stroke-width="1" />
               <text x="${pt.x}" y="${pt.y + 1}" text-anchor="middle" dominant-baseline="middle"
-                fill="${active ? '#fde68a' : '#64748b'}" font-size="${active ? '12' : '11'}" font-weight="800" font-family="Inter, sans-serif">
+                fill="${active ? '#fde68a' : '#a9bbdc'}" font-size="${active ? '12' : '11'}" font-weight="800" font-family="Inter, sans-serif">
                 ${active ? `${i + 1}` : `${circuit.costPerNode}P`}
               </text>
               ${labelParts.length === 1 ? `
                 <text x="${pt.x}" y="${pt.y + 34}" text-anchor="middle"
-                  fill="${active ? '#f8fafc' : '#64748b'}" font-size="11.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
+                  fill="${active ? '#f8fafc' : '#a9bbdc'}" font-size="11.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
                   ${escapeHtml(labelParts[0])}
                 </text>
               ` : `
                 <text x="${pt.x}" y="${pt.y + 33}" text-anchor="middle"
-                  fill="${active ? '#f8fafc' : '#64748b'}" font-size="10.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
+                  fill="${active ? '#f8fafc' : '#a9bbdc'}" font-size="10.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
                   ${escapeHtml(labelParts[0])}
                 </text>
                 <text x="${pt.x}" y="${pt.y + 45}" text-anchor="middle"
-                  fill="${active ? '#fde68a' : '#64748b'}" font-size="10.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
+                  fill="${active ? '#fde68a' : '#a9bbdc'}" font-size="10.5" font-weight="${active ? '800' : '600'}" font-family="Noto Sans KR, sans-serif">
                   ${escapeHtml(labelParts[1])}
                 </text>
               `}
@@ -19031,7 +19187,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
       }).join('');
 
       return `
-        <div class="rounded-2xl bg-[#0b0e16] border border-zeus-border overflow-hidden shadow-xl ${!state.unlocked ? 'opacity-60' : ''}">
+        <div class="rounded-2xl bg-[#14264a] border border-zeus-border overflow-hidden shadow-xl ${!state.unlocked ? 'opacity-60' : ''}">
           <div class="px-4 py-3 bg-zeus-card/90 border-b border-zeus-border flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <span class="text-sm font-extrabold text-white">${circuit.name}</span>
@@ -19046,7 +19202,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
             </div>
           </div>
 
-          <div class="p-2 sm:p-4 bg-[radial-gradient(circle_at_center,_rgba(212,175,55,0.10)_0%,_rgba(11,14,22,1)_68%)]">
+          <div class="p-2 sm:p-4 bg-[radial-gradient(circle_at_center,_rgba(212,175,55,0.10)_0%,_rgba(20,38,74,1)_68%)]">
             <svg viewBox="0 0 820 560" class="w-full h-auto max-h-[540px] select-none" role="img" aria-label="${escapeHtml(circuit.name)} 에테리온 회로도">
               <!-- 장식용 룬 링 -->
               <circle cx="${cx}" cy="${cy}" r="118" fill="none" stroke="rgba(212,175,55,0.14)" stroke-width="1.5" stroke-dasharray="6 6" />
@@ -19062,7 +19218,7 @@ ${eList.map(m => m.nickname).join(', ')}`,
               <!-- 중앙 허브 -->
               <g>
                 <circle cx="${cx}" cy="${cy}" r="45" fill="${state.maxReached ? 'rgba(245,196,81,0.20)' : 'rgba(245,196,81,0.08)'}" />
-                <circle cx="${cx}" cy="${cy}" r="38" fill="#131722" stroke="${state.cost > 0 ? '#f5c451' : '#475569'}" stroke-width="3.2" />
+                <circle cx="${cx}" cy="${cy}" r="38" fill="#1b3160" stroke="${state.cost > 0 ? '#f5c451' : '#6d86b5'}" stroke-width="3.2" />
                 <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800" font-family="Noto Sans KR, sans-serif">${escapeHtml(circuit.name)}</text>
                 <text x="${cx}" y="${cy + 12}" text-anchor="middle" fill="${state.maxReached ? '#fcd34d' : '#cbd5e1'}" font-size="12.5" font-weight="800" font-family="Inter, sans-serif">
                   ${!state.unlocked ? `Lv.${circuit.unlockLevel}` : state.maxReached ? 'MAX' : `${state.cost}/${circuit.maxPoints}`}
