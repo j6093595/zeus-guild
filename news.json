@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2027-01-01 09:35",
+  "updatedAt": "2027-01-02 09:32",
   "schedule": "매일 09:00 KST 자동 업데이트",
   "sources": {
     "official": {
@@ -9,7 +9,7 @@
       "eventsComplete": true,
       "fetchedPosts": 15,
       "updatePosts": 3,
-      "noticePosts": 6
+      "noticePosts": 4
     },
     "youtubeRss": {
       "channelsOk": 3,
@@ -32,8 +32,7 @@
       "7f724e61-e21c-45bc-a761-9dba353f5781",
       "4b4a5789-d232-4d6d-831f-1ef378cd63f7",
       "9b85022b-623b-414d-bca8-6a5fc8005884",
-      "5da2538e-1346-427b-b245-99b27cae0730",
-      "9dd0ead6-5f28-4828-9aa0-7a63bcc433af"
+      "5da2538e-1346-427b-b245-99b27cae0730"
     ]
   },
   "official": [
@@ -71,15 +70,6 @@
       "dateLabel": "12/30",
       "title": "떡국을 바쳐라! 제우스의 새해 지령 이벤트",
       "url": "https://zeus.com2us.com/p/6810039d-1881-41f8-94ab-2702acfae424"
-    },
-    {
-      "id": "off-745fb881",
-      "tag": "공지",
-      "date": "2026-12-29",
-      "dateLabel": "12/29",
-      "title": "1월 콘텐츠 일정 캘린더 공개",
-      "url": "https://zeus.com2us.com/p/745fb881-7b0f-4912-99f8-d3127a2a79fb",
-      "board": "notice"
     },
     {
       "id": "off-santa-hat",
@@ -137,9 +127,31 @@
       "dateLabel": "12/15",
       "title": "겨울밤의 축복! 14일 출석 이벤트",
       "url": "https://zeus.com2us.com/p/8cd278aa-91aa-432b-9902-80a37e8261c2"
+    },
+    {
+      "id": "off-4b9d58f8",
+      "tag": "이벤트",
+      "date": "2026-12-10",
+      "dateLabel": "12/10",
+      "title": "아르콘의 AI디어 어워즈 이벤트",
+      "url": "https://zeus.com2us.com/p/4b9d58f8-8edc-443a-8268-d05c02621df2"
     }
   ],
   "youtube": [
+    {
+      "videoId": "PhA7aTYMIIg",
+      "category": "재화·공략",
+      "date": "2027-01-01",
+      "title": "새해맞이 기습 패키지로 자연산 전설 얻어보겠습니다!!!!! | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
+    {
+      "videoId": "J7qNCBOccmg",
+      "category": "스펙업·서사시",
+      "date": "2027-01-01",
+      "title": "버프 망했는데도 깼습니다. 전투력13만으로 시련의전당 25단계 깨는 방법 공개 | 제우스: 오만의 신",
+      "channel": "오평리"
+    },
     {
       "videoId": "kYCrWYxVCvQ",
       "category": "업데이트",
@@ -180,20 +192,6 @@
       "category": "스펙업·서사시",
       "date": "2026-12-27",
       "title": "시즌4 첫 점령전! 과연 점령에 성공할 수 있을까?? | 제우스: 오만의 신",
-      "channel": "오평리"
-    },
-    {
-      "videoId": "RdHAD8sXiyE",
-      "category": "재화·공략",
-      "date": "2026-12-24",
-      "title": "산타카리나 아니고 산타오평리. 크리스마스패키지 까보자~!!  | 제우스: 오만의 신",
-      "channel": "오평리"
-    },
-    {
-      "videoId": "U3ROzNB-o4M",
-      "category": "업데이트",
-      "date": "2026-12-23",
-      "title": "12월23일 업데이트 리뷰, 패키지가성비분석 요약 | 제우스: 오만의 신",
       "channel": "오평리"
     },
     {
